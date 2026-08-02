@@ -1,0 +1,205 @@
+<section class="domain appendices" id="appendix" data-domain="9">
+  <h1 id="d9">Appendices — Quick Reference &amp; Cheat Sheets</h1>
+  <p class="domain-intro">Fast-recall material for the final days before the exam. Skim these until the distinctions are automatic.</p>
+
+  <section class="skillgroup" id="apx-stores">
+    <h2 id="g-9-1">A. Data store decision quick-reference</h2>
+    <table class="cmp">
+      <thead><tr><th></th><th>Lakehouse</th><th>Warehouse</th><th>Eventhouse (KQL)</th><th>SQL database</th></tr></thead>
+      <tbody>
+        <tr><td><b>Best for</b></td><td>Mixed/unstructured data, Spark engineering, medallion</td><td>Structured BI, star schemas, T-SQL DML</td><td>Streaming events, time-series, logs/telemetry</td><td>OLTP / operational app data in Fabric</td></tr>
+        <tr><td><b>Primary language</b></td><td>Spark (PySpark/Spark SQL) + read-only T-SQL endpoint</td><td>Full T-SQL (read/write)</td><td>KQL (also a T-SQL subset)</td><td>T-SQL (OLTP)</td></tr>
+        <tr><td><b>Write pattern</b></td><td>Notebooks, Dataflows, pipelines (Delta)</td><td>INSERT/UPDATE/DELETE/MERGE, COPY INTO</td><td>Append-only high-velocity ingestion</td><td>Transactional CRUD</td></tr>
+        <tr><td><b>Table format</b></td><td>Delta Parquet in OneLake</td><td>Delta Parquet in OneLake</td><td>KQL engine (also queryable in OneLake)</td><td>SQL, auto-mirrored to OneLake as Delta</td></tr>
+        <tr><td><b>Key limit</b></td><td>SQL analytics endpoint is <b>read-only</b></td><td>No Spark writes; T-SQL only</td><td>Not for relational updates</td><td>Not a bulk analytics engine</td></tr>
+      </tbody>
+    </table>
+    <div class="callout key"><b>Decider:</b> Need <code>UPDATE</code>/<code>MERGE</code> in SQL? → <b>Warehouse</b>. Team writes Python/Spark or data is unstructured? → <b>Lakehouse</b>. Streaming/time-series with KQL? → <b>Eventhouse</b>. All share one <b>OneLake</b> and can be combined via shortcuts and cross-database queries.</div>
+  </section>
+
+  <section class="skillgroup" id="apx-tool">
+    <h2 id="g-9-2">B. Transform &amp; orchestration tool choice</h2>
+    <table class="cmp">
+      <thead><tr><th></th><th>Dataflow Gen2</th><th>Pipeline</th><th>Notebook (Spark)</th><th>KQL / T-SQL</th></tr></thead>
+      <tbody>
+        <tr><td><b>Paradigm</b></td><td>Low-code Power Query (M)</td><td>Orchestration / control flow</td><td>Code (PySpark, Spark SQL)</td><td>Set-based query language</td></tr>
+        <tr><td><b>Sweet spot</b></td><td>Analyst ETL, many connectors, light shaping</td><td>Move &amp; schedule data, chain activities</td><td>Complex/large-scale transforms, ML</td><td>In-store transforms; KQL for telemetry, T-SQL for warehouse</td></tr>
+        <tr><td><b>Scales to big data</b></td><td>Moderate (staging)</td><td>N/A (moves, doesn't transform)</td><td><b>Best</b></td><td>Good within the engine</td></tr>
+        <tr><td><b>When NOT to use</b></td><td>Very large/complex logic</td><td>For actual row transforms</td><td>Simple point-and-click needs</td><td>Cross-engine orchestration</td></tr>
+      </tbody>
+    </table>
+    <div class="callout tip"><b>Tip:</b> A <b>pipeline</b> orchestrates; a <b>Dataflow/notebook</b> transforms. Use a pipeline to schedule and sequence Dataflows, notebooks, and copies — pass values with parameters and <code>@{...}</code> dynamic expressions.</div>
+  </section>
+
+  <section class="skillgroup" id="apx-load">
+    <h2 id="g-9-3">C. Loading patterns</h2>
+    <table class="cmp">
+      <thead><tr><th>Pattern</th><th>How it works</th><th>Watch out for</th></tr></thead>
+      <tbody>
+        <tr><td><b>Full load</b></td><td>Truncate &amp; reload the whole dataset each run</td><td>Simple but expensive; only for small/slow-changing data</td></tr>
+        <tr><td><b>Watermark incremental</b></td><td>Track a high-water mark (datetime/rowversion/int); copy rows above it</td><td>NULL watermarks skipped after seed; captures inserts/updates only, not deletes</td></tr>
+        <tr><td><b>CDC incremental</b></td><td>Change Data Capture replicates inserts, updates <b>and deletes</b></td><td>Requires CDC on source; keeps target continuously in sync</td></tr>
+        <tr><td><b>Delta MERGE (upsert)</b></td><td>Match on business key: update matched, insert new, optionally delete missing</td><td>Source must be de-duplicated (one row per key) or MERGE fails</td></tr>
+        <tr><td><b>SCD Type 1</b></td><td>Overwrite the attribute — no history</td><td>Old value is lost</td></tr>
+        <tr><td><b>SCD Type 2</b></td><td>Add a new row with validity dates + current flag</td><td>Grows dimension; needs surrogate keys and an "is-current" flag</td></tr>
+      </tbody>
+    </table>
+    <div class="callout warn"><b>Gotcha:</b> A Copy job's first run is always a full copy; a <b>Reset</b> clears incremental state so the next run re-seeds — appends can then duplicate rows unless the sink upserts.</div>
+  </section>
+
+  <section class="skillgroup" id="apx-stream">
+    <h2 id="g-9-4">D. Streaming engines &amp; window types</h2>
+    <table class="cmp">
+      <thead><tr><th>Engine</th><th>Choose when</th></tr></thead>
+      <tbody>
+        <tr><td><b>Eventstream</b></td><td>No-code routing/light transforms from Event Hubs, IoT Hub, and other sources to lakehouse/eventhouse/Activator</td></tr>
+        <tr><td><b>Spark structured streaming</b></td><td>Code-first, complex transforms, joins with batch data, custom sinks; exactly-once via checkpoints</td></tr>
+        <tr><td><b>KQL (Eventhouse)</b></td><td>High-velocity telemetry with in-engine transforms (update policies, materialized views)</td></tr>
+      </tbody>
+    </table>
+    <table class="cmp">
+      <thead><tr><th>Window</th><th>Behavior</th></tr></thead>
+      <tbody>
+        <tr><td><b>Tumbling</b></td><td>Fixed-size, non-overlapping, contiguous — each event in exactly one window</td></tr>
+        <tr><td><b>Hopping</b></td><td>Fixed-size windows that advance by a hop; overlap when hop &lt; size</td></tr>
+        <tr><td><b>Sliding</b></td><td>Emits only when an event enters/leaves; windows anchored on events</td></tr>
+        <tr><td><b>Session</b></td><td>Groups events separated by less than a timeout gap; variable length</td></tr>
+        <tr><td><b>Snapshot</b></td><td>Groups events with the exact same timestamp</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="skillgroup" id="apx-sec">
+    <h2 id="g-9-5">E. Security &amp; access-control layers</h2>
+    <table class="cmp">
+      <thead><tr><th>Layer</th><th>Controls</th><th>Where configured</th></tr></thead>
+      <tbody>
+        <tr><td><b>Workspace roles</b></td><td>Admin / Member / Contributor / Viewer — broad access to all items in a workspace</td><td>Workspace &gt; Manage access</td></tr>
+        <tr><td><b>Item permissions</b></td><td>Share a single item (lakehouse/warehouse/report) with specific permissions</td><td>Item &gt; Manage permissions / Share</td></tr>
+        <tr><td><b>Row-level security (RLS)</b></td><td>Which <b>rows</b> a user sees — <code>CREATE SECURITY POLICY</code> with a predicate function</td><td>Warehouse / SQL analytics endpoint T-SQL</td></tr>
+        <tr><td><b>Column-level security (CLS)</b></td><td>Hide specific <b>columns</b> — <code>GRANT</code>/<code>DENY</code> on columns</td><td>Warehouse / SQL endpoint T-SQL</td></tr>
+        <tr><td><b>Object-level security (OLS)</b></td><td>Deny access to entire <b>tables/views</b></td><td>Warehouse <code>DENY</code> / model metadata</td></tr>
+        <tr><td><b>Dynamic data masking</b></td><td>Obscure values at query time for unprivileged users (data unchanged on disk)</td><td>Warehouse <code>ADD MASKED WITH (...)</code></td></tr>
+        <tr><td><b>OneLake data access roles</b></td><td>Folder/file security on <code>/Tables</code> and <code>/Files</code>; enforced via Spark, SQL endpoint, shortcuts</td><td>Lakehouse &gt; Manage OneLake data access</td></tr>
+        <tr><td><b>Sensitivity labels</b></td><td>Purview classification + encryption; propagate downstream automatically</td><td>Microsoft Purview Information Protection</td></tr>
+      </tbody>
+    </table>
+    <div class="callout warn"><b>Gotcha:</b> RLS filters rows via a predicate; workspace Admin/Member roles can bypass some data-layer controls, so verify effective permissions. Masking is <em>not</em> encryption — a user with <code>UNMASK</code> sees the real values.</div>
+  </section>
+
+  <section class="skillgroup" id="apx-optimize">
+    <h2 id="g-9-6">F. Optimization cheat-sheet</h2>
+    <table class="cmp">
+      <thead><tr><th>Target</th><th>Levers</th></tr></thead>
+      <tbody>
+        <tr><td><b>Lakehouse Delta table</b></td><td><code>OPTIMIZE</code> (bin-compaction), <b>V-Order</b>, Z-order/clustering, <code>VACUUM</code> old files, sensible partitioning, avoid the small-file problem</td></tr>
+        <tr><td><b>Spark</b></td><td>Right-size the pool, autoscale, high-concurrency sessions, native execution engine, intelligent cache, adaptive query execution, avoid skew</td></tr>
+        <tr><td><b>Warehouse</b></td><td>Maintain statistics, result-set caching, correct data types, star schema, well-shaped queries (the engine manages distribution automatically)</td></tr>
+        <tr><td><b>Pipeline</b></td><td>Parallelism/degree of copy, staging for large loads, partitioned source reads, tune data integration units</td></tr>
+        <tr><td><b>Eventhouse / Eventstream</b></td><td>Caching &amp; retention policies, materialized views, partitioning, batch ingestion, update policies</td></tr>
+      </tbody>
+    </table>
+    <div class="callout warn"><b>Gotcha:</b> Running <code>VACUUM</code> with a retention shorter than the default window removes files still needed for <b>time travel</b> and can break concurrent readers.</div>
+  </section>
+
+  <section class="skillgroup" id="apx-pyspark">
+    <h2 id="g-9-7">G. PySpark transform cheat sheet</h2>
+    <div class="code"><pre><code class="lang-python"># Read Delta, clean, aggregate, write curated table
+from pyspark.sql import functions as F, Window
+
+df = spark.read.table("bronze_orders")
+
+silver = (df
+    .dropDuplicates(["order_id"])                          # de-dupe
+    .fillna({"region": "Unknown"})                         # missing values
+    .withColumn("order_date", F.to_date("order_ts"))       # type convert
+    .filter(F.col("qty") &gt; 0))                             # filter
+
+gold = (silver.groupBy("region", "order_date")             # group + aggregate
+    .agg(F.sum(F.col("qty") * F.col("unit_price")).alias("revenue")))
+
+gold.write.mode("overwrite").saveAsTable("gold_daily_revenue")
+
+# Keep only the latest row per key (dedupe late-arriving data)
+w = Window.partitionBy("order_id").orderBy(F.col("updated_ts").desc())
+latest = (df.withColumn("rn", F.row_number().over(w))
+            .filter(F.col("rn") == 1).drop("rn"))
+</code></pre></div>
+  </section>
+
+  <section class="skillgroup" id="apx-kql">
+    <h2 id="g-9-8">H. KQL cheat sheet</h2>
+    <div class="code"><pre><code class="lang-kql">// Filter, aggregate, and window telemetry
+Events
+| where Timestamp &gt; ago(1h)
+| where Status == "error"
+| summarize Count = count() by bin(Timestamp, 5m), Region   // tumbling 5-min window
+| order by Timestamp asc
+
+// Materialized view: keep the latest state per device
+.create materialized-view DeviceLatest on table Telemetry
+{
+    Telemetry
+    | summarize arg_max(Timestamp, *) by DeviceId
+}
+
+// Update policy transform at ingestion time (parse raw -&gt; typed)
+.alter table ParsedLogs policy update
+@'[{"Source":"RawLogs","Query":"RawLogs | parse Message with Level \" \" Text","IsEnabled":true}]'
+</code></pre></div>
+  </section>
+
+  <section class="skillgroup" id="apx-tsql">
+    <h2 id="g-9-9">I. T-SQL cheat sheet (Fabric warehouse)</h2>
+    <div class="code"><pre><code class="lang-sql">-- Clean + enrich into a curated table (CTAS)
+CREATE TABLE gold.fact_sales AS
+SELECT o.order_id,
+       ISNULL(c.region, 'Unknown')  AS region,       -- handle NULLs
+       CAST(o.order_ts AS date)     AS order_date,
+       o.qty * o.unit_price         AS line_total
+FROM   staging.orders AS o
+LEFT JOIN staging.customer AS c ON c.customer_id = o.customer_id
+WHERE  o.qty &gt; 0;
+
+-- Row-level security via a predicate function + policy
+CREATE FUNCTION dbo.fn_region_filter(@region AS sysname)
+RETURNS TABLE WITH SCHEMABINDING
+AS RETURN SELECT 1 AS ok
+   WHERE @region = USER_NAME() OR IS_ROLEMEMBER('rls_admin') = 1;
+
+CREATE SECURITY POLICY dbo.sales_filter
+ADD FILTER PREDICATE dbo.fn_region_filter(region) ON dbo.fact_sales
+WITH (STATE = ON);
+
+-- Dynamic data masking on a sensitive column
+ALTER TABLE dbo.customer
+ALTER COLUMN email ADD MASKED WITH (FUNCTION = 'email()');
+</code></pre></div>
+  </section>
+
+  <section class="skillgroup" id="apx-glossary">
+    <h2 id="g-9-10">J. Glossary</h2>
+    <dl class="glossary">
+      <dt>OneLake</dt><dd>The single, tenant-wide data lake underlying all Fabric workloads; stores data as open Delta Parquet.</dd>
+      <dt>Lakehouse</dt><dd>A Fabric item combining a Delta table store with a files area and a read-only SQL analytics endpoint.</dd>
+      <dt>Warehouse</dt><dd>A fully T-SQL, read/write analytical store in Fabric backed by Delta in OneLake.</dd>
+      <dt>Eventhouse / KQL database</dt><dd>Real-Time Intelligence store optimized for high-velocity, time-series data queried with KQL.</dd>
+      <dt>Shortcut</dt><dd>A pointer in OneLake to data in another location (internal, ADLS Gen2, S3, GCS, Dataverse) — no data is copied.</dd>
+      <dt>Mirroring</dt><dd>Near-real-time replication of an external database (Azure SQL, Cosmos DB, Snowflake) into OneLake as Delta.</dd>
+      <dt>Eventstream</dt><dd>A no-code Real-Time Intelligence pipeline that routes and transforms streaming events to destinations.</dd>
+      <dt>Delta / V-Order</dt><dd>Delta Lake is the open table format; V-Order is a Fabric write optimization that sorts data for fast reads.</dd>
+      <dt>OPTIMIZE / VACUUM</dt><dd>OPTIMIZE compacts small Delta files; VACUUM removes files older than the retention window.</dd>
+      <dt>Medallion</dt><dd>Bronze (raw) → Silver (cleaned) → Gold (curated) layered lakehouse architecture.</dd>
+      <dt>Deployment pipeline</dt><dd>A Fabric feature that promotes content across Development, Test, and Production stages with deployment rules.</dd>
+      <dt>Data Activator (Activator)</dt><dd>The Fabric feature that monitors data/events and triggers actions or alerts.</dd>
+      <dt>Framing</dt><dd>The metadata-only refresh that points a Direct Lake semantic model at the latest committed Delta files.</dd>
+    </dl>
+    <div class="learn-more"><b>Learn more</b>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/data-engineering-overview">Data engineering in Microsoft Fabric</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/fabric/onelake/onelake-overview">OneLake, the OneDrive for data</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/fabric/real-time-intelligence/overview">Real-Time Intelligence overview</a></li>
+      </ul>
+    </div>
+  </section>
+</section>

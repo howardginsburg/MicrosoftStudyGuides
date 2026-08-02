@@ -1,0 +1,1120 @@
+<section class="domain" id="domain1" data-domain="1">
+  <h1 id="d1">Domain 1 — Implement and Manage an Analytics Solution <span class="weight">30–35%</span></h1>
+  <p class="domain-intro">Domain 1 covers the platform-administration side of a Microsoft Fabric data-engineering solution: tuning workspace settings for Spark, domains, OneLake, and Airflow; moving artifacts safely through the development lifecycle with Git, database projects, and deployment pipelines; layering security and governance from workspace roles down to individual rows, columns, and files; and orchestrating end-to-end processes with pipelines, notebooks, schedules, and event triggers.</p>
+
+  <!-- ============================================================ -->
+  <!--  Skill Group 1.1 — Configure Microsoft Fabric workspace settings -->
+  <!-- ============================================================ -->
+  <section class="skillgroup" id="sg-1-1">
+    <h2 id="g-1-1">1.1 Configure Microsoft Fabric workspace settings</h2>
+
+    <!-- ─── o-1-1-1 ─── -->
+    <section class="objective" id="obj-1-1-1" data-skill="configure-spark-workspace-settings">
+      <h3 id="o-1-1-1">1.1.1 Configure Spark workspace settings</h3>
+
+      <div class="concept">
+        <p>Spark compute for a workspace is controlled from <strong>Workspace settings → Data Engineering/Science → Spark settings</strong>. The settings are split across a <strong>Pool</strong> tab (which pool notebooks and Spark job definitions use by default) and an <strong>Environment</strong> tab (runtime version, default environment, libraries). Only workspace <strong>Admins</strong> can change these values.</p>
+        <p>Every workspace has a Microsoft-managed <strong>Starter Pool</strong> for fast session starts, and you can add <strong>custom Spark pools</strong> when you need control over node family, size, and scaling behavior.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Starter Pool:</strong> prehydrated, Medium nodes, best-effort warm capacity so sessions can start in seconds. Warm capacity isn't guaranteed every run — when none exists, Fabric falls back to a standard on-demand start.</li>
+          <li><strong>Custom pools</strong> require a capacity admin to enable <em>Customized workspace pools</em> in the capacity's Spark Compute settings (on by default); create them from <em>New Pool</em> in the default-pool dropdown.</li>
+          <li>Custom pool creation needs: <strong>Pool name, Node family</strong> (e.g. Memory optimized), <strong>Node size</strong> (sized in Capacity Units), <strong>Min/Max nodes</strong>, and toggles for <strong>Autoscale</strong> and <strong>Dynamically allocate executors</strong> — both on by default.</li>
+          <li>Fabric supports <strong>single-node clusters</strong> (min node = 1) where driver and executor share one node — good for small workloads with restorable high availability.</li>
+          <li>The <strong>default pool</strong> is used by all notebooks/SJDs unless an <strong>Environment</strong> item overrides it. Capacity-level custom pools have ~2–3 min startup latency vs the Starter Pool's sub-5-second start.</li>
+          <li><strong>Bursting:</strong> F-SKUs can burst up to <strong>3×</strong> purchased Spark VCores (F64 → 384 VCores = 8 VCores/Medium node × 48 max nodes). Admins can <em>Disable job-level bursting</em> so one job can't consume all capacity.</li>
+          <li><strong>High concurrency mode</strong> lets multiple notebooks share one Spark session — <em>For notebooks</em> (interactive) and <em>For pipeline running multiple notebooks</em> toggles. Admin-only; reduces session start time and improves throughput.</li>
+          <li><strong>Runtime version</strong> is set on the Environment tab: Runtime 1.3 (GA) = Spark 3.5 / Delta 3.2 / Python 3.11; Runtime 2.0 (Preview) = Spark 4.1 / Delta 4.2 / Python 3.13.</li>
+          <li><strong>Native Execution Engine (NEE):</strong> a vectorized C++ engine (Velox + Gluten) enabled at the environment level (Spark compute → Acceleration) or per-session with <code>spark.conf.set("spark.native.enabled","true")</code>; unsupported operators fall back to JVM Spark automatically.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="spark-pools">
+        <figcaption>Starter Pool versus custom Spark pools — trade-offs between instant warm starts and configurable node family, size, and autoscale limits.</figcaption>
+      </figure>
+
+      <div class="code">
+        <pre><code class="lang-python"># Enable / disable the Native Execution Engine for individual cells
+spark.conf.set("spark.native.enabled", "true")    # accelerate this cell
+spark.conf.set("spark.native.enabled", "false")   # fall back to JVM Spark</code></pre>
+      </div>
+
+      <div class="callout tip">
+        <b>Tip:</b> Prefer the Starter Pool for interactive/dev work (sub-5-second starts) and a custom pool with tuned node family/size for predictable production jobs. Enabling high concurrency further cuts start-up overhead when many notebooks run together.
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Only <strong>workspace Admins</strong> can edit Spark settings and enable high concurrency — Contributors cannot.</li>
+          <li>Creating custom workspace pools depends on a <strong>capacity-admin</strong> setting; if it's disabled, the <em>New Pool</em> option won't appear.</li>
+          <li>The Starter Pool's fast start is <em>best-effort</em> — it isn't a guaranteed reservation of warm capacity.</li>
+          <li>NEE requires <strong>no code changes</strong>; it silently falls back for unsupported operators, so a job still runs correctly even when acceleration doesn't apply.</li>
+          <li>Bursting is capped at 3× VCores; <em>Disable job-level bursting</em> enforces fairness in multi-tenant, high-concurrency scenarios.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A workspace admin wants notebooks to launch in a few seconds during development without configuring node sizes. Which pool should remain the default?</summary>
+        <div class="answer"><b>Answer:</b> The Starter Pool. <em>Why:</em> It is prehydrated with Medium nodes and best-effort warm capacity for sub-5-second starts, requiring no node-family/size configuration — ideal for interactive dev.</div></details>
+
+        <details class="q"><summary><b>Q2.</b> Several pipeline steps each run a notebook, and start-up latency is hurting throughput. What single setting reduces session start time across those steps?</summary>
+        <div class="answer"><b>Answer:</b> Enable <em>High concurrency mode → For pipeline running multiple notebooks</em>. <em>Why:</em> It lets pipeline notebook steps share one Spark session, avoiding repeated session initialization.</div></details>
+
+        <details class="q"><summary><b>Q3.</b> An F64 capacity runs one very large Spark job that starves other jobs. What capacity-level control prevents this?</summary>
+        <div class="answer"><b>Answer:</b> <em>Disable job-level bursting</em>. <em>Why:</em> Bursting lets a single job use up to 3× VCores (384 on F64). Disabling job-level bursting stops one job from consuming all capacity, improving fairness.</div></details>
+
+        <details class="q"><summary><b>Q4.</b> A team wants columnar, SIMD-accelerated Spark for Parquet/Delta reads across all notebooks in an environment, with no code changes. What do they enable?</summary>
+        <div class="answer"><b>Answer:</b> The Native Execution Engine on the Environment's Spark compute → Acceleration tab. <em>Why:</em> NEE (Velox + Gluten) offloads supported operators to a vectorized C++ engine for the whole environment; unsupported operators fall back automatically.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+        <ul>
+          <li><a href="https://learn.microsoft.com/fabric/data-engineering/workspace-admin-settings">Spark workspace administration settings in Microsoft Fabric</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/data-engineering/create-custom-spark-pools">Create custom Spark pools in Microsoft Fabric</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/data-engineering/native-execution-engine-overview">Native execution engine for Fabric Spark</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ─── o-1-1-2 ─── -->
+    <section class="objective" id="obj-1-1-2" data-skill="configure-domain-workspace-settings">
+      <h3 id="o-1-1-2">1.1.2 Configure domain workspace settings</h3>
+
+      <div class="concept">
+        <p>A <strong>domain</strong> logically groups all data relevant to a business area (typically a department). Associating a <strong>workspace</strong> with a domain tags every item in it with a domain attribute used mainly to improve consumption and filtering in the <strong>OneLake catalog</strong>. Crucially, domain assignment is metadata only — it does <em>not</em> change item visibility or access, which still depend on workspace roles and item permissions.</p>
+        <p>Domains are part of Fabric's data-mesh governance story, letting different teams own and organize their data while a central admin sets guardrails.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Subdomains</strong> refine grouping under a domain; they have <em>General settings only</em> and inherit the parent domain's admins (no separate subdomain admins).</li>
+          <li><strong>Fabric admin:</strong> creates domains (Admin portal → Domains → Create new domain), renames/deletes them, and adds/removes domain admins.</li>
+          <li><strong>Domain admin:</strong> manages only owned domains — edit description, define contributors, associate workspaces, set the image, override delegated settings — but <em>cannot</em> delete or rename the domain or add/remove other domain admins.</li>
+          <li><strong>Domain contributor:</strong> a <em>workspace admin</em> authorized to assign their own workspaces to a domain from the workspace's own settings (no Admin-portal Domains tab).</li>
+          <li>Settings side-pane tabs: General, <strong>Image</strong>, <strong>Admins</strong>, <strong>Contributors</strong>, <strong>Default domain</strong>, <strong>Delegated settings</strong>.</li>
+          <li><strong>Default domain:</strong> specified users/security groups have their <em>unassigned</em> existing workspaces and any <em>new</em> workspaces auto-assigned; existing domain assignments are preserved, not overridden.</li>
+          <li><strong>Delegated (tenant) settings</strong> can be overridden per domain — e.g. a domain-level default sensitivity label (preview; not supported with deployment pipelines/Git).</li>
+          <li><strong>Assign workspaces</strong> by workspace name, by workspace owner, or by capacity (data-mesh pattern); a contributor must be a workspace admin to associate a workspace.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="fabric-domains">
+        <figcaption>Fabric domains and subdomains grouping workspaces by business area, with Fabric-admin, domain-admin, and domain-contributor responsibilities.</figcaption>
+      </figure>
+
+      <div class="callout key">
+        <b>Key:</b> Assigning a workspace to a domain never changes who can see or access its items — access is always governed by workspace roles and item/OneLake permissions. Domains are for organization and discovery.
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Only a <strong>Fabric admin</strong> can create/delete domains and manage domain admins; domain admins can edit only the <em>description</em> under General settings.</li>
+          <li>A domain contributor must already be a <strong>workspace admin</strong> of the workspace they want to associate.</li>
+          <li>Default-domain auto-assignment preserves any workspace that already belongs to another domain — it doesn't override existing assignments.</li>
+          <li>Subdomains have no separate admins and expose only General settings.</li>
+          <li>Domain-level default sensitivity labels are a preview feature and are <em>not</em> supported alongside deployment pipelines or Git.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> After a workspace is added to the "Finance" domain, a Viewer complains they still can't read a lakehouse. Why?</summary>
+        <div class="answer"><b>Answer:</b> Domain assignment is metadata only and grants no data access. <em>Why:</em> Access is governed by workspace roles and item/OneLake permissions — the Viewer needs an appropriate role or OneLake security grant.</div></details>
+
+        <details class="q"><summary><b>Q2.</b> A team lead who is a workspace admin needs to attach their workspace to an existing domain but has no Admin-portal access. What role enables this?</summary>
+        <div class="answer"><b>Answer:</b> Domain contributor. <em>Why:</em> Contributors assign their own workspaces from the workspace settings; they must already be workspace admins of those workspaces.</div></details>
+
+        <details class="q"><summary><b>Q3.</b> Which task requires a Fabric admin rather than a domain admin?</summary>
+        <div class="answer"><b>Answer:</b> Deleting or renaming the domain, or adding/removing domain admins. <em>Why:</em> Domain admins can manage description, contributors, workspaces, image, and delegated settings, but not the domain's lifecycle or its admin list.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+        <ul>
+          <li><a href="https://learn.microsoft.com/fabric/governance/domains">Fabric domains</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/governance/domains-best-practices">Best practices for planning and creating domains</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ─── o-1-1-3 ─── -->
+    <section class="objective" id="obj-1-1-3" data-skill="configure-onelake-workspace-settings">
+      <h3 id="o-1-1-3">1.1.3 Configure OneLake workspace settings</h3>
+
+      <div class="concept">
+        <p><strong>OneLake</strong> is the single, tenant-wide data lake auto-provisioned on ADLS Gen2; all tabular data is stored as <strong>Delta Parquet</strong> and reached through data items (lakehouses, warehouses) or via ADLS Gen2/Blob APIs using a OneLake URI. At the workspace level, the main tunable is <strong>shortcut caching</strong>, which reduces egress cost and latency for cross-cloud shortcut reads.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li>Workspace OneLake settings live on the <strong>Workspace settings → OneLake</strong> tab; the key control is <strong>shortcut cache</strong>: toggle it <em>On</em> and choose a <strong>Retention Period of 1–28 days</strong>.</li>
+          <li>Reading a file <strong>resets its retention</strong>; unaccessed files are purged; a <strong>Reset cache</strong> button clears all shortcut-cache files in the workspace.</li>
+          <li>Caching serves subsequent reads from cache and refreshes when the remote is newer. Files <strong>&gt; 1 GB are not cached</strong>. Supported for <strong>GCS, S3, S3-compatible, and on-premises data gateway</strong> shortcuts.</li>
+          <li><strong>ADLS/S3 shortcuts</strong> delegate authorization through cloud connections (bind operation); only users with permission on the connection can use it. ADLS shortcuts must target the <strong>DFS endpoint</strong>, e.g. <code>https://&lt;account&gt;.dfs.core.windows.net/</code>.</li>
+          <li><strong>Trusted workspace access</strong> (GA, F-SKU only, not Trial): a workspace identity reaches firewall-enabled ADLS Gen2 via resource-instance rules — used by shortcuts, pipelines, T-SQL COPY, and import-mode semantic models.</li>
+          <li><strong>Billing:</strong> shortcut transactions bill to the capacity of the workspace where the shortcut lives; storage bills to the capacity that stores the data; requests to external sources (e.g. ADLS) are billed by that external service, not Fabric CUs.</li>
+        </ul>
+      </div>
+
+      <div class="code">
+        <pre><code class="lang-python"># Read a Delta table shortcut from the lakehouse Tables/ section
+df = spark.read.format("delta").load("Tables/MyShortcut")
+display(df)</code></pre>
+      </div>
+
+      <div class="callout warn">
+        <b>Gotcha:</b> Files larger than 1 GB are never served from the shortcut cache, so enabling caching won't reduce egress for very large objects — plan cross-cloud reads accordingly.
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Shortcut cache retention is <strong>1–28 days</strong>; each read resets the timer for that file.</li>
+          <li>ADLS Gen2 shortcuts must use the <strong>DFS endpoint</strong> (<code>dfs.core.windows.net</code>), not the Blob endpoint.</li>
+          <li>Trusted workspace access is <strong>F-SKU only</strong> and unavailable on Trial capacities.</li>
+          <li>Shortcut transaction costs follow the <em>workspace hosting the shortcut</em>, while storage costs follow the <em>data's</em> capacity.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A workspace reads the same S3 files repeatedly and egress cost is high. Which OneLake setting helps and what's the retention range?</summary>
+        <div class="answer"><b>Answer:</b> Enable shortcut caching with a retention period of 1–28 days. <em>Why:</em> Cached reads avoid repeated cross-cloud egress; retention is configurable from 1 to 28 days and resets on each read.</div></details>
+
+        <details class="q"><summary><b>Q2.</b> A pipeline must copy from a firewall-enabled ADLS Gen2 account. What capability lets the workspace reach it securely?</summary>
+        <div class="answer"><b>Answer:</b> Trusted workspace access using a workspace identity (F-SKU). <em>Why:</em> It uses resource-instance rules to reach firewalled ADLS Gen2 for shortcuts, pipelines, and T-SQL COPY.</div></details>
+
+        <details class="q"><summary><b>Q3.</b> A cross-cloud shortcut to a 3 GB Parquet file isn't being served faster after enabling caching. Why?</summary>
+        <div class="answer"><b>Answer:</b> Files over 1 GB aren't cached. <em>Why:</em> OneLake shortcut caching excludes objects larger than 1 GB, so the read still hits the remote source.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+        <ul>
+          <li><a href="https://learn.microsoft.com/fabric/onelake/onelake-shortcuts">OneLake shortcuts</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/security/security-trusted-workspace-access">Trusted workspace access in Microsoft Fabric</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/onelake/onelake-consumption">OneLake consumption and billing</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ─── o-1-1-4 ─── -->
+    <section class="objective" id="obj-1-1-4" data-skill="configure-airflow-workspace-settings">
+      <h3 id="o-1-1-4">1.1.4 Configure Apache Airflow workspace settings</h3>
+
+      <div class="concept">
+        <p>An <strong>Apache Airflow Job</strong> is a Fabric Data Factory item that provides a managed Airflow runtime for authoring, running, debugging, and operationalizing <strong>DAGs</strong>. It runs only on a workspace assigned to capacity — Free and PPU workspaces don't support it, and private networks/VNets aren't yet supported.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li>Create via <strong>+ New item → Data Factory → Apache Airflow Job</strong>; author DAGs with the <em>New DAG file</em> card in the managed <code>dags</code> folder.</li>
+          <li>Runtime settings live under <strong>Workspace settings → Data Factory → Apache Airflow Runtime Settings</strong>, defaulting to a <strong>Starter Pool</strong>.</li>
+          <li><strong>Starter Pool (default):</strong> Large node size, near-instant startup, resume up to ~5 min, auto-shutdown after <strong>20 minutes of inactivity</strong> — best for <em>development</em>.</li>
+          <li><strong>Custom Pool:</strong> configure Compute node size (Small = simple DAGs, Large = complex/production), <em>Enable autoscale</em>, and <strong>Extra nodes</strong> (each extra node = capacity for 3 more workers); <em>always-on</em> until paused — best for <em>production</em>.</li>
+          <li><strong>Requirements &amp; plugins:</strong> add PyPI packages under <em>Airflow requirements</em>; host custom wheels/plugins in the <strong>plugins</strong> folder (not <code>dags</code>) and restart the job to apply.</li>
+          <li><strong>Environment configuration</strong> (gear → Environment configuration): e.g. <em>Enable triggers</em> for deferrable operators; set scheduler configs such as DAG timeout.</li>
+          <li><strong>Auth to Fabric APIs:</strong> use a <strong>service principal</strong> (tenant setting "Service principals can call Fabric public APIs" enabled; grant delegated <code>Item.Read.All</code> + <code>Item.Execute.All</code>) or a <strong>workspace identity</strong>. The <code>apache-airflow-microsoft-fabric-plugin</code> is preinstalled.</li>
+        </ul>
+      </div>
+
+      <div class="callout tip">
+        <b>Tip:</b> Use the Starter Pool for development — it auto-shuts down after 20 minutes idle so you don't burn capacity — and switch to an always-on Custom Pool for production DAGs that must be continuously available.
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Airflow Jobs need a workspace on <strong>assigned capacity</strong> — Free and PPU won't work; VNets aren't supported yet.</li>
+          <li>Put custom wheels/plugins in the <strong>plugins</strong> folder, not <code>dags</code>, then restart the job.</li>
+          <li>The Starter Pool auto-shuts down after <strong>20 minutes</strong> of inactivity; Custom Pools stay always-on until manually paused.</li>
+          <li>Each <em>Extra node</em> on a Custom Pool adds capacity for roughly 3 more workers.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A production DAG must run reliably around the clock. Which Airflow pool type fits?</summary>
+        <div class="answer"><b>Answer:</b> A Custom Pool. <em>Why:</em> Custom Pools are always-on until paused, unlike the Starter Pool which auto-shuts down after 20 minutes idle.</div></details>
+
+        <details class="q"><summary><b>Q2.</b> A DAG needs a private Python wheel. Where should it be placed?</summary>
+        <div class="answer"><b>Answer:</b> The plugins folder (then restart the job). <em>Why:</em> Custom packages are hosted under plugins, not dags; referencing <code>plugins/libs/&lt;wheel&gt;.whl</code> and restarting applies them.</div></details>
+
+        <details class="q"><summary><b>Q3.</b> An Airflow Job can't be created in a workspace. What's the most likely cause?</summary>
+        <div class="answer"><b>Answer:</b> The workspace isn't on assigned capacity (Free or PPU). <em>Why:</em> Apache Airflow Jobs require a capacity-assigned workspace.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+        <ul>
+          <li><a href="https://learn.microsoft.com/fabric/data-factory/apache-airflow-jobs-workspace-settings">Apache Airflow Job workspace settings</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/data-factory/create-apache-airflow-jobs">Create an Apache Airflow Job</a></li>
+        </ul>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============================================================ -->
+  <!--  Skill Group 1.2 — Implement lifecycle management in Fabric  -->
+  <!-- ============================================================ -->
+  <section class="skillgroup" id="sg-1-2">
+    <h2 id="g-1-2">1.2 Implement lifecycle management in Fabric</h2>
+
+    <!-- ─── o-1-2-1 ─── -->
+    <section class="objective" id="obj-1-2-1" data-skill="configure-version-control">
+      <h3 id="o-1-2-1">1.2.1 Configure version control</h3>
+
+      <div class="concept">
+        <p>Fabric <strong>Git integration</strong> syncs a workspace with a Git repository so item definitions are versioned as code. It supports <strong>Azure DevOps</strong> and <strong>GitHub</strong> and is configured at the workspace level. Only a workspace <strong>admin</strong> can connect a workspace; afterward anyone with permission can commit and update.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Azure DevOps auth:</strong> OAuth2 or Service Principal; repo URL like <code>https://dev.azure.com/{org}/{project}/_git/{repo}</code>. Connection details: Organization, Project, Repository, Branch, Folder (GitHub: Repository URL, Branch, Folder).</li>
+          <li><strong>Commit to Git</strong> writes one folder per item named <code>[Display Name].[Item Type]</code> (e.g. <code>sales.Lakehouse</code>). Folder structure is retained up to <strong>10 levels</strong> deep; empty folders aren't copied.</li>
+          <li><strong>Source control pane:</strong> <em>Commit</em> pushes workspace → Git; <em>Update</em> pulls Git → workspace. Commit is disabled if Git has newer changes (update first). Max commit size = <strong>50 MB</strong>.</li>
+          <li><strong>Branches tab:</strong> <em>Branch out to another workspace</em>, <em>Checkout new branch</em> (admin only), <em>Switch branch</em> (overrides all workspace items with branch content).</li>
+          <li><strong>Conflicts:</strong> editing the same item in both places disables Commit and Update until resolved (commit to a new branch + PR merge, Undo to last synced state, <code>git revert</code>, or disconnect/reconnect — which overwrites <em>all</em> items in the chosen direction).</li>
+          <li>Automate with the Fabric <strong>Git REST APIs</strong> (Connect, Commit, Update) via PowerShell as user or service principal.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="git-integration">
+        <figcaption>Fabric Git integration: committing workspace item definitions to Azure DevOps or GitHub and updating the workspace from a branch.</figcaption>
+      </figure>
+
+      <div class="callout warn">
+        <b>Gotcha:</b> Reconnecting a workspace to Git overwrites <em>all</em> items in the chosen direction, not just the conflicted ones — use it only as a last resort for conflict resolution.
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Only a workspace <strong>admin</strong> connects a workspace to Git or checks out a new branch.</li>
+          <li>The <strong>Commit</strong> button is disabled when Git is ahead — you must <em>Update</em> first.</li>
+          <li>Commits are capped at <strong>50 MB</strong>; split larger changes into batches.</li>
+          <li><em>Switch branch</em> overrides all workspace items with that branch's content — it isn't a merge.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A developer's Commit button is greyed out even though they have local changes. What must they do first?</summary>
+        <div class="answer"><b>Answer:</b> Update from Git. <em>Why:</em> Commit is disabled when the remote branch has newer changes; pulling with Update resolves the block.</div></details>
+
+        <details class="q"><summary><b>Q2.</b> Who can connect a workspace to an Azure DevOps repository?</summary>
+        <div class="answer"><b>Answer:</b> Only a workspace admin. <em>Why:</em> Connecting/disconnecting Git is an admin-only capability; others can then commit/update.</div></details>
+
+        <details class="q"><summary><b>Q3.</b> A single commit fails because it exceeds a size limit. What's the constraint and fix?</summary>
+        <div class="answer"><b>Answer:</b> The 50 MB commit limit; commit in smaller batches. <em>Why:</em> Fabric caps commits at 50 MB, so large change sets must be split.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+        <ul>
+          <li><a href="https://learn.microsoft.com/fabric/cicd/git-integration/git-get-started">Get started with Git integration</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/cicd/git-integration/conflict-resolution">Resolve Git conflicts</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/cicd/git-integration/git-automation">Automate Git integration with APIs</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ─── o-1-2-2 ─── -->
+    <section class="objective" id="obj-1-2-2" data-skill="implement-database-projects">
+      <h3 id="o-1-2-2">1.2.2 Implement database projects</h3>
+
+      <div class="concept">
+        <p>Fabric <strong>Warehouse</strong> and Fabric <strong>SQL database</strong> support <strong>SQL database projects</strong> — a way to source-control schema (DDL) as code, decoupled from the live item. Only <strong>SDK-style</strong> (<code>Microsoft.Build.Sql</code>) projects are supported for Fabric Data Warehouse, the same format used by the VS Code SQL Database Projects extension.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li>SDK-style projects build on .NET 8+, use the <strong>DacFx</strong> framework, produce a <strong>.dacpac</strong>, and support NuGet package references and default <code>.sql</code> globbing — replacing the older MSBuild format.</li>
+          <li>Tooling: <strong>VS Code</strong> with the <em>SQL Database Projects</em> and <em>SQL Server (mssql)</em> extensions plus the <strong>.NET SDK</strong>; warehouse dev is also supported in <strong>SSMS</strong> and <strong>SqlPackage</strong>.</li>
+          <li>Create via <em>Database Projects: New</em> or <em>Create Project From Database</em>. Target platform = <strong>Synapse Data Warehouse in Microsoft Fabric</strong>; choose <strong>SDK-style: Yes</strong>.</li>
+          <li>Connect with the warehouse <strong>SQL endpoint</strong> (<code>&lt;id&gt;.datawarehouse.fabric.microsoft.com</code>) using <strong>Entra ID – Universal with MFA</strong>.</li>
+          <li><strong>Build</strong> validates T-SQL and emits the dacpac at <code>{project}/bin/debug/{project}.dacpac</code>; changes stay in the project until you <strong>Publish</strong>. (VS Code default terminal must be <strong>PowerShell</strong> for the build.)</li>
+          <li>Fabric <strong>SQL database source control</strong> auto-generates/updates a SQL project file (don't hand-edit — it's overwritten). <em>Update from source control</em> runs a build + SqlPackage publish; syntax errors or unsupported features fail the update.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="database-projects">
+        <figcaption>SQL database projects source-control warehouse schema as code, building an SDK-style .dacpac that publishes to the live warehouse.</figcaption>
+      </figure>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Fabric Data Warehouse supports only <strong>SDK-style</strong> (<code>Microsoft.Build.Sql</code>) projects — not the legacy MSBuild format.</li>
+          <li>A project <strong>Build</strong> only validates and produces a dacpac; nothing reaches the warehouse until you <strong>Publish</strong>.</li>
+          <li>The VS Code default terminal must be <strong>PowerShell</strong> or the build fails.</li>
+          <li>Never hand-edit the auto-generated Fabric SQL project file — it's regenerated on the next commit.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Which SQL project format must you choose when creating a database project for a Fabric Warehouse?</summary>
+        <div class="answer"><b>Answer:</b> SDK-style (Microsoft.Build.Sql). <em>Why:</em> Fabric Data Warehouse supports only SDK-style projects, which build a .dacpac via DacFx.</div></details>
+
+        <details class="q"><summary><b>Q2.</b> A developer runs Build and expects the live warehouse to change, but it doesn't. Why?</summary>
+        <div class="answer"><b>Answer:</b> Build only validates and produces a dacpac; Publish applies changes. <em>Why:</em> Changes affect the project until an explicit Publish step deploys them.</div></details>
+
+        <details class="q"><summary><b>Q3.</b> An <em>Update from source control</em> on a Fabric SQL database fails. What likely broke it?</summary>
+        <div class="answer"><b>Answer:</b> A T-SQL syntax error or an unsupported Fabric feature. <em>Why:</em> Update performs a build + SqlPackage publish; invalid or unsupported DDL fails it — revert the change first.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+        <ul>
+          <li><a href="https://learn.microsoft.com/sql/tools/sql-database-projects/sql-database-projects">SQL Database Projects overview</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/data-warehouse/develop-warehouse-project">Develop a Fabric warehouse with a database project</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/database/sql/source-control">Source control for Fabric SQL database</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ─── o-1-2-3 ─── -->
+    <section class="objective" id="obj-1-2-3" data-skill="deployment-pipelines">
+      <h3 id="o-1-2-3">1.2.3 Create and configure deployment pipelines</h3>
+
+      <div class="concept">
+        <p><strong>Deployment pipelines</strong> promote Fabric content across stages — by default <strong>Development, Test, Production</strong> (stages can be added or removed). Each stage maps to a workspace; on <strong>Deploy</strong>, Fabric compares source vs target and clones or updates items. Combined with Git, they form a complete ALM story: Git for change tracking/PRs, pipelines for stage promotion.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li>Create from the workspace list → <strong>New pipeline</strong>; assign a workspace to each stage. A <strong>comparison indicator</strong> between stages is <em>green</em> (identical) or <em>orange</em> (at least one item differs).</li>
+          <li><strong>Compare</strong> shows a diff: target "To be modified" in red <code>-</code>, source "To be deployed" in green <code>+</code>. Labels: <em>New/only in source</em> (cloned), <em>Different from source</em>, <em>Not in source</em> (can't deploy). Deployment can be selected per item.</li>
+          <li><strong>Deployment rules</strong> customize items per target stage; created on the <strong>target</strong> stage, you must be the item <strong>owner</strong>, and they can't be created on Development.</li>
+          <li>Two rule types: <strong>Data source rules</strong> (repoint connections via target connection ID/database) and <strong>Parameter rules</strong> (different parameter values per stage).</li>
+          <li><strong>Auto-binding</strong> rebinds dependent items (e.g. a notebook's default lakehouse/environment) to the target workspace's equivalents when they're in the same source workspace; override with a deployment rule.</li>
+          <li>Rule limits: rules apply only on the <strong>next</strong> deployment; deleting an item deletes its rules; unassign/reassign loses rules; a rule pointing to a removed data source/parameter becomes invalid and fails deployment.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="deployment-pipelines">
+        <figcaption>A deployment pipeline promoting items across Development, Test, and Production stages, with deployment rules repointing connections and parameters per stage.</figcaption>
+      </figure>
+
+      <div class="callout key">
+        <b>Key:</b> Parameterize anything that changes between dev/test/prod — connections, item references, queries, filters, displayed text — and set values with parameter rules so promotions are safe and repeatable.
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Deployment rules are created on the <strong>target</strong> stage by the item <strong>owner</strong> and can't be created on <strong>Development</strong>.</li>
+          <li>Rules take effect only on the <strong>next</strong> deployment to that stage — not retroactively.</li>
+          <li>Auto-binding rewires dependent items to same-workspace equivalents automatically; use a data-source rule to point elsewhere.</li>
+          <li>An orange indicator means at least one item differs; green means metadata is identical between stages.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Test and Production must use different database connections. What deployment-pipeline feature handles this?</summary>
+        <div class="answer"><b>Answer:</b> A data source deployment rule on the target stage. <em>Why:</em> Data source rules repoint connections (via target connection ID/database) per stage; they must be created on the target stage by the item owner.</div></details>
+
+        <details class="q"><summary><b>Q2.</b> A newly created parameter rule didn't take effect during the deployment that created it. Why?</summary>
+        <div class="answer"><b>Answer:</b> Rules apply only on the next deployment to that stage. <em>Why:</em> Deployment rules aren't retroactive — deploy again to apply them.</div></details>
+
+        <details class="q"><summary><b>Q3.</b> A notebook's default lakehouse should point at Test's lakehouse after promotion, and both are in the same source workspace. What happens by default?</summary>
+        <div class="answer"><b>Answer:</b> Auto-binding rebinds it to the target workspace's equivalent lakehouse. <em>Why:</em> Fabric auto-binds dependent items to same-workspace equivalents in the target; a deployment rule can override this.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+        <ul>
+          <li><a href="https://learn.microsoft.com/fabric/cicd/deployment-pipelines/compare-pipeline-content">Compare content across deployment pipeline stages</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/cicd/deployment-pipelines/create-rules">Create deployment rules</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/cicd/best-practices-cicd">CI/CD best practices in Fabric</a></li>
+        </ul>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============================================================ -->
+  <!--  Skill Group 1.3 — Configure security and governance         -->
+  <!-- ============================================================ -->
+  <section class="skillgroup" id="sg-1-3">
+    <h2 id="g-1-3">1.3 Configure security and governance</h2>
+
+    <!-- ─── o-1-3-1 ─── -->
+    <section class="objective" id="obj-1-3-1" data-skill="workspace-level-access-controls">
+      <h3 id="o-1-3-1">1.3.1 Implement workspace-level access controls</h3>
+
+      <div class="concept">
+        <p>Workspaces have four built-in roles — <strong>Admin, Member, Contributor, Viewer</strong> — assignable to users or Entra security groups. Roles grant coarse permissions across everything in the workspace and are the first layer of Fabric's security model.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Admin:</strong> full control — update/delete the workspace, add/remove anyone including other admins. Only Admins can create the <em>workspace identity</em> and connect the workspace to <em>Git</em>.</li>
+          <li><strong>Member:</strong> add members and lower roles, allow resharing of items, full create/edit of items.</li>
+          <li><strong>Contributor:</strong> create or modify items (warehouses, notebooks, pipelines, mirroring, etc.) but <em>cannot</em> manage workspace access.</li>
+          <li><strong>Viewer:</strong> read-only — view content, connect to the SQL analytics endpoint, and <strong>ReadData</strong> via the TDS endpoint. Viewers do <em>not</em> get <strong>ReadAll</strong> (OneLake/Spark read) by default.</li>
+          <li><strong>ReadAll</strong> (OneLake APIs, Spark, Lakehouse explorer) and <em>Subscribe to OneLake events</em> are granted to <strong>Admin/Member/Contributor</strong> only.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="workspace-roles">
+        <figcaption>The four Fabric workspace roles from highest to lowest privilege, highlighting that only Viewers are limited to T-SQL ReadData and cannot read via Spark/OneLake.</figcaption>
+      </figure>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Viewers can query via <strong>T-SQL (ReadData)</strong> but cannot read through <strong>Spark/OneLake (ReadAll)</strong> — that needs Contributor or higher.</li>
+          <li>Only <strong>Admins</strong> create the workspace identity and connect to Git.</li>
+          <li>Contributors <strong>cannot</strong> manage workspace membership; only Admin/Member add people.</li>
+          <li>Roles are scoped to a single workspace and don't cascade to capacity or other workspaces.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A user must build and run notebooks and read lakehouse data via Spark, but must not manage membership. Minimum role?</summary>
+        <div class="answer"><b>Answer:</b> Contributor. <em>Why:</em> Contributor can create/execute items and read via Spark/OneLake (ReadAll) without managing access. Viewer lacks ReadAll; Member/Admin exceed the need.</div></details>
+
+        <details class="q"><summary><b>Q2.</b> A Viewer connects to the SQL analytics endpoint with SSMS. What can they do?</summary>
+        <div class="answer"><b>Answer:</b> Read data via T-SQL (ReadData through the TDS endpoint). <em>Why:</em> All roles, including Viewer, can connect and query via T-SQL, but Viewers can't use Spark/OneLake reads.</div></details>
+
+        <details class="q"><summary><b>Q3.</b> Which capability is exclusive to the Admin role?</summary>
+        <div class="answer"><b>Answer:</b> Creating the workspace identity and connecting the workspace to Git. <em>Why:</em> These are Admin-only; Members and Contributors cannot perform them.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+        <ul>
+          <li><a href="https://learn.microsoft.com/fabric/fundamentals/roles-workspaces">Roles in workspaces in Microsoft Fabric</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/security/permission-model">Microsoft Fabric permission model</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ─── o-1-3-2 ─── -->
+    <section class="objective" id="obj-1-3-2" data-skill="item-level-access-controls">
+      <h3 id="o-1-3-2">1.3.2 Implement item-level access controls</h3>
+
+      <div class="concept">
+        <p>Beyond workspace roles, individual <strong>items</strong> can be shared or permissioned separately — via <strong>Share</strong> or <strong>Manage permissions</strong> — granting access to one item without adding the user to the workspace. This is Fabric's second security layer.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li>Item permissions: <strong>Read, ReadAll, Write</strong> plus add-ons <strong>Execute, Reshare, ViewOutput, ViewLogs</strong> (add-ons can't be granted alone).</li>
+          <li>For a lakehouse: <strong>Read</strong> alone gives no OneLake file visibility by default; <strong>ReadAll</strong> grants OneLake read via the DefaultReader role; <strong>Write</strong> grants OneLake read/write plus SQL analytics endpoint read.</li>
+          <li>To connect to a Warehouse / SQL analytics endpoint a user needs at least item <strong>Read</strong> or a workspace role — without Read the connection fails.</li>
+          <li><strong>Reshare</strong> controls whether a recipient can share the item onward; sharing a lakehouse can also grant SQL endpoint and semantic-model access depending on options.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="security-layers">
+        <figcaption>Fabric's layered access model: Entra authentication, then workspace-role or item permission, then data-layer security such as RLS and OneLake roles.</figcaption>
+      </figure>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Item <strong>Read</strong> lets a user connect to a warehouse/SQL endpoint even with no workspace role.</li>
+          <li>For lakehouses, plain <strong>Read</strong> does not expose OneLake files — you need ReadAll, Write, or a OneLake security grant.</li>
+          <li>Add-on permissions (Execute, Reshare, etc.) require a base Read/ReadAll/Write permission.</li>
+          <li>Sharing an item is independent of workspace roles — good for external or single-item access.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An external analyst needs to query one warehouse but shouldn't join the workspace. What do you grant?</summary>
+        <div class="answer"><b>Answer:</b> Item-level Read on that warehouse. <em>Why:</em> Read is enough to connect to the SQL analytics endpoint without any workspace role.</div></details>
+
+        <details class="q"><summary><b>Q2.</b> A user has lakehouse Read but sees no files in OneLake. Why?</summary>
+        <div class="answer"><b>Answer:</b> Read alone doesn't expose OneLake files. <em>Why:</em> OneLake file visibility needs ReadAll (DefaultReader), Write, or an explicit OneLake security grant.</div></details>
+
+        <details class="q"><summary><b>Q3.</b> You want a recipient to use a report but not share it further. Which permission do you withhold?</summary>
+        <div class="answer"><b>Answer:</b> Reshare. <em>Why:</em> Reshare controls onward sharing; without it the recipient can use but not redistribute the item.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+        <ul>
+          <li><a href="https://learn.microsoft.com/fabric/data-engineering/lakehouse-sharing">Share a lakehouse and manage permissions</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/onelake/security/data-access-control-model">OneLake data access control model</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/data-warehouse/share-warehouse-manage-permissions">Share a warehouse and manage permissions</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ─── o-1-3-3 ─── -->
+    <section class="objective" id="obj-1-3-3" data-skill="rls-cls-ols-file-security">
+      <h3 id="o-1-3-3">1.3.3 Implement row-level, column-level, object-level, and folder/file-level access controls</h3>
+
+      <div class="concept">
+        <p>Fine-grained data security is enforced in two places. In the <strong>Warehouse / SQL analytics endpoint</strong> you use T-SQL: <strong>row-level security (RLS)</strong>, <strong>column-level security (CLS)</strong>, and <strong>object-level security (OLS)</strong>. In <strong>OneLake</strong>, the grant-only, deny-by-default RBAC model refines access at the same granularities across all engines, plus <strong>folder/file-level</strong> control.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>RLS (T-SQL):</strong> <code>CREATE SECURITY POLICY</code> + a filter predicate as an inline table-valued function, enforced in the DB tier for every query (Direct Lake falls back to DirectQuery to honor it).</li>
+          <li><strong>CLS (T-SQL):</strong> <code>GRANT SELECT ON &lt;table&gt;(col1, col2) TO &lt;principal&gt;</code>; a <code>SELECT *</code> including a denied column errors (Msg 230). Prefer granting to roles.</li>
+          <li><strong>OLS (T-SQL):</strong> <code>GRANT</code>/<code>REVOKE</code>/<code>DENY</code> on tables/views/procedures. You <em>can't</em> run <code>CREATE USER</code> explicitly — GRANT/DENY auto-creates the DB user, who still needs workspace/item rights to connect.</li>
+          <li><strong>OneLake security</strong> roles are GRANT-only and deny-by-default; within a role refine by <strong>OLS</strong> (tables/folders/schemas), <strong>CLS</strong> (columns), and <strong>RLS</strong> (rows). Roles can't deny access granted elsewhere and don't restrict workspace Admin/Member/Contributor.</li>
+          <li><strong>Folder/file-level (OneLake OLS):</strong> grant Read/ReadWrite to specific folders; permissions <strong>inherit</strong> to subfolders/files. Read on a subfolder auto-grants list/traverse on parent folders but not siblings. A valid table for OLS lives under <code>Tables/</code>, has a <code>_delta_log</code>, and no child shortcuts.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="access-granularity">
+        <figcaption>Data-security granularities — row, column, object, and folder/file — enforced through T-SQL security policies in the warehouse and OneLake security roles across engines.</figcaption>
+      </figure>
+
+      <div class="code">
+        <pre><code class="lang-sql">-- Row-level security: predicate function + security policy
+CREATE FUNCTION dbo.fn_dept_predicate(@Dept AS sysname)
+    RETURNS TABLE WITH SCHEMABINDING
+AS RETURN SELECT 1 AS ok WHERE @Dept = USER_NAME();
+
+CREATE SECURITY POLICY dbo.DeptFilter
+    ADD FILTER PREDICATE dbo.fn_dept_predicate(Department)
+    ON dbo.Sales
+    WITH (STATE = ON);
+
+-- Column-level security: expose only non-sensitive columns
+GRANT SELECT ON dbo.Customers(CustomerID, FirstName, LastName, Email)
+    TO [Analysts];</code></pre>
+      </div>
+
+      <div class="callout warn">
+        <b>Gotcha:</b> With CLS in place, a <code>SELECT *</code> that includes a denied column fails with Msg 230 rather than silently hiding it — applications should select explicit column lists.
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>RLS is defined with an inline table-valued function inside a <strong>security policy</strong>; Direct Lake queries fall back to DirectQuery to enforce it.</li>
+          <li>You can't <code>CREATE USER</code> explicitly in a Fabric warehouse — GRANT/DENY auto-creates the DB user.</li>
+          <li>OneLake security is <strong>grant-only</strong>; it can't override access granted elsewhere and never restricts Admin/Member/Contributor.</li>
+          <li>OneLake folder permissions <strong>inherit downward</strong> and auto-grant list/traverse on parents, but not on sibling folders.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Each sales rep must see only rows for their own department in a warehouse table. Which feature and objects?</summary>
+        <div class="answer"><b>Answer:</b> Row-level security — a filter predicate (inline TVF) added to a CREATE SECURITY POLICY. <em>Why:</em> RLS filters rows in the DB tier for every query based on the predicate.</div></details>
+
+        <details class="q"><summary><b>Q2.</b> Analysts must never see the SSN column of a table. Which T-SQL approach hides it entirely (errors on SELECT *)?</summary>
+        <div class="answer"><b>Answer:</b> Column-level security via GRANT SELECT on the allowed columns only. <em>Why:</em> CLS restricts selectable columns; selecting a denied column (including via SELECT *) raises Msg 230.</div></details>
+
+        <details class="q"><summary><b>Q3.</b> A OneLake security role grants Read on <code>Tables/dbo/Sales</code>. Does it also expose a sibling <code>Tables/dbo/HR</code> folder?</summary>
+        <div class="answer"><b>Answer:</b> No. <em>Why:</em> Permissions inherit downward and auto-grant list/traverse on parent folders only — not siblings.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+        <ul>
+          <li><a href="https://learn.microsoft.com/fabric/data-warehouse/row-level-security">Row-level security in Fabric Warehouse</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/data-warehouse/column-level-security">Column-level security in Fabric Warehouse</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/onelake/security/table-column-row-security">Table, column, and row security in OneLake</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ─── o-1-3-4 ─── -->
+    <section class="objective" id="obj-1-3-4" data-skill="dynamic-data-masking">
+      <h3 id="o-1-3-4">1.3.4 Implement dynamic data masking</h3>
+
+      <div class="concept">
+        <p><strong>Dynamic data masking (DDM)</strong> obfuscates data in query results for non-privileged users while the stored data stays unchanged — no query rewrites needed. It's a presentation-layer control, best combined with CLS/RLS for defense in depth (DDM alone doesn't stop exhaustive querying to infer values).</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li>Four mask functions: <strong>default()</strong> (full mask — strings→<code>XXXX</code>, numerics→0, dates→<code>1900-01-01</code>), <strong>email()</strong> (<code>aXXX@XXXX.com</code>), <strong>random(start,end)</strong>, and <strong>partial(prefix,[padding],suffix)</strong>.</li>
+          <li>Apply at column definition or alter existing: <code>ALTER TABLE ... ALTER COLUMN [email] ADD MASKED WITH (FUNCTION='email()')</code>; remove with <code>... DROP MASKED</code>.</li>
+          <li><strong>Permissions:</strong> add/replace/remove a mask needs <strong>ALTER ANY MASK</strong> + ALTER on the table; viewing masked data needs SELECT; viewing <strong>unmasked</strong> data needs <strong>UNMASK</strong> on the column (or CONTROL on the DB).</li>
+          <li>Workspace Admin/Member/Contributor and elevated warehouse permissions hold CONTROL → they see unmasked data by default. Grant/revoke with <code>GRANT UNMASK ON &lt;table&gt; TO &lt;principal&gt;;</code>.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="dynamic-masking">
+        <figcaption>Dynamic data masking obfuscating results for non-privileged users while UNMASK holders see the underlying values; the stored data is never altered.</figcaption>
+      </figure>
+
+      <div class="code">
+        <pre><code class="lang-sql">-- Apply masks to sensitive columns
+ALTER TABLE dbo.EmployeeData
+    ALTER COLUMN [SSN]   ADD MASKED WITH (FUNCTION = 'partial(0,"XXX-XX-",4)');
+ALTER TABLE dbo.EmployeeData
+    ALTER COLUMN [Email] ADD MASKED WITH (FUNCTION = 'email()');
+
+-- Allow a specific principal to see unmasked values
+GRANT UNMASK ON dbo.EmployeeData TO [Payroll];</code></pre>
+      </div>
+
+      <div class="callout key">
+        <b>Key:</b> DDM only changes what non-privileged users <em>see</em> — it never modifies stored data. Pair it with CLS/RLS because a determined user could otherwise infer masked values through filtered queries.
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Workspace Admin/Member/Contributor have CONTROL and therefore see <strong>unmasked</strong> data by default.</li>
+          <li>Adding/removing a mask requires <strong>ALTER ANY MASK</strong>; seeing unmasked values requires <strong>UNMASK</strong> (or CONTROL).</li>
+          <li>DDM stores data unchanged — it's obfuscation at query time, not encryption.</li>
+          <li>Use <code>partial()</code> to keep a visible prefix/suffix (e.g. last 4 digits) with custom padding in between.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Support staff should see only the last four SSN digits. Which mask function fits?</summary>
+        <div class="answer"><b>Answer:</b> partial() — e.g. <code>partial(0,"XXX-XX-",4)</code>. <em>Why:</em> partial() masks the middle and reveals a chosen suffix (the last four digits).</div></details>
+
+        <details class="q"><summary><b>Q2.</b> A Contributor still sees full email addresses despite an email() mask. Why?</summary>
+        <div class="answer"><b>Answer:</b> Contributors have CONTROL and see unmasked data by default. <em>Why:</em> Elevated roles bypass DDM; only non-privileged users without UNMASK see masked output.</div></details>
+
+        <details class="q"><summary><b>Q3.</b> What permission lets a specific analyst view unmasked values on one table?</summary>
+        <div class="answer"><b>Answer:</b> GRANT UNMASK on that table (or CONTROL on the DB). <em>Why:</em> UNMASK reveals underlying values for the granted scope.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+        <ul>
+          <li><a href="https://learn.microsoft.com/fabric/data-warehouse/dynamic-data-masking">Dynamic data masking in Fabric Warehouse</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/data-warehouse/howto-dynamic-data-masking">How to implement dynamic data masking</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ─── o-1-3-5 ─── -->
+    <section class="objective" id="obj-1-3-5" data-skill="apply-sensitivity-labels">
+      <h3 id="o-1-3-5">1.3.5 Apply sensitivity labels to items</h3>
+
+      <div class="concept">
+        <p><strong>Sensitivity labels</strong> come from <strong>Microsoft Purview Information Protection</strong> and classify Fabric items to guard against unauthorized access and leakage. Applying a label needs a <strong>Power BI Pro or PPU</strong> license and <strong>Edit</strong> permission on the item; greyed-out labels mean you lack rights to use them.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li>Apply from the item header <strong>flyout menu</strong> or item settings (Sensitivity). For non-Power BI items, default labeling on update works only via the flyout menu.</li>
+          <li>Capabilities include manual, default (on create/edit), mandatory (full for Power BI, partial elsewhere), and programmatic labeling, plus several inheritance modes.</li>
+          <li><strong>Downstream inheritance</strong> propagates a parent's label to <em>existing</em> dependents; <strong>inheritance upon creation</strong> applies it to <em>new</em> items (always, even if the tenant setting is off). Limited to <strong>80 downstream items</strong>.</li>
+          <li><strong>Propagation rules:</strong> a more restrictive label wins; automatic labeling never overwrites a manually applied label; a less restrictive label never replaces a more restrictive one.</li>
+          <li>Tenant setting <em>Automatically apply sensitivity labels to downstream content</em> has <strong>user consent</strong> (default) or <strong>fully automated</strong> modes; domain admins can set a domain-level default label.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="sensitivity-labels">
+        <figcaption>Purview sensitivity labels applied to Fabric items, with downstream inheritance propagating the more-restrictive label to dependent items.</figcaption>
+      </figure>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Applying labels needs <strong>Power BI Pro/PPU</strong> and item <strong>Edit</strong>; greyed-out labels indicate missing permission.</li>
+          <li>Automatic labeling <strong>never overwrites</strong> a manually applied label, and a more-restrictive label always wins.</li>
+          <li>Downstream inheritance is capped at <strong>80 items</strong>.</li>
+          <li>Inheritance upon creation always applies, even when the downstream tenant setting is disabled.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A notebook connects to a Confidential lakehouse. What label does the notebook receive?</summary>
+        <div class="answer"><b>Answer:</b> Confidential (the more restrictive label). <em>Why:</em> Propagation applies the more-restrictive label; connecting a General notebook to a Confidential source makes it Confidential.</div></details>
+
+        <details class="q"><summary><b>Q2.</b> Sensitivity labels appear greyed out for a user. What's the cause?</summary>
+        <div class="answer"><b>Answer:</b> They lack permission to use those labels (or the required Pro/PPU license/Edit rights). <em>Why:</em> Greyed labels indicate missing licensing or item Edit permission.</div></details>
+
+        <details class="q"><summary><b>Q3.</b> Will automatic labeling replace a label a user set by hand?</summary>
+        <div class="answer"><b>Answer:</b> No. <em>Why:</em> Automatic labeling never overwrites a manually applied label.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+        <ul>
+          <li><a href="https://learn.microsoft.com/fabric/fundamentals/apply-sensitivity-labels">Apply sensitivity labels in Fabric</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/governance/service-security-sensitivity-label-downstream-inheritance">Sensitivity label downstream inheritance</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ─── o-1-3-6 ─── -->
+    <section class="objective" id="obj-1-3-6" data-skill="endorse-items">
+      <h3 id="o-1-3-6">1.3.6 Endorse items</h3>
+
+      <div class="concept">
+        <p><strong>Endorsement</strong> makes trustworthy content discoverable with three badges — <strong>Promoted, Certified, and Master data</strong> — shown in the OneLake catalog. Endorsed items gain precedence in some lists and searches, helping consumers find authoritative assets.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Promoted:</strong> any user with <em>write permission</em> can promote an item ready for reuse. Available for all items <em>except Power BI dashboards</em>; set via item Settings → endorsement → Promoted → Apply.</li>
+          <li><strong>Certified:</strong> only <em>authorized reviewers defined by the Fabric admin</em> can certify; others can <em>request</em> it. Enabled in Admin portal → Tenant settings → Certification (authorizing groups + optional policy URL); can be delegated to domain admins.</li>
+          <li><strong>Master data:</strong> only authorized reviewers apply it, and only to items that <em>contain data</em> (lakehouses, semantic models). Enabled via the <em>Endorse master data (preview)</em> tenant setting.</li>
+          <li>Unauthorized users request certification/master-data via links that resolve to the org's policy URL if configured.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="endorsement-tiers">
+        <figcaption>Endorsement tiers — Promoted, Certified, and Master data — and who can apply each, from any writer to admin-authorized reviewers.</figcaption>
+      </figure>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li><strong>Promoted</strong> needs only write permission; <strong>Certified</strong> and <strong>Master data</strong> need admin-authorized reviewers.</li>
+          <li>Power BI <strong>dashboards can't be promoted</strong>.</li>
+          <li>Master data applies only to items that actually contain data.</li>
+          <li>Certification is enabled and scoped via a tenant setting and can be delegated per domain.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A developer wants to mark their semantic model as ready for reuse. What badge and permission?</summary>
+        <div class="answer"><b>Answer:</b> Promoted, requiring write permission. <em>Why:</em> Any user with write permission can promote an item.</div></details>
+
+        <details class="q"><summary><b>Q2.</b> A user tries to certify a warehouse but can't. Why?</summary>
+        <div class="answer"><b>Answer:</b> They aren't an authorized reviewer. <em>Why:</em> Only admin-defined authorized reviewers can certify; others can only request it.</div></details>
+
+        <details class="q"><summary><b>Q3.</b> Which endorsement can't be applied to a Power BI dashboard?</summary>
+        <div class="answer"><b>Answer:</b> Promoted (dashboards are excluded). <em>Why:</em> Promotion is available for all items except Power BI dashboards.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+        <ul>
+          <li><a href="https://learn.microsoft.com/fabric/governance/endorsement-overview">Endorsement overview</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/fundamentals/endorsement-promote-certify">Promote and certify items</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ─── o-1-3-7 ─── -->
+    <section class="objective" id="obj-1-3-7" data-skill="fabric-audit-logs">
+      <h3 id="o-1-3-7">1.3.7 Implement and use Microsoft Fabric audit logs</h3>
+
+      <div class="concept">
+        <p>All Fabric user activities flow to the <strong>Microsoft Purview</strong> unified audit log, searchable from the Purview portal or the Fabric <strong>Admin portal → Audit logs</strong> (which links to Purview). Audit data supports investigations, compliance, and integration with a SIEM for alerting.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Prerequisite:</strong> the <em>Audit Logs</em> role in Exchange Online (via Compliance/Organization Management role groups); Power BI activity search generally also needs Fabric admin.</li>
+          <li><strong>Search filters:</strong> date/time range (default last 7 days, UTC), Activities, Users (email), and File/folder/site. The Operation list documents each entry (e.g. <code>GitBranchedOut</code>, <code>ComputeItemsSize</code>).</li>
+          <li><strong>Power BI activity log</strong> (JSON) is retrievable via the <em>ActivityEvents</em> REST API — one UTC day per request, ~5,000–10,000 entries plus a continuation token; most events appear within ~30 min.</li>
+          <li><strong>SQL audit logs</strong> for Fabric Warehouse are <strong>OFF by default</strong>; users with <em>Audit queries</em> permission enable them. Logs are encrypted <code>.XEL</code> files in the warehouse Audit folder in OneLake; query via <code>sys.fn_get_audit_file_v2</code>.</li>
+          <li>Purview adds Insider Risk indicators for Fabric; centralize with a SIEM such as <strong>Microsoft Sentinel</strong> for alerting on risky activity.</li>
+        </ul>
+      </div>
+
+      <div class="callout tip">
+        <b>Tip:</b> Warehouse SQL audit logging is off until an authorized user turns it on — enable it proactively if you need a query-level trail, since events aren't captured retroactively.
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Searching the unified audit log needs the Exchange Online <strong>Audit Logs</strong> role; the default window is the <strong>last 7 days</strong> in UTC.</li>
+          <li>The <strong>ActivityEvents</strong> API returns <strong>one UTC day</strong> per call with a continuation token.</li>
+          <li>Fabric Warehouse SQL audit logs are <strong>OFF by default</strong> and stored as encrypted <code>.XEL</code> files in OneLake.</li>
+          <li>Use <code>sys.fn_get_audit_file_v2</code> to read warehouse audit files.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An auditor needs a query-level trail for a Fabric Warehouse but finds nothing logged. Why?</summary>
+        <div class="answer"><b>Answer:</b> SQL audit logs are off by default. <em>Why:</em> A user with Audit queries permission must enable them; prior activity isn't captured retroactively.</div></details>
+
+        <details class="q"><summary><b>Q2.</b> A script pulls the Power BI activity log for a date range. What's the per-call limit?</summary>
+        <div class="answer"><b>Answer:</b> One UTC day per request (with a continuation token for paging). <em>Why:</em> The ActivityEvents API returns a single UTC day per call.</div></details>
+
+        <details class="q"><summary><b>Q3.</b> Which role is required to search the unified audit log in Purview?</summary>
+        <div class="answer"><b>Answer:</b> The Exchange Online Audit Logs role. <em>Why:</em> That role (via Compliance/Organization Management) grants audit-log search.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+        <ul>
+          <li><a href="https://learn.microsoft.com/fabric/admin/track-user-activities">Track user activities in Microsoft Fabric</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/data-warehouse/sql-audit-logs">SQL audit logs in Fabric Data Warehouse</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/governance/microsoft-purview-fabric">Microsoft Purview for Fabric</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ─── o-1-3-8 ─── -->
+    <section class="objective" id="obj-1-3-8" data-skill="onelake-security">
+      <h3 id="o-1-3-8">1.3.8 Configure and implement OneLake security</h3>
+
+      <div class="concept">
+        <p><strong>OneLake security</strong> is Fabric's <strong>data-plane RBAC</strong> model, enforced consistently across every compute engine. It's <strong>deny-by-default</strong>: users see no data until a role grants it. Members of the workspace <strong>Admin/Member</strong> roles (Write + Reshare) create these roles.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li>Each role has four parts: <strong>Data</strong> (tables/folders), <strong>Permission</strong>, <strong>Members</strong> (Entra users/groups/identities), and <strong>Constraints</strong> (rows/columns excluded). Roles are <strong>GRANT only</strong> — no DENY.</li>
+          <li><strong>Permissions:</strong> <em>Read</em> (SQL VIEW_DEFINITION + SELECT) and <em>ReadWrite</em> (ALTER/DROP/UPDATE/INSERT — read + write via Spark, OneLake file explorer, or APIs). Supported items: Lakehouse (Read, ReadWrite), Databricks mirrored catalog (Read), Mirrored databases (Read).</li>
+          <li><strong>Default roles:</strong> a <em>DefaultReader</em> grants any user with <strong>ReadAll</strong> access; lakehouses also get <em>DefaultReadWriter</em> (all users with Write). Restrict by editing/deleting DefaultReader or removing ReadAll.</li>
+          <li>Roles grant access to Viewer-role users or those with item <em>Read</em>; Admin/Member/Contributor are unaffected (can read/write all data).</li>
+          <li>Manage via the lakehouse ribbon <strong>Manage OneLake security → New role</strong> → scope to all/selected folders → assign to users/groups or auto-assign by workspace role. Permissions inherit to subfolders; parent list/traverse is auto-granted.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="onelake-security">
+        <figcaption>OneLake security roles (GRANT-only, deny-by-default) combining a folder/table scope, Read or ReadWrite permission, members, and row/column constraints enforced across all engines.</figcaption>
+      </figure>
+
+      <div class="code">
+        <pre><code class="lang-text">OneLake security role (conceptual):
+  Type:        GRANT
+  Permission:  Read | ReadWrite
+  Scope:       Tables/dbo/Sales   (folder / table / schema)
+  Members:     [Entra group: Analysts]
+  Constraints: exclude column [SSN]; RLS predicate Region = 'EU'</code></pre>
+      </div>
+
+      <div class="callout warn">
+        <b>Gotcha:</b> OneLake security is grant-only — it can't <em>deny</em> access already granted elsewhere, and it never restricts workspace Admin/Member/Contributor, who can always read and write all data.
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>The model is <strong>deny-by-default</strong> and <strong>GRANT-only</strong>; there are no DENY roles.</li>
+          <li><strong>DefaultReader</strong> exposes data to anyone with ReadAll — edit or delete it to lock a lakehouse down.</li>
+          <li>Admin/Member/Contributor bypass OneLake roles entirely; the roles bind to Viewers or item-Read users.</li>
+          <li>Read = read + metadata; ReadWrite adds write via Spark/OneLake APIs. Viewer write through the Lakehouse UX isn't supported.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A lakehouse should expose only one folder to an analytics team, hiding everything else. What's the first thing to change?</summary>
+        <div class="answer"><b>Answer:</b> Edit or delete DefaultReader (and remove broad ReadAll), then create a scoped role. <em>Why:</em> DefaultReader grants ReadAll users access; restricting it enforces deny-by-default before granting the folder.</div></details>
+
+        <details class="q"><summary><b>Q2.</b> Can a OneLake security role block a workspace Contributor from a folder?</summary>
+        <div class="answer"><b>Answer:</b> No. <em>Why:</em> OneLake roles never restrict Admin/Member/Contributor, who can read/write all data; the model is grant-only.</div></details>
+
+        <details class="q"><summary><b>Q3.</b> Which permission lets a role member write data via Spark to a lakehouse folder?</summary>
+        <div class="answer"><b>Answer:</b> ReadWrite. <em>Why:</em> ReadWrite grants ALTER/DROP/UPDATE/INSERT plus read via Spark, OneLake file explorer, or APIs.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+        <ul>
+          <li><a href="https://learn.microsoft.com/fabric/onelake/security/get-started-onelake-security">Get started with OneLake security</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/onelake/security/data-access-control-model">OneLake data access control model</a></li>
+        </ul>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============================================================ -->
+  <!--  Skill Group 1.4 — Orchestrate processes                     -->
+  <!-- ============================================================ -->
+  <section class="skillgroup" id="sg-1-4">
+    <h2 id="g-1-4">1.4 Orchestrate processes</h2>
+
+    <!-- ─── o-1-4-1 ─── -->
+    <section class="objective" id="obj-1-4-1" data-skill="choose-dataflow-pipeline-notebook">
+      <h3 id="o-1-4-1">1.4.1 Choose between a Dataflow Gen2, a pipeline, and a notebook</h3>
+
+      <div class="concept">
+        <p>Fabric offers three complementary data-integration surfaces. <strong>Dataflow Gen2</strong> is low/no-code visual prep, a <strong>pipeline</strong> is orchestration and movement, and a <strong>notebook</strong> is code-first Spark. Choosing the right one — or combining them — is a recurring exam theme.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Dataflow Gen2:</strong> Power Query with 170+ connectors and 300+ transformations; best for analysts doing visual prep, profiling, cleansing, and writing to multiple destinations. <em>Fast Copy</em> parallelizes EL for CSV/Parquet (up to ~13× faster than Gen1 for pure copy).</li>
+          <li><strong>Pipeline (Data Factory):</strong> orchestration — activities, control flow, scheduling, parameters, and calling other items (including a Dataflow activity). Choose it to coordinate multi-step, conditional/looping workflows across many connectors.</li>
+          <li><strong>Notebook (Spark):</strong> code-first (Python/PySpark, Scala, SQL, R) with full distributed compute; best for complex/large-scale transforms, data science, and interactive exploration.</li>
+          <li>Decision cues: visual prep → <strong>Dataflow Gen2</strong>; orchestrate/move across steps → <strong>Pipeline</strong>; code/heavy logic/ML → <strong>Notebook</strong>. A pipeline can invoke a dataflow; for event ingestion prefer Eventstreams.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="orchestration-choice">
+        <figcaption>Choosing among Dataflow Gen2 (visual prep), pipelines (orchestration), and notebooks (code-first Spark) based on skill set and workload.</figcaption>
+      </figure>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Low/no-code visual prep points to <strong>Dataflow Gen2</strong>; complex code or ML points to a <strong>notebook</strong>.</li>
+          <li>Coordinating multiple steps/systems with control flow is a <strong>pipeline</strong> job — and a pipeline can call a dataflow.</li>
+          <li><strong>Fast Copy</strong> is the Dataflow Gen2 feature that dramatically speeds pure CSV/Parquet copy.</li>
+          <li>For real-time/event ingestion, prefer <strong>Eventstreams</strong> over these three.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A business analyst wants to cleanse and reshape data visually with data profiling and no code. Which tool?</summary>
+        <div class="answer"><b>Answer:</b> Dataflow Gen2. <em>Why:</em> It's the low/no-code Power Query experience built for visual prep, profiling, and cleansing.</div></details>
+
+        <details class="q"><summary><b>Q2.</b> A workload needs to list files, loop over them, run a transform per file, and branch on results. Which tool orchestrates this?</summary>
+        <div class="answer"><b>Answer:</b> A pipeline. <em>Why:</em> Pipelines provide control flow (ForEach, If), scheduling, and can call notebooks/dataflows.</div></details>
+
+        <details class="q"><summary><b>Q3.</b> A team needs large-scale, custom PySpark transforms with ML libraries. Which tool?</summary>
+        <div class="answer"><b>Answer:</b> A notebook. <em>Why:</em> Notebooks give code-first Spark with distributed compute and rich libraries.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+        <ul>
+          <li><a href="https://learn.microsoft.com/fabric/fundamentals/decision-guide-pipeline-dataflow-spark">Decision guide: pipeline, dataflow, or Spark</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/data-factory/decision-guide-data-transformation">Decision guide for data transformation</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ─── o-1-4-2 ─── -->
+    <section class="objective" id="obj-1-4-2" data-skill="schedules-and-triggers">
+      <h3 id="o-1-4-2">1.4.2 Design and implement schedules and event-based triggers</h3>
+
+      <div class="concept">
+        <p>Fabric runs processes on a <strong>schedule</strong> or in response to <strong>events</strong>. Scheduling uses the built-in scheduler (no publish step), while event-based runs rely on <strong>Eventstreams</strong> and <strong>Activator (Reflex)</strong> alerts to react to storage or job events in real time.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Scheduled runs:</strong> pipeline → <em>Home → Schedule</em> to run at intervals; add users under <em>Failure notifications</em>. <em>Save</em> stores, <em>Run</em> saves + executes (no publish step).</li>
+          <li><strong>Event-based runs</strong> use Fabric platform events — start a pipeline/notebook when files arrive/are deleted, on job events, or workspace events; configured from the pipeline canvas <em>Trigger</em> button (opens <em>Set alert</em>) or in Activator.</li>
+          <li><strong>OneLake events</strong> and <strong>Azure Blob Storage events</strong> emit on Created/Updated/Deleted; Activator consumes them to trigger pipelines, notebooks, Spark jobs, functions, Copy jobs, or Power Automate. The trigger is stored as a <strong>Reflex</strong> item.</li>
+          <li>Event schema fields (CloudEvents-style): <code>source</code>, <code>subject</code>, <code>type</code> (e.g. <code>Microsoft.Storage.BlobCreated</code>), <code>time</code>, <code>id</code>, <code>data</code>. Built-ins like <code>@pipeline()?.TriggerEvent?.FileName</code> expose event details (use <code>?</code> for NULL-safety).</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="triggers">
+        <figcaption>Scheduled runs via the built-in scheduler alongside event-based triggers where OneLake/Blob storage events flow through Activator to start Fabric items.</figcaption>
+      </figure>
+
+      <div class="code">
+        <pre><code class="lang-text">@pipeline()?.TriggerEvent?.FileName     -- file name from a storage/OneLake event
+@pipeline()?.TriggerEvent?.FolderPath   -- folder path from the event</code></pre>
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Fabric pipelines have <strong>no publish step</strong> — <em>Save</em> persists and <em>Run</em> executes.</li>
+          <li>Event triggers are backed by <strong>Activator/Reflex</strong> consuming OneLake or Blob storage events (Created/Updated/Deleted).</li>
+          <li>Use the <code>?</code> null-safe operator in trigger expressions so manual test runs don't fail on missing event fields.</li>
+          <li>A created event trigger is stored as a <strong>Reflex</strong> item in a workspace.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A pipeline must run whenever a new file lands in a OneLake folder. What mechanism achieves this?</summary>
+        <div class="answer"><b>Answer:</b> A OneLake event trigger via Activator (Reflex). <em>Why:</em> Activator consumes BlobCreated/OneLake Created events to start the pipeline in real time.</div></details>
+
+        <details class="q"><summary><b>Q2.</b> How does a pipeline read the file name that fired its storage-event trigger?</summary>
+        <div class="answer"><b>Answer:</b> <code>@pipeline()?.TriggerEvent?.FileName</code>. <em>Why:</em> Built-in trigger expressions expose event details; the <code>?</code> makes them NULL-safe during manual testing.</div></details>
+
+        <details class="q"><summary><b>Q3.</b> After editing a scheduled pipeline, what step publishes it?</summary>
+        <div class="answer"><b>Answer:</b> None — there is no publish step; Save stores it and Run executes. <em>Why:</em> Fabric's built-in scheduler needs no separate publish.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+        <ul>
+          <li><a href="https://learn.microsoft.com/fabric/data-factory/pipeline-runs">Schedule and monitor pipeline runs</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/real-time-intelligence/data-activator/activator-trigger-fabric-items">Trigger Fabric items from Activator</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ─── o-1-4-3 ─── -->
+    <section class="objective" id="obj-1-4-3" data-skill="orchestration-patterns">
+      <h3 id="o-1-4-3">1.4.3 Implement orchestration patterns with notebooks and pipelines, including parameters and dynamic expressions</h3>
+
+      <div class="concept">
+        <p>Robust orchestration combines <strong>parameters</strong>, <strong>variables</strong>, <strong>dynamic expressions</strong>, and <strong>control-flow activities</strong>. A common pattern lists files, iterates with <strong>ForEach</strong>, runs a notebook or copy per item, and optionally invokes reusable child pipelines — with dynamic content carrying values across steps.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Parameters</strong> are defined on the Parameters tab and injected via <em>Add dynamic content</em>; parameterize a connection by passing its <strong>GUID</strong>. <strong>Variables</strong> are set with <em>Set variable</em> and extended with <em>Append variable</em>.</li>
+          <li><strong>Expressions</strong> are <code>@</code>-prefixed: <code>@equals(variables('x'),1)</code>, <code>@concat('Test_',formatDateTime(utcnow(),'yyyy-dd-MM'))</code>, <code>@activity('name').output.field</code>, <code>@pipeline().TriggerTime</code>. Use <code>[]</code> to index a subfield with a parameter.</li>
+          <li><strong>Control flow:</strong> ForEach (<code>@item()</code>; Sequential toggle or parallel with <code>batchCount</code>), Until, If Condition, Switch, Filter, Get metadata, Fail, Wait, Set/Append variable.</li>
+          <li><strong>Invoke pipeline activity:</strong> the new version calls pipelines across workspaces (and ADF/Synapse) and monitors children; the legacy version is same-workspace only. Pass parameters and optionally <code>waitOnCompletion</code> (default true).</li>
+          <li><strong>Notebook activity:</strong> pass <em>base parameters</em> to cells tagged as parameters; enable high concurrency for pipelines running multiple notebooks to share a Spark session.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="pipeline-control-flow">
+        <figcaption>A driver pipeline using Get metadata → ForEach → per-item Notebook/Copy with an Invoke pipeline sub-flow, passing parameters via dynamic expressions.</figcaption>
+      </figure>
+
+      <div class="code">
+        <pre><code class="lang-json">// ForEach iterating files, invoking a child pipeline per item
+{
+  "type": "ForEach",
+  "typeProperties": {
+    "items": { "type": "Expression", "value": "@activity('GetFiles').output.childItems" },
+    "isSequential": false,
+    "batchCount": 4,
+    "activities": [
+      {
+        "type": "ExecutePipeline",
+        "typeProperties": {
+          "pipeline": { "referenceName": "LoadOneFile", "type": "PipelineReference" },
+          "parameters": { "fileName": "@item().name" },
+          "waitOnCompletion": true
+        }
+      }
+    ]
+  }
+}</code></pre>
+      </div>
+
+      <div class="callout tip">
+        <b>Tip:</b> Parameterize a connection by passing its GUID, and reference iterated files with <code>@item()</code> inside ForEach — this keeps one driver pipeline reusable across many sources and stages.
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Only the <strong>new</strong> Invoke pipeline activity calls pipelines <strong>across workspaces</strong> (and ADF/Synapse); the legacy one is same-workspace only.</li>
+          <li><strong>ForEach</strong> runs in parallel by default; set <em>Sequential</em> or a <code>batchCount</code> to control concurrency.</li>
+          <li>Notebook cells must be tagged as <strong>parameter</strong> cells to receive base parameters from a pipeline.</li>
+          <li>Use <code>[]</code> (not dot notation) to index a subfield with a parameter in expressions.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A pipeline must process an unknown number of files by running a notebook once per file. Which activity iterates them?</summary>
+        <div class="answer"><b>Answer:</b> ForEach, referencing each file with <code>@item()</code>. <em>Why:</em> ForEach iterates an array (e.g. Get metadata output) and passes <code>@item()</code> to the inner notebook/copy.</div></details>
+
+        <details class="q"><summary><b>Q2.</b> A parent pipeline needs to call a reusable child pipeline in another workspace. Which activity version is required?</summary>
+        <div class="answer"><b>Answer:</b> The new Invoke pipeline activity. <em>Why:</em> Only the new version supports cross-workspace (and ADF/Synapse) invocation; the legacy one is same-workspace only.</div></details>
+
+        <details class="q"><summary><b>Q3.</b> A notebook activity passes base parameters but the notebook ignores them. What's missing?</summary>
+        <div class="answer"><b>Answer:</b> A cell tagged as the parameters cell. <em>Why:</em> Base parameters only override values in a cell explicitly tagged as a parameter cell.</div></details>
+
+        <details class="q"><summary><b>Q4.</b> ForEach is running all iterations at once and overwhelming a source. How do you throttle it?</summary>
+        <div class="answer"><b>Answer:</b> Enable Sequential, or set a smaller <code>batchCount</code>. <em>Why:</em> ForEach is parallel by default; Sequential or a bounded batchCount limits concurrency.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+        <ul>
+          <li><a href="https://learn.microsoft.com/fabric/data-factory/parameters">Pipeline parameters in Data Factory</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/data-factory/expression-language">Pipeline expression language</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/data-factory/invoke-pipeline-activity">Invoke pipeline activity</a></li>
+        </ul>
+      </div>
+    </section>
+  </section>
+</section>

@@ -1,0 +1,367 @@
+{
+  "domain": 3,
+  "domain_title": "Monitor and optimize an analytics solution",
+  "questions": [
+    {
+      "id": "q3-001",
+      "objective": "3.1.1",
+      "type": "single",
+      "stem": "A data engineer needs a single place to see the status, start time, duration, and capacity used for every pipeline, Copy job, Dataflow, and Spark notebook run across a workspace, without opening each item individually. Which Fabric experience should they use?",
+      "options": [
+        {"id": "a", "text": "The Capacity metrics app installed from AppSource"},
+        {"id": "b", "text": "The Monitoring hub, opened from the left navigation Monitor entry"},
+        {"id": "c", "text": "The refresh history page of each individual semantic model"},
+        {"id": "d", "text": "The Spark History Server Diagnosis tab"}
+      ],
+      "answer": "b",
+      "explanation": "The Monitoring hub (left nav Monitor) is the single place to see all item runs including pipelines, Copy jobs, Dataflows, notebooks, and Spark apps, with status, start time, duration, submitter, workspace, and capacity used. The capacity metrics app tracks capacity consumption, not per-run item status; refresh history is scoped to one semantic model; and the Spark History Server only covers completed Spark apps.",
+      "refs": ["https://learn.microsoft.com/fabric/data-factory/monitor-copy-job"]
+    },
+    {
+      "id": "q3-002",
+      "objective": "3.1.1",
+      "type": "single",
+      "stem": "To get log-level visibility into ingestion, a team enables Log workspace activity under Workspace settings, which auto-creates a monitoring Eventhouse. Which table should they query in KQL to find failed Copy job source-to-destination mappings along with their error codes?",
+      "options": [
+        {"id": "a", "text": "ItemJobEventLogs"},
+        {"id": "b", "text": "EventhouseIngestionResultsLogs"},
+        {"id": "c", "text": "CopyJobActivityRunDetailsLogs"},
+        {"id": "d", "text": "EventStreamErrorMetrics"}
+      ],
+      "answer": "c",
+      "explanation": "Copy jobs write one record per source-to-destination mapping into the CopyJobActivityRunDetailsLogs table, which can be filtered on Status == 'Failed' to project ErrorCode and FailureType. ItemJobEventLogs captures pipeline-level job events; EventhouseIngestionResultsLogs records Eventhouse ingestion results; and EventStreamErrorMetrics is an eventstream monitoring table.",
+      "refs": ["https://learn.microsoft.com/fabric/data-factory/copy-job-workspace-monitoring"]
+    },
+    {
+      "id": "q3-003",
+      "objective": "3.1.2",
+      "type": "single",
+      "stem": "A Dataflow Gen2 refresh appears to have failed. The engineer opens the refresh history and drills into the failed run. Besides general status and timing, which detail in that drill-in view most directly helps them identify which staged entity failed and how much data it moved?",
+      "options": [
+        {"id": "a", "text": "The Tables section with per-entity Activity statistics (endpoints contacted, bytes/rows read and written)"},
+        {"id": "b", "text": "The Capacity overview events threshold condition"},
+        {"id": "c", "text": "The Spark UI Executors tab exit codes"},
+        {"id": "d", "text": "The .show streamingingestion failures command output"}
+      ],
+      "answer": "a",
+      "explanation": "Drilling into a Dataflow Gen2 refresh exposes a Tables section that lists each staged entity plus Activity statistics such as endpoints contacted and bytes/rows read and written, which pinpoints the failing query or destination. Capacity overview events, the Spark Executors tab, and streaming ingestion failure commands relate to other Fabric items, not Dataflow refresh detail.",
+      "refs": ["https://learn.microsoft.com/fabric/data-factory/dataflows-gen2-monitor"]
+    },
+    {
+      "id": "q3-004",
+      "objective": "3.1.2",
+      "type": "multi",
+      "stem": "An engineer is investigating a slow notebook Spark application from the Monitoring hub. Which of the following are accurate ways Fabric helps monitor Spark/notebook transformation runs? Select all that apply.",
+      "options": [
+        {"id": "a", "text": "The Jobs tab of an activity detail page links to the Spark UI (Jobs, Stages, Storage, Environment, Executors)"},
+        {"id": "b", "text": "Monitor run series auto-classifies recurring Spark applications from the same notebook into a run series with a duration trend and anomaly detection"},
+        {"id": "c", "text": "The extended Spark History Server provides a Diagnosis tab covering data skew, time skew, and executor usage for completed apps"},
+        {"id": "d", "text": "Spark run monitoring is only available by exporting logs to an external Azure Storage account"},
+        {"id": "e", "text": "The Logs tab exposes Driver, Livy, and Prelaunch logs for a run"}
+      ],
+      "answer": ["a", "b", "c", "e"],
+      "explanation": "The activity detail page Jobs tab links to the Spark UI, the Logs tab exposes Driver/Livy/Prelaunch logs, Monitor run series classifies recurring apps and detects anomalies, and the extended Spark History Server offers a Diagnosis tab for skew and executor usage. Spark monitoring is built into Fabric and does not require exporting logs to an external storage account, so that option is false.",
+      "refs": ["https://learn.microsoft.com/fabric/data-engineering/apache-spark-monitor-run-series", "https://learn.microsoft.com/fabric/data-engineering/apache-spark-history-server"]
+    },
+    {
+      "id": "q3-005",
+      "objective": "3.1.3",
+      "type": "single",
+      "stem": "After a Delta table in a lakehouse is updated, a Direct Lake semantic model must reflect the new data. What does a Direct Lake refresh (framing) actually do?",
+      "options": [
+        {"id": "a", "text": "It copies a full cached copy of the data into the model, like Import mode"},
+        {"id": "b", "text": "It runs a low-cost metadata operation that analyzes the latest Delta metadata and re-points the model to the newest Parquet files in OneLake"},
+        {"id": "c", "text": "It forces every query to fall back to DirectQuery against the SQL analytics endpoint"},
+        {"id": "d", "text": "It rebuilds column statistics on the Warehouse"}
+      ],
+      "answer": "b",
+      "explanation": "A Direct Lake refresh is framing: a low-cost metadata operation, usually completing in seconds, that analyzes the latest Delta table metadata and re-points the model to the newest Parquet files in OneLake. Import mode copies a full cached data copy; DirectQuery fallback is a separate condition; and framing does not rebuild Warehouse statistics.",
+      "refs": ["https://learn.microsoft.com/fabric/fundamentals/direct-lake-how-it-works"]
+    },
+    {
+      "id": "q3-006",
+      "objective": "3.1.3",
+      "type": "tf",
+      "stem": "Direct Lake framing can fail when a Delta table exceeds capacity guardrails, such as a table containing more than 10,000 Parquet files, and running OPTIMIZE/VACUUM to reduce file counts is a valid remediation.",
+      "answer": "true",
+      "explanation": "Framing can fail if a Delta table exceeds capacity guardrails, for example a table with more than 10,000 Parquet files. The documented fixes are to run OPTIMIZE/VACUUM to reduce file and row-group counts, or to scale to a higher SKU.",
+      "refs": ["https://learn.microsoft.com/fabric/fundamentals/direct-lake-how-it-works"]
+    },
+    {
+      "id": "q3-007",
+      "objective": "3.1.4",
+      "type": "single",
+      "stem": "A team wants to be notified in Microsoft Teams whenever a specific pipeline fails, and optionally trigger a remediation pipeline. Which Fabric capability implements this alerting logic?",
+      "options": [
+        {"id": "a", "text": "Fabric Activator (Reflex), where a rule combines events to monitor, conditions, and an action such as Send a Teams message or Run a Fabric item"},
+        {"id": "b", "text": "The Lakehouse Maintenance activity"},
+        {"id": "c", "text": "A DBCC SHOW_STATISTICS command"},
+        {"id": "d", "text": "The Spark Advisor Diagnostics panel"}
+      ],
+      "answer": "a",
+      "explanation": "Fabric Activator (Reflex/Data Activator) is the alerting engine; an alert rule combines events to monitor, conditions, and an action such as Send email, Send a Teams message, or Run a Fabric item like a pipeline or notebook. The Lakehouse Maintenance activity, DBCC SHOW_STATISTICS, and Spark Advisor are unrelated to alert rules.",
+      "refs": ["https://learn.microsoft.com/fabric/real-time-hub/set-alerts-fabric-workspace-item-events"]
+    },
+    {
+      "id": "q3-008",
+      "objective": "3.1.4",
+      "type": "single",
+      "stem": "With workspace monitoring enabled, an engineer creates a single Activator rule that runs a KQL Queryset over ItemJobEventLogs to catch failures across all pipelines. The query filters where SecondsAgo <= 540. What must be true about the Activator polling for this alert to work reliably?",
+      "options": [
+        {"id": "a", "text": "Activator must poll less frequently than the KQL query window to reduce cost"},
+        {"id": "b", "text": "Activator must poll more frequently than the KQL query window; if it is paused or disabled, expected alerts are missed"},
+        {"id": "c", "text": "The query must filter Capacity overview events in the connection"},
+        {"id": "d", "text": "The rule must use result set caching to avoid duplicate alerts"}
+      ],
+      "answer": "b",
+      "explanation": "Activator must poll more frequently than the KQL query window so that no failure falls between polls, and if the rule is paused or disabled the expected alerts are missed. Shorter query windows reduce duplicates while longer windows capture more failures. Capacity overview event filtering and result set caching are unrelated to this pattern.",
+      "refs": ["https://learn.microsoft.com/fabric/data-factory/create-alerts-for-pipeline-runs"]
+    },
+    {
+      "id": "q3-009",
+      "objective": "3.2.1",
+      "type": "single",
+      "stem": "A pipeline must stop with a clear, custom error message and error code when a data-validation rule is violated so support can identify the failure in run history. Which activity is designed for this?",
+      "options": [
+        {"id": "a", "text": "The Fail activity, placed on the True branch of an If Condition"},
+        {"id": "b", "text": "A Copy activity with mergeFile enabled"},
+        {"id": "c", "text": "A Notebook activity calling collect()"},
+        {"id": "d", "text": "The Upon Skip conditional path"}
+      ],
+      "answer": "a",
+      "explanation": "The Fail activity intentionally fails a pipeline with a custom error message and error code shown in run history and logs; a common pattern places it on the True branch of an If Condition for data-validation or business-rule violations. mergeFile affects Copy parallelism, collect() is a Spark driver operation, and Upon Skip is a conditional path, not a failure generator.",
+      "refs": ["https://learn.microsoft.com/fabric/data-factory/fail-activity"]
+    },
+    {
+      "id": "q3-010",
+      "objective": "3.2.1",
+      "type": "single",
+      "stem": "A Copy activity intermittently fails with HTTP 429 (throttling) but must not retry when it fails with an authentication error. Which pipeline feature lets the engineer retry only the transient error?",
+      "options": [
+        {"id": "a", "text": "Setting the retry count to 1000 so every failure eventually succeeds"},
+        {"id": "b", "text": "Retry conditions (preview) that match on error message, failure type, or error code such as 429"},
+        {"id": "c", "text": "Enabling the Upon Completion path instead of Upon Success"},
+        {"id": "d", "text": "Increasing dataIntegrationUnits to Maximum (256)"}
+      ],
+      "answer": "b",
+      "explanation": "Retry conditions (preview) let an activity match on error message, failure type, or error code (for example 429) so only transient errors are retried while non-recoverable errors like auth failures are skipped. A high retry count would also retry the auth failure, conditional paths do not filter error types, and DIU tuning affects throughput, not retry logic.",
+      "refs": ["https://learn.microsoft.com/fabric/data-factory/activity-overview"]
+    },
+    {
+      "id": "q3-011",
+      "objective": "3.2.2",
+      "type": "single",
+      "stem": "In the workspace view, a Dataflow Gen2 shows a save/validate failure rather than a refresh failure. What does this indicate and what is the required next step?",
+      "options": [
+        {"id": "a", "text": "The dataflow definition itself is invalid and must be fixed before the dataflow can run"},
+        {"id": "b", "text": "The staging Lakehouse ran out of capacity and must be scaled up"},
+        {"id": "c", "text": "A downstream semantic model failed to frame and needs OPTIMIZE"},
+        {"id": "d", "text": "The gateway diagnostics consent is missing and blocks all refreshes"}
+      ],
+      "answer": "a",
+      "explanation": "The workspace Status column distinguishes refresh failures from save/validate failures; a validate failure means the dataflow definition itself is invalid and must be fixed before it can run. Staging capacity, semantic model framing, and gateway diagnostics consent are separate concerns from a definition validation error.",
+      "refs": ["https://learn.microsoft.com/fabric/data-factory/dataflows-gen2-monitor"]
+    },
+    {
+      "id": "q3-012",
+      "objective": "3.2.3",
+      "type": "single",
+      "stem": "A notebook fails with a driver out-of-memory error. Reviewing the code, the engineer sees a line that pulls an entire large DataFrame back to the driver. Which operation is the most likely root cause?",
+      "options": [
+        {"id": "a", "text": "A wide join across two large tables running on executors"},
+        {"id": "b", "text": "Calling collect() or toPandas() on a large DataFrame, pulling too much data to the driver"},
+        {"id": "c", "text": "A schema mismatch raising AnalysisException"},
+        {"id": "d", "text": "HTTP 430 throttling from too many concurrent sessions"}
+      ],
+      "answer": "b",
+      "explanation": "Driver OOM is typically caused by collect() or toPandas() pulling too much data to the driver. Wide joins and heavy aggregations cause executor OOM (exit codes 137/143), a schema mismatch surfaces as AnalysisException, and HTTP 430 is a throttling error from too many concurrent sessions or insufficient capacity units.",
+      "refs": ["https://learn.microsoft.com/fabric/data-engineering/troubleshoot-spark"]
+    },
+    {
+      "id": "q3-013",
+      "objective": "3.2.3",
+      "type": "multi",
+      "stem": "When triaging a failed Spark notebook, which of the following are correct associations between a symptom and its likely cause or tool? Select all that apply.",
+      "options": [
+        {"id": "a", "text": "A large gap between median and maximum task time in the Stages tab indicates data skew"},
+        {"id": "b", "text": "Executor OOM with exit code 137 or 143 can result from wide joins, heavy aggregations, or an oversized cache"},
+        {"id": "c", "text": "Spark Advisor auto-detects issues like skew and caching misuse and should be checked before manual log digging"},
+        {"id": "d", "text": "A ClassNotFoundException always means the workspace is out of capacity units"},
+        {"id": "e", "text": "Warning-level Spark Advisor advice can be safely ignored whenever the job still succeeds"}
+      ],
+      "answer": ["a", "b", "c"],
+      "explanation": "A large median-vs-max task-time gap signals data skew, executor OOM (exit codes 137/143) stems from wide joins/aggregations/oversized cache, and Spark Advisor should be consulted before manual log digging. A ClassNotFoundException usually means a JAR was built for the wrong Spark/Scala version, not a capacity issue, and Warning advice should not be ignored just because the job succeeded.",
+      "refs": ["https://learn.microsoft.com/fabric/data-engineering/spark-monitoring-best-practices", "https://learn.microsoft.com/fabric/data-engineering/troubleshoot-spark-session-configuration-errors"]
+    },
+    {
+      "id": "q3-014",
+      "objective": "3.2.4",
+      "type": "single",
+      "stem": "An Eventhouse team runs .show ingestion failures to investigate failed ingestion management commands. One row has FailureKind = Transient with a General_RetryAttemptsExceeded-style error. What is the appropriate interpretation?",
+      "options": [
+        {"id": "a", "text": "The error is permanent and the source data must be corrected before any retry"},
+        {"id": "b", "text": "The failure is transient, so retrying the ingestion may succeed"},
+        {"id": "c", "text": "The command returns all streaming ingestion failures, so it is the only monitoring method needed"},
+        {"id": "d", "text": "The FailureKind column does not distinguish permanent from transient failures"}
+      ],
+      "answer": "b",
+      "explanation": "The FailureKind column reports Permanent or Transient, and for transient or General_RetryAttemptsExceeded errors, retrying the ingestion may succeed. .show ingestion failures only covers ingestion management commands and excludes other stages, so it is not recommended as the sole monitoring method, but that does not change the transient interpretation.",
+      "refs": ["https://learn.microsoft.com/kusto/management/ingestion-failures?view=microsoft-fabric"]
+    },
+    {
+      "id": "q3-015",
+      "objective": "3.2.5",
+      "type": "single",
+      "stem": "An engineer adds a Filter operation to an eventstream but cannot publish it. The most likely reason is that authoring errors exist. Which requirement is being violated?",
+      "options": [
+        {"id": "a", "text": "The eventstream lacks both a valid source and a valid destination; publish is gated while authoring errors exist"},
+        {"id": "b", "text": "The Data insights tab is disabled for the workspace"},
+        {"id": "c", "text": "The Runtime logs severity filter is set to Information"},
+        {"id": "d", "text": "Workspace monitoring for eventstreams is turned off"}
+      ],
+      "answer": "a",
+      "explanation": "An eventstream cannot be published while authoring errors exist, such as a Filter operation without a destination; both a valid source and a valid destination are required. Data insights and Runtime logs are monitoring surfaces, and eventstream workspace monitoring is a separate preview feature that does not gate publishing.",
+      "refs": ["https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/edit-publish"]
+    },
+    {
+      "id": "q3-016",
+      "objective": "3.2.6",
+      "type": "single",
+      "stem": "Two concurrent transactions update the same Fabric Warehouse table. At commit time one succeeds and the other rolls back with a write-write conflict error. What is the recommended way to handle this in application code?",
+      "options": [
+        {"id": "a", "text": "Wrap the work in a BEGIN DISTRIBUTED TRANSACTION"},
+        {"id": "b", "text": "Add retry logic with exponential backoff"},
+        {"id": "c", "text": "Switch every column to varchar(max) to reduce locking"},
+        {"id": "d", "text": "Disable snapshot isolation for the session"}
+      ],
+      "answer": "b",
+      "explanation": "Write-write conflicts are evaluated at commit at the table level, where the first transaction to commit wins and others roll back; the recommended mitigation is retry logic with exponential backoff. Distributed transactions are unsupported in Fabric Warehouse, varchar(max) hurts statistics and performance, and snapshot isolation cannot simply be disabled.",
+      "refs": ["https://learn.microsoft.com/fabric/data-warehouse/transactions"]
+    },
+    {
+      "id": "q3-017",
+      "objective": "3.2.7",
+      "type": "single",
+      "stem": "After a producer changes OneLake permissions on a shortcut-backed table, a consumer still sees the old access for a while. Which characteristic explains this and how long can it take?",
+      "options": [
+        {"id": "a", "text": "Shortcut caching keeps files for 1-28 days, so the change never propagates automatically"},
+        {"id": "b", "text": "Producer-side permission changes may take 30-60 minutes to take effect because the item-owner storage token is cached"},
+        {"id": "c", "text": "SQL GRANT/REVOKE at the consumer requires a workspace restart"},
+        {"id": "d", "text": "Shortcut transformations poll the target every 2 minutes, which blocks permission changes"}
+      ],
+      "answer": "b",
+      "explanation": "Producer-side OneLake permission or role changes on shortcut-backed tables may take 30-60 minutes to take effect at the consumer because the item-owner storage token is cached. Shortcut caching (1-28 days) governs file freshness, not permissions; consumer SQL GRANT/REVOKE applies on the next query; and shortcut transformation polling is unrelated to permission propagation.",
+      "refs": ["https://learn.microsoft.com/fabric/onelake/onelake-shortcut-security"]
+    },
+    {
+      "id": "q3-018",
+      "objective": "3.2.7",
+      "type": "tf",
+      "stem": "To create a OneLake shortcut, the creator needs Write permission on the item where the shortcut is created plus Read permission on the target, and external targets such as ADLS Gen2 or S3 may require additional permissions.",
+      "answer": "true",
+      "explanation": "Creating a shortcut requires Write on the item where it is created and Read on the target, and external targets like ADLS Gen2 or S3 may need extra permissions. Expired credentials are updated in Manage shortcut using Service Principal, Account Key, or SAS.",
+      "refs": ["https://learn.microsoft.com/fabric/onelake/onelake-shortcuts"]
+    },
+    {
+      "id": "q3-019",
+      "objective": "3.3.1",
+      "type": "single",
+      "stem": "A lakehouse Delta table has accumulated thousands of tiny Parquet files from frequent streaming writes, slowing scans. Which command directly addresses this small-file problem, and where can it be run?",
+      "options": [
+        {"id": "a", "text": "OPTIMIZE, which performs bin-compaction to merge many small files into fewer larger ones; run via Spark or the Lakehouse Maintenance UI"},
+        {"id": "b", "text": "VACUUM, run from the SQL analytics endpoint to merge small files"},
+        {"id": "c", "text": "DBCC DROPRESULTSETCACHE, run from the Warehouse editor"},
+        {"id": "d", "text": "OPTIMIZE, run only from the Warehouse SQL query editor"}
+      ],
+      "answer": "a",
+      "explanation": "OPTIMIZE performs bin-compaction, merging many small files into fewer larger ones, and can be run via Spark SQL/PySpark/Scala, the Lakehouse Maintenance UI, or a Data Factory Lakehouse Maintenance activity. VACUUM reclaims unreferenced files rather than compacting, DBCC DROPRESULTSETCACHE clears Warehouse result cache, and OPTIMIZE is not runnable from the SQL analytics endpoint or Warehouse editor.",
+      "refs": ["https://learn.microsoft.com/fabric/data-engineering/table-compaction"]
+    },
+    {
+      "id": "q3-020",
+      "objective": "3.3.1",
+      "type": "tf",
+      "stem": "V-Order provides its biggest read-performance gains for Direct Lake and the SQL analytics endpoint/Warehouse, but Spark-only reads see no benefit and V-Order can slow writes, so it is disabled by default on new workspaces.",
+      "answer": "true",
+      "explanation": "V-Order is a write-time Parquet layout optimization delivering the largest wins for Direct Lake (40-60% cold-cache) and roughly 10% for the SQL endpoint/Warehouse, while Spark-only reads see no benefit and writes are about 15-33% slower. It is disabled by default on new workspaces.",
+      "refs": ["https://learn.microsoft.com/fabric/data-engineering/delta-optimization-and-v-order"]
+    },
+    {
+      "id": "q3-021",
+      "objective": "3.3.2",
+      "type": "single",
+      "stem": "A Copy activity reads from a relational source and its default Auto degree of copy parallelism is opening around 251 concurrent source sessions, overloading the source database. What is the correct tuning action?",
+      "options": [
+        {"id": "a", "text": "Set an explicit parallelCopies value to cap concurrent source sessions"},
+        {"id": "b", "text": "Raise dataIntegrationUnits to Maximum (256), which reduces parallel sessions"},
+        {"id": "c", "text": "Enable mergeFile so the source opens a single session"},
+        {"id": "d", "text": "Switch the sink to Fabric Warehouse to remove the staging requirement"}
+      ],
+      "answer": "a",
+      "explanation": "Degree of copy parallelism (parallelCopies) is the max number of parallel read/write threads; the Auto default can over-parallelize, so setting an explicit value caps concurrent source sessions and avoids overloading the source. DIUs are orthogonal to parallelism, mergeFile disables file-level parallelism on sinks, and a Fabric Warehouse sink actually requires staging.",
+      "refs": ["https://learn.microsoft.com/fabric/data-factory/copy-activity-performance-and-scalability-guide"]
+    },
+    {
+      "id": "q3-022",
+      "objective": "3.3.3",
+      "type": "single",
+      "stem": "A Warehouse query is slow on its first execution but fast afterward. To confirm whether a run is a cold start that fetched data from OneLake, which value should the engineer inspect in queryinsights.exec_requests_history?",
+      "options": [
+        {"id": "a", "text": "result_cache_hit, where 0 means fully cached"},
+        {"id": "b", "text": "data_scanned_remote_storage_mb, where nonzero means cold (fetched from OneLake) and zero means fully cached"},
+        {"id": "c", "text": "usedDataIntegrationUnits, where higher means colder"},
+        {"id": "d", "text": "IngestionFailureStatus, where RetryAttemptsExceeded means cold"}
+      ],
+      "answer": "b",
+      "explanation": "A nonzero data_scanned_remote_storage_mb in queryinsights.exec_requests_history indicates a cold run that fetched data from OneLake, while zero indicates the query was fully served from cache, which is ideal. result_cache_hit is a separate result-set-caching indicator, usedDataIntegrationUnits is a Copy metric, and IngestionFailureStatus belongs to Eventhouse ingestion monitoring.",
+      "refs": ["https://learn.microsoft.com/fabric/data-warehouse/guidelines-warehouse-performance"]
+    },
+    {
+      "id": "q3-023",
+      "objective": "3.3.4",
+      "type": "multi",
+      "stem": "A team is tuning an Eventhouse (KQL database) for cost and query speed under continuous ingestion. Which statements about its data policies and materialized views are correct? Select all that apply.",
+      "options": [
+        {"id": "a", "text": "The caching (hot cache) period must be less than or equal to the retention period"},
+        {"id": "b", "text": "Retention policy auto-removes age-based data and is key to controlling cost during continuous ingestion"},
+        {"id": "c", "text": "Querying with the materialized_view() function returns only the materialized part and is always faster than querying the whole view"},
+        {"id": "d", "text": "A partitioning policy should be applied to every table because it always improves performance"},
+        {"id": "e", "text": "Increasing the caching period always reduces total cost"}
+      ],
+      "answer": ["a", "b", "c"],
+      "explanation": "The caching period must be less than or equal to retention, retention auto-removes age-based data and controls ongoing ingestion cost, and the materialized_view() function reads only the materialized part and is always faster than querying the full view. Partitioning is optional, consumes extra CPU, and most tables do not need it; and more caching means faster queries but higher cost, not lower cost.",
+      "refs": ["https://learn.microsoft.com/fabric/real-time-intelligence/data-policies", "https://learn.microsoft.com/kusto/management/materialized-views/materialized-view-policies?view=microsoft-fabric"]
+    },
+    {
+      "id": "q3-024",
+      "objective": "3.3.5",
+      "type": "single",
+      "stem": "A workload is dominated by compute-intensive transformations and aggregations on Delta tables. The team wants a large speedup with no code changes and automatic fallback for unsupported operators. Which Fabric feature should they enable at the environment level?",
+      "options": [
+        {"id": "a", "text": "The Native Execution Engine (NEE), a vectorized C++ engine that offloads supported operators and auto-falls back to JVM Spark"},
+        {"id": "b", "text": "High concurrency mode, so multiple notebooks share one session"},
+        {"id": "c", "text": "Optimize Write, to bin-pack files before writing"},
+        {"id": "d", "text": "Result set caching on the Warehouse"}
+      ],
+      "answer": "a",
+      "explanation": "The Native Execution Engine is a vectorized C++ engine (Velox plus Apache Gluten) that offloads supported operators, requires no code changes, and auto-falls back to JVM Spark for unsupported operators, delivering large gains on compute-intensive transformations. High concurrency shares sessions, Optimize Write tunes file layout, and result set caching is a Warehouse feature, none of which is the C++ execution engine.",
+      "refs": ["https://learn.microsoft.com/fabric/data-engineering/native-execution-engine-overview"]
+    },
+    {
+      "id": "q3-025",
+      "objective": "3.3.6",
+      "type": "multi",
+      "stem": "A KQL analyst wants to reduce the amount of data processed and speed up queries over a high-volume Eventhouse table. Which KQL best practices apply? Select all that apply.",
+      "options": [
+        {"id": "a", "text": "Apply the where filter immediately after the table reference and put single-column predicates first"},
+        {"id": "b", "text": "Reference only the tables you need and avoid union * wildcards"},
+        {"id": "c", "text": "For a high-cardinality summarize or join key over 1M values, use hint.shufflekey"},
+        {"id": "d", "text": "Prefer tolower(Col) == \"x\" over Col =~ \"x\" for case-insensitive comparisons"},
+        {"id": "e", "text": "Filter on calculated expressions rather than on real columns to help data skipping"}
+      ],
+      "answer": ["a", "b", "c"],
+      "explanation": "Reducing data processed first is the core KQL principle: filter with where right after the table reference, put single-column predicates first, reference only needed tables (no union * wildcards), and use hint.shufflekey for high-cardinality summarize/join keys. Case-insensitive compares should use Col =~ \"x\" (not tolower), and you should filter on real columns rather than calculated ones, so those two options are wrong.",
+      "refs": ["https://learn.microsoft.com/kusto/query/best-practices?view=microsoft-fabric"]
+    }
+  ]
+}
