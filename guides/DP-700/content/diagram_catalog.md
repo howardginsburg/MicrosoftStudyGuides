@@ -1,0 +1,34 @@
+# Diagram catalog (id — concept). Reference in HTML via <figure class="diagram" data-svg="ID">.
+
+- fabric-onelake-overview
+- spark-pools
+- fabric-domains
+- git-integration
+- deployment-pipelines
+- database-projects
+- security-layers
+- workspace-roles
+- access-granularity
+- dynamic-masking
+- onelake-security
+- endorsement-tiers
+- sensitivity-labels
+- orchestration-choice
+- triggers
+- pipeline-control-flow
+- medallion
+- store-comparison
+- incremental-load
+- scd-types
+- star-schema
+- onelake-shortcuts
+- mirroring
+- streaming-architecture
+- structured-streaming
+- windowing-functions
+- rti-native-vs-shortcut
+- monitoring-hub
+- error-triage
+- delta-optimize
+- spark-optimize
+- warehouse-optimize

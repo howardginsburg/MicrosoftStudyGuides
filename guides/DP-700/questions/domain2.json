@@ -1,0 +1,412 @@
+{
+  "domain": 2,
+  "domain_title": "Ingest and transform data",
+  "questions": [
+    {
+      "id": "q2-001",
+      "objective": "2.1.1",
+      "type": "single",
+      "stem": "You are configuring a Copy job to incrementally load a Fabric warehouse table into a lakehouse. The team wants to track only new and changed rows without enabling any source-side features. The source has a reliable, monotonically increasing LastModified datetime column. Which incremental mechanism should you configure, and which column is a valid choice?",
+      "options": [
+        {"id": "a", "text": "CDC-based incremental copy, using the primary key column"},
+        {"id": "b", "text": "Watermark-based incremental copy, using the LastModified datetime column as the high-water mark"},
+        {"id": "c", "text": "Watermark-based incremental copy, using an alphanumeric OrderCode column"},
+        {"id": "d", "text": "Full load on every run, using no tracking column"}
+      ],
+      "answer": "b",
+      "explanation": "Watermark-based incremental copy tracks a monotonically increasing high-water mark and copies rows whose value exceeds the highest already copied; datetime is a supported watermark type. CDC requires Change Data Capture enabled on the source, which the scenario excludes. Alphanumeric IDs are not reliably comparable so they cannot serve as watermarks, and a full load defeats the incremental goal.",
+      "refs": ["https://learn.microsoft.com/fabric/data-factory/incremental-copy-job", "https://learn.microsoft.com/azure/data-factory/tutorial-incremental-copy-overview"]
+    },
+    {
+      "id": "q2-002",
+      "objective": "2.1.1",
+      "type": "single",
+      "stem": "A source database issues hard deletes as well as inserts and updates, and the destination lakehouse must stay continuously in sync and support SCD Type 2 history. Watermark tracking is currently used but deletions are being missed. What should you switch to?",
+      "options": [
+        {"id": "a", "text": "CDC-based incremental copy, because it replicates inserts, updates, and deletes"},
+        {"id": "b", "text": "A watermark on a NULL-able status column so deleted rows are captured"},
+        {"id": "c", "text": "A full load nightly, because watermarks never capture deletes"},
+        {"id": "d", "text": "Reset the Copy job state before every run to force change detection"}
+      ],
+      "answer": "a",
+      "explanation": "CDC-based incremental copy replicates inserts, updates, and deletes and keeps the destination continuously in sync, and it supports SCD Type 2 history. Watermarks only detect inserts/updates and NULLs are excluded on incremental runs, so deletes are missed. A nightly full load is wasteful, and Reset clears watermark state so the next run re-seeds—without deleting destination data it can create duplicates.",
+      "refs": ["https://learn.microsoft.com/fabric/data-factory/incremental-copy-job", "https://learn.microsoft.com/fabric/data-factory/what-is-copy-job"]
+    },
+    {
+      "id": "q2-003",
+      "objective": "2.1.2",
+      "type": "single",
+      "stem": "You are designing a star schema in a Fabric warehouse. An employee's natural ID can be reused across historical SCD versions, so fact rows must reference a key that stays unique for every dimension version. Which key should the fact tables join on?",
+      "options": [
+        {"id": "a", "text": "A warehouse-generated surrogate key that is unique per dimension row/version"},
+        {"id": "b", "text": "The natural/business EmployeeID from the source system"},
+        {"id": "c", "text": "A composite of EmployeeID plus the current load date only"},
+        {"id": "d", "text": "The source system's GUID exposed directly on the fact table"}
+      ],
+      "answer": "a",
+      "explanation": "A surrogate key is a warehouse-generated, meaningless integer that is unique even when the natural key is reused across SCD versions, which is exactly why facts join to dimensions on it. The natural key is not unique across Type 2 versions. A composite with load date and the raw source GUID do not provide stable, version-aware uniqueness the way a surrogate key does.",
+      "refs": ["https://learn.microsoft.com/power-bi/guidance/star-schema", "https://learn.microsoft.com/fabric/data-warehouse/dimensional-modeling-dimension-tables"]
+    },
+    {
+      "id": "q2-004",
+      "objective": "2.1.2",
+      "type": "single",
+      "stem": "A customer dimension must preserve full history so that changing a customer's region creates a new version while the old version remains queryable. When a tracked attribute changes, what is the correct SCD Type 2 handling?",
+      "options": [
+        {"id": "a", "text": "Overwrite the existing row with the new region value"},
+        {"id": "b", "text": "Expire the current row (set EndDate and IsCurrent = FALSE) and insert a new row with a new surrogate key, new StartDate, and an open EndDate"},
+        {"id": "c", "text": "Add a single previous-region column to the existing row and update it"},
+        {"id": "d", "text": "Truncate the dimension and reload it entirely from the source"}
+      ],
+      "answer": "b",
+      "explanation": "SCD Type 2 expires the current row by setting EndDate and IsCurrent = FALSE, then inserts a new versioned row with a new surrogate key, new StartDate, and an open EndDate. Overwriting is Type 1 (no history). A single previous-value column is Type 3 (limited history). Truncate-and-reload destroys surrogate keys already referenced by fact rows.",
+      "refs": ["https://learn.microsoft.com/fabric/data-factory/slowly-changing-dimension-type-two", "https://learn.microsoft.com/fabric/data-warehouse/dimensional-modeling-load-tables"]
+    },
+    {
+      "id": "q2-005",
+      "objective": "2.1.2",
+      "type": "tf",
+      "stem": "Truncating and reloading a dimension table that has warehouse-generated surrogate keys is a safe way to refresh it, because fact tables will automatically re-map to the new keys.",
+      "answer": "false",
+      "explanation": "Truncate-and-reload invalidates surrogate keys already referenced by existing fact rows and can make historical Type 2 versions unrecoverable. Fact rows store the prior surrogate key values and are not automatically re-mapped, so this pattern breaks referential integrity and history.",
+      "refs": ["https://learn.microsoft.com/fabric/data-warehouse/dimensional-modeling-load-tables"]
+    },
+    {
+      "id": "q2-006",
+      "objective": "2.1.3",
+      "type": "single",
+      "stem": "You are building a lakehouse streaming pattern with Spark Structured Streaming that writes bronze events to a Delta table and must recover exactly-once after a failure. Which configuration is required to achieve fault-tolerant, exactly-once semantics?",
+      "options": [
+        {"id": "a", "text": "A durable checkpointLocation on a lakehouse path, unique per streaming query, writing to a Delta sink"},
+        {"id": "b", "text": "outputMode(\"complete\") with no checkpoint, because Delta deduplicates automatically"},
+        {"id": "c", "text": "A checkpoint stored in driver-local temp storage shared across all queries"},
+        {"id": "d", "text": "A foreachBatch sink with no checkpoint, relying on Eventstream retries"}
+      ],
+      "answer": "a",
+      "explanation": "Structured Streaming plus a Delta sink gives exactly-once semantics via a durable checkpointLocation set per query on a lakehouse path. A complete-mode sink without a checkpoint cannot recover offsets/state, driver-local storage is not durable and checkpoints must not be shared across queries, and custom/foreachBatch sinks must be made idempotent rather than relying on upstream retries.",
+      "refs": ["https://learn.microsoft.com/fabric/data-engineering/lakehouse-streaming-data", "https://learn.microsoft.com/fabric/data-engineering/structured-streaming-best-practices"]
+    },
+    {
+      "id": "q2-007",
+      "objective": "2.2.1",
+      "type": "single",
+      "stem": "A workload ingests millions of telemetry events per second and needs sub-second selective lookups and large scans over time-series data, with almost no updates or deletes. Which Fabric store best fits?",
+      "options": [
+        {"id": "a", "text": "Eventhouse (KQL database)"},
+        {"id": "b", "text": "Warehouse, using multi-table transactions"},
+        {"id": "c", "text": "SQL database in Fabric, optimized for OLTP"},
+        {"id": "d", "text": "Lakehouse, because Spark handles all workloads"}
+      ],
+      "answer": "a",
+      "explanation": "Eventhouse is an append-oriented time-series store built for real-time telemetry at millions of events per second with sub-second selective lookups and large scans; its update/delete efficiency is low, which matches an append-heavy workload. Warehouse and SQL database are optimized for relational/transactional workloads with higher update efficiency, and while the lakehouse is general-purpose it is not the specialized sub-second time-series engine.",
+      "refs": ["https://learn.microsoft.com/fabric/fundamentals/decision-guide-data-store", "https://learn.microsoft.com/azure/architecture/data-guide/technology-choices/fabric-analytical-data-stores"]
+    },
+    {
+      "id": "q2-008",
+      "objective": "2.2.1",
+      "type": "multi",
+      "stem": "Select all that apply. Which statements about choosing a Fabric data store are accurate?",
+      "options": [
+        {"id": "a", "text": "A Warehouse supports multi-table transactions and uses T-SQL for both read and write."},
+        {"id": "b", "text": "A Lakehouse is written primarily with Spark and can hold structured, semi-structured, and unstructured data."},
+        {"id": "c", "text": "Eventstreams can target a Warehouse directly as a destination."},
+        {"id": "d", "text": "An Eventhouse has low update/delete efficiency and suits append-heavy workloads."},
+        {"id": "e", "text": "A Warehouse has no native Spark/Python write path."}
+      ],
+      "answer": ["a", "b", "d", "e"],
+      "explanation": "Warehouses use T-SQL for read and write with multi-table transactions and no native Spark/Python write; lakehouses are Spark-first and handle unstructured data; Eventhouse update/delete efficiency is low, favoring append-heavy workloads. Eventstreams target only Lakehouse and Eventhouse—not Warehouse—so option c is false.",
+      "refs": ["https://learn.microsoft.com/fabric/fundamentals/store-data", "https://learn.microsoft.com/fabric/data-warehouse/data-warehousing"]
+    },
+    {
+      "id": "q2-009",
+      "objective": "2.2.2",
+      "type": "single",
+      "stem": "A business analyst who is comfortable with Power Query needs to ingest data from many SaaS connectors, apply visual transforms and data profiling, and write to multiple destinations without writing code. Which transformation option should you recommend?",
+      "options": [
+        {"id": "a", "text": "Dataflows Gen2 (Power Query / M)"},
+        {"id": "b", "text": "Spark notebooks with PySpark"},
+        {"id": "c", "text": "KQL update policies in an Eventhouse"},
+        {"id": "d", "text": "T-SQL stored procedures in a Warehouse"}
+      ],
+      "answer": "a",
+      "explanation": "Dataflows Gen2 provide a low/no-code Power Query experience with 150+ connectors, 300+ transforms, profiling, and multiple destinations—ideal for an analyst persona. Spark notebooks are code-first for complex/large-scale engineering, KQL is for streaming/time-series transforms inside Eventhouse, and T-SQL suits relational SQL users rather than visual Power Query workflows.",
+      "refs": ["https://learn.microsoft.com/fabric/data-factory/decision-guide-data-transformation", "https://learn.microsoft.com/fabric/fundamentals/decision-guide-pipeline-dataflow-spark"]
+    },
+    {
+      "id": "q2-010",
+      "objective": "2.2.3",
+      "type": "single",
+      "stem": "You must expose data that already lives in a Google Cloud Storage bucket inside a Fabric lakehouse without copying it, and users should be able to read it but never write back to the source. Which approach matches these requirements?",
+      "options": [
+        {"id": "a", "text": "Create a OneLake shortcut to the GCS bucket; GCS shortcuts are read-only and zero-copy"},
+        {"id": "b", "text": "Use a pipeline Copy activity to duplicate the bucket into the lakehouse Tables section"},
+        {"id": "c", "text": "Enable mirroring of the GCS bucket into OneLake as writable Delta"},
+        {"id": "d", "text": "Create an internal shortcut authorized with the calling user's identity to the bucket"}
+      ],
+      "answer": "a",
+      "explanation": "A OneLake shortcut is a zero-copy reference; external sources such as GCS are supported and GCS shortcuts are read-only, satisfying both the no-copy and read-only requirements. A Copy activity duplicates the data, mirroring targets operational databases (not arbitrary object storage) and lands read-only Delta from those sources, and GCS is an external source authorized via a stored-credential cloud connection—not the calling user's identity used for internal sources.",
+      "refs": ["https://learn.microsoft.com/fabric/onelake/onelake-shortcuts", "https://learn.microsoft.com/fabric/onelake/create-gcs-shortcut"]
+    },
+    {
+      "id": "q2-011",
+      "objective": "2.2.3",
+      "type": "multi",
+      "stem": "Select all that apply. Which sources can be referenced by a OneLake shortcut authorized via a stored-credential cloud connection (external sources)?",
+      "options": [
+        {"id": "a", "text": "Amazon S3"},
+        {"id": "b", "text": "Azure Data Lake Storage Gen2"},
+        {"id": "c", "text": "Google Cloud Storage (GCS)"},
+        {"id": "d", "text": "Dataverse"},
+        {"id": "e", "text": "Another Fabric Lakehouse in the same tenant (internal item)"}
+      ],
+      "answer": ["a", "b", "c", "d"],
+      "explanation": "External shortcut sources are authorized through a stored-credential cloud connection and include ADLS Gen2, Azure Blob, Amazon S3 and S3-compatible, Google Cloud Storage, Dataverse, OneDrive/SharePoint, on-premises, and Iceberg. A shortcut to another Fabric Lakehouse is an internal source authorized with the calling user's identity, so option e is not an external source.",
+      "refs": ["https://learn.microsoft.com/fabric/onelake/onelake-shortcuts", "https://learn.microsoft.com/fabric/data-engineering/lakehouse-shortcuts"]
+    },
+    {
+      "id": "q2-012",
+      "objective": "2.2.4",
+      "type": "single",
+      "stem": "Your team needs near-real-time replication of an Azure SQL Database and an Azure Cosmos DB (NoSQL) account into OneLake as open Delta/Parquet, with no ETL pipelines to build and no impact on the production transactional workload. Which Fabric capability fits?",
+      "options": [
+        {"id": "a", "text": "Mirroring, which continuously lands the operational source into OneLake as read-only Delta near-real-time"},
+        {"id": "b", "text": "A nightly Dataflow Gen2 refresh into a lakehouse table"},
+        {"id": "c", "text": "A scheduled pipeline Copy activity running every hour"},
+        {"id": "d", "text": "A OneLake shortcut to the transactional database files"}
+      ],
+      "answer": "a",
+      "explanation": "Mirroring is fully managed, low-cost, near-real-time replication that lands operational sources (including Azure SQL Database and Azure Cosmos DB NoSQL) into OneLake as open, read-only Delta/Parquet with no ETL pipelines, and Cosmos DB mirroring replicates without consuming RUs or impacting the transactional workload. A nightly Dataflow or hourly Copy is batch, not near-real-time, and a shortcut references existing OneLake-accessible data rather than replicating a live operational database.",
+      "refs": ["https://learn.microsoft.com/fabric/mirroring/overview", "https://learn.microsoft.com/fabric/mirroring/azure-cosmos-db"]
+    },
+    {
+      "id": "q2-013",
+      "objective": "2.2.4",
+      "type": "tf",
+      "stem": "The Delta files that mirroring lands in OneLake are read-only and should not be edited directly; you consume them with T-SQL, Spark, KQL, or Power BI Direct Lake instead.",
+      "answer": "true",
+      "explanation": "Mirrored data lands as read-only Delta in OneLake and is immediately usable by T-SQL, Spark, KQL, and Power BI Direct Lake. The mirrored Delta files are browsable read-only via OneLake/Azure Storage Explorer but must never be edited directly.",
+      "refs": ["https://learn.microsoft.com/fabric/mirroring/overview", "https://learn.microsoft.com/fabric/mirroring/explore-data-directly"]
+    },
+    {
+      "id": "q2-014",
+      "objective": "2.2.5",
+      "type": "single",
+      "stem": "You are building the classic watermark ingestion pattern in a Fabric data pipeline. Which activity is responsible for persisting the new high-water mark value back to the control table so the next run picks up where this one ended?",
+      "options": [
+        {"id": "a", "text": "A Stored procedure activity that runs T-SQL to write the new watermark"},
+        {"id": "b", "text": "A Lookup activity that reads the old watermark"},
+        {"id": "c", "text": "The Copy activity that moves rows between the old and new watermark"},
+        {"id": "d", "text": "A ForEach activity iterating over the destination tables"}
+      ],
+      "answer": "a",
+      "explanation": "In the pipeline watermark pattern, a Stored procedure activity writes the new watermark value to the control table for the next run. Lookup activities read the old watermark and compute the new max, the Copy activity pulls rows between the two values, and ForEach iterates tables—none of those persist the updated watermark.",
+      "refs": ["https://learn.microsoft.com/fabric/data-factory/tutorial-incremental-copy-data-warehouse-lakehouse", "https://learn.microsoft.com/fabric/data-factory/activity-overview"]
+    },
+    {
+      "id": "q2-015",
+      "objective": "2.2.6",
+      "type": "single",
+      "stem": "You need to coerce a string amount column to double, keep only settled rows, rename cust to customer_id, then append to a Delta table in a Fabric notebook. Which PySpark snippet is correct?",
+      "options": [
+        {"id": "a", "text": "raw.withColumn(\"amount\", col(\"amount\").cast(\"double\")).where(col(\"status\")==\"settled\").withColumnRenamed(\"cust\",\"customer_id\").write.format(\"delta\").mode(\"append\").saveAsTable(\"silver_sales\")"},
+        {"id": "b", "text": "raw.cast(\"amount\",\"double\").filterRows(\"status=settled\").rename(\"cust\",\"customer_id\").save(\"silver_sales\")"},
+        {"id": "c", "text": "raw.withColumn(\"amount\").select(\"double\").where(\"settled\").mode(\"overwrite\").saveAsTable(\"silver_sales\")"},
+        {"id": "d", "text": "raw.groupBy(\"status\").agg(\"amount\").write.csv(\"silver_sales\")"}
+      ],
+      "answer": "a",
+      "explanation": "The correct DataFrame chain uses withColumn + cast for type coercion, where/filter for the status predicate, withColumnRenamed to rename the column, and write.format(\"delta\").mode(\"append\").saveAsTable(...) to append to Delta. The other options invent non-existent methods (cast/filterRows/rename at DataFrame level), overwrite instead of append, or perform an unrelated groupBy/CSV write.",
+      "refs": ["https://learn.microsoft.com/azure/databricks/pyspark/basics", "https://learn.microsoft.com/fabric/data-engineering/delta-lake-schema-evolution"]
+    },
+    {
+      "id": "q2-016",
+      "objective": "2.2.6",
+      "type": "single",
+      "stem": "In an Eventhouse you must turn a free-text Message column such as \"user=amy ip=10.0.0.5 status=200\" into structured User, ClientIp, and integer StatusCode columns. Which KQL operator extracts the values?",
+      "options": [
+        {"id": "a", "text": "parse Message with \"user=\" User \" ip=\" ClientIp \" status=\" StatusCode:int"},
+        {"id": "b", "text": "summarize Message by User, ClientIp, StatusCode"},
+        {"id": "c", "text": "render Message to User, ClientIp, StatusCode"},
+        {"id": "d", "text": "make-series Message on StatusCode by User"}
+      ],
+      "answer": "a",
+      "explanation": "KQL parse structures free text (and JSON) into typed columns, and the pattern with a :int suffix casts StatusCode to an integer. summarize aggregates by group columns, render visualizes results, and make-series builds evenly spaced time-series arrays—none of them extract fields from a free-text string.",
+      "refs": ["https://learn.microsoft.com/kusto/query/kql-quick-reference?view=microsoft-fabric"]
+    },
+    {
+      "id": "q2-017",
+      "objective": "2.2.7",
+      "type": "single",
+      "stem": "You denormalize an orders fact by joining a products dimension to fold in category and brand for the Gold layer. After the join, some order rows are unexpectedly duplicated. What is the most likely cause and fix?",
+      "options": [
+        {"id": "a", "text": "The product_id is not unique on the dimension side, causing one-to-many fan-out; ensure the dimension join key is unique"},
+        {"id": "b", "text": "A left join dropped unmatched fact rows; switch to an inner join"},
+        {"id": "c", "text": "Broadcasting the small dimension duplicated rows; disable broadcast joins"},
+        {"id": "d", "text": "Writing in overwrite mode duplicated the data; switch to append mode"}
+      ],
+      "answer": "a",
+      "explanation": "A one-to-many join multiplies fact rows (fan-out) when the join key is not unique on the dimension side, so the fix is to ensure the dimension key is unique before denormalizing. A left join preserves (not duplicates) unmatched rows, broadcast joins optimize small-dimension joins without duplicating rows, and write mode affects how output is persisted, not join fan-out.",
+      "refs": ["https://learn.microsoft.com/azure/databricks/pyspark/basics", "https://learn.microsoft.com/fabric/data-warehouse/dimensional-modeling-fact-tables"]
+    },
+    {
+      "id": "q2-018",
+      "objective": "2.2.8",
+      "type": "single",
+      "stem": "You need hourly event counts per State from a StormEvents table in KQL. Which query produces regularly bucketed hourly aggregates?",
+      "options": [
+        {"id": "a", "text": "StormEvents | summarize Events = count() by State, bin(StartTime, 1h)"},
+        {"id": "b", "text": "StormEvents | project count() by State every 1h"},
+        {"id": "c", "text": "StormEvents | parse StartTime with State count()"},
+        {"id": "d", "text": "StormEvents | render timechart by State"}
+      ],
+      "answer": "a",
+      "explanation": "summarize with bin(StartTime, 1h) buckets the datetime column into one-hour ranges and computes count() per State, which is the standard KQL grouping-plus-bucketing pattern. project shapes columns and does not aggregate, parse structures text, and render only visualizes an already-computed result.",
+      "refs": ["https://learn.microsoft.com/kusto/query/summarize-operator?view=microsoft-fabric", "https://learn.microsoft.com/kusto/query/tutorials/use-aggregation-functions?view=microsoft-fabric"]
+    },
+    {
+      "id": "q2-019",
+      "objective": "2.2.9",
+      "type": "single",
+      "stem": "A streaming pipeline receives duplicate events that can arrive minutes apart, and unbounded state must be avoided. Which PySpark approach deduplicates on event_id while letting Spark evict old state?",
+      "options": [
+        {"id": "a", "text": "events.withWatermark(\"event_time\", \"10 minutes\").dropDuplicatesWithinWatermark([\"event_id\"])"},
+        {"id": "b", "text": "events.dropDuplicates([\"event_id\"]) with no watermark"},
+        {"id": "c", "text": "events.distinct() applied to the full streaming DataFrame"},
+        {"id": "d", "text": "events.na.drop(\"any\", subset=[\"event_id\"])"}
+      ],
+      "answer": "a",
+      "explanation": "dropDuplicatesWithinWatermark dedupes on a key within the watermark horizon and requires a watermark so Spark can evict old state; the threshold should exceed the max timestamp gap between duplicates. Plain dropDuplicates/distinct without a watermark keeps state indefinitely, and na.drop only removes null rows rather than deduplicating.",
+      "refs": ["https://learn.microsoft.com/fabric/data-engineering/structured-streaming-stateful-processing", "https://learn.microsoft.com/azure/databricks/pyspark/reference/classes/dataframe/dropduplicateswithinwatermark"]
+    },
+    {
+      "id": "q2-020",
+      "objective": "2.2.9",
+      "type": "multi",
+      "stem": "Select all that apply. Which techniques correctly handle duplicate or missing data before or during a load in Fabric?",
+      "options": [
+        {"id": "a", "text": "Pre-deduplicate the source before a Delta MERGE, because only one source row may match a target row"},
+        {"id": "b", "text": "Use df.dropDuplicates([\"k1\",\"k2\"]) to remove duplicates on a subset of columns in batch"},
+        {"id": "c", "text": "Use na.fill(value, subset=[...]) to impute missing values in specified columns"},
+        {"id": "d", "text": "Insert an inferred-member placeholder from the fact load for a late-arriving dimension, then update it when detail arrives"},
+        {"id": "e", "text": "Rely on a MERGE to automatically resolve multiple matching source rows for one target row"}
+      ],
+      "answer": ["a", "b", "c", "d"],
+      "explanation": "MERGE requires a de-duplicated source because only a single source row may match a target row; dropDuplicates on a subset and na.fill are correct batch techniques; and late-arriving dimensions are handled with an inferred-member placeholder that is later updated rather than versioned. A MERGE cannot auto-resolve multiple matching source rows—it fails ambiguously—so option e is false.",
+      "refs": ["https://learn.microsoft.com/azure/databricks/delta/merge", "https://learn.microsoft.com/fabric/data-warehouse/dimensional-modeling-load-tables"]
+    },
+    {
+      "id": "q2-021",
+      "objective": "2.3.1",
+      "type": "single",
+      "stem": "A team wants no/low-code, drag-and-drop ingestion that connects Kafka, Event Hubs, and CDC databases and routes events to both an Eventhouse and a lakehouse with light windowed aggregation and no scheduled extraction. Which streaming engine fits best?",
+      "options": [
+        {"id": "a", "text": "Eventstreams"},
+        {"id": "b", "text": "Spark Structured Streaming"},
+        {"id": "c", "text": "KQL update policies only"},
+        {"id": "d", "text": "A scheduled pipeline with a Copy activity"}
+      ],
+      "answer": "a",
+      "explanation": "Eventstreams offer no/low-code, drag-and-drop ingestion, transformation, and routing across 30+ sources to Eventhouse/Lakehouse/derived streams with event-based processing and windowed aggregation, without scheduling extractions. Spark Structured Streaming is code-first for engineering-heavy transforms, KQL update policies transform after ingest inside an Eventhouse, and a scheduled Copy pipeline is batch movement, not streaming.",
+      "refs": ["https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/overview", "https://learn.microsoft.com/azure/architecture/data-guide/technology-choices/stream-processing"]
+    },
+    {
+      "id": "q2-022",
+      "objective": "2.3.2",
+      "type": "single",
+      "stem": "In Real-Time Intelligence you need the fastest possible KQL query performance with full feature support—materialized views, update policies, and streaming ingestion—for hot streaming data. Should you use native tables or OneLake shortcuts, and why?",
+      "options": [
+        {"id": "a", "text": "Native Eventhouse tables, because they are indexed, partitioned, SSD-cached, and support the full RTI feature set"},
+        {"id": "b", "text": "OneLake shortcuts, because external tables are always faster than native tables"},
+        {"id": "c", "text": "OneLake shortcuts, because materialized views and update policies work on external tables"},
+        {"id": "d", "text": "Native tables, but only because shortcuts cannot query Delta data at all"}
+      ],
+      "answer": "a",
+      "explanation": "Native Eventhouse tables are fully indexed, partitioned, and cached on SSD (hot cache), giving the fastest KQL performance and full feature support including update policies, materialized views, and streaming ingestion. Plain shortcuts are slower (network fetches, no indexes), and materialized views and update policies are not supported on external/shortcut tables, so options b and c are wrong; shortcuts can query Delta via external_table(), so d's reasoning is false.",
+      "refs": ["https://learn.microsoft.com/fabric/real-time-intelligence/onelake-shortcuts", "https://learn.microsoft.com/fabric/real-time-intelligence/query-acceleration-overview"]
+    },
+    {
+      "id": "q2-023",
+      "objective": "2.3.3",
+      "type": "single",
+      "stem": "You want KQL query performance over an external OneLake delta table that is comparable to ingesting into the Eventhouse, for both existing data and new updates, without managing ingestion pipelines or duplicate copies. Which option should you enable on the shortcut?",
+      "options": [
+        {"id": "a", "text": "Query acceleration, which caches data as it lands in OneLake for near-native performance"},
+        {"id": "b", "text": "A standard (non-accelerated) shortcut, which already matches native performance"},
+        {"id": "c", "text": "A materialized view directly on the external shortcut table"},
+        {"id": "d", "text": "An update policy on the external table with no additional configuration"}
+      ],
+      "answer": "a",
+      "explanation": "Query acceleration applies a policy over external delta tables that caches data as it lands in OneLake, delivering performance comparable to native ingestion for existing and new data without duplicate copies or ingestion pipelines. Standard shortcuts are slower with no indexes, and materialized views and update policies remain unsupported on external/shortcut tables (an update policy can only reference an accelerated external table when its Hot period covers all data).",
+      "refs": ["https://learn.microsoft.com/fabric/real-time-intelligence/query-acceleration-overview", "https://learn.microsoft.com/fabric/real-time-intelligence/query-acceleration"]
+    },
+    {
+      "id": "q2-024",
+      "objective": "2.3.4",
+      "type": "single",
+      "stem": "In the Eventstream event processor you apply Filter and Manage fields transformations, then want the transformed output to be reusable and consumable by other items through the Real-Time hub. What do you create?",
+      "options": [
+        {"id": "a", "text": "A derived stream, created as a destination after transformations, which can be routed and consumed via Real-Time hub"},
+        {"id": "b", "text": "A default stream, which already contains the transformed events"},
+        {"id": "c", "text": "A materialized view on the Eventstream canvas"},
+        {"id": "d", "text": "An update policy attached to the Filter node"}
+      ],
+      "answer": "a",
+      "explanation": "A derived stream is a destination created after transformations (Filter, Manage fields, etc.) and can itself be routed and consumed via the Real-Time hub, enabling pub/sub reuse. The default stream carries raw source events before transformation, and materialized views and update policies are Eventhouse/KQL features, not Eventstream canvas nodes.",
+      "refs": ["https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/create-default-derived-streams", "https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/overview"]
+    },
+    {
+      "id": "q2-025",
+      "objective": "2.3.5",
+      "type": "single",
+      "stem": "You are deploying two independent Spark Structured Streaming queries that both write to Delta and must recover exactly-once. How should you configure checkpointing?",
+      "options": [
+        {"id": "a", "text": "Set a durable checkpointLocation per query on a lakehouse path; never share a checkpoint across queries"},
+        {"id": "b", "text": "Share one checkpointLocation between both queries to save storage"},
+        {"id": "c", "text": "Store the checkpoint in driver-local temp so it resets on restart"},
+        {"id": "d", "text": "Omit checkpointing because Delta sinks recover automatically"}
+      ],
+      "answer": "a",
+      "explanation": "Each streaming query needs its own durable checkpointLocation on a lakehouse path (not driver storage); the checkpoint stores offsets/progress/state for fault-tolerant exactly-once recovery with Delta sinks. Sharing a checkpoint across queries is explicitly disallowed, driver-local storage is not durable, and Delta sinks still require a checkpoint to recover.",
+      "refs": ["https://learn.microsoft.com/fabric/data-engineering/structured-streaming-best-practices", "https://learn.microsoft.com/fabric/data-engineering/structured-streaming-overview"]
+    },
+    {
+      "id": "q2-026",
+      "objective": "2.3.5",
+      "type": "tf",
+      "stem": "In Spark Structured Streaming you can reuse the same readStream/writeStream logic for an always-on stream and for scheduled incremental processing simply by switching to an available-now trigger and reusing the checkpoint.",
+      "answer": "true",
+      "explanation": "The same readStream/writeStream API serves always-on streaming and scheduled incremental processing: switching to the available-now trigger processes the current data and stops while reusing the existing checkpoint, so you change the trigger and keep the logic.",
+      "refs": ["https://learn.microsoft.com/fabric/data-engineering/structured-streaming-triggers-output-modes", "https://learn.microsoft.com/fabric/data-engineering/structured-streaming-overview"]
+    },
+    {
+      "id": "q2-027",
+      "objective": "2.3.6",
+      "type": "single",
+      "stem": "In an Eventhouse you must transform each row as it is ingested from a RawData table and save the result to a TransformedData table in the same database, so that source and target aren't queryable until the transform completes. Which KQL mechanism should you use?",
+      "options": [
+        {"id": "a", "text": "An update policy on the target table, which runs at ingestion time and writes to a target in the same database"},
+        {"id": "b", "text": "A materialized view, which aggregates or dedups post-ingestion in the background"},
+        {"id": "c", "text": "An Eventstream Aggregate node feeding the Eventhouse"},
+        {"id": "d", "text": "A T-SQL stored procedure scheduled hourly against the Eventhouse"}
+      ],
+      "answer": "a",
+      "explanation": "An update policy is triggered when data is written to a source table, runs a transform query at ingestion time, and saves results to a target table in the same database, and because it runs at ingestion time the data isn't queryable until it completes. Materialized views run post-ingestion (source rows remain queryable beforehand), and an Eventstream node or scheduled stored procedure does not provide per-ingestion in-database transformation.",
+      "refs": ["https://learn.microsoft.com/kusto/management/update-policy?view=microsoft-fabric", "https://learn.microsoft.com/fabric/real-time-intelligence/tutorial-4-transform-kql-database"]
+    },
+    {
+      "id": "q2-028",
+      "objective": "2.3.7",
+      "type": "multi",
+      "stem": "Select all that apply. Which statements about streaming windowing functions are correct?",
+      "options": [
+        {"id": "a", "text": "Tumbling windows are fixed-size, non-overlapping, contiguous intervals."},
+        {"id": "b", "text": "Hopping windows advance by a hop and overlap when the hop is smaller than the window size."},
+        {"id": "c", "text": "Session windows grow while events keep arriving and close after an inactivity gap or a maximum duration."},
+        {"id": "d", "text": "Window results are emitted at the end of the window and can be timestamped with the window end."},
+        {"id": "e", "text": "A hopping window with hop equal to size behaves differently from a tumbling window and cannot partition time."}
+      ],
+      "answer": ["a", "b", "c", "d"],
+      "explanation": "Tumbling windows are fixed-size, non-overlapping, contiguous intervals; hopping windows advance by a hop and overlap when hop < size; session windows grow with activity and close on an inactivity gap or max duration; and window results are emitted at window end and timestamped accordingly. A hopping window where hop equals size is exactly a tumbling window (a partition of time), so option e is false.",
+      "refs": ["https://learn.microsoft.com/azure/stream-analytics/stream-analytics-window-functions", "https://learn.microsoft.com/stream-analytics-query/tumbling-window-azure-stream-analytics"]
+    }
+  ]
+}

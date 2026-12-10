@@ -1,0 +1,1102 @@
+<section class="domain" id="domain2" data-domain="2">
+  <h1 id="d2">Domain 2 — Ingest and Transform Data <span class="weight">30–35%</span></h1>
+  <p class="domain-intro">This is the code-heaviest domain of DP-700. It covers loading patterns (full, incremental, dimensional, streaming), batch ingest and transformation across Dataflows Gen2, pipelines, notebooks, T-SQL and KQL, and end-to-end streaming with Eventstreams, Spark Structured Streaming, and Real-Time Intelligence. Expect scenarios that ask you to pick the right store, engine, or windowing type — and to read short PySpark, Spark SQL, T-SQL, and KQL snippets.</p>
+
+  <!-- ===== 2.1 Design and implement loading patterns ===== -->
+  <section class="skillgroup" id="sg-2-1">
+    <h2 id="g-2-1">2.1 Design and implement loading patterns</h2>
+
+    <!-- 2.1.1 -->
+    <section class="objective" id="obj-2-1-1" data-skill="loading-full-incremental">
+      <h3 id="o-2-1-1">2.1.1 Design and implement full and incremental data loads</h3>
+
+      <div class="concept">
+        <p>A <strong>full load</strong> re-copies the entire dataset on every run. An <strong>incremental (delta) load</strong> seeds once with a full copy, then on each subsequent run moves only the rows that are new or changed. Incremental patterns cut cost and duration dramatically on large sources, but they need a reliable way to detect "what changed."</p>
+        <p>Two mechanisms dominate in Fabric: <strong>watermark-based</strong> copy (tracks a monotonically increasing column) and <strong>CDC-based</strong> copy (uses source Change Data Capture). For lakehouse tables, a <strong>Delta MERGE</strong> performs change detection and upsert in one operation.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li>A <strong>Copy job's</strong> first run is always a full copy; later runs carry only changes and the job manages the watermark/checkpoint state automatically, resuming from the last success after a failure.</li>
+          <li><strong>Watermark</strong> types that work: <code>ROWVERSION</code>, <code>datetime</code>, <code>date</code>, integers, and strings that parse as datetime. Purely alphanumeric IDs can't be watermarks — they aren't reliably comparable.</li>
+          <li><strong>NULL trap:</strong> NULL watermark values are included on the initial full load but excluded on later runs (NULL never satisfies <code>&gt; lastWatermark</code>), so rows set to NULL after the seed are silently missed.</li>
+          <li><strong>CDC-based</strong> incremental copy replicates inserts, updates, <em>and</em> deletes and supports SCD Type 2 history. Use watermark only when CDC isn't available and a reliable incremental column exists (inserts/updates only).</li>
+          <li><strong>Reset</strong> clears the tracked state (per job or per table) so the next run behaves like an initial run; Reset does not delete destination data, so appends can create duplicates.</li>
+          <li>The classic <strong>pipeline watermark pattern</strong>: a control table stores the last value; two Lookup activities read the old value and compute the new max; a Copy activity pulls rows in between; a Stored procedure writes the new watermark.</li>
+          <li><strong>Delta MERGE</strong> matches on a business key, updates when matched and inserts when not; <code>WHEN NOT MATCHED BY SOURCE THEN DELETE</code> handles hard deletes. Fabric enables <strong>low shuffle merge</strong> by default to skip re-shuffling unmodified rows.</li>
+          <li>Only a <strong>single</strong> source row may match a target row in a MERGE, or it fails ambiguously — pre-deduplicate the source.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="incremental-load"><figcaption>Watermark-driven incremental copy: read the last high-water mark, pull only rows above it, then persist the new mark for the next run.</figcaption></figure>
+
+      <div class="code">
+        <pre><code class="lang-sql">-- Incremental window used inside a pipeline Copy activity (source = Warehouse)
+SELECT *
+FROM   dbo.orders
+WHERE  LastModifytime &gt;  '@{activity('LookupOldWatermark').output.firstRow.WatermarkValue}'
+  AND  LastModifytime &lt;= '@{activity('LookupNewWatermark').output.firstRow.NewWatermarkvalue}';</code></pre>
+      </div>
+
+      <div class="code">
+        <pre><code class="lang-python"># Delta MERGE upsert for an incremental load into a lakehouse table
+from delta.tables import DeltaTable
+
+target = DeltaTable.forName(spark, "silver_orders")
+(target.alias("t")
+    .merge(updates_df.alias("s"), "t.order_id = s.order_id")
+    .whenMatchedUpdateAll()
+    .whenNotMatchedInsertAll()
+    .execute())</code></pre>
+      </div>
+
+      <div class="callout warn">
+        <b>Gotcha:</b> Watermark incremental loads capture inserts and updates but never <em>deletes</em>. If the source deletes rows and you need the destination to reflect that, use CDC-based copy or a MERGE with <code>WHEN NOT MATCHED BY SOURCE THEN DELETE</code>.
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>First Copy-job run = full; subsequent = incremental. State is tracked automatically, so you don't build watermark logic yourself.</li>
+          <li>Choose CDC when you must replicate deletes or keep SCD Type 2 history; choose watermark when only inserts/updates matter and CDC is off.</li>
+          <li>Reset clears state but not data — combine Reset with an overwrite (not append) to avoid duplicates.</li>
+          <li>A source with an unreliable/alphanumeric key can't watermark; add a datetime/rowversion column or switch to CDC.</li>
+          <li>MERGE fails if the source has duplicate keys — always dedupe first.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A source table is updated in place, and rows are occasionally hard-deleted. You must keep a Fabric lakehouse copy fully in sync. Watermark copy or CDC?</summary>
+        <div class="answer"><b>Answer:</b> CDC-based incremental copy. <em>Why:</em> Only CDC replicates deletes (and updates) so the destination stays truly in sync; a watermark would leave deleted rows behind.</div></details>
+        <details class="q"><summary><b>Q2.</b> After a watermark load runs for a week, an auditor finds that some records edited to a NULL timestamp are missing from the lakehouse. Why?</summary>
+        <div class="answer"><b>Answer:</b> NULL values fail the <code>&gt; lastWatermark</code> comparison, so those rows are skipped on incremental runs. <em>Why:</em> NULLs are only picked up during the initial full seed.</div></details>
+        <details class="q"><summary><b>Q3.</b> A MERGE into <code>silver_orders</code> fails with an ambiguous-match error. What is the most likely fix?</summary>
+        <div class="answer"><b>Answer:</b> Deduplicate the source so at most one row matches each target key. <em>Why:</em> MERGE requires a single source row per target row.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+      <ul>
+        <li><a href="https://learn.microsoft.com/fabric/data-factory/incremental-copy-job">Incremental copy with Copy job — Microsoft Fabric</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/data-factory/tutorial-incremental-copy-data-warehouse-lakehouse">Tutorial: incrementally copy from Warehouse to Lakehouse</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/data-engineering/low-shuffle-merge">Low shuffle merge for Delta tables in Fabric</a></li>
+      </ul></div>
+    </section>
+
+    <!-- 2.1.2 -->
+    <section class="objective" id="obj-2-1-2" data-skill="dimensional-model">
+      <h3 id="o-2-1-2">2.1.2 Prepare data for loading into a dimensional model</h3>
+
+      <div class="concept">
+        <p>A <strong>star schema</strong> centers fact tables (numeric measures) surrounded by dimension tables (descriptive attributes). Facts join to dimensions on a <strong>surrogate key</strong> — a warehouse-generated integer that stays unique even when the natural/business key is reused across versions.</p>
+        <p>Dimension change handling follows the <strong>Slowly Changing Dimension (SCD)</strong> patterns. Type 1 overwrites; Type 2 versions history; Type 3 keeps a limited "previous value" column. Preparing data means staging raw rows, detecting change (often via a hash of tracked attributes), and applying the right SCD logic.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>SCD Type 1</strong> overwrites the row (no history) — good for corrections and low-value attributes like email/phone. A non-incremental refresh effectively yields Type 1.</li>
+          <li><strong>SCD Type 2</strong> expires the current row (set <code>EndDate</code> and <code>IsCurrent = FALSE</code>) and inserts a new row with a new surrogate key, new <code>StartDate</code>, and an open <code>EndDate</code> (NULL or <code>9999-12-31</code>). Requires surrogate key, effective dates, and an active flag; a hash column aids change detection.</li>
+          <li><strong>SCD Type 3</strong> stores limited history in extra columns; rarely used and awkward in semantic models — prefer Type 2.</li>
+          <li><strong>Never truncate-and-reload</strong> a dimension with generated surrogate keys — it invalidates keys already referenced by fact rows and can make Type 2 history unrecoverable.</li>
+          <li><strong>Inferred (late-arriving) members:</strong> when a fact arrives before its dimension, insert a placeholder dimension row with an inferred flag; fill attributes and clear the flag later — do <em>not</em> treat it as a Type 2 change.</li>
+          <li>Treat a <strong>rapidly changing attribute</strong> (e.g., stock price) as a fact measure, not a dimension attribute, to avoid dimension bloat.</li>
+          <li><strong>Staging</strong> decouples ingest from transform: land raw data, detect change there, then load clean dimension/fact rows. A Type 2 pattern often uses a hash join with a <em>left-anti</em> match to isolate rows needing update, then appends new versions.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="star-schema"><figcaption>A star schema: fact rows in the center reference dimension rows through surrogate keys.</figcaption></figure>
+      <figure class="diagram" data-svg="scd-types"><figcaption>SCD Type 1 overwrites, Type 2 versions with effective dates and a current flag, Type 3 keeps a prior-value column.</figcaption></figure>
+
+      <div class="code">
+        <pre><code class="lang-sql">-- SCD Type 2 in a Fabric Warehouse: expire the current row, then insert the new version
+UPDATE dim.SalesRep
+SET    EndDate = @ProcessDate, IsCurrent = 0
+FROM   dim.SalesRep d
+JOIN   stg.SalesRep s ON d.RepSourceID = s.RepSourceID
+WHERE  d.IsCurrent = 1 AND d.Hash &lt;&gt; s.Hash;
+
+INSERT INTO dim.SalesRep (RepSourceID, FirstName, LastName, Region, StartDate, EndDate, IsCurrent, Hash)
+SELECT s.RepSourceID, s.FirstName, s.LastName, s.Region, @ProcessDate, '9999-12-31', 1, s.Hash
+FROM   stg.SalesRep s
+LEFT   JOIN dim.SalesRep d ON s.RepSourceID = d.RepSourceID AND d.IsCurrent = 1
+WHERE  d.RepSourceID IS NULL OR d.Hash &lt;&gt; s.Hash;</code></pre>
+      </div>
+
+      <div class="callout key">
+        <b>Key:</b> A surrogate key is the join key between fact and dimension. Because Type 2 creates multiple rows per business key, only the surrogate key can uniquely (and historically) identify the correct version a fact belongs to.
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Type 1 = overwrite (no history); Type 2 = new versioned row + surrogate key + effective dates + current flag.</li>
+          <li>Late-arriving <em>dimension</em> ⇒ inferred member placeholder, then a normal update — not a Type 2 version.</li>
+          <li>Truncate-and-reload breaks surrogate-key references from existing facts; use MERGE/staging instead.</li>
+          <li>A hash over tracked attributes is the standard way to detect that a Type 2 change is needed.</li>
+          <li>Very-frequently-changing attributes belong in the fact, not the dimension.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> The business needs to report sales by a rep's region <em>as it was at the time of each sale</em>. Which SCD type on the SalesRep dimension?</summary>
+        <div class="answer"><b>Answer:</b> Type 2. <em>Why:</em> Historical/point-in-time attribution requires versioned rows with effective dates so each fact maps to the region valid at sale time.</div></details>
+        <details class="q"><summary><b>Q2.</b> Fact rows load with a product ID that has no matching dimension row yet. What should the fact load do?</summary>
+        <div class="answer"><b>Answer:</b> Insert an inferred-member placeholder in the dimension (flagged), reference it, then fill in attributes when the real dimension record arrives. <em>Why:</em> This preserves referential integrity without a false Type 2 version.</div></details>
+        <details class="q"><summary><b>Q3.</b> A developer proposes truncating and fully reloading a Type 2 dimension each night for simplicity. Why is this dangerous?</summary>
+        <div class="answer"><b>Answer:</b> It regenerates surrogate keys and destroys history, invalidating fact-to-dimension references. <em>Why:</em> Existing facts point at old surrogate keys that no longer exist.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+      <ul>
+        <li><a href="https://learn.microsoft.com/power-bi/guidance/star-schema">Understand star schema and its importance</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/data-warehouse/dimensional-modeling-dimension-tables">Dimensional modeling: dimension tables in Fabric</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/data-factory/slowly-changing-dimension-type-two">Implement SCD Type 2 in Data Factory</a></li>
+      </ul></div>
+    </section>
+
+    <!-- 2.1.3 -->
+    <section class="objective" id="obj-2-1-3" data-skill="streaming-load-pattern">
+      <h3 id="o-2-1-3">2.1.3 Design and implement a loading pattern for streaming data</h3>
+
+      <div class="concept">
+        <p>Streaming loads apply the <strong>medallion</strong> idea (Bronze → Silver → Gold) to continuously arriving events. In Real-Time Intelligence the whole flow can live inside an Eventhouse KQL database; in the lakehouse it runs as Spark Structured Streaming writing to Delta tables.</p>
+        <p>The design goal is durable, ideally exactly-once processing: land raw events, validate/enrich/deduplicate, then serve aggregates to BI and alerts.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Bronze</strong> = raw landing: ingest via Eventstream or a raw Eventhouse table; optionally output to OneLake first for replay/change capture.</li>
+          <li><strong>Silver</strong> = validated/enriched/deduplicated via Eventstream event processing or an Eventhouse <strong>update policy</strong>; <strong>materialized views</strong> deduplicate and pre-aggregate for immediate query.</li>
+          <li><strong>Gold</strong> = enriched aggregates served to Power BI, Real-Time Dashboards, or KQL querysets; act on any layer with Activator.</li>
+          <li><strong>Lakehouse pattern:</strong> <code>readStream</code> → transform → <code>writeStream</code> to Delta (<code>format("delta")</code>, <code>outputMode("append")</code>, <code>toTable(...)</code>) with a durable <code>checkpointLocation</code> per query.</li>
+          <li>Streaming ingest lands in a <strong>Lakehouse</strong> (Delta; Spark/T-SQL) or an <strong>Eventhouse</strong> (KQL; sub-second time-series). Eventstream can fan the same stream to both.</li>
+          <li><strong>Exactly-once:</strong> Structured Streaming + Delta sink is fault-tolerant and exactly-once via checkpoints; custom/<code>foreachBatch</code> sinks must be made idempotent.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="medallion"><figcaption>Bronze/Silver/Gold applied to streaming: raw landing, cleansed/enriched, then serving aggregates.</figcaption></figure>
+      <figure class="diagram" data-svg="streaming-architecture"><figcaption>Events flow from sources through Eventstream to Eventhouse and/or lakehouse Delta, then to dashboards and alerts.</figcaption></figure>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Medallion applies to streaming too — Bronze/Silver/Gold can all live inside one Eventhouse.</li>
+          <li>Exactly-once comes from checkpoints + a Delta sink; a custom sink needs idempotent writes.</li>
+          <li>Use update policies for per-ingestion Silver transforms; use materialized views for dedup/aggregation.</li>
+          <li>Eventstream can route the same stream to both a lakehouse and an eventhouse simultaneously.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> You need sub-second selective lookups over billions of telemetry events plus BI aggregates, with no custom infrastructure. Which layer strategy?</summary>
+        <div class="answer"><b>Answer:</b> Build the medallion inside an Eventhouse — Bronze raw table, Silver via update policy, Gold via materialized view. <em>Why:</em> KQL/Eventhouse delivers sub-second time-series without extra infrastructure.</div></details>
+        <details class="q"><summary><b>Q2.</b> A streaming job to a lakehouse must not double-count on restart. What guarantees this?</summary>
+        <div class="answer"><b>Answer:</b> A durable per-query <code>checkpointLocation</code> writing to a Delta sink. <em>Why:</em> Checkpoints + Delta provide exactly-once fault-tolerant recovery.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+      <ul>
+        <li><a href="https://learn.microsoft.com/fabric/real-time-intelligence/architecture-medallion">Medallion architecture in Real-Time Intelligence</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/data-engineering/lakehouse-streaming-data">Get streaming data into a lakehouse</a></li>
+      </ul></div>
+    </section>
+  </section>
+
+  <!-- ===== 2.2 Ingest and transform batch data ===== -->
+  <section class="skillgroup" id="sg-2-2">
+    <h2 id="g-2-2">2.2 Ingest and transform batch data</h2>
+
+    <!-- 2.2.1 -->
+    <section class="objective" id="obj-2-2-1" data-skill="choose-data-store">
+      <h3 id="o-2-2-1">2.2.1 Choose an appropriate data store</h3>
+
+      <div class="concept">
+        <p>Fabric offers several stores over OneLake, each tuned for a different write language and workload. Picking the right one is a recurring exam theme: match the primary <em>write</em> tool, the data shape, transaction needs, and update/delete efficiency.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Lakehouse</strong> — Delta/Parquet on OneLake; write via <strong>Spark</strong> (PySpark, Spark SQL, Scala, R) and Python; read via Spark, T-SQL (SQL analytics endpoint), and KQL. Best for large-scale engineering and structured + semi-structured + <strong>unstructured</strong> data. Single-table transactions only.</li>
+          <li><strong>Warehouse</strong> — relational, <strong>T-SQL</strong> for read <em>and</em> write, system-managed Delta. Best for enterprise SQL analytics, multi-table transactions, and "no-knobs" BI. No native Spark/Python write.</li>
+          <li><strong>Eventhouse (KQL DB)</strong> — append-oriented time-series; write/read via <strong>KQL</strong> (plus a T-SQL subset). Best for real-time telemetry at millions of events/sec; <strong>low</strong> update/delete efficiency.</li>
+          <li><strong>SQL database in Fabric</strong> — OLTP/operational, T-SQL, high update/delete efficiency; small–moderate volumes; auto-mirrors to OneLake.</li>
+          <li><strong>Ingestion support differs:</strong> Shortcuts work with Lakehouse/Eventhouse (⚠️ not Warehouse); <strong>Eventstreams</strong> target Lakehouse/Eventhouse only; T-SQL ingests to SQL DB/Warehouse; KQL ingests to Eventhouse.</li>
+          <li>Warehouse and Lakehouse share the same T-SQL engine for the SQL endpoint; you can add the other later.</li>
+          <li>Use a <strong>OneLake shortcut</strong> instead of a new store when the data already exists and you want a single source of truth (zero-copy).</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="store-comparison"><figcaption>Lakehouse, Warehouse, Eventhouse, and SQL database compared by write language, data shape, transactions, and update efficiency.</figcaption></figure>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Spark-first / unstructured ⇒ Lakehouse; T-SQL-first / multi-table transactions ⇒ Warehouse; time-series at high velocity ⇒ Eventhouse; OLTP ⇒ SQL database.</li>
+          <li>Warehouse does <em>not</em> accept native Spark writes and can't be a shortcut target.</li>
+          <li>Eventhouse update/delete efficiency is low — it's for append-heavy telemetry.</li>
+          <li>Lakehouse transactions are single-table; if you need multi-table ACID, choose Warehouse.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A team needs multi-statement transactions across several tables and prefers pure T-SQL with minimal tuning. Which store?</summary>
+        <div class="answer"><b>Answer:</b> Warehouse. <em>Why:</em> It supports multi-table transactions and no-knobs T-SQL analytics; Lakehouse is single-table only.</div></details>
+        <details class="q"><summary><b>Q2.</b> You must ingest an Eventstream and also keep raw files plus images from the same pipeline. Which store accepts the Eventstream <em>and</em> unstructured files?</summary>
+        <div class="answer"><b>Answer:</b> Lakehouse. <em>Why:</em> Eventstreams target Lakehouse or Eventhouse, and the Lakehouse also stores unstructured files; Warehouse can't be an Eventstream target.</div></details>
+        <details class="q"><summary><b>Q3.</b> An analyst wants a warehouse to reference existing ADLS data without duplicating it. What's the catch?</summary>
+        <div class="answer"><b>Answer:</b> Warehouses can't be shortcut targets; place the shortcut in a Lakehouse instead. <em>Why:</em> Shortcuts are supported for Lakehouse/Eventhouse, not Warehouse.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+      <ul>
+        <li><a href="https://learn.microsoft.com/fabric/fundamentals/decision-guide-data-store">Fabric data store decision guide</a></li>
+        <li><a href="https://learn.microsoft.com/azure/architecture/data-guide/technology-choices/fabric-analytical-data-stores">Analytical data stores in Fabric</a></li>
+      </ul></div>
+    </section>
+
+    <!-- 2.2.2 -->
+    <section class="objective" id="obj-2-2-2" data-skill="choose-transform-tool">
+      <h3 id="o-2-2-2">2.2.2 Choose between Dataflows Gen2, notebooks, KQL, and T-SQL for data transformation</h3>
+
+      <div class="concept">
+        <p>The right transformation tool depends on the author's skill set and the workload. Fabric gives you a low-code Power Query surface (Dataflows Gen2), full-code Spark (notebooks), in-place time-series transforms (KQL), and set-based relational transforms (T-SQL).</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Dataflows Gen2 (Power Query / M)</strong> — low/no-code, 150+ connectors, 300+ transforms, visual UI; ideal for analyst-style ingest + transform + profiling with multiple destinations.</li>
+          <li><strong>Notebooks / Spark</strong> — full code (PySpark, Spark SQL, Scala, R), highest extensibility and library support; best for complex/large-scale engineering, ML, and unstructured data.</li>
+          <li><strong>KQL</strong> — best for streaming/time-series in Eventhouse; <strong>update policies</strong> (per-ingestion) and <strong>materialized views</strong> (aggregation/dedup) run transforms in place.</li>
+          <li><strong>T-SQL</strong> — set-based transforms in Warehouse or the lakehouse SQL endpoint (read-only on lakehouse); best for relational users and stored-procedure ELT.</li>
+          <li><strong>Dataflow Gen2 performance features:</strong> <em>Fast Copy</em> (parallel bulk EL for CSV/Parquet, up to ~13× vs Gen1), <em>staging</em> (ELT land-then-reference), <em>High-Scale Compute output</em>, <em>Modern Evaluator</em>, and <em>Partitioned Compute</em>. Breaking query folding forfeits Fast Copy gains.</li>
+        </ul>
+      </div>
+
+      <div class="callout tip">
+        <b>Tip:</b> Match by persona + workload: no/low-code ⇒ Dataflow Gen2; code-first ⇒ Spark notebook; real-time/time-series ⇒ KQL; relational set logic ⇒ T-SQL.
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>The lakehouse SQL endpoint is <em>read-only</em> — you can't write with T-SQL there; write with Spark or use a Warehouse.</li>
+          <li>Fast Copy only kicks in when query folding is preserved; a non-foldable step disables it.</li>
+          <li>KQL update policies vs materialized views: per-ingestion transform vs post-ingestion aggregation/dedup.</li>
+          <li>Choose notebooks for unstructured data and ML — Dataflows and T-SQL don't cover those.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A business analyst wants to shape CSV/Parquet from many connectors visually and load to a lakehouse fast, without code. Which tool and feature?</summary>
+        <div class="answer"><b>Answer:</b> Dataflows Gen2 with Fast Copy (keep folding intact). <em>Why:</em> Low-code Power Query with parallel bulk copy for CSV/Parquet.</div></details>
+        <details class="q"><summary><b>Q2.</b> An engineer must run a machine-learning feature pipeline over unstructured files. Which tool?</summary>
+        <div class="answer"><b>Answer:</b> A Spark notebook. <em>Why:</em> Only Spark handles unstructured data plus ML libraries at scale.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+      <ul>
+        <li><a href="https://learn.microsoft.com/fabric/data-factory/decision-guide-data-transformation">Data transformation decision guide</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/fundamentals/decision-guide-pipeline-dataflow-spark">Pipeline vs Dataflow vs Spark decision guide</a></li>
+      </ul></div>
+    </section>
+
+    <!-- 2.2.3 -->
+    <section class="objective" id="obj-2-2-3" data-skill="onelake-shortcuts">
+      <h3 id="o-2-2-3">2.2.3 Create and manage OneLake shortcuts</h3>
+
+      <div class="concept">
+        <p>A <strong>shortcut</strong> is a zero-copy reference that makes external or other-workspace data appear as a local folder or table in OneLake — no ETL, no duplication, and source changes are immediately visible.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Internal sources</strong> authorize with the <em>calling user's</em> identity: Lakehouse, Warehouse, KQL database, Mirrored database, Mirrored Azure Databricks Catalog, SQL database, semantic model. Item types need not match (e.g., a lakehouse shortcut to a warehouse).</li>
+          <li><strong>External sources</strong> authorize via a stored-credential <em>cloud connection</em>: ADLS Gen2, Azure Blob, Amazon S3, S3-compatible, Google Cloud Storage, Dataverse, OneDrive/SharePoint, on-premises (via OPDG), and Iceberg. GCS shortcuts are <strong>read-only</strong>.</li>
+          <li><strong>Tables section</strong> — top level only; a Delta target auto-registers as a table (Spark + SQL endpoint). Use <em>New schema shortcut</em> to expose a folder of Delta tables as a schema. <strong>Files section</strong> — any depth; not auto-registered (Spark reads directly).</li>
+          <li><strong>Caching</strong> for external shortcuts reduces egress (retention 1–28 days, reset on access; files &gt; 1 GB aren't cached). Supported for <strong>GCS, S3, S3-compatible, and on-premises gateway</strong> shortcuts; enable/clear in <em>Workspace settings → OneLake</em>.</li>
+          <li><strong>Intelligent cache</strong> (separate) auto-caches shortcut/OneLake/ADLS reads on Spark SSD nodes for faster repeat reads, refreshing when files change.</li>
+          <li><strong>Delegated-identity caveat:</strong> Direct Lake over SQL/T-SQL in delegated mode uses the owner's identity, not the caller's, for the shortcut target. Use Direct Lake over OneLake or user-identity mode to preserve pass-through security.</li>
+          <li>Shortcuts can be created/inspected via the OneLake Shortcuts REST API, and shortcut transformations can convert format or strip PII.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="onelake-shortcuts"><figcaption>A shortcut points OneLake at internal Fabric items or external cloud stores without copying the underlying data.</figcaption></figure>
+
+      <div class="callout warn">
+        <b>Gotcha:</b> A Delta target placed in the <em>Tables</em> section auto-registers only at the top level. Nested Delta folders, or non-Delta data, belong in <em>Files</em> and won't appear as SQL-queryable tables automatically.
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Internal shortcut = caller identity; external shortcut = stored cloud-connection credentials.</li>
+          <li>GCS shortcuts are read-only; caching supports GCS/S3/S3-compatible/on-prem, not ADLS/Blob.</li>
+          <li>Files &gt; 1 GB bypass the shortcut cache.</li>
+          <li>Direct Lake delegated mode over SQL uses owner identity — a security pass-through trap.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> You add an S3 shortcut and want cross-cloud reads cached to cut egress. Where do you enable it and what's excluded?</summary>
+        <div class="answer"><b>Answer:</b> Workspace settings → OneLake; files larger than 1 GB are never cached. <em>Why:</em> Caching is supported for S3 (and GCS/S3-compatible/on-prem) with a 1–28 day retention.</div></details>
+        <details class="q"><summary><b>Q2.</b> A Delta table shortcut in the Files section isn't showing up in the SQL endpoint. Why?</summary>
+        <div class="answer"><b>Answer:</b> Only top-level Delta shortcuts in the <em>Tables</em> section auto-register as tables. <em>Why:</em> Files-section shortcuts are read by Spark directly and aren't auto-registered.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+      <ul>
+        <li><a href="https://learn.microsoft.com/fabric/onelake/onelake-shortcuts">OneLake shortcuts</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/data-engineering/lakehouse-shortcuts">Create a lakehouse shortcut</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/data-engineering/intelligent-cache">Intelligent cache for Spark</a></li>
+      </ul></div>
+    </section>
+
+    <!-- 2.2.4 -->
+    <section class="objective" id="obj-2-2-4" data-skill="mirroring">
+      <h3 id="o-2-2-4">2.2.4 Implement mirroring</h3>
+
+      <div class="concept">
+        <p><strong>Mirroring</strong> is a fully managed, low-cost, near-real-time replication that continuously lands an operational source into OneLake as open <strong>Delta/Parquet</strong> — no ETL pipelines and no compute to manage. You mirror a whole database or selected tables.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li>Supported sources: <strong>Azure SQL Database, Azure SQL Managed Instance, SQL Server, Azure Cosmos DB (NoSQL), Azure Database for PostgreSQL, Snowflake, Azure Databricks (Unity Catalog)</strong>, and <strong>open mirroring</strong> for any app.</li>
+          <li>Landed data is <strong>read-only Delta</strong> in OneLake, immediately usable by T-SQL, Spark, KQL, and Power BI <strong>Direct Lake</strong> — analyze fresh data without touching the production source.</li>
+          <li><strong>Database (data) mirroring</strong> replicates the actual data via a change feed; for Azure SQL it creates system objects (a <code>changefeed</code> user/schema and tables) — don't alter them.</li>
+          <li><strong>Metadata mirroring</strong> (e.g., Databricks Unity Catalog) replicates only catalog structure; underlying data is reached via shortcuts, so changes reflect instantly without moving data.</li>
+          <li><strong>Open mirroring</strong> lets any app write change data into a mirrored database's landing zone; Fabric converts it to Delta and applies CDC into Tables.</li>
+          <li><strong>Cosmos DB in Fabric</strong> auto-mirrors to OneLake with no config; Azure Cosmos DB (NoSQL) mirroring doesn't consume RUs or impact the transactional workload and adds V-Order.</li>
+          <li>Check health in the replication/mirroring status pane (last sync metadata). Mirrored Delta files are read-only — never edit them directly.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="mirroring"><figcaption>Mirroring continuously replicates an operational database into read-only Delta in OneLake for Direct Lake, T-SQL, Spark, and KQL.</figcaption></figure>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Mirrored data is read-only Delta — transform downstream, never edit the mirror.</li>
+          <li>Data mirroring replicates rows; metadata mirroring (Unity Catalog) replicates structure and reads data via shortcuts.</li>
+          <li>Cosmos DB mirroring costs no RUs and doesn't affect the source workload.</li>
+          <li>Open mirroring is the path for arbitrary/unsupported sources that can emit change data.</li>
+          <li>Don't touch the auto-created <code>changefeed</code> objects on Azure SQL sources.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> You need Snowflake data available for Direct Lake in Fabric with near-real-time freshness and no pipeline maintenance. What do you implement?</summary>
+        <div class="answer"><b>Answer:</b> Mirroring for Snowflake. <em>Why:</em> Mirroring lands the source as read-only Delta in OneLake continuously, ready for Direct Lake, with no ETL.</div></details>
+        <details class="q"><summary><b>Q2.</b> A vendor app isn't a natively supported mirroring source but can emit change data. Which option fits?</summary>
+        <div class="answer"><b>Answer:</b> Open mirroring — write change data to the landing zone and Fabric applies CDC to Delta. <em>Why:</em> Open mirroring is the extensible path for any provider.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+      <ul>
+        <li><a href="https://learn.microsoft.com/fabric/mirroring/overview">Mirroring in Microsoft Fabric — overview</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/mirroring/open-mirroring">Open mirroring</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/mirroring/azure-cosmos-db">Mirroring Azure Cosmos DB</a></li>
+      </ul></div>
+    </section>
+
+    <!-- 2.2.5 -->
+    <section class="objective" id="obj-2-2-5" data-skill="ingest-pipelines">
+      <h3 id="o-2-2-5">2.2.5 Ingest data by using pipelines</h3>
+
+      <div class="concept">
+        <p><strong>Data pipelines</strong> orchestrate <strong>activities</strong> into workflows spanning data movement (Copy data, Copy job), transformation (Dataflow, Notebook, Stored procedure, Script), and control flow (ForEach, If, Lookup). The Copy activity is the high-scale, low-code ingest workhorse.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Copy activity</strong> — 50+ source / 40+ destination connectors, petabyte-scale, ad-hoc or scheduled; light transformation; configure Source (connection, table/query) and Destination (connection, folder/table, format).</li>
+          <li><strong>Copy job</strong> — a wizard-driven alternative that manages full vs incremental (watermark or CDC) automatically without building a pipeline; supports reset-to-full.</li>
+          <li><strong>Lookup activity</strong> returns rows for control logic (e.g., reading a stored watermark); <strong>Stored procedure activity</strong> runs T-SQL (e.g., persist the new watermark); <strong>ForEach</strong> iterates for table-by-table copy.</li>
+          <li><strong>Dynamic content / expressions</strong> (<code>@pipeline().RunId</code>, <code>@activity(...).output.firstRow...</code>, <code>@CONCAT(...)</code>) parameterize file names, queries, and connections — the backbone of metadata-driven ingestion.</li>
+          <li><strong>Staging</strong>: pipelines can stage interim files before the final load; Copy supports staged copy for scale and format conversion.</li>
+          <li>Choose Copy activity/Copy job for movement, Dataflow Gen2 for transform-heavy ingest, Eventstream for streaming, and Spark notebooks for code-first ingest — often combined in one pipeline.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="incremental-load"><figcaption>A metadata-driven pipeline: Lookup old/new watermark, Copy the delta window, then a stored procedure persists the new mark.</figcaption></figure>
+
+      <div class="code">
+        <pre><code class="lang-json">// Pipeline expression to build a per-run incremental file name in the Copy sink
+@concat('Incremental-', pipeline().RunId, '.parquet')</code></pre>
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Copy job auto-manages full/incremental state; Copy activity gives you fine-grained control inside an orchestrated pipeline.</li>
+          <li>Lookup reads the watermark; Stored procedure writes it back — the two anchors of the pipeline watermark pattern.</li>
+          <li>ForEach + dynamic expressions = metadata-driven, table-by-table ingestion.</li>
+          <li>Use staged copy for format conversion and very large transfers.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> You want incremental ingestion from 40 tables with the least custom logic. Copy activity in a ForEach, or Copy job?</summary>
+        <div class="answer"><b>Answer:</b> Copy job. <em>Why:</em> It manages incremental state automatically per table without you building watermark/Lookup/Stored-proc plumbing.</div></details>
+        <details class="q"><summary><b>Q2.</b> In a classic watermark pipeline, which activity persists the new high-water mark for the next run?</summary>
+        <div class="answer"><b>Answer:</b> A Stored procedure activity (T-SQL) writing to the control table. <em>Why:</em> Lookups read values; the stored procedure updates the watermark.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+      <ul>
+        <li><a href="https://learn.microsoft.com/fabric/data-factory/activity-overview">Pipeline activities overview</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/data-factory/what-is-copy-job">What is Copy job?</a></li>
+      </ul></div>
+    </section>
+
+    <!-- 2.2.6 -->
+    <section class="objective" id="obj-2-2-6" data-skill="transform-pyspark-sql-kql">
+      <h3 id="o-2-2-6">2.2.6 Transform data by using PySpark, SQL, and KQL</h3>
+
+      <div class="concept">
+        <p>The same shaping logic — select, filter, cast, rename, join, aggregate — expresses across three languages. Choose the one that matches the store and author: PySpark/Spark SQL on the lakehouse, T-SQL on the warehouse, and KQL on the eventhouse.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>PySpark DataFrame:</strong> <code>select</code>, <code>filter</code>/<code>where</code>, <code>withColumn</code> + <code>cast</code>, <code>withColumnRenamed</code>, <code>join</code>, <code>groupBy().agg()</code>, <code>dropDuplicates</code>, <code>na.drop/fill/replace</code>; write with <code>df.write.format("delta").mode(...).saveAsTable(...)</code>.</li>
+          <li><strong>Spark SQL</strong> runs the same logic over temp views/tables, including <code>MERGE INTO</code> and <code>MERGE WITH SCHEMA EVOLUTION</code> to add new source columns.</li>
+          <li><strong>T-SQL</strong> (Warehouse / lakehouse SQL endpoint) uses set-based <code>SELECT</code>/<code>JOIN</code>/<code>GROUP BY</code>/<code>MERGE</code>, views, and stored procedures.</li>
+          <li><strong>KQL</strong> transforms with <code>project</code>/<code>extend</code>, <code>where</code>, <code>parse</code>, <code>summarize</code>/<code>make-series</code>, <code>join</code>/<code>lookup</code>, and <code>render</code>; read dynamic JSON with <code>todouble()</code>, <code>tostring()</code>, etc.</li>
+          <li>Push heavy KQL transforms to <strong>update policies</strong> or <strong>materialized views</strong> instead of query time; do simple shaping upstream in Eventstream.</li>
+          <li>Delta schema enforcement is strict — cast mismatched columns or define an explicit <code>StructType</code> before writing to avoid MERGE/append failures.</li>
+        </ul>
+      </div>
+
+      <div class="code">
+        <pre><code class="lang-python"># PySpark: cast, filter, rename, then write a Delta table
+from pyspark.sql.functions import col
+clean = (raw
+    .withColumn("amount", col("amount").cast("double"))
+    .where(col("status") == "settled")
+    .withColumnRenamed("cust", "customer_id"))
+clean.write.format("delta").mode("append").saveAsTable("silver_sales")</code></pre>
+      </div>
+
+      <div class="code">
+        <pre><code class="lang-sql">-- Spark SQL / T-SQL: the same shaping, set-based
+SELECT customer_id,
+       CAST(amount AS FLOAT) AS amount,
+       status
+FROM   raw_sales
+WHERE  status = 'settled';</code></pre>
+      </div>
+
+      <div class="code">
+        <pre><code class="lang-kql">// KQL: parse a free-text column and project structured fields
+RawLogs
+| parse Message with "user=" User " ip=" ClientIp " status=" StatusCode:int
+| project Timestamp, User, ClientIp, StatusCode</code></pre>
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Lakehouse SQL endpoint is read-only: transform-and-write needs PySpark/Spark SQL, not T-SQL.</li>
+          <li>Cast types before writing Delta — schema enforcement rejects mismatches on append/MERGE.</li>
+          <li>For big KQL transforms, move work to update policies/materialized views rather than repeating it at query time.</li>
+          <li><code>MERGE WITH SCHEMA EVOLUTION</code> lets Spark SQL absorb new source columns automatically.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An append to a Delta table fails because a column arrives as string but the table expects double. Fix?</summary>
+        <div class="answer"><b>Answer:</b> Cast the column (e.g., <code>col("amount").cast("double")</code>) before writing. <em>Why:</em> Delta enforces schema; the types must match.</div></details>
+        <details class="q"><summary><b>Q2.</b> You need to extract fields from a free-text log line inside an Eventhouse. Which KQL operator?</summary>
+        <div class="answer"><b>Answer:</b> <code>parse</code> (then <code>project</code>). <em>Why:</em> <code>parse</code> structures free text into typed columns.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+      <ul>
+        <li><a href="https://learn.microsoft.com/kusto/query/kql-quick-reference?view=microsoft-fabric">KQL quick reference</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/data-engineering/delta-lake-schema-evolution">Delta Lake schema evolution in Fabric</a></li>
+      </ul></div>
+    </section>
+
+    <!-- 2.2.7 -->
+    <section class="objective" id="obj-2-2-7" data-skill="denormalize">
+      <h3 id="o-2-2-7">2.2.7 Denormalize data</h3>
+
+      <div class="concept">
+        <p><strong>Denormalization</strong> flattens normalized tables into wide tables by joining dimensions/lookups into the fact rows — trading storage for fewer joins and faster reads, typically for the Gold/reporting layer.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li>In <strong>PySpark</strong>, join then <code>select</code> the needed columns; <strong>broadcast</strong> small dimensions to avoid shuffles; pick the join type (<code>inner</code>, <code>left</code>) to preserve unmatched fact rows.</li>
+          <li>In <strong>T-SQL/Spark SQL</strong>, <code>LEFT JOIN</code> the fact to each dimension and project all needed attributes into one wide result, persisted as Delta/Warehouse.</li>
+          <li>In <strong>KQL</strong>, <code>join</code>/<code>lookup</code> folds dimension attributes into events; <code>lookup</code> is optimized to enrich a fact stream from a smaller dimension. Update policies can denormalize at ingestion.</li>
+          <li><strong>Fan-out warning:</strong> a one-to-many join can multiply fact rows — ensure the join key is unique on the dimension side.</li>
+        </ul>
+      </div>
+
+      <div class="code">
+        <pre><code class="lang-python"># Denormalize: fold customer + product attributes into a wide orders table
+wide = (orders
+    .join(customers.select("customer_id", "customer_name", "region"), "customer_id", "left")
+    .join(products.select("product_id", "category", "brand"), "product_id", "left"))
+wide.write.format("delta").mode("overwrite").saveAsTable("gold_orders_wide")</code></pre>
+      </div>
+
+      <div class="callout warn">
+        <b>Gotcha:</b> If the dimension side isn't unique on the join key, a left/inner join multiplies fact rows (fan-out) and inflates aggregates. Deduplicate the dimension or aggregate it to one row per key first.
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Use <code>left</code> joins to keep facts that lack a matching dimension row.</li>
+          <li>Broadcast small dimensions in Spark to eliminate shuffle cost.</li>
+          <li>In KQL, prefer <code>lookup</code> over <code>join</code> when enriching events from a smaller dimension table.</li>
+          <li>Non-unique dimension keys cause row multiplication — verify uniqueness before joining.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> After denormalizing, total sales doubled versus the source. Most likely cause?</summary>
+        <div class="answer"><b>Answer:</b> Fan-out from a non-unique dimension join key. <em>Why:</em> A one-to-many match duplicates fact rows and inflates the sum.</div></details>
+        <details class="q"><summary><b>Q2.</b> You must keep orders that have no customer record after the join. Which join type?</summary>
+        <div class="answer"><b>Answer:</b> Left join (fact on the left). <em>Why:</em> It preserves unmatched fact rows.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+      <ul>
+        <li><a href="https://learn.microsoft.com/fabric/data-warehouse/dimensional-modeling-fact-tables">Dimensional modeling: fact tables</a></li>
+        <li><a href="https://learn.microsoft.com/kusto/query/lookup-operator?view=microsoft-fabric">KQL lookup operator</a></li>
+      </ul></div>
+    </section>
+
+    <!-- 2.2.8 -->
+    <section class="objective" id="obj-2-2-8" data-skill="group-aggregate">
+      <h3 id="o-2-2-8">2.2.8 Group and aggregate data</h3>
+
+      <div class="concept">
+        <p>Grouping collapses rows into per-key summaries. Each language has an idiom: PySpark <code>groupBy().agg()</code>, SQL <code>GROUP BY</code> with <code>HAVING</code>, and KQL <code>summarize ... by</code> (with <code>bin()</code> for time buckets and <code>make-series</code> for evenly spaced series).</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>PySpark:</strong> <code>df.groupBy("col").agg(F.sum("x"), F.avg("y"), F.count("*"))</code>; alias with <code>.alias()</code>; filter groups with <code>.filter()</code> after aggregation (= HAVING).</li>
+          <li><strong>Spark SQL / T-SQL:</strong> <code>GROUP BY</code> with <code>SUM/AVG/COUNT/MIN/MAX/COUNT(DISTINCT ...)</code> and <code>HAVING</code> to filter aggregates.</li>
+          <li><strong>KQL:</strong> <code>summarize &lt;agg&gt; by &lt;cols&gt;</code>; use <code>bin(col, step)</code> to bucket numeric/datetime ranges; only columns in <code>summarize</code> flow downstream.</li>
+          <li><strong>KQL time-series:</strong> <code>make-series &lt;agg&gt; on &lt;time&gt; from start to end step step by &lt;cols&gt;</code> builds evenly spaced arrays with a <code>default</code> for gaps.</li>
+          <li>KQL default aggregate values: count/sum/dcount → 0; make_list/make_set → empty; others → null; nulls are ignored in the calculation.</li>
+          <li>Streaming aggregations need windowing (and often a watermark); <code>complete</code>/<code>update</code> output modes apply.</li>
+        </ul>
+      </div>
+
+      <div class="code">
+        <pre><code class="lang-python"># PySpark: group + aggregate with a post-aggregation (HAVING-style) filter
+from pyspark.sql import functions as F
+by_region = (sales
+    .groupBy("region")
+    .agg(F.sum("amount").alias("total"),
+         F.countDistinct("customer_id").alias("customers"))
+    .filter(F.col("total") &gt; 100000))</code></pre>
+      </div>
+
+      <div class="code">
+        <pre><code class="lang-sql">-- SQL: GROUP BY with HAVING
+SELECT region, SUM(amount) AS total, COUNT(DISTINCT customer_id) AS customers
+FROM   sales
+GROUP BY region
+HAVING SUM(amount) &gt; 100000;</code></pre>
+      </div>
+
+      <div class="code">
+        <pre><code class="lang-kql">// KQL: hourly event counts per state
+StormEvents
+| summarize Events = count() by State, bin(StartTime, 1h)</code></pre>
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>In KQL, columns not listed in <code>summarize</code> are dropped — carry forward what you need.</li>
+          <li><code>bin()</code> buckets fixed ranges; <code>make-series</code> fills gaps for charting/anomaly detection.</li>
+          <li>PySpark's post-<code>agg</code> <code>.filter()</code> is the HAVING equivalent.</li>
+          <li>KQL count/sum default to 0 (not null) when a group is empty.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> You need per-region totals but only regions exceeding 100k. Which SQL clause filters the aggregate?</summary>
+        <div class="answer"><b>Answer:</b> <code>HAVING SUM(amount) &gt; 100000</code>. <em>Why:</em> WHERE filters rows before grouping; HAVING filters after aggregation.</div></details>
+        <details class="q"><summary><b>Q2.</b> You need a regularly spaced hourly time series with gaps filled at zero for a chart. Which KQL construct?</summary>
+        <div class="answer"><b>Answer:</b> <code>make-series</code> with a <code>default = 0</code> and <code>step 1h</code>. <em>Why:</em> <code>make-series</code> creates evenly spaced arrays and fills missing buckets.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+      <ul>
+        <li><a href="https://learn.microsoft.com/kusto/query/summarize-operator?view=microsoft-fabric">KQL summarize operator</a></li>
+        <li><a href="https://learn.microsoft.com/kusto/query/make-series-operator?view=microsoft-fabric">KQL make-series operator</a></li>
+      </ul></div>
+    </section>
+
+    <!-- 2.2.9 -->
+    <section class="objective" id="obj-2-2-9" data-skill="dedupe-missing-late">
+      <h3 id="o-2-2-9">2.2.9 Handle duplicate, missing, and late-arriving data</h3>
+
+      <div class="concept">
+        <p>Data quality work splits into three problems: removing <strong>duplicates</strong>, handling <strong>missing</strong> values, and coping with <strong>late-arriving</strong> records. In streaming, all three interact with <strong>watermarks</strong>, which bound state and define how long to wait for late events.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Duplicates (batch):</strong> <code>df.distinct()</code> (all columns) or <code>df.dropDuplicates(["k1","k2"])</code> (subset). Dedupe before a MERGE (one source row per target).</li>
+          <li><strong>Duplicates (streaming):</strong> <code>dropDuplicates</code> keeps state forever without a watermark — add the event-time column and <code>withWatermark</code>; <code>dropDuplicatesWithinWatermark(["event_id"])</code> dedupes on a key within the watermark horizon (set the threshold &gt; max duplicate gap).</li>
+          <li><strong>Missing values:</strong> <code>na.drop("any"|"all", subset=[...])</code>, <code>na.fill(value, subset=[...])</code>, <code>na.replace([""], ["UNKNOWN"], ...)</code>; SQL <code>COALESCE</code>/<code>ISNULL</code>; KQL <code>coalesce()</code>/<code>iif(isnull(...))</code>.</li>
+          <li><strong>Late-arriving (streaming):</strong> a <code>withWatermark("event_time","10 minutes")</code> tells Spark how long to wait; later events are dropped, bounding state for windows/dedup. Out-of-order data can jump the watermark forward and cause records to be dropped as "late."</li>
+          <li><strong>Late-arriving dimensions (batch):</strong> insert an inferred-member placeholder from the fact load, then update its attributes later — not a Type 2 change.</li>
+          <li>SQL declarative streaming expresses watermarks as <code>WATERMARK event_time DELAY OF INTERVAL 3 MINUTES</code> in a STREAMING TABLE.</li>
+        </ul>
+      </div>
+
+      <div class="code">
+        <pre><code class="lang-python"># Streaming dedup + late-data handling with a watermark
+deduped = (events
+    .withWatermark("event_time", "10 minutes")
+    .dropDuplicatesWithinWatermark(["event_id"]))
+
+filled = deduped.na.fill({"region": "UNKNOWN", "amount": 0})</code></pre>
+      </div>
+
+      <div class="callout warn">
+        <b>Gotcha:</b> <code>dropDuplicates</code> without a watermark accumulates dedup state indefinitely and eventually exhausts memory. Always pair streaming dedup with a watermark (or use <code>dropDuplicatesWithinWatermark</code>).
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Batch dedupe with <code>distinct</code>/<code>dropDuplicates</code>; streaming dedupe needs a watermark to bound state.</li>
+          <li>Set the watermark larger than the largest expected duplicate/late gap, or you'll drop valid records.</li>
+          <li>Late-arriving <em>facts</em> ⇒ watermark; late-arriving <em>dimensions</em> ⇒ inferred member.</li>
+          <li>Use <code>na.fill</code>/<code>COALESCE</code>/<code>coalesce()</code> to impute; <code>na.drop</code> to remove null rows.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A structured streaming dedup job's memory grows without bound. What's missing?</summary>
+        <div class="answer"><b>Answer:</b> A watermark. <em>Why:</em> Without one, dedup state is retained forever; a watermark evicts old state.</div></details>
+        <details class="q"><summary><b>Q2.</b> Some late events are being dropped even though they matter. What should you adjust?</summary>
+        <div class="answer"><b>Answer:</b> Increase the watermark delay so it exceeds the maximum lateness. <em>Why:</em> Events later than the watermark threshold are discarded.</div></details>
+        <details class="q"><summary><b>Q3.</b> A fact references a customer whose dimension row hasn't arrived. How do you keep the fact load moving?</summary>
+        <div class="answer"><b>Answer:</b> Insert an inferred-member placeholder in the dimension, reference it, and fill it in later. <em>Why:</em> It preserves integrity without a false Type 2 version.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+      <ul>
+        <li><a href="https://learn.microsoft.com/fabric/data-engineering/structured-streaming-stateful-processing">Stateful streaming processing in Fabric</a></li>
+        <li><a href="https://learn.microsoft.com/azure/databricks/structured-streaming/watermarks">Apply watermarks to control state</a></li>
+      </ul></div>
+    </section>
+  </section>
+
+  <!-- ===== 2.3 Ingest and transform streaming data ===== -->
+  <section class="skillgroup" id="sg-2-3">
+    <h2 id="g-2-3">2.3 Ingest and transform streaming data</h2>
+
+    <!-- 2.3.1 -->
+    <section class="objective" id="obj-2-3-1" data-skill="choose-streaming-engine">
+      <h3 id="o-2-3-1">2.3.1 Choose an appropriate streaming engine</h3>
+
+      <div class="concept">
+        <p>Fabric offers three streaming engines: no-code <strong>Eventstreams</strong>, code-first <strong>Spark Structured Streaming</strong>, and <strong>KQL/Eventhouse</strong> for storing and analyzing high-velocity time-series. Choose by coding comfort, transformation complexity, destination, and latency.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Eventstreams</strong> — no/low-code drag-and-drop ingest + transform + routing; connects 30+ sources (CDC databases, Kafka, Event Hubs, IoT, pub/sub); routes to Eventhouse/Lakehouse/derived streams/custom endpoints; supports windowed aggregation.</li>
+          <li><strong>Spark Structured Streaming</strong> — code-first (PySpark/Scala/Spark SQL), deep Delta integration, complex/stateful transforms, ML; micro-batch (+ real-time mode); can read an Eventstream directly from a notebook.</li>
+          <li><strong>KQL (Eventhouse)</strong> — best for storing and analyzing high-velocity time-series after ingest; transforms via update policies/materialized views; native anomaly detection.</li>
+          <li>Only <strong>Eventstreams and Azure Functions</strong> are event-based; Functions is stateless (Durable for stateful). Stream Analytics/Spark/Eventstreams all do micro-batch + stateful with checkpointing.</li>
+          <li>Decision drivers: no-code ⇒ Eventstream; heavy code/Delta ⇒ Spark; time-series/KQL ⇒ Eventhouse.</li>
+        </ul>
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>No-code + managed forwarding ⇒ Eventstream; complex code + Delta sink ⇒ Spark Structured Streaming.</li>
+          <li>Eventhouse/KQL is the analysis/storage engine for time-series, not a general ETL sink for Delta.</li>
+          <li>Event-based triggering (vs micro-batch scheduling) is unique to Eventstreams and Functions.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A team wants minimal code to fan a Kafka stream into both a lakehouse and an eventhouse with light filtering. Which engine?</summary>
+        <div class="answer"><b>Answer:</b> Eventstreams. <em>Why:</em> No-code ingest/transform/routing to multiple destinations, including Lakehouse and Eventhouse.</div></details>
+        <details class="q"><summary><b>Q2.</b> A pipeline needs stateful joins, ML enrichment, and an exactly-once Delta sink. Which engine?</summary>
+        <div class="answer"><b>Answer:</b> Spark Structured Streaming. <em>Why:</em> Code-first, stateful, deep Delta integration with checkpointed exactly-once.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+      <ul>
+        <li><a href="https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/overview">Fabric Eventstreams overview</a></li>
+        <li><a href="https://learn.microsoft.com/azure/architecture/data-guide/technology-choices/stream-processing">Choosing a stream processing technology</a></li>
+      </ul></div>
+    </section>
+
+    <!-- 2.3.2 -->
+    <section class="objective" id="obj-2-3-2" data-skill="native-vs-shortcut-rti">
+      <h3 id="o-2-3-2">2.3.2 Choose between native tables and OneLake shortcuts in Real-Time Intelligence</h3>
+
+      <div class="concept">
+        <p>Inside an Eventhouse you can either <strong>ingest into native (managed) tables</strong> — fully indexed, partitioned, SSD-cached for fastest KQL — or reference existing data through <strong>OneLake shortcuts</strong> queried as external tables. The trade-off is speed and feature support vs zero-copy freshness.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Native tables</strong> ingest directly into the KQL DB: indexed, partitioned, hot-cached on SSD, fastest queries, and full feature support (update policies, materialized views, streaming ingestion).</li>
+          <li><strong>OneLake shortcuts</strong> expose internal Fabric items or external stores without copying, queried via <code>external_table()</code>. One shortcut = one folder/table; you can't rename KQL shortcuts, can create only one at a time, and columns containing <code>*</code> aren't supported.</li>
+          <li><strong>Feature limits:</strong> materialized views and update policies are <strong>not supported</strong> on external/shortcut tables.</li>
+          <li>The <strong>Eventhouse endpoint</strong> for a lakehouse/warehouse auto-attaches each source table as a shortcut with <strong>query acceleration</strong>, giving fast KQL/SQL with instant schema sync.</li>
+          <li>Choose <strong>native</strong> for hot streaming data needing full RTI features and lowest latency; choose <strong>shortcuts</strong> for zero-copy access to existing/dimension/historical data you want to join without re-ingesting.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="rti-native-vs-shortcut"><figcaption>Native Eventhouse tables (indexed, hot-cached, full features) versus zero-copy OneLake shortcuts queried as external tables.</figcaption></figure>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Update policies and materialized views require native tables — they don't work on shortcuts.</li>
+          <li>Native = fastest + full features; shortcut = zero-copy but slower (no indexes) unless accelerated.</li>
+          <li>KQL shortcuts can't be renamed, are created one at a time, and can't include <code>*</code>-named columns.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> You need a materialized view over incoming telemetry for dedup. Native table or shortcut?</summary>
+        <div class="answer"><b>Answer:</b> Native table. <em>Why:</em> Materialized views (and update policies) aren't supported on shortcut/external tables.</div></details>
+        <details class="q"><summary><b>Q2.</b> You want to join live events with an existing lakehouse dimension without re-ingesting it. Which option?</summary>
+        <div class="answer"><b>Answer:</b> A OneLake shortcut (ideally accelerated). <em>Why:</em> Zero-copy access to existing data for enrichment.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+      <ul>
+        <li><a href="https://learn.microsoft.com/fabric/real-time-intelligence/onelake-shortcuts">OneLake shortcuts in Real-Time Intelligence</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/real-time-intelligence/eventhouse-as-endpoint">Eventhouse as an endpoint</a></li>
+      </ul></div>
+    </section>
+
+    <!-- 2.3.3 -->
+    <section class="objective" id="obj-2-3-3" data-skill="query-acceleration">
+      <h3 id="o-2-3-3">2.3.3 Choose between query acceleration for OneLake shortcuts and standard OneLake shortcuts in Real-Time Intelligence</h3>
+
+      <div class="concept">
+        <p><strong>Standard shortcuts</strong> query external Delta tables live, paying storage network calls with no indexes. <strong>Query acceleration</strong> caches shortcut data as it lands in OneLake, giving performance close to native ingestion — for both existing and new data — while staying in sync and avoiding duplicate copies.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li>Enable acceleration via the <strong>Accelerate</strong> toggle when creating a shortcut, or on an existing one via <em>Manage → Data policies → Query acceleration</em>. Control cached volume with the <strong>Hot</strong> property.</li>
+          <li>Supported over Delta tables from OneLake shortcuts, ADLS Gen1, S3, GCS, and Azure Blob external tables. Keep the Eventhouse in the <strong>same region</strong> as the external data.</li>
+          <li>Accelerated external tables add storage COGS and SSD (hot cache) usage like native tables, plus indexing/ingestion compute.</li>
+          <li>They still behave as <strong>external tables</strong> — materialized views and update policies remain unsupported. An update policy query <em>can</em> reference an accelerated external table only if its Hot period covers all data (Hot ≥ 100 years).</li>
+          <li>Ideal scenarios: fast queries over existing OneLake data, combining historical OneLake data with real-time streams, and enriching events with small mirrored dimension tables at minimal cost.</li>
+        </ul>
+      </div>
+
+      <div class="callout key">
+        <b>Key:</b> Query acceleration is the middle ground — near-native speed with zero-copy freshness — but it does <em>not</em> lift the external-table feature limits (no materialized views/update policies, save the Hot ≥ all-data exception).
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Standard shortcut = slow but free of extra storage; accelerated shortcut = fast but adds hot-cache/indexing cost.</li>
+          <li>The <strong>Hot</strong> property caps how much data is accelerated.</li>
+          <li>Co-locate the Eventhouse and external data in the same region.</li>
+          <li>Accelerated tables are still external — the update-policy exception needs Hot covering all data.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Queries over a plain S3 shortcut are too slow, but you don't want to re-ingest. What do you enable?</summary>
+        <div class="answer"><b>Answer:</b> Query acceleration (Accelerate toggle / Data policies). <em>Why:</em> It caches the shortcut data for near-native speed while staying zero-copy.</div></details>
+        <details class="q"><summary><b>Q2.</b> Cost-conscious: how do you limit the volume that acceleration caches?</summary>
+        <div class="answer"><b>Answer:</b> Set the <code>Hot</code> property in the query acceleration policy. <em>Why:</em> Hot controls how much data is cached/accelerated.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+      <ul>
+        <li><a href="https://learn.microsoft.com/fabric/real-time-intelligence/query-acceleration-overview">Query acceleration overview</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/real-time-intelligence/query-acceleration">Enable query acceleration for shortcuts</a></li>
+      </ul></div>
+    </section>
+
+    <!-- 2.3.4 -->
+    <section class="objective" id="obj-2-3-4" data-skill="eventstreams-processing">
+      <h3 id="o-2-3-4">2.3.4 Process data by using Eventstreams</h3>
+
+      <div class="concept">
+        <p>An <strong>Eventstream</strong> connects a <strong>source</strong>, optionally applies no-code <strong>transformations</strong> on the event-processor canvas, and routes to one or more <strong>destinations</strong>. Kafka endpoints let external apps produce/consume with the Kafka protocol.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Sources:</strong> Azure Event Hubs, IoT Hub, Fabric/Azure events (Blob storage events), CDC databases (Azure SQL/MI/PostgreSQL/SQL Server), Confluent Cloud Kafka, Amazon Kinesis, Google Cloud Pub/Sub, and Sample data.</li>
+          <li><strong>Destinations:</strong> Eventhouse (direct or event-processing-then-ingest), Lakehouse (converted to Delta), Spark Notebook (Preview), Derived stream, Activator, and Custom endpoint.</li>
+          <li><strong>Streams:</strong> every eventstream has a <strong>default stream</strong> (raw source events); a <strong>derived stream</strong> is created after transformations and can be re-routed/consumed via Real-Time hub (pub/sub reuse).</li>
+          <li><strong>Event-processor transforms:</strong> Filter, Manage fields, Aggregate, Group by (windowed), Union (drops non-matching fields), Expand (one row per array element), Join, and a SQL operator.</li>
+          <li>The editor is a drag-and-drop canvas with <strong>per-node preview</strong> and <strong>authoring errors</strong> shown before publishing.</li>
+          <li><strong>DeltaFlow (Preview)</strong> turns raw CDC (Debezium) events into analytics-ready tabular streams with automatic schema registration and evolution, so you query with KQL without parsing nested JSON.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="streaming-architecture"><figcaption>An Eventstream: a source feeds the default stream, transforms produce a derived stream, and destinations fan out to Eventhouse, Lakehouse, Activator, and custom endpoints.</figcaption></figure>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Default stream = raw; derived stream = post-transform and reusable via Real-Time hub.</li>
+          <li>Union drops fields that don't match across inputs — align schemas first.</li>
+          <li>Eventstreams route to Lakehouse (Delta) and Eventhouse (KQL) — not to a Warehouse.</li>
+          <li>Use the SQL operator or Group by for windowed aggregations inside the canvas.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> You must filter and reshape events once, then let several downstream consumers reuse the result. What do you create?</summary>
+        <div class="answer"><b>Answer:</b> A derived stream. <em>Why:</em> It captures post-transformation output and is re-consumable via Real-Time hub (pub/sub).</div></details>
+        <details class="q"><summary><b>Q2.</b> After a Union, some fields disappear. Why?</summary>
+        <div class="answer"><b>Answer:</b> Union only keeps fields shared across inputs; non-matching fields are dropped. <em>Why:</em> Align input schemas before the Union.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+      <ul>
+        <li><a href="https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/process-events-using-event-processor-editor">Process events with the event processor editor</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/create-default-derived-streams">Default and derived streams</a></li>
+      </ul></div>
+    </section>
+
+    <!-- 2.3.5 -->
+    <section class="objective" id="obj-2-3-5" data-skill="structured-streaming">
+      <h3 id="o-2-3-5">2.3.5 Process data by using Spark structured streaming</h3>
+
+      <div class="concept">
+        <p><strong>Spark Structured Streaming</strong> uses one <code>readStream</code>/<code>writeStream</code> API for both always-on streaming and scheduled incremental processing. The trigger, output mode, and checkpoint together determine latency, correctness, and recovery.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Triggers:</strong> processing-time (<code>processingTime="1 minute"</code>), <strong>available-now</strong> (<code>availableNow=True</code> — process current data then stop; reuse the checkpoint for scheduled incremental), and <strong>real-time mode</strong> (<code>Trigger.RealTime(...)</code>; update output mode only; Spark 4.1+).</li>
+          <li><strong>Output modes:</strong> <em>append</em> (new final rows; stateless or windowed aggs <em>with</em> watermark), <em>update</em> (changed rows), <em>complete</em> (whole result each trigger — only small aggregations). Aggregations without a watermark generally can't use append.</li>
+          <li><strong>Checkpointing:</strong> a durable <code>checkpointLocation</code> (a lakehouse path) <strong>per query</strong> — never shared. Enables exactly-once with Delta sinks; custom/<code>foreachBatch</code> writes must be idempotent. Incompatible logic changes need a new checkpoint.</li>
+          <li><strong>Delta sink:</strong> <code>format("delta")</code>, choose output mode, <code>.toTable(...)</code>. Reduce small files with Optimize Write, larger trigger intervals, partitioning, and Auto Compaction.</li>
+          <li>You can read a Fabric <strong>Eventstream</strong> directly from a notebook; production streaming should run as a <strong>Spark Job Definition</strong> with retry, monitored via Input Rate / Process Rate / Batch Duration.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="structured-streaming"><figcaption>readStream → transform → writeStream to Delta, with a per-query checkpoint providing exactly-once recovery.</figcaption></figure>
+
+      <div class="code">
+        <pre><code class="lang-python"># Structured Streaming: bronze -> silver Delta with checkpoint + fixed trigger
+silver = (spark.readStream.table("bronze_orders")
+    .selectExpr("order_id", "event_time", "amount")
+    .writeStream
+    .format("delta")
+    .outputMode("append")
+    .option("checkpointLocation", "Files/checkpoints/orders-to-silver")
+    .trigger(processingTime="1 minute")
+    .toTable("silver_orders"))</code></pre>
+      </div>
+
+      <div class="callout warn">
+        <b>Gotcha:</b> Reusing one <code>checkpointLocation</code> across two queries corrupts offsets and breaks exactly-once. Give every streaming query its own checkpoint path.
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Same code, different trigger: <code>availableNow</code> turns a stream into scheduled incremental batches that reuse the checkpoint.</li>
+          <li>Append + windowed aggregation requires a watermark; complete mode only suits small results.</li>
+          <li>Checkpoints must live on durable lakehouse storage, one per query.</li>
+          <li>Run production streams as Spark Job Definitions with retry, not interactive notebooks.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> You want the same streaming logic to run once per hour, processing only new data then stopping. Which trigger?</summary>
+        <div class="answer"><b>Answer:</b> <code>availableNow=True</code>, scheduled hourly, reusing the checkpoint. <em>Why:</em> It processes all currently available data and stops, giving scheduled incremental behavior.</div></details>
+        <details class="q"><summary><b>Q2.</b> A windowed count in append mode never emits rows. What's missing?</summary>
+        <div class="answer"><b>Answer:</b> A watermark on the event-time column. <em>Why:</em> Append mode for windowed aggregations only emits finalized windows, which requires a watermark.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+      <ul>
+        <li><a href="https://learn.microsoft.com/fabric/data-engineering/structured-streaming-overview">Structured Streaming overview in Fabric</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/data-engineering/structured-streaming-triggers-output-modes">Triggers and output modes</a></li>
+      </ul></div>
+    </section>
+
+    <!-- 2.3.6 -->
+    <section class="objective" id="obj-2-3-6" data-skill="process-kql">
+      <h3 id="o-2-3-6">2.3.6 Process data by using KQL</h3>
+
+      <div class="concept">
+        <p>Inside an Eventhouse, KQL processes streaming data two ways: <strong>update policies</strong> transform rows at ingestion time into a target table, while <strong>materialized views</strong> pre-compute aggregations/dedup in the background after ingestion.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Update policies</strong> fire when data is written to a source table, run a query (often a stored function), and save results to a <strong>target table in the same database</strong>. Multiple policies per table; the function output schema must match the target.</li>
+          <li><code>IsTransactional</code> controls whether a failed transform blocks ingestion; the policy runs <strong>at ingestion time</strong>, so data isn't queryable until it completes.</li>
+          <li><strong>Update-policy limits:</strong> no cross-eventhouse/external queries (except an accelerated external table with Hot ≥ all data), no callouts; to use <code>join</code> you must disable streaming ingestion on upstream tables.</li>
+          <li><strong>Materialized views</strong> pre-compute an aggregation or dedup post-ingestion (source rows are queryable before materialization). Use them for aggregations and dedup (<code>take_any</code>/<code>arg_max</code>).</li>
+          <li>Author update policies with <code>.alter table &lt;Target&gt; policy update</code> supplying a JSON array (<code>IsEnabled</code>, <code>Source</code>, <code>Query</code>, <code>IsTransactional</code>, <code>PropagateIngestionProperties</code>).</li>
+        </ul>
+      </div>
+
+      <div class="code">
+        <pre><code class="lang-kql">// Update policy: transform RawData into TransformedData at ingestion time
+.alter table TransformedData policy update
+[{
+    "IsEnabled": true,
+    "Source": "RawData",
+    "Query": "TransformRawData()",
+    "IsTransactional": false,
+    "PropagateIngestionProperties": false
+}]</code></pre>
+      </div>
+
+      <div class="code">
+        <pre><code class="lang-kql">// Materialized view: latest state per device (dedup / upsert semantics)
+.create materialized-view DeviceLatest on table DeviceEvents
+{
+    DeviceEvents | summarize arg_max(event_time, *) by device_id
+}</code></pre>
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Update policy = per-ingestion transform/enrichment; materialized view = post-ingestion aggregation/dedup.</li>
+          <li>An update policy's function output schema must match the target table's schema.</li>
+          <li>To <code>join</code> inside an update policy, disable streaming ingestion on the upstream table.</li>
+          <li><code>IsTransactional=true</code> makes a failed transform block ingestion of the source rows.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> You need each ingested row cleaned/enriched into a curated table with no orchestration. Which KQL feature?</summary>
+        <div class="answer"><b>Answer:</b> An update policy. <em>Why:</em> It runs a transform at ingestion time and writes to a target table automatically.</div></details>
+        <details class="q"><summary><b>Q2.</b> You need the latest record per device for instant querying. Which feature and function?</summary>
+        <div class="answer"><b>Answer:</b> A materialized view using <code>arg_max(event_time, *) by device_id</code>. <em>Why:</em> Materialized views handle dedup/latest-state aggregations.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+      <ul>
+        <li><a href="https://learn.microsoft.com/kusto/management/update-policy?view=microsoft-fabric">KQL update policies</a></li>
+        <li><a href="https://learn.microsoft.com/kusto/management/materialized-views/materialized-view-use-cases?view=microsoft-fabric">Materialized view use cases</a></li>
+      </ul></div>
+    </section>
+
+    <!-- 2.3.7 -->
+    <section class="objective" id="obj-2-3-7" data-skill="windowing-functions">
+      <h3 id="o-2-3-7">2.3.7 Create windowing functions</h3>
+
+      <div class="concept">
+        <p>Windowing groups events over time intervals; results are emitted at the <strong>end</strong> of each window, timestamped with the window end. Windows must appear in a <code>GROUP BY</code>. The main types — tumbling, hopping, sliding, session — differ in overlap and how they close.</p>
+      </div>
+
+      <div class="facts">
+        <h4>Key facts</h4>
+        <ul>
+          <li><strong>Tumbling</strong> — fixed-size, non-overlapping, contiguous intervals; <code>TumblingWindow(unit, size[, offset])</code>; max size 7 days.</li>
+          <li><strong>Hopping</strong> — fixed-size windows advancing by a <strong>hop</strong>; <code>HoppingWindow(unit, size, hop[, offset])</code>; overlapping when hop &lt; size (tumbling = hop equal to size).</li>
+          <li><strong>Sliding</strong> — outputs only when an event enters or leaves the window; <code>SlidingWindow(unit, size)</code>.</li>
+          <li><strong>Session</strong> — grows while events keep arriving, closes after an inactivity gap or max duration; <code>SessionWindow(unit, gap, maxDuration) OVER (PARTITION BY key)</code>.</li>
+          <li><strong>Spark</strong> windows use event time + watermark: <code>F.window("event_time","5 minutes")</code> (tumbling), <code>F.window("event_time","10 minutes","1 minute")</code> (sliding/hopping), <code>session_window(...)</code> (not valid with update output mode).</li>
+          <li><strong>KQL</strong> approximates windows with <code>bin()</code>/<code>summarize</code> (fixed buckets) and <code>make-series</code> for evenly spaced series.</li>
+        </ul>
+      </div>
+
+      <figure class="diagram" data-svg="windowing-functions"><figcaption>Tumbling (contiguous), hopping (overlapping by a hop), sliding (event-driven edges), and session (gap-closed) windows compared.</figcaption></figure>
+
+      <div class="code">
+        <pre><code class="lang-sql">-- Eventstream SQL operator: per-minute sales per city (tumbling)
+SELECT System.Timestamp AS WindowEnd, city, SUM(salesAmount) AS TotalSales
+INTO output
+FROM input
+GROUP BY city, TumblingWindow(minute, 1)</code></pre>
+      </div>
+
+      <div class="code">
+        <pre><code class="lang-python"># Spark: 5-minute tumbling counts with a 10-minute watermark
+from pyspark.sql import functions as F
+windowed = (events
+    .withWatermark("event_time", "10 minutes")
+    .groupBy(F.window("event_time", "5 minutes"), F.col("device_id"))
+    .count())</code></pre>
+      </div>
+
+      <div class="tips">
+        <h4>Exam tips &amp; gotchas</h4>
+        <ul>
+          <li>Tumbling = non-overlapping; hopping = overlapping when hop &lt; size; sliding = event-triggered edges; session = closes on an inactivity gap.</li>
+          <li>Windowed results are stamped at the window <em>end</em> and require a <code>GROUP BY</code>.</li>
+          <li>Spark session windows aren't valid with <code>update</code> output mode.</li>
+          <li>KQL has no native tumbling/hopping keywords — emulate with <code>bin()</code>/<code>make-series</code>.</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> You need a 5-minute total recomputed every 1 minute (overlapping). Which window?</summary>
+        <div class="answer"><b>Answer:</b> A hopping window (size 5 min, hop 1 min). <em>Why:</em> Hop &lt; size produces overlapping fixed-size windows.</div></details>
+        <details class="q"><summary><b>Q2.</b> You want to group a user's activity into bursts that end after 15 minutes of inactivity. Which window?</summary>
+        <div class="answer"><b>Answer:</b> A session window with a 15-minute gap. <em>Why:</em> Session windows grow while events arrive and close after the inactivity gap.</div></details>
+        <details class="q"><summary><b>Q3.</b> In KQL, how do you get fixed hourly buckets since there's no TumblingWindow keyword?</summary>
+        <div class="answer"><b>Answer:</b> <code>summarize ... by bin(TimeCol, 1h)</code>. <em>Why:</em> <code>bin()</code> emulates fixed tumbling buckets.</div></details>
+      </div>
+
+      <div class="learn-more"><b>Learn more</b>
+      <ul>
+        <li><a href="https://learn.microsoft.com/azure/stream-analytics/stream-analytics-window-functions">Windowing functions in stream analytics</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/process-events-using-sql-code-editor">Process events with the SQL code editor</a></li>
+      </ul></div>
+    </section>
+  </section>
+</section>

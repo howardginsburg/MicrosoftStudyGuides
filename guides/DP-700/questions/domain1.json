@@ -1,0 +1,382 @@
+{
+  "domain": 1,
+  "domain_title": "Implement and manage an analytics solution",
+  "questions": [
+    {
+      "id": "q1-001",
+      "objective": "1.1.1",
+      "type": "single",
+      "stem": "A data engineering team notices that ad-hoc notebook sessions in a new workspace start in a few seconds, but a scheduled job that needs guaranteed memory-optimized nodes with a fixed executor count keeps landing on best-effort warm capacity. A workspace admin wants to give the scheduled job its own compute with autoscale limits. Which action should the admin take in the workspace Spark settings?",
+      "options": [
+        {"id": "a", "text": "Increase the Starter Pool node size to Large so warm capacity is always guaranteed."},
+        {"id": "b", "text": "Create a custom Spark pool on the Pool tab, choosing the node family, node size, and min/max nodes with Autoscale enabled."},
+        {"id": "c", "text": "Disable job-level bursting so the scheduled job cannot be preempted by other jobs."},
+        {"id": "d", "text": "Enable High concurrency mode for pipelines so the job shares a single Spark session."}
+      ],
+      "answer": "b",
+      "explanation": "The Starter Pool uses Microsoft-managed, best-effort warm Medium nodes and its capacity is not guaranteed every run, so it cannot deliver a fixed node family or dedicated autoscale limits. Creating a custom Spark pool lets the admin pick node family/size and min/max nodes with Autoscale and dynamic executor allocation. Bursting controls and high concurrency change fairness and session sharing, not the pool definition the job runs on.",
+      "refs": ["https://learn.microsoft.com/fabric/data-engineering/create-custom-spark-pools", "https://learn.microsoft.com/fabric/data-engineering/configure-starter-pools"]
+    },
+    {
+      "id": "q1-002",
+      "objective": "1.1.1",
+      "type": "single",
+      "stem": "On an F64 capacity that uses Medium nodes (8 Spark VCores each), a single large Spark job occasionally consumes almost all available VCores, starving other users during peak hours. A capacity admin wants to preserve fairness across concurrent workloads without shrinking any pool. What is the most appropriate configuration change?",
+      "options": [
+        {"id": "a", "text": "Disable job-level bursting in the capacity's Spark Compute settings."},
+        {"id": "b", "text": "Lower the maximum nodes on every custom pool to 1."},
+        {"id": "c", "text": "Turn off Autoscale on all workspace pools."},
+        {"id": "d", "text": "Switch the default pool from Starter Pool to a single-node cluster."}
+      ],
+      "answer": "a",
+      "explanation": "F-SKU capacities can burst up to 3x their purchased Spark VCores (an F64 tops out at 384 VCores), and a single job can otherwise consume that burst headroom. Disabling job-level bursting stops one job from monopolizing the capacity, which is exactly the fairness control for high-concurrency scenarios. Reducing max nodes, disabling autoscale, or forcing single-node clusters would degrade all workloads rather than balance them.",
+      "refs": ["https://learn.microsoft.com/fabric/data-engineering/spark-job-concurrency-and-queueing"]
+    },
+    {
+      "id": "q1-003",
+      "objective": "1.1.2",
+      "type": "single",
+      "stem": "A domain admin who owns the \"Finance\" domain wants to reorganize governance. They ask to rename the domain, delete an unused subdomain's parent domain, and add a colleague as a second domain admin. In Fabric, which of these requested actions can the domain admin actually perform themselves?",
+      "options": [
+        {"id": "a", "text": "Rename the domain."},
+        {"id": "b", "text": "Delete the domain."},
+        {"id": "c", "text": "Associate workspaces with the domain and edit its description."},
+        {"id": "d", "text": "Add or remove other domain admins."}
+      ],
+      "answer": "c",
+      "explanation": "A domain admin manages only the domains they own: they can edit the description, define contributors, associate workspaces, set the domain image, and override delegated settings. Renaming or deleting a domain and adding/removing other domain admins are reserved for the Fabric (tenant) admin. Domain assignment tags items for OneLake catalog consumption and does not change access.",
+      "refs": ["https://learn.microsoft.com/fabric/governance/domains"]
+    },
+    {
+      "id": "q1-004",
+      "objective": "1.1.3",
+      "type": "single",
+      "stem": "A workspace reads several large files through a cross-cloud S3 shortcut and the team wants to reduce egress costs on repeated reads. An engineer enables shortcut caching on the Workspace settings OneLake tab and sets a retention period. Which statement correctly describes how the cache behaves?",
+      "options": [
+        {"id": "a", "text": "Files larger than 1 GB are cached the same as smaller files, and retention starts only at cache creation."},
+        {"id": "b", "text": "Reading a cached file resets its retention timer, files over 1 GB are not cached, and the retention period can be set from 1 to 28 days."},
+        {"id": "c", "text": "Caching applies to internal OneLake tables only, not to external shortcuts."},
+        {"id": "d", "text": "The cache never refreshes, so stale data is served until the Reset cache button is used."}
+      ],
+      "answer": "b",
+      "explanation": "OneLake shortcut caching serves subsequent reads from cache and refreshes when the remote copy is newer; reading a file resets its retention (unaccessed files are purged), the retention period is configurable between 1 and 28 days, and files larger than 1 GB are not cached. Caching targets external shortcuts (GCS, S3, S3-compatible, on-premises gateway) to reduce egress, and a Reset cache button clears all cached files.",
+      "refs": ["https://learn.microsoft.com/fabric/onelake/onelake-shortcuts"]
+    },
+    {
+      "id": "q1-005",
+      "objective": "1.1.4",
+      "type": "single",
+      "stem": "A team is moving an Apache Airflow Job from development into production. In development they relied on the default runtime settings, but the production DAGs are complex and must run continuously without shutting down during idle periods. Which Airflow runtime configuration best fits the production requirement?",
+      "options": [
+        {"id": "a", "text": "Keep the Starter Pool, which auto-shuts-down after 20 minutes of inactivity."},
+        {"id": "b", "text": "Switch to a Custom Pool with a Large compute node size that stays always-on until manually paused."},
+        {"id": "c", "text": "Deploy the job to a Free or PPU workspace to reduce cost."},
+        {"id": "d", "text": "Keep the Starter Pool but raise its compute node size to Small for complex DAGs."}
+      ],
+      "answer": "b",
+      "explanation": "The default Starter Pool uses a Large node with instantaneous startup but auto-shuts-down after 20 minutes of inactivity, making it best for development. A Custom Pool lets you set the compute node size (Large for complex/production DAGs), enable autoscale and extra nodes, and stays always-on until manually paused, which suits continuous production workloads. Airflow Jobs also require assigned capacity, so Free and PPU workspaces are not supported.",
+      "refs": ["https://learn.microsoft.com/fabric/data-factory/apache-airflow-jobs-workspace-settings"]
+    },
+    {
+      "id": "q1-006",
+      "objective": "1.2.1",
+      "type": "single",
+      "stem": "An organization wants to connect a Fabric workspace to an Azure DevOps repository so items are source-controlled. A Contributor on the workspace tries to configure Git integration but cannot complete the connection. What is the most likely cause?",
+      "options": [
+        {"id": "a", "text": "Git integration only supports GitHub, not Azure DevOps."},
+        {"id": "b", "text": "Only a workspace Admin can connect a workspace to Git."},
+        {"id": "c", "text": "The repository URL must point to the DFS endpoint of a storage account."},
+        {"id": "d", "text": "Git integration must be configured at the item level, not the workspace level."}
+      ],
+      "answer": "b",
+      "explanation": "Git integration is configured at the workspace level, and only a workspace Admin can connect the workspace to a repo; after connection, anyone with permission can work in it. Fabric supports both Azure DevOps and GitHub, and the Azure DevOps repo URL follows the dev.azure.com or visualstudio.com Git format, not a storage DFS endpoint.",
+      "refs": ["https://learn.microsoft.com/fabric/cicd/git-integration/git-get-started"]
+    },
+    {
+      "id": "q1-007",
+      "objective": "1.2.1",
+      "type": "tf",
+      "stem": "In Fabric Git integration, if the connected Git branch contains commits newer than the workspace, the Commit button in the Source control pane is disabled until you perform an Update to pull those changes first.",
+      "answer": "true",
+      "explanation": "The Source control pane disables the Commit button when Git has newer updates than the workspace, requiring an Update (Git to workspace) first to avoid conflicts. This ordering keeps the workspace in sync before pushing local changes back to the repo.",
+      "refs": ["https://learn.microsoft.com/fabric/cicd/git-integration/git-integration-process"]
+    },
+    {
+      "id": "q1-008",
+      "objective": "1.2.2",
+      "type": "single",
+      "stem": "A developer wants to source-control a Fabric Warehouse schema as code using a SQL database project in VS Code, then build a deployable artifact. Which project format and output are supported for a Fabric Data Warehouse?",
+      "options": [
+        {"id": "a", "text": "Original MSBuild (.NET Framework) SQL projects that produce a .bacpac."},
+        {"id": "b", "text": "SDK-style (Microsoft.Build.Sql) projects that use DacFx and produce a .dacpac."},
+        {"id": "c", "text": "Any SQL project format, as long as the target platform is Azure SQL Database."},
+        {"id": "d", "text": "Notebook-based projects that export the schema as .ipynb files."}
+      ],
+      "answer": "b",
+      "explanation": "Only SDK-style projects built on Microsoft.Build.Sql are supported for Fabric Data Warehouse; they use the DacFx framework, are cross-platform on .NET 8+, and build to a .dacpac. The target platform is Synapse Data Warehouse in Microsoft Fabric, not Azure SQL Database, and the legacy MSBuild format is being replaced by SDK-style projects.",
+      "refs": ["https://learn.microsoft.com/fabric/data-warehouse/develop-warehouse-project", "https://learn.microsoft.com/sql/tools/sql-database-projects/sql-database-projects"]
+    },
+    {
+      "id": "q1-009",
+      "objective": "1.2.3",
+      "type": "single",
+      "stem": "A deployment pipeline has Development, Test, and Production stages. When content is promoted to Production, a notebook must point at the production data warehouse connection instead of the test one. An engineer wants to automate this repointing without editing the item after each deploy. What should they configure, and where?",
+      "options": [
+        {"id": "a", "text": "A data source deployment rule created on the Production (target) stage by the item owner."},
+        {"id": "b", "text": "A parameter rule created on the Development stage before the first deploy."},
+        {"id": "c", "text": "A row-level security policy on the warehouse to redirect the connection."},
+        {"id": "d", "text": "An auto-binding override created on the Test stage by any workspace member."}
+      ],
+      "answer": "a",
+      "explanation": "Data source rules repoint a connection to a target stage's connection ID and are created on the target stage (here Production) by the item owner; rules cannot be created on the Development stage. Parameter rules set different parameter values but do not themselves repoint a connection type, and RLS is unrelated to deployment configuration. Auto-binding rebinds dependent items automatically but is overridden with a deployment rule, not created by any member on Test.",
+      "refs": ["https://learn.microsoft.com/fabric/cicd/deployment-pipelines/create-rules"]
+    },
+    {
+      "id": "q1-010",
+      "objective": "1.2.3",
+      "type": "multi",
+      "stem": "An engineer is learning how the compare and deploy experience works in Fabric deployment pipelines. Which of the following statements are accurate? Select all that apply.",
+      "options": [
+        {"id": "a", "text": "By default a deployment pipeline has three stages: Development, Test, and Production."},
+        {"id": "b", "text": "An orange comparison indicator between stages means at least one item differs, was added, or was removed."},
+        {"id": "c", "text": "Items labeled \"Not in source\" cannot be deployed to the target stage."},
+        {"id": "d", "text": "Deployment rules apply retroactively to the deployment during which they were created."},
+        {"id": "e", "text": "You can deselect individual items so only chosen items are promoted."}
+      ],
+      "answer": ["a", "b", "c", "e"],
+      "explanation": "Deployment pipelines default to Development, Test, and Production stages; a green indicator means metadata is identical while orange means at least one item changed, was added, or removed; items only in the target (\"Not in source\") cannot be deployed; and deployment can be selected per item. Deployment rules only take effect on the next deployment to that stage, not the one in which they were created, so option D is false.",
+      "refs": ["https://learn.microsoft.com/fabric/cicd/deployment-pipelines/compare-pipeline-content", "https://learn.microsoft.com/fabric/cicd/deployment-pipelines/create-rules"]
+    },
+    {
+      "id": "q1-011",
+      "objective": "1.3.1",
+      "type": "single",
+      "stem": "A workspace Admin adds an analyst to a Lakehouse workspace with the Viewer role. The analyst can connect to the SQL analytics endpoint and read data through it, but a Spark notebook the analyst opens cannot read the lakehouse files via the OneLake APIs. Why does the Spark read fail for a Viewer?",
+      "options": [
+        {"id": "a", "text": "Viewers must be added as Entra security groups, not individual users, to read data."},
+        {"id": "b", "text": "The Viewer role does not include ReadAll (OneLake/Spark read); that is granted to Admin, Member, and Contributor."},
+        {"id": "c", "text": "Viewers cannot connect to the SQL analytics endpoint at all, so no reads are possible."},
+        {"id": "d", "text": "Spark reads require the analyst to also hold the workspace identity."}
+      ],
+      "answer": "b",
+      "explanation": "The Viewer role is read-only and includes connecting to the SQL analytics endpoint and ReadData via the TDS endpoint, but it does not grant ReadAll. Reading data through OneLake APIs and Spark (ReadAll) and the Lakehouse explorer is granted only to Admin, Member, and Contributor, which is why the Viewer's Spark read fails.",
+      "refs": ["https://learn.microsoft.com/fabric/fundamentals/roles-workspaces", "https://learn.microsoft.com/fabric/security/permission-model"]
+    },
+    {
+      "id": "q1-012",
+      "objective": "1.3.2",
+      "type": "single",
+      "stem": "A data owner shares a Lakehouse with an external stakeholder using item permissions, granting only Read. The stakeholder reports they cannot see any of the lakehouse's OneLake files. Without adding the user to a workspace role, what item permission grants OneLake read access to the lakehouse data via the DefaultReader role?",
+      "options": [
+        {"id": "a", "text": "Read"},
+        {"id": "b", "text": "ReadAll"},
+        {"id": "c", "text": "Reshare"},
+        {"id": "d", "text": "ViewOutput"}
+      ],
+      "answer": "b",
+      "explanation": "For a Lakehouse, item Read alone gives no OneLake file visibility by default, whereas ReadAll grants OneLake read through the DefaultReader role. Reshare only controls whether the recipient can share the item onward, and ViewOutput is an add-on permission that cannot be granted on its own and does not provide OneLake data read.",
+      "refs": ["https://learn.microsoft.com/fabric/onelake/security/data-access-control-model", "https://learn.microsoft.com/fabric/data-engineering/lakehouse-sharing"]
+    },
+    {
+      "id": "q1-013",
+      "objective": "1.3.3",
+      "type": "single",
+      "stem": "A Fabric Warehouse must ensure that each sales manager only sees rows for their own department, and the filter must be enforced in the database for every query, including Power BI reports. Which T-SQL constructs implement this requirement?",
+      "options": [
+        {"id": "a", "text": "A GRANT SELECT on specific columns to each manager's Entra account."},
+        {"id": "b", "text": "A security policy that adds a filter predicate defined as an inline table-valued function."},
+        {"id": "c", "text": "A MASKED WITH clause using the default() function on the Department column."},
+        {"id": "d", "text": "A CREATE USER statement mapping each manager to a database schema."}
+      ],
+      "answer": "b",
+      "explanation": "Row-level security is implemented with CREATE SECURITY POLICY plus a filter predicate defined as an inline table-valued function, and it is enforced in the database tier for every query (Direct Lake even falls back to DirectQuery to honor it). Granting columns is column-level security, MASKED WITH is dynamic data masking, and you cannot run CREATE USER explicitly in a Fabric Warehouse.",
+      "refs": ["https://learn.microsoft.com/fabric/data-warehouse/row-level-security"]
+    },
+    {
+      "id": "q1-014",
+      "objective": "1.3.3",
+      "type": "single",
+      "stem": "In a Fabric Warehouse, a user should be able to query a Customers table but must never see the CreditCardNumber column. After applying the appropriate control, the user runs SELECT * FROM dbo.Customers. What happens?",
+      "options": [
+        {"id": "a", "text": "The query succeeds and returns the CreditCardNumber column masked as XXXX."},
+        {"id": "b", "text": "The query errors because SELECT * includes a column the user was not granted, per column-level security."},
+        {"id": "c", "text": "The query returns all columns because column grants only apply to explicit column lists."},
+        {"id": "d", "text": "The query succeeds but silently omits the CreditCardNumber column from the result set."}
+      ],
+      "answer": "b",
+      "explanation": "Column-level security uses GRANT SELECT on a specific list of columns; if a user selects a denied column, including via SELECT *, the query errors (Msg 230). CLS restricts access rather than masking or silently dropping columns, and granting to roles is preferred. Masking to XXXX would be dynamic data masking, a different control.",
+      "refs": ["https://learn.microsoft.com/fabric/data-warehouse/column-level-security"]
+    },
+    {
+      "id": "q1-015",
+      "objective": "1.3.3",
+      "type": "tf",
+      "stem": "OneLake security roles use a grant-only, deny-by-default model, so a OneLake role cannot deny or revoke access that was already granted to a user elsewhere, and it does not restrict workspace Admin, Member, or Contributor members.",
+      "answer": "true",
+      "explanation": "OneLake security is a grant-only, deny-by-default RBAC model enforced across all Fabric engines; roles can only GRANT (Read or ReadWrite) and cannot deny access granted elsewhere. Admin, Member, and Contributor workspace members are unaffected by OneLake roles and can read/write all data.",
+      "refs": ["https://learn.microsoft.com/fabric/onelake/security/data-access-control-model", "https://learn.microsoft.com/fabric/onelake/security/table-column-row-security"]
+    },
+    {
+      "id": "q1-016",
+      "objective": "1.3.4",
+      "type": "single",
+      "stem": "A Fabric Warehouse stores customer email addresses. Analysts should be able to query the table but see only an obfuscated form such as aXXX@XXXX.com, while privileged roles see the real values. The stored data must remain unchanged. Which approach meets this need?",
+      "options": [
+        {"id": "a", "text": "Apply dynamic data masking to the email column using the email() mask function."},
+        {"id": "b", "text": "Encrypt the email column at rest and decrypt it in each report."},
+        {"id": "c", "text": "Create a row-level security policy that filters out rows containing emails."},
+        {"id": "d", "text": "Grant SELECT on all columns except email to the analysts."}
+      ],
+      "answer": "a",
+      "explanation": "Dynamic data masking obfuscates data in query results for non-privileged users without changing stored data, and the email() function produces the aXXX@XXXX.com pattern. Privileged users with UNMASK or CONTROL still see real values. RLS filters rows rather than masking values, and column grants would hide the column entirely instead of showing a masked form.",
+      "refs": ["https://learn.microsoft.com/fabric/data-warehouse/dynamic-data-masking"]
+    },
+    {
+      "id": "q1-017",
+      "objective": "1.3.4",
+      "type": "multi",
+      "stem": "An engineer is choosing dynamic data masking functions for different columns in a Fabric Warehouse. Which of the following are valid built-in DDM mask functions and behaviors? Select all that apply.",
+      "options": [
+        {"id": "a", "text": "default() fully masks by type, for example strings to XXXX and numerics to 0."},
+        {"id": "b", "text": "email() masks an address to a form like aXXX@XXXX.com."},
+        {"id": "c", "text": "random(start, end) replaces a numeric value with a random number in the given range."},
+        {"id": "d", "text": "partial(prefix, padding, suffix) creates a custom string mask exposing some characters."},
+        {"id": "e", "text": "hash() replaces the value with an irreversible one-way SHA-256 hash."}
+      ],
+      "answer": ["a", "b", "c", "d"],
+      "explanation": "Fabric dynamic data masking provides four functions: default() (full mask by type), email(), random(start,end) for numerics, and partial(prefix, padding, suffix) for custom string masks. There is no hash() masking function in this set, so option E is not valid. Viewing unmasked data requires UNMASK on the column or CONTROL on the database.",
+      "refs": ["https://learn.microsoft.com/fabric/data-warehouse/dynamic-data-masking", "https://learn.microsoft.com/fabric/data-warehouse/howto-dynamic-data-masking"]
+    },
+    {
+      "id": "q1-018",
+      "objective": "1.3.5",
+      "type": "single",
+      "stem": "A lakehouse is labeled Confidential in Microsoft Purview Information Protection. A data engineer connects a new notebook (currently unlabeled) to that lakehouse. Later, an automatic labeling process attempts to apply a less restrictive General label to the notebook. What is the resulting label behavior?",
+      "options": [
+        {"id": "a", "text": "The notebook inherits Confidential from the lakehouse, and automatic labeling does not replace it with the less restrictive General label."},
+        {"id": "b", "text": "The notebook stays unlabeled because notebooks cannot inherit sensitivity labels."},
+        {"id": "c", "text": "The automatic General label always overwrites inherited labels."},
+        {"id": "d", "text": "The lakehouse label is downgraded to General to match the notebook."}
+      ],
+      "answer": "a",
+      "explanation": "Connecting a notebook to a Confidential lakehouse makes the notebook inherit Confidential, and propagation rules state that a more restrictive label wins while a less restrictive label never replaces a more restrictive one. Automatic labeling also never overwrites a manually applied label. Sensitivity labels come from Microsoft Purview Information Protection and require a Power BI Pro or PPU license plus Edit permission.",
+      "refs": ["https://learn.microsoft.com/fabric/fundamentals/apply-sensitivity-labels", "https://learn.microsoft.com/fabric/governance/information-protection"]
+    },
+    {
+      "id": "q1-019",
+      "objective": "1.3.6",
+      "type": "single",
+      "stem": "An organization wants to mark a semantic model as Certified so consumers know it meets the org's quality standards. A report author with write permission on the item opens its endorsement settings but can only apply Promoted, not Certified. Why can't they certify it?",
+      "options": [
+        {"id": "a", "text": "Certification is only available for Power BI dashboards."},
+        {"id": "b", "text": "Only authorized reviewers defined by the Fabric admin can certify items; other users can just request certification."},
+        {"id": "c", "text": "Write permission is insufficient to promote; only Admins can promote or certify."},
+        {"id": "d", "text": "Certified is a preview feature that must be enabled per item, not per tenant."}
+      ],
+      "answer": "b",
+      "explanation": "Any user with write permission on an item can Promote it, but Certified can be applied only by authorized reviewers defined by the Fabric admin (enabled via the tenant Certification setting); other users can request certification. Promoted is available for all items except Power BI dashboards, and certification is configured at the tenant level with optional delegation to domain admins.",
+      "refs": ["https://learn.microsoft.com/fabric/governance/endorsement-overview", "https://learn.microsoft.com/fabric/admin/endorsement-certification-enable"]
+    },
+    {
+      "id": "q1-020",
+      "objective": "1.3.6",
+      "type": "tf",
+      "stem": "In Fabric, any user who has write permission on an item can apply the Promoted endorsement badge to it, and Promoted is available for all Fabric and Power BI items except Power BI dashboards.",
+      "answer": "true",
+      "explanation": "Promoted endorsement can be set by any user with write permission on the item via its endorsement settings, signaling the content is ready to share and reuse. It is available for all Fabric and Power BI items except Power BI dashboards, unlike Certified and Master data, which require authorized reviewers.",
+      "refs": ["https://learn.microsoft.com/fabric/fundamentals/endorsement-promote-certify", "https://learn.microsoft.com/fabric/governance/endorsement-overview"]
+    },
+    {
+      "id": "q1-021",
+      "objective": "1.3.7",
+      "type": "single",
+      "stem": "A security team needs to investigate who exported data from a Fabric Warehouse and review the actual SQL statements users ran. They can already search Fabric user activities in the unified audit log, but no query-level SQL records appear for the warehouse. What must they do to capture warehouse query activity?",
+      "options": [
+        {"id": "a", "text": "Nothing; SQL query auditing for Fabric Data Warehouse is on by default in the unified audit log."},
+        {"id": "b", "text": "Enable SQL audit logs for the warehouse, which are off by default, using the Audit queries permission; logs are written as .XEL files in the Audit folder in OneLake."},
+        {"id": "c", "text": "Enable Git integration so all queries are committed as audit entries."},
+        {"id": "d", "text": "Apply a sensitivity label to the warehouse to start audit logging."}
+      ],
+      "answer": "b",
+      "explanation": "All Fabric user activities flow to the Microsoft Purview unified audit log, but SQL audit logs for a Fabric Data Warehouse are OFF by default and must be enabled by a user with the Audit queries permission. Those logs are stored as encrypted .XEL files in the warehouse Audit folder in OneLake and can be queried with sys.fn_get_audit_file_v2. Git integration and sensitivity labels do not enable query-level SQL auditing.",
+      "refs": ["https://learn.microsoft.com/fabric/data-warehouse/sql-audit-logs", "https://learn.microsoft.com/fabric/admin/track-user-activities"]
+    },
+    {
+      "id": "q1-022",
+      "objective": "1.3.8",
+      "type": "single",
+      "stem": "A workspace Member creates a new Lakehouse and, without configuring any OneLake security roles, finds that any user who holds item ReadAll can already read the lakehouse data. The team wants to restrict this so only a specific analyst group can read. What is happening, and how should they restrict it?",
+      "options": [
+        {"id": "a", "text": "OneLake is deny-by-default, so no one can read until a role is created; the ReadAll access must be coming from a workspace Admin role."},
+        {"id": "b", "text": "A new lakehouse includes a DefaultReader role granting ReadAll users access; edit or delete DefaultReader (or remove ReadAll) and create a role scoped to the analyst group."},
+        {"id": "c", "text": "Item sharing automatically grants all tenant users read; disable tenant-wide sharing to fix it."},
+        {"id": "d", "text": "OneLake security cannot restrict ReadAll users at all; only T-SQL object-level security can."}
+      ],
+      "answer": "b",
+      "explanation": "New items include a DefaultReader role that grants any user with ReadAll access to lakehouse data via virtualized membership. To restrict access, edit or delete the DefaultReader role (or remove ReadAll) and create a new role scoped to the analyst group. OneLake security is deny-by-default overall, but the auto-created default roles are what produce the observed ReadAll access, and OneLake roles do apply to Viewer/item-Read users while leaving Admin/Member/Contributor unaffected.",
+      "refs": ["https://learn.microsoft.com/fabric/onelake/security/get-started-onelake-security", "https://learn.microsoft.com/fabric/onelake/security/data-access-control-model"]
+    },
+    {
+      "id": "q1-023",
+      "objective": "1.3.8",
+      "type": "multi",
+      "stem": "An administrator is defining a OneLake security role on a Lakehouse. Which statements about OneLake security roles and permissions are correct? Select all that apply.",
+      "options": [
+        {"id": "a", "text": "Each role has four parts: Data, Permission, Members, and Constraints."},
+        {"id": "b", "text": "Read maps to viewing data and table/column metadata, while ReadWrite adds the ability to write data via Spark or the OneLake APIs."},
+        {"id": "c", "text": "Roles can be either GRANT or DENY type to explicitly block access."},
+        {"id": "d", "text": "Permissions inherit to subfolders, and granting read on a subfolder auto-grants list/traverse on parent folders."},
+        {"id": "e", "text": "Workspace Admin and Member roles (Write plus Reshare) can create OneLake security roles."}
+      ],
+      "answer": ["a", "b", "d", "e"],
+      "explanation": "OneLake security roles consist of Data, Permission, Members, and Constraints; Read grants viewing data and metadata while ReadWrite adds write via Spark/OneLake APIs; permissions inherit to subfolders with automatic parent list/traverse; and Admin/Member roles create the roles. Roles are GRANT only with no DENY type, so option C is false.",
+      "refs": ["https://learn.microsoft.com/fabric/onelake/security/data-access-control-model", "https://learn.microsoft.com/fabric/onelake/security/get-started-onelake-security"]
+    },
+    {
+      "id": "q1-024",
+      "objective": "1.4.1",
+      "type": "single",
+      "stem": "A business analyst with no coding experience needs to cleanse and reshape data from more than a hundred connectors, profile the data visually, and land the results in a lakehouse and a warehouse. They want the lowest-code option that still supports many transformations and fast copy. Which Fabric item best fits?",
+      "options": [
+        {"id": "a", "text": "A Spark notebook using PySpark."},
+        {"id": "b", "text": "A Dataflow Gen2 using the Power Query experience."},
+        {"id": "c", "text": "A Data Factory pipeline with control-flow activities."},
+        {"id": "d", "text": "An Eventstream for real-time ingestion."}
+      ],
+      "answer": "b",
+      "explanation": "Dataflow Gen2 offers a low/no-code Power Query experience with 170+ connectors and 300+ transformations, visual profiling and cleansing, multiple destinations, and Fast Copy, making it ideal for analysts. Notebooks are code-first for complex/large-scale work, pipelines are for orchestration across steps, and Eventstreams handle real-time/event ingestion rather than visual data prep.",
+      "refs": ["https://learn.microsoft.com/fabric/fundamentals/decision-guide-pipeline-dataflow-spark", "https://learn.microsoft.com/fabric/data-factory/decision-guide-data-transformation"]
+    },
+    {
+      "id": "q1-025",
+      "objective": "1.4.2",
+      "type": "single",
+      "stem": "A team must start a Fabric data pipeline automatically whenever a new file lands in an Azure Blob Storage container, with no fixed schedule. They want the file's name available inside the pipeline for downstream processing. Which approach and expression are correct?",
+      "options": [
+        {"id": "a", "text": "Use a scheduled run every minute and poll the container; read the file name from @pipeline().TriggerTime."},
+        {"id": "b", "text": "Use an event-based trigger (Activator consuming a BlobCreated storage event) and reference @pipeline()?.TriggerEvent?.FileName in expressions."},
+        {"id": "c", "text": "Use Git integration to commit the file, which triggers the pipeline automatically."},
+        {"id": "d", "text": "Use a deployment pipeline rule to run the pipeline when files change."}
+      ],
+      "answer": "b",
+      "explanation": "Event-based runs use Fabric platform features such as Eventstreams and Activator, which consume storage events (for example Microsoft.Storage.BlobCreated) to trigger pipelines or notebooks without a schedule. The event's file name is available as the built-in @pipeline()?.TriggerEvent?.FileName (the ? handles NULLs during manual testing). Scheduling is time-based, and Git and deployment pipelines are for source control and stage promotion, not storage-event triggering.",
+      "refs": ["https://learn.microsoft.com/fabric/real-time-hub/tutorial-build-event-driven-data-pipelines", "https://learn.microsoft.com/fabric/real-time-intelligence/data-activator/activator-trigger-fabric-items"]
+    },
+    {
+      "id": "q1-026",
+      "objective": "1.4.3",
+      "type": "multi",
+      "stem": "An engineer builds a driver pipeline that lists files, loops over them, and runs a child pipeline for each file using parameters and dynamic expressions. Which statements about Fabric pipeline orchestration are correct? Select all that apply.",
+      "options": [
+        {"id": "a", "text": "Inside a ForEach activity, the current element is referenced with @item()."},
+        {"id": "b", "text": "The ForEach activity can run iterations in parallel with a batchCount or sequentially when the Sequential toggle is on."},
+        {"id": "c", "text": "The new Invoke pipeline activity can call pipelines across workspaces and pass parameters to the child."},
+        {"id": "d", "text": "Expressions are prefixed with @, for example @equals(variables('TestVariable'), 1)."},
+        {"id": "e", "text": "Pipeline parameters can only hold static values and cannot be passed to child pipelines."}
+      ],
+      "answer": ["a", "b", "c", "d"],
+      "explanation": "ForEach iterates an array using @item() and can run in parallel with a batchCount or sequentially via the Sequential toggle; the new Invoke pipeline activity can call pipelines across workspaces and pass parameters; and expressions are @-prefixed like @equals(variables('TestVariable'), 1). Parameters are dynamic values that can be passed to child pipelines, so option E is false.",
+      "refs": ["https://learn.microsoft.com/fabric/data-factory/foreach-activity", "https://learn.microsoft.com/fabric/data-factory/invoke-pipeline-activity"]
+    }
+  ]
+}

@@ -1,0 +1,2733 @@
+{
+  "exam": "DP-700",
+  "title": "Implementing Data Engineering Solutions Using Microsoft Fabric",
+  "generated": "2026-12-10",
+  "weights": {
+    "Implement and manage an analytics solution": "30–35%",
+    "Ingest and transform data": "30–35%",
+    "Monitor and optimize an analytics solution": "30–35%"
+  },
+  "passing_note": "DP-700 passes at 700/1000. Microsoft does not publish the raw-score mapping, so the readiness estimate below is unofficial and based on percent correct only.",
+  "readiness_bands": [
+    {
+      "min": 75,
+      "label": "Ready",
+      "note": "Consistently strong — you're tracking well above the pass line."
+    },
+    {
+      "min": 60,
+      "label": "Approaching",
+      "note": "Close — shore up weaker domains before test day."
+    },
+    {
+      "min": 0,
+      "label": "Not ready yet",
+      "note": "Keep studying — focus on your lowest-scoring domains."
+    }
+  ],
+  "scenarios": {},
+  "domains": [
+    {
+      "domain": 1,
+      "title": "Implement and manage an analytics solution",
+      "count": 26
+    },
+    {
+      "domain": 2,
+      "title": "Ingest and transform data",
+      "count": 28
+    },
+    {
+      "domain": 3,
+      "title": "Monitor and optimize an analytics solution",
+      "count": 25
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1-001",
+      "objective": "1.1.1",
+      "type": "single",
+      "stem": "A data engineering team notices that ad-hoc notebook sessions in a new workspace start in a few seconds, but a scheduled job that needs guaranteed memory-optimized nodes with a fixed executor count keeps landing on best-effort warm capacity. A workspace admin wants to give the scheduled job its own compute with autoscale limits. Which action should the admin take in the workspace Spark settings?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Increase the Starter Pool node size to Large so warm capacity is always guaranteed."
+        },
+        {
+          "id": "b",
+          "text": "Create a custom Spark pool on the Pool tab, choosing the node family, node size, and min/max nodes with Autoscale enabled."
+        },
+        {
+          "id": "c",
+          "text": "Disable job-level bursting so the scheduled job cannot be preempted by other jobs."
+        },
+        {
+          "id": "d",
+          "text": "Enable High concurrency mode for pipelines so the job shares a single Spark session."
+        }
+      ],
+      "answer": "b",
+      "explanation": "The Starter Pool uses Microsoft-managed, best-effort warm Medium nodes and its capacity is not guaranteed every run, so it cannot deliver a fixed node family or dedicated autoscale limits. Creating a custom Spark pool lets the admin pick node family/size and min/max nodes with Autoscale and dynamic executor allocation. Bursting controls and high concurrency change fairness and session sharing, not the pool definition the job runs on.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-engineering/create-custom-spark-pools",
+        "https://learn.microsoft.com/fabric/data-engineering/configure-starter-pools"
+      ],
+      "objective_anchor": "obj-1-1-1",
+      "objective_href": "DP-700.html#obj-1-1-1",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-002",
+      "objective": "1.1.1",
+      "type": "single",
+      "stem": "On an F64 capacity that uses Medium nodes (8 Spark VCores each), a single large Spark job occasionally consumes almost all available VCores, starving other users during peak hours. A capacity admin wants to preserve fairness across concurrent workloads without shrinking any pool. What is the most appropriate configuration change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Disable job-level bursting in the capacity's Spark Compute settings."
+        },
+        {
+          "id": "b",
+          "text": "Lower the maximum nodes on every custom pool to 1."
+        },
+        {
+          "id": "c",
+          "text": "Turn off Autoscale on all workspace pools."
+        },
+        {
+          "id": "d",
+          "text": "Switch the default pool from Starter Pool to a single-node cluster."
+        }
+      ],
+      "answer": "a",
+      "explanation": "F-SKU capacities can burst up to 3x their purchased Spark VCores (an F64 tops out at 384 VCores), and a single job can otherwise consume that burst headroom. Disabling job-level bursting stops one job from monopolizing the capacity, which is exactly the fairness control for high-concurrency scenarios. Reducing max nodes, disabling autoscale, or forcing single-node clusters would degrade all workloads rather than balance them.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-engineering/spark-job-concurrency-and-queueing"
+      ],
+      "objective_anchor": "obj-1-1-1",
+      "objective_href": "DP-700.html#obj-1-1-1",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-003",
+      "objective": "1.1.2",
+      "type": "single",
+      "stem": "A domain admin who owns the \"Finance\" domain wants to reorganize governance. They ask to rename the domain, delete an unused subdomain's parent domain, and add a colleague as a second domain admin. In Fabric, which of these requested actions can the domain admin actually perform themselves?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rename the domain."
+        },
+        {
+          "id": "b",
+          "text": "Delete the domain."
+        },
+        {
+          "id": "c",
+          "text": "Associate workspaces with the domain and edit its description."
+        },
+        {
+          "id": "d",
+          "text": "Add or remove other domain admins."
+        }
+      ],
+      "answer": "c",
+      "explanation": "A domain admin manages only the domains they own: they can edit the description, define contributors, associate workspaces, set the domain image, and override delegated settings. Renaming or deleting a domain and adding/removing other domain admins are reserved for the Fabric (tenant) admin. Domain assignment tags items for OneLake catalog consumption and does not change access.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/governance/domains"
+      ],
+      "objective_anchor": "obj-1-1-2",
+      "objective_href": "DP-700.html#obj-1-1-2",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-004",
+      "objective": "1.1.3",
+      "type": "single",
+      "stem": "A workspace reads several large files through a cross-cloud S3 shortcut and the team wants to reduce egress costs on repeated reads. An engineer enables shortcut caching on the Workspace settings OneLake tab and sets a retention period. Which statement correctly describes how the cache behaves?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Files larger than 1 GB are cached the same as smaller files, and retention starts only at cache creation."
+        },
+        {
+          "id": "b",
+          "text": "Reading a cached file resets its retention timer, files over 1 GB are not cached, and the retention period can be set from 1 to 28 days."
+        },
+        {
+          "id": "c",
+          "text": "Caching applies to internal OneLake tables only, not to external shortcuts."
+        },
+        {
+          "id": "d",
+          "text": "The cache never refreshes, so stale data is served until the Reset cache button is used."
+        }
+      ],
+      "answer": "b",
+      "explanation": "OneLake shortcut caching serves subsequent reads from cache and refreshes when the remote copy is newer; reading a file resets its retention (unaccessed files are purged), the retention period is configurable between 1 and 28 days, and files larger than 1 GB are not cached. Caching targets external shortcuts (GCS, S3, S3-compatible, on-premises gateway) to reduce egress, and a Reset cache button clears all cached files.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/onelake/onelake-shortcuts"
+      ],
+      "objective_anchor": "obj-1-1-3",
+      "objective_href": "DP-700.html#obj-1-1-3",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-005",
+      "objective": "1.1.4",
+      "type": "single",
+      "stem": "A team is moving an Apache Airflow Job from development into production. In development they relied on the default runtime settings, but the production DAGs are complex and must run continuously without shutting down during idle periods. Which Airflow runtime configuration best fits the production requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep the Starter Pool, which auto-shuts-down after 20 minutes of inactivity."
+        },
+        {
+          "id": "b",
+          "text": "Switch to a Custom Pool with a Large compute node size that stays always-on until manually paused."
+        },
+        {
+          "id": "c",
+          "text": "Deploy the job to a Free or PPU workspace to reduce cost."
+        },
+        {
+          "id": "d",
+          "text": "Keep the Starter Pool but raise its compute node size to Small for complex DAGs."
+        }
+      ],
+      "answer": "b",
+      "explanation": "The default Starter Pool uses a Large node with instantaneous startup but auto-shuts-down after 20 minutes of inactivity, making it best for development. A Custom Pool lets you set the compute node size (Large for complex/production DAGs), enable autoscale and extra nodes, and stays always-on until manually paused, which suits continuous production workloads. Airflow Jobs also require assigned capacity, so Free and PPU workspaces are not supported.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-factory/apache-airflow-jobs-workspace-settings"
+      ],
+      "objective_anchor": "obj-1-1-4",
+      "objective_href": "DP-700.html#obj-1-1-4",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-006",
+      "objective": "1.2.1",
+      "type": "single",
+      "stem": "An organization wants to connect a Fabric workspace to an Azure DevOps repository so items are source-controlled. A Contributor on the workspace tries to configure Git integration but cannot complete the connection. What is the most likely cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Git integration only supports GitHub, not Azure DevOps."
+        },
+        {
+          "id": "b",
+          "text": "Only a workspace Admin can connect a workspace to Git."
+        },
+        {
+          "id": "c",
+          "text": "The repository URL must point to the DFS endpoint of a storage account."
+        },
+        {
+          "id": "d",
+          "text": "Git integration must be configured at the item level, not the workspace level."
+        }
+      ],
+      "answer": "b",
+      "explanation": "Git integration is configured at the workspace level, and only a workspace Admin can connect the workspace to a repo; after connection, anyone with permission can work in it. Fabric supports both Azure DevOps and GitHub, and the Azure DevOps repo URL follows the dev.azure.com or visualstudio.com Git format, not a storage DFS endpoint.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/cicd/git-integration/git-get-started"
+      ],
+      "objective_anchor": "obj-1-2-1",
+      "objective_href": "DP-700.html#obj-1-2-1",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-007",
+      "objective": "1.2.1",
+      "type": "tf",
+      "stem": "In Fabric Git integration, if the connected Git branch contains commits newer than the workspace, the Commit button in the Source control pane is disabled until you perform an Update to pull those changes first.",
+      "answer": "true",
+      "explanation": "The Source control pane disables the Commit button when Git has newer updates than the workspace, requiring an Update (Git to workspace) first to avoid conflicts. This ordering keeps the workspace in sync before pushing local changes back to the repo.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/cicd/git-integration/git-integration-process"
+      ],
+      "options": [
+        {
+          "id": "true",
+          "text": "True"
+        },
+        {
+          "id": "false",
+          "text": "False"
+        }
+      ],
+      "objective_anchor": "obj-1-2-1",
+      "objective_href": "DP-700.html#obj-1-2-1",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-008",
+      "objective": "1.2.2",
+      "type": "single",
+      "stem": "A developer wants to source-control a Fabric Warehouse schema as code using a SQL database project in VS Code, then build a deployable artifact. Which project format and output are supported for a Fabric Data Warehouse?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Original MSBuild (.NET Framework) SQL projects that produce a .bacpac."
+        },
+        {
+          "id": "b",
+          "text": "SDK-style (Microsoft.Build.Sql) projects that use DacFx and produce a .dacpac."
+        },
+        {
+          "id": "c",
+          "text": "Any SQL project format, as long as the target platform is Azure SQL Database."
+        },
+        {
+          "id": "d",
+          "text": "Notebook-based projects that export the schema as .ipynb files."
+        }
+      ],
+      "answer": "b",
+      "explanation": "Only SDK-style projects built on Microsoft.Build.Sql are supported for Fabric Data Warehouse; they use the DacFx framework, are cross-platform on .NET 8+, and build to a .dacpac. The target platform is Synapse Data Warehouse in Microsoft Fabric, not Azure SQL Database, and the legacy MSBuild format is being replaced by SDK-style projects.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-warehouse/develop-warehouse-project",
+        "https://learn.microsoft.com/sql/tools/sql-database-projects/sql-database-projects"
+      ],
+      "objective_anchor": "obj-1-2-2",
+      "objective_href": "DP-700.html#obj-1-2-2",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-009",
+      "objective": "1.2.3",
+      "type": "single",
+      "stem": "A deployment pipeline has Development, Test, and Production stages. When content is promoted to Production, a notebook must point at the production data warehouse connection instead of the test one. An engineer wants to automate this repointing without editing the item after each deploy. What should they configure, and where?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A data source deployment rule created on the Production (target) stage by the item owner."
+        },
+        {
+          "id": "b",
+          "text": "A parameter rule created on the Development stage before the first deploy."
+        },
+        {
+          "id": "c",
+          "text": "A row-level security policy on the warehouse to redirect the connection."
+        },
+        {
+          "id": "d",
+          "text": "An auto-binding override created on the Test stage by any workspace member."
+        }
+      ],
+      "answer": "a",
+      "explanation": "Data source rules repoint a connection to a target stage's connection ID and are created on the target stage (here Production) by the item owner; rules cannot be created on the Development stage. Parameter rules set different parameter values but do not themselves repoint a connection type, and RLS is unrelated to deployment configuration. Auto-binding rebinds dependent items automatically but is overridden with a deployment rule, not created by any member on Test.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/cicd/deployment-pipelines/create-rules"
+      ],
+      "objective_anchor": "obj-1-2-3",
+      "objective_href": "DP-700.html#obj-1-2-3",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-010",
+      "objective": "1.2.3",
+      "type": "multi",
+      "stem": "An engineer is learning how the compare and deploy experience works in Fabric deployment pipelines. Which of the following statements are accurate? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "By default a deployment pipeline has three stages: Development, Test, and Production."
+        },
+        {
+          "id": "b",
+          "text": "An orange comparison indicator between stages means at least one item differs, was added, or was removed."
+        },
+        {
+          "id": "c",
+          "text": "Items labeled \"Not in source\" cannot be deployed to the target stage."
+        },
+        {
+          "id": "d",
+          "text": "Deployment rules apply retroactively to the deployment during which they were created."
+        },
+        {
+          "id": "e",
+          "text": "You can deselect individual items so only chosen items are promoted."
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c",
+        "e"
+      ],
+      "explanation": "Deployment pipelines default to Development, Test, and Production stages; a green indicator means metadata is identical while orange means at least one item changed, was added, or removed; items only in the target (\"Not in source\") cannot be deployed; and deployment can be selected per item. Deployment rules only take effect on the next deployment to that stage, not the one in which they were created, so option D is false.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/cicd/deployment-pipelines/compare-pipeline-content",
+        "https://learn.microsoft.com/fabric/cicd/deployment-pipelines/create-rules"
+      ],
+      "objective_anchor": "obj-1-2-3",
+      "objective_href": "DP-700.html#obj-1-2-3",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-011",
+      "objective": "1.3.1",
+      "type": "single",
+      "stem": "A workspace Admin adds an analyst to a Lakehouse workspace with the Viewer role. The analyst can connect to the SQL analytics endpoint and read data through it, but a Spark notebook the analyst opens cannot read the lakehouse files via the OneLake APIs. Why does the Spark read fail for a Viewer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Viewers must be added as Entra security groups, not individual users, to read data."
+        },
+        {
+          "id": "b",
+          "text": "The Viewer role does not include ReadAll (OneLake/Spark read); that is granted to Admin, Member, and Contributor."
+        },
+        {
+          "id": "c",
+          "text": "Viewers cannot connect to the SQL analytics endpoint at all, so no reads are possible."
+        },
+        {
+          "id": "d",
+          "text": "Spark reads require the analyst to also hold the workspace identity."
+        }
+      ],
+      "answer": "b",
+      "explanation": "The Viewer role is read-only and includes connecting to the SQL analytics endpoint and ReadData via the TDS endpoint, but it does not grant ReadAll. Reading data through OneLake APIs and Spark (ReadAll) and the Lakehouse explorer is granted only to Admin, Member, and Contributor, which is why the Viewer's Spark read fails.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/fundamentals/roles-workspaces",
+        "https://learn.microsoft.com/fabric/security/permission-model"
+      ],
+      "objective_anchor": "obj-1-3-1",
+      "objective_href": "DP-700.html#obj-1-3-1",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-012",
+      "objective": "1.3.2",
+      "type": "single",
+      "stem": "A data owner shares a Lakehouse with an external stakeholder using item permissions, granting only Read. The stakeholder reports they cannot see any of the lakehouse's OneLake files. Without adding the user to a workspace role, what item permission grants OneLake read access to the lakehouse data via the DefaultReader role?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Read"
+        },
+        {
+          "id": "b",
+          "text": "ReadAll"
+        },
+        {
+          "id": "c",
+          "text": "Reshare"
+        },
+        {
+          "id": "d",
+          "text": "ViewOutput"
+        }
+      ],
+      "answer": "b",
+      "explanation": "For a Lakehouse, item Read alone gives no OneLake file visibility by default, whereas ReadAll grants OneLake read through the DefaultReader role. Reshare only controls whether the recipient can share the item onward, and ViewOutput is an add-on permission that cannot be granted on its own and does not provide OneLake data read.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/onelake/security/data-access-control-model",
+        "https://learn.microsoft.com/fabric/data-engineering/lakehouse-sharing"
+      ],
+      "objective_anchor": "obj-1-3-2",
+      "objective_href": "DP-700.html#obj-1-3-2",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-013",
+      "objective": "1.3.3",
+      "type": "single",
+      "stem": "A Fabric Warehouse must ensure that each sales manager only sees rows for their own department, and the filter must be enforced in the database for every query, including Power BI reports. Which T-SQL constructs implement this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A GRANT SELECT on specific columns to each manager's Entra account."
+        },
+        {
+          "id": "b",
+          "text": "A security policy that adds a filter predicate defined as an inline table-valued function."
+        },
+        {
+          "id": "c",
+          "text": "A MASKED WITH clause using the default() function on the Department column."
+        },
+        {
+          "id": "d",
+          "text": "A CREATE USER statement mapping each manager to a database schema."
+        }
+      ],
+      "answer": "b",
+      "explanation": "Row-level security is implemented with CREATE SECURITY POLICY plus a filter predicate defined as an inline table-valued function, and it is enforced in the database tier for every query (Direct Lake even falls back to DirectQuery to honor it). Granting columns is column-level security, MASKED WITH is dynamic data masking, and you cannot run CREATE USER explicitly in a Fabric Warehouse.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-warehouse/row-level-security"
+      ],
+      "objective_anchor": "obj-1-3-3",
+      "objective_href": "DP-700.html#obj-1-3-3",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-014",
+      "objective": "1.3.3",
+      "type": "single",
+      "stem": "In a Fabric Warehouse, a user should be able to query a Customers table but must never see the CreditCardNumber column. After applying the appropriate control, the user runs SELECT * FROM dbo.Customers. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The query succeeds and returns the CreditCardNumber column masked as XXXX."
+        },
+        {
+          "id": "b",
+          "text": "The query errors because SELECT * includes a column the user was not granted, per column-level security."
+        },
+        {
+          "id": "c",
+          "text": "The query returns all columns because column grants only apply to explicit column lists."
+        },
+        {
+          "id": "d",
+          "text": "The query succeeds but silently omits the CreditCardNumber column from the result set."
+        }
+      ],
+      "answer": "b",
+      "explanation": "Column-level security uses GRANT SELECT on a specific list of columns; if a user selects a denied column, including via SELECT *, the query errors (Msg 230). CLS restricts access rather than masking or silently dropping columns, and granting to roles is preferred. Masking to XXXX would be dynamic data masking, a different control.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-warehouse/column-level-security"
+      ],
+      "objective_anchor": "obj-1-3-3",
+      "objective_href": "DP-700.html#obj-1-3-3",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-015",
+      "objective": "1.3.3",
+      "type": "tf",
+      "stem": "OneLake security roles use a grant-only, deny-by-default model, so a OneLake role cannot deny or revoke access that was already granted to a user elsewhere, and it does not restrict workspace Admin, Member, or Contributor members.",
+      "answer": "true",
+      "explanation": "OneLake security is a grant-only, deny-by-default RBAC model enforced across all Fabric engines; roles can only GRANT (Read or ReadWrite) and cannot deny access granted elsewhere. Admin, Member, and Contributor workspace members are unaffected by OneLake roles and can read/write all data.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/onelake/security/data-access-control-model",
+        "https://learn.microsoft.com/fabric/onelake/security/table-column-row-security"
+      ],
+      "options": [
+        {
+          "id": "true",
+          "text": "True"
+        },
+        {
+          "id": "false",
+          "text": "False"
+        }
+      ],
+      "objective_anchor": "obj-1-3-3",
+      "objective_href": "DP-700.html#obj-1-3-3",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-016",
+      "objective": "1.3.4",
+      "type": "single",
+      "stem": "A Fabric Warehouse stores customer email addresses. Analysts should be able to query the table but see only an obfuscated form such as aXXX@XXXX.com, while privileged roles see the real values. The stored data must remain unchanged. Which approach meets this need?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Apply dynamic data masking to the email column using the email() mask function."
+        },
+        {
+          "id": "b",
+          "text": "Encrypt the email column at rest and decrypt it in each report."
+        },
+        {
+          "id": "c",
+          "text": "Create a row-level security policy that filters out rows containing emails."
+        },
+        {
+          "id": "d",
+          "text": "Grant SELECT on all columns except email to the analysts."
+        }
+      ],
+      "answer": "a",
+      "explanation": "Dynamic data masking obfuscates data in query results for non-privileged users without changing stored data, and the email() function produces the aXXX@XXXX.com pattern. Privileged users with UNMASK or CONTROL still see real values. RLS filters rows rather than masking values, and column grants would hide the column entirely instead of showing a masked form.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-warehouse/dynamic-data-masking"
+      ],
+      "objective_anchor": "obj-1-3-4",
+      "objective_href": "DP-700.html#obj-1-3-4",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-017",
+      "objective": "1.3.4",
+      "type": "multi",
+      "stem": "An engineer is choosing dynamic data masking functions for different columns in a Fabric Warehouse. Which of the following are valid built-in DDM mask functions and behaviors? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "default() fully masks by type, for example strings to XXXX and numerics to 0."
+        },
+        {
+          "id": "b",
+          "text": "email() masks an address to a form like aXXX@XXXX.com."
+        },
+        {
+          "id": "c",
+          "text": "random(start, end) replaces a numeric value with a random number in the given range."
+        },
+        {
+          "id": "d",
+          "text": "partial(prefix, padding, suffix) creates a custom string mask exposing some characters."
+        },
+        {
+          "id": "e",
+          "text": "hash() replaces the value with an irreversible one-way SHA-256 hash."
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Fabric dynamic data masking provides four functions: default() (full mask by type), email(), random(start,end) for numerics, and partial(prefix, padding, suffix) for custom string masks. There is no hash() masking function in this set, so option E is not valid. Viewing unmasked data requires UNMASK on the column or CONTROL on the database.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-warehouse/dynamic-data-masking",
+        "https://learn.microsoft.com/fabric/data-warehouse/howto-dynamic-data-masking"
+      ],
+      "objective_anchor": "obj-1-3-4",
+      "objective_href": "DP-700.html#obj-1-3-4",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-018",
+      "objective": "1.3.5",
+      "type": "single",
+      "stem": "A lakehouse is labeled Confidential in Microsoft Purview Information Protection. A data engineer connects a new notebook (currently unlabeled) to that lakehouse. Later, an automatic labeling process attempts to apply a less restrictive General label to the notebook. What is the resulting label behavior?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The notebook inherits Confidential from the lakehouse, and automatic labeling does not replace it with the less restrictive General label."
+        },
+        {
+          "id": "b",
+          "text": "The notebook stays unlabeled because notebooks cannot inherit sensitivity labels."
+        },
+        {
+          "id": "c",
+          "text": "The automatic General label always overwrites inherited labels."
+        },
+        {
+          "id": "d",
+          "text": "The lakehouse label is downgraded to General to match the notebook."
+        }
+      ],
+      "answer": "a",
+      "explanation": "Connecting a notebook to a Confidential lakehouse makes the notebook inherit Confidential, and propagation rules state that a more restrictive label wins while a less restrictive label never replaces a more restrictive one. Automatic labeling also never overwrites a manually applied label. Sensitivity labels come from Microsoft Purview Information Protection and require a Power BI Pro or PPU license plus Edit permission.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/fundamentals/apply-sensitivity-labels",
+        "https://learn.microsoft.com/fabric/governance/information-protection"
+      ],
+      "objective_anchor": "obj-1-3-5",
+      "objective_href": "DP-700.html#obj-1-3-5",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-019",
+      "objective": "1.3.6",
+      "type": "single",
+      "stem": "An organization wants to mark a semantic model as Certified so consumers know it meets the org's quality standards. A report author with write permission on the item opens its endorsement settings but can only apply Promoted, not Certified. Why can't they certify it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Certification is only available for Power BI dashboards."
+        },
+        {
+          "id": "b",
+          "text": "Only authorized reviewers defined by the Fabric admin can certify items; other users can just request certification."
+        },
+        {
+          "id": "c",
+          "text": "Write permission is insufficient to promote; only Admins can promote or certify."
+        },
+        {
+          "id": "d",
+          "text": "Certified is a preview feature that must be enabled per item, not per tenant."
+        }
+      ],
+      "answer": "b",
+      "explanation": "Any user with write permission on an item can Promote it, but Certified can be applied only by authorized reviewers defined by the Fabric admin (enabled via the tenant Certification setting); other users can request certification. Promoted is available for all items except Power BI dashboards, and certification is configured at the tenant level with optional delegation to domain admins.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/governance/endorsement-overview",
+        "https://learn.microsoft.com/fabric/admin/endorsement-certification-enable"
+      ],
+      "objective_anchor": "obj-1-3-6",
+      "objective_href": "DP-700.html#obj-1-3-6",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-020",
+      "objective": "1.3.6",
+      "type": "tf",
+      "stem": "In Fabric, any user who has write permission on an item can apply the Promoted endorsement badge to it, and Promoted is available for all Fabric and Power BI items except Power BI dashboards.",
+      "answer": "true",
+      "explanation": "Promoted endorsement can be set by any user with write permission on the item via its endorsement settings, signaling the content is ready to share and reuse. It is available for all Fabric and Power BI items except Power BI dashboards, unlike Certified and Master data, which require authorized reviewers.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/fundamentals/endorsement-promote-certify",
+        "https://learn.microsoft.com/fabric/governance/endorsement-overview"
+      ],
+      "options": [
+        {
+          "id": "true",
+          "text": "True"
+        },
+        {
+          "id": "false",
+          "text": "False"
+        }
+      ],
+      "objective_anchor": "obj-1-3-6",
+      "objective_href": "DP-700.html#obj-1-3-6",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-021",
+      "objective": "1.3.7",
+      "type": "single",
+      "stem": "A security team needs to investigate who exported data from a Fabric Warehouse and review the actual SQL statements users ran. They can already search Fabric user activities in the unified audit log, but no query-level SQL records appear for the warehouse. What must they do to capture warehouse query activity?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nothing; SQL query auditing for Fabric Data Warehouse is on by default in the unified audit log."
+        },
+        {
+          "id": "b",
+          "text": "Enable SQL audit logs for the warehouse, which are off by default, using the Audit queries permission; logs are written as .XEL files in the Audit folder in OneLake."
+        },
+        {
+          "id": "c",
+          "text": "Enable Git integration so all queries are committed as audit entries."
+        },
+        {
+          "id": "d",
+          "text": "Apply a sensitivity label to the warehouse to start audit logging."
+        }
+      ],
+      "answer": "b",
+      "explanation": "All Fabric user activities flow to the Microsoft Purview unified audit log, but SQL audit logs for a Fabric Data Warehouse are OFF by default and must be enabled by a user with the Audit queries permission. Those logs are stored as encrypted .XEL files in the warehouse Audit folder in OneLake and can be queried with sys.fn_get_audit_file_v2. Git integration and sensitivity labels do not enable query-level SQL auditing.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-warehouse/sql-audit-logs",
+        "https://learn.microsoft.com/fabric/admin/track-user-activities"
+      ],
+      "objective_anchor": "obj-1-3-7",
+      "objective_href": "DP-700.html#obj-1-3-7",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-022",
+      "objective": "1.3.8",
+      "type": "single",
+      "stem": "A workspace Member creates a new Lakehouse and, without configuring any OneLake security roles, finds that any user who holds item ReadAll can already read the lakehouse data. The team wants to restrict this so only a specific analyst group can read. What is happening, and how should they restrict it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "OneLake is deny-by-default, so no one can read until a role is created; the ReadAll access must be coming from a workspace Admin role."
+        },
+        {
+          "id": "b",
+          "text": "A new lakehouse includes a DefaultReader role granting ReadAll users access; edit or delete DefaultReader (or remove ReadAll) and create a role scoped to the analyst group."
+        },
+        {
+          "id": "c",
+          "text": "Item sharing automatically grants all tenant users read; disable tenant-wide sharing to fix it."
+        },
+        {
+          "id": "d",
+          "text": "OneLake security cannot restrict ReadAll users at all; only T-SQL object-level security can."
+        }
+      ],
+      "answer": "b",
+      "explanation": "New items include a DefaultReader role that grants any user with ReadAll access to lakehouse data via virtualized membership. To restrict access, edit or delete the DefaultReader role (or remove ReadAll) and create a new role scoped to the analyst group. OneLake security is deny-by-default overall, but the auto-created default roles are what produce the observed ReadAll access, and OneLake roles do apply to Viewer/item-Read users while leaving Admin/Member/Contributor unaffected.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/onelake/security/get-started-onelake-security",
+        "https://learn.microsoft.com/fabric/onelake/security/data-access-control-model"
+      ],
+      "objective_anchor": "obj-1-3-8",
+      "objective_href": "DP-700.html#obj-1-3-8",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-023",
+      "objective": "1.3.8",
+      "type": "multi",
+      "stem": "An administrator is defining a OneLake security role on a Lakehouse. Which statements about OneLake security roles and permissions are correct? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Each role has four parts: Data, Permission, Members, and Constraints."
+        },
+        {
+          "id": "b",
+          "text": "Read maps to viewing data and table/column metadata, while ReadWrite adds the ability to write data via Spark or the OneLake APIs."
+        },
+        {
+          "id": "c",
+          "text": "Roles can be either GRANT or DENY type to explicitly block access."
+        },
+        {
+          "id": "d",
+          "text": "Permissions inherit to subfolders, and granting read on a subfolder auto-grants list/traverse on parent folders."
+        },
+        {
+          "id": "e",
+          "text": "Workspace Admin and Member roles (Write plus Reshare) can create OneLake security roles."
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d",
+        "e"
+      ],
+      "explanation": "OneLake security roles consist of Data, Permission, Members, and Constraints; Read grants viewing data and metadata while ReadWrite adds write via Spark/OneLake APIs; permissions inherit to subfolders with automatic parent list/traverse; and Admin/Member roles create the roles. Roles are GRANT only with no DENY type, so option C is false.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/onelake/security/data-access-control-model",
+        "https://learn.microsoft.com/fabric/onelake/security/get-started-onelake-security"
+      ],
+      "objective_anchor": "obj-1-3-8",
+      "objective_href": "DP-700.html#obj-1-3-8",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-024",
+      "objective": "1.4.1",
+      "type": "single",
+      "stem": "A business analyst with no coding experience needs to cleanse and reshape data from more than a hundred connectors, profile the data visually, and land the results in a lakehouse and a warehouse. They want the lowest-code option that still supports many transformations and fast copy. Which Fabric item best fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A Spark notebook using PySpark."
+        },
+        {
+          "id": "b",
+          "text": "A Dataflow Gen2 using the Power Query experience."
+        },
+        {
+          "id": "c",
+          "text": "A Data Factory pipeline with control-flow activities."
+        },
+        {
+          "id": "d",
+          "text": "An Eventstream for real-time ingestion."
+        }
+      ],
+      "answer": "b",
+      "explanation": "Dataflow Gen2 offers a low/no-code Power Query experience with 170+ connectors and 300+ transformations, visual profiling and cleansing, multiple destinations, and Fast Copy, making it ideal for analysts. Notebooks are code-first for complex/large-scale work, pipelines are for orchestration across steps, and Eventstreams handle real-time/event ingestion rather than visual data prep.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/fundamentals/decision-guide-pipeline-dataflow-spark",
+        "https://learn.microsoft.com/fabric/data-factory/decision-guide-data-transformation"
+      ],
+      "objective_anchor": "obj-1-4-1",
+      "objective_href": "DP-700.html#obj-1-4-1",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-025",
+      "objective": "1.4.2",
+      "type": "single",
+      "stem": "A team must start a Fabric data pipeline automatically whenever a new file lands in an Azure Blob Storage container, with no fixed schedule. They want the file's name available inside the pipeline for downstream processing. Which approach and expression are correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use a scheduled run every minute and poll the container; read the file name from @pipeline().TriggerTime."
+        },
+        {
+          "id": "b",
+          "text": "Use an event-based trigger (Activator consuming a BlobCreated storage event) and reference @pipeline()?.TriggerEvent?.FileName in expressions."
+        },
+        {
+          "id": "c",
+          "text": "Use Git integration to commit the file, which triggers the pipeline automatically."
+        },
+        {
+          "id": "d",
+          "text": "Use a deployment pipeline rule to run the pipeline when files change."
+        }
+      ],
+      "answer": "b",
+      "explanation": "Event-based runs use Fabric platform features such as Eventstreams and Activator, which consume storage events (for example Microsoft.Storage.BlobCreated) to trigger pipelines or notebooks without a schedule. The event's file name is available as the built-in @pipeline()?.TriggerEvent?.FileName (the ? handles NULLs during manual testing). Scheduling is time-based, and Git and deployment pipelines are for source control and stage promotion, not storage-event triggering.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/real-time-hub/tutorial-build-event-driven-data-pipelines",
+        "https://learn.microsoft.com/fabric/real-time-intelligence/data-activator/activator-trigger-fabric-items"
+      ],
+      "objective_anchor": "obj-1-4-2",
+      "objective_href": "DP-700.html#obj-1-4-2",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q1-026",
+      "objective": "1.4.3",
+      "type": "multi",
+      "stem": "An engineer builds a driver pipeline that lists files, loops over them, and runs a child pipeline for each file using parameters and dynamic expressions. Which statements about Fabric pipeline orchestration are correct? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Inside a ForEach activity, the current element is referenced with @item()."
+        },
+        {
+          "id": "b",
+          "text": "The ForEach activity can run iterations in parallel with a batchCount or sequentially when the Sequential toggle is on."
+        },
+        {
+          "id": "c",
+          "text": "The new Invoke pipeline activity can call pipelines across workspaces and pass parameters to the child."
+        },
+        {
+          "id": "d",
+          "text": "Expressions are prefixed with @, for example @equals(variables('TestVariable'), 1)."
+        },
+        {
+          "id": "e",
+          "text": "Pipeline parameters can only hold static values and cannot be passed to child pipelines."
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "ForEach iterates an array using @item() and can run in parallel with a batchCount or sequentially via the Sequential toggle; the new Invoke pipeline activity can call pipelines across workspaces and pass parameters; and expressions are @-prefixed like @equals(variables('TestVariable'), 1). Parameters are dynamic values that can be passed to child pipelines, so option E is false.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-factory/foreach-activity",
+        "https://learn.microsoft.com/fabric/data-factory/invoke-pipeline-activity"
+      ],
+      "objective_anchor": "obj-1-4-3",
+      "objective_href": "DP-700.html#obj-1-4-3",
+      "domain": 1,
+      "domain_title": "Implement and manage an analytics solution"
+    },
+    {
+      "id": "q2-001",
+      "objective": "2.1.1",
+      "type": "single",
+      "stem": "You are configuring a Copy job to incrementally load a Fabric warehouse table into a lakehouse. The team wants to track only new and changed rows without enabling any source-side features. The source has a reliable, monotonically increasing LastModified datetime column. Which incremental mechanism should you configure, and which column is a valid choice?",
+      "options": [
+        {
+          "id": "a",
+          "text": "CDC-based incremental copy, using the primary key column"
+        },
+        {
+          "id": "b",
+          "text": "Watermark-based incremental copy, using the LastModified datetime column as the high-water mark"
+        },
+        {
+          "id": "c",
+          "text": "Watermark-based incremental copy, using an alphanumeric OrderCode column"
+        },
+        {
+          "id": "d",
+          "text": "Full load on every run, using no tracking column"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Watermark-based incremental copy tracks a monotonically increasing high-water mark and copies rows whose value exceeds the highest already copied; datetime is a supported watermark type. CDC requires Change Data Capture enabled on the source, which the scenario excludes. Alphanumeric IDs are not reliably comparable so they cannot serve as watermarks, and a full load defeats the incremental goal.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-factory/incremental-copy-job",
+        "https://learn.microsoft.com/azure/data-factory/tutorial-incremental-copy-overview"
+      ],
+      "objective_anchor": "obj-2-1-1",
+      "objective_href": "DP-700.html#obj-2-1-1",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-002",
+      "objective": "2.1.1",
+      "type": "single",
+      "stem": "A source database issues hard deletes as well as inserts and updates, and the destination lakehouse must stay continuously in sync and support SCD Type 2 history. Watermark tracking is currently used but deletions are being missed. What should you switch to?",
+      "options": [
+        {
+          "id": "a",
+          "text": "CDC-based incremental copy, because it replicates inserts, updates, and deletes"
+        },
+        {
+          "id": "b",
+          "text": "A watermark on a NULL-able status column so deleted rows are captured"
+        },
+        {
+          "id": "c",
+          "text": "A full load nightly, because watermarks never capture deletes"
+        },
+        {
+          "id": "d",
+          "text": "Reset the Copy job state before every run to force change detection"
+        }
+      ],
+      "answer": "a",
+      "explanation": "CDC-based incremental copy replicates inserts, updates, and deletes and keeps the destination continuously in sync, and it supports SCD Type 2 history. Watermarks only detect inserts/updates and NULLs are excluded on incremental runs, so deletes are missed. A nightly full load is wasteful, and Reset clears watermark state so the next run re-seeds—without deleting destination data it can create duplicates.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-factory/incremental-copy-job",
+        "https://learn.microsoft.com/fabric/data-factory/what-is-copy-job"
+      ],
+      "objective_anchor": "obj-2-1-1",
+      "objective_href": "DP-700.html#obj-2-1-1",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-003",
+      "objective": "2.1.2",
+      "type": "single",
+      "stem": "You are designing a star schema in a Fabric warehouse. An employee's natural ID can be reused across historical SCD versions, so fact rows must reference a key that stays unique for every dimension version. Which key should the fact tables join on?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A warehouse-generated surrogate key that is unique per dimension row/version"
+        },
+        {
+          "id": "b",
+          "text": "The natural/business EmployeeID from the source system"
+        },
+        {
+          "id": "c",
+          "text": "A composite of EmployeeID plus the current load date only"
+        },
+        {
+          "id": "d",
+          "text": "The source system's GUID exposed directly on the fact table"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A surrogate key is a warehouse-generated, meaningless integer that is unique even when the natural key is reused across SCD versions, which is exactly why facts join to dimensions on it. The natural key is not unique across Type 2 versions. A composite with load date and the raw source GUID do not provide stable, version-aware uniqueness the way a surrogate key does.",
+      "refs": [
+        "https://learn.microsoft.com/power-bi/guidance/star-schema",
+        "https://learn.microsoft.com/fabric/data-warehouse/dimensional-modeling-dimension-tables"
+      ],
+      "objective_anchor": "obj-2-1-2",
+      "objective_href": "DP-700.html#obj-2-1-2",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-004",
+      "objective": "2.1.2",
+      "type": "single",
+      "stem": "A customer dimension must preserve full history so that changing a customer's region creates a new version while the old version remains queryable. When a tracked attribute changes, what is the correct SCD Type 2 handling?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Overwrite the existing row with the new region value"
+        },
+        {
+          "id": "b",
+          "text": "Expire the current row (set EndDate and IsCurrent = FALSE) and insert a new row with a new surrogate key, new StartDate, and an open EndDate"
+        },
+        {
+          "id": "c",
+          "text": "Add a single previous-region column to the existing row and update it"
+        },
+        {
+          "id": "d",
+          "text": "Truncate the dimension and reload it entirely from the source"
+        }
+      ],
+      "answer": "b",
+      "explanation": "SCD Type 2 expires the current row by setting EndDate and IsCurrent = FALSE, then inserts a new versioned row with a new surrogate key, new StartDate, and an open EndDate. Overwriting is Type 1 (no history). A single previous-value column is Type 3 (limited history). Truncate-and-reload destroys surrogate keys already referenced by fact rows.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-factory/slowly-changing-dimension-type-two",
+        "https://learn.microsoft.com/fabric/data-warehouse/dimensional-modeling-load-tables"
+      ],
+      "objective_anchor": "obj-2-1-2",
+      "objective_href": "DP-700.html#obj-2-1-2",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-005",
+      "objective": "2.1.2",
+      "type": "tf",
+      "stem": "Truncating and reloading a dimension table that has warehouse-generated surrogate keys is a safe way to refresh it, because fact tables will automatically re-map to the new keys.",
+      "answer": "false",
+      "explanation": "Truncate-and-reload invalidates surrogate keys already referenced by existing fact rows and can make historical Type 2 versions unrecoverable. Fact rows store the prior surrogate key values and are not automatically re-mapped, so this pattern breaks referential integrity and history.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-warehouse/dimensional-modeling-load-tables"
+      ],
+      "options": [
+        {
+          "id": "true",
+          "text": "True"
+        },
+        {
+          "id": "false",
+          "text": "False"
+        }
+      ],
+      "objective_anchor": "obj-2-1-2",
+      "objective_href": "DP-700.html#obj-2-1-2",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-006",
+      "objective": "2.1.3",
+      "type": "single",
+      "stem": "You are building a lakehouse streaming pattern with Spark Structured Streaming that writes bronze events to a Delta table and must recover exactly-once after a failure. Which configuration is required to achieve fault-tolerant, exactly-once semantics?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A durable checkpointLocation on a lakehouse path, unique per streaming query, writing to a Delta sink"
+        },
+        {
+          "id": "b",
+          "text": "outputMode(\"complete\") with no checkpoint, because Delta deduplicates automatically"
+        },
+        {
+          "id": "c",
+          "text": "A checkpoint stored in driver-local temp storage shared across all queries"
+        },
+        {
+          "id": "d",
+          "text": "A foreachBatch sink with no checkpoint, relying on Eventstream retries"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Structured Streaming plus a Delta sink gives exactly-once semantics via a durable checkpointLocation set per query on a lakehouse path. A complete-mode sink without a checkpoint cannot recover offsets/state, driver-local storage is not durable and checkpoints must not be shared across queries, and custom/foreachBatch sinks must be made idempotent rather than relying on upstream retries.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-engineering/lakehouse-streaming-data",
+        "https://learn.microsoft.com/fabric/data-engineering/structured-streaming-best-practices"
+      ],
+      "objective_anchor": "obj-2-1-3",
+      "objective_href": "DP-700.html#obj-2-1-3",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-007",
+      "objective": "2.2.1",
+      "type": "single",
+      "stem": "A workload ingests millions of telemetry events per second and needs sub-second selective lookups and large scans over time-series data, with almost no updates or deletes. Which Fabric store best fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Eventhouse (KQL database)"
+        },
+        {
+          "id": "b",
+          "text": "Warehouse, using multi-table transactions"
+        },
+        {
+          "id": "c",
+          "text": "SQL database in Fabric, optimized for OLTP"
+        },
+        {
+          "id": "d",
+          "text": "Lakehouse, because Spark handles all workloads"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Eventhouse is an append-oriented time-series store built for real-time telemetry at millions of events per second with sub-second selective lookups and large scans; its update/delete efficiency is low, which matches an append-heavy workload. Warehouse and SQL database are optimized for relational/transactional workloads with higher update efficiency, and while the lakehouse is general-purpose it is not the specialized sub-second time-series engine.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/fundamentals/decision-guide-data-store",
+        "https://learn.microsoft.com/azure/architecture/data-guide/technology-choices/fabric-analytical-data-stores"
+      ],
+      "objective_anchor": "obj-2-2-1",
+      "objective_href": "DP-700.html#obj-2-2-1",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-008",
+      "objective": "2.2.1",
+      "type": "multi",
+      "stem": "Select all that apply. Which statements about choosing a Fabric data store are accurate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A Warehouse supports multi-table transactions and uses T-SQL for both read and write."
+        },
+        {
+          "id": "b",
+          "text": "A Lakehouse is written primarily with Spark and can hold structured, semi-structured, and unstructured data."
+        },
+        {
+          "id": "c",
+          "text": "Eventstreams can target a Warehouse directly as a destination."
+        },
+        {
+          "id": "d",
+          "text": "An Eventhouse has low update/delete efficiency and suits append-heavy workloads."
+        },
+        {
+          "id": "e",
+          "text": "A Warehouse has no native Spark/Python write path."
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d",
+        "e"
+      ],
+      "explanation": "Warehouses use T-SQL for read and write with multi-table transactions and no native Spark/Python write; lakehouses are Spark-first and handle unstructured data; Eventhouse update/delete efficiency is low, favoring append-heavy workloads. Eventstreams target only Lakehouse and Eventhouse—not Warehouse—so option c is false.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/fundamentals/store-data",
+        "https://learn.microsoft.com/fabric/data-warehouse/data-warehousing"
+      ],
+      "objective_anchor": "obj-2-2-1",
+      "objective_href": "DP-700.html#obj-2-2-1",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-009",
+      "objective": "2.2.2",
+      "type": "single",
+      "stem": "A business analyst who is comfortable with Power Query needs to ingest data from many SaaS connectors, apply visual transforms and data profiling, and write to multiple destinations without writing code. Which transformation option should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dataflows Gen2 (Power Query / M)"
+        },
+        {
+          "id": "b",
+          "text": "Spark notebooks with PySpark"
+        },
+        {
+          "id": "c",
+          "text": "KQL update policies in an Eventhouse"
+        },
+        {
+          "id": "d",
+          "text": "T-SQL stored procedures in a Warehouse"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Dataflows Gen2 provide a low/no-code Power Query experience with 150+ connectors, 300+ transforms, profiling, and multiple destinations—ideal for an analyst persona. Spark notebooks are code-first for complex/large-scale engineering, KQL is for streaming/time-series transforms inside Eventhouse, and T-SQL suits relational SQL users rather than visual Power Query workflows.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-factory/decision-guide-data-transformation",
+        "https://learn.microsoft.com/fabric/fundamentals/decision-guide-pipeline-dataflow-spark"
+      ],
+      "objective_anchor": "obj-2-2-2",
+      "objective_href": "DP-700.html#obj-2-2-2",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-010",
+      "objective": "2.2.3",
+      "type": "single",
+      "stem": "You must expose data that already lives in a Google Cloud Storage bucket inside a Fabric lakehouse without copying it, and users should be able to read it but never write back to the source. Which approach matches these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a OneLake shortcut to the GCS bucket; GCS shortcuts are read-only and zero-copy"
+        },
+        {
+          "id": "b",
+          "text": "Use a pipeline Copy activity to duplicate the bucket into the lakehouse Tables section"
+        },
+        {
+          "id": "c",
+          "text": "Enable mirroring of the GCS bucket into OneLake as writable Delta"
+        },
+        {
+          "id": "d",
+          "text": "Create an internal shortcut authorized with the calling user's identity to the bucket"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A OneLake shortcut is a zero-copy reference; external sources such as GCS are supported and GCS shortcuts are read-only, satisfying both the no-copy and read-only requirements. A Copy activity duplicates the data, mirroring targets operational databases (not arbitrary object storage) and lands read-only Delta from those sources, and GCS is an external source authorized via a stored-credential cloud connection—not the calling user's identity used for internal sources.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/onelake/onelake-shortcuts",
+        "https://learn.microsoft.com/fabric/onelake/create-gcs-shortcut"
+      ],
+      "objective_anchor": "obj-2-2-3",
+      "objective_href": "DP-700.html#obj-2-2-3",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-011",
+      "objective": "2.2.3",
+      "type": "multi",
+      "stem": "Select all that apply. Which sources can be referenced by a OneLake shortcut authorized via a stored-credential cloud connection (external sources)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon S3"
+        },
+        {
+          "id": "b",
+          "text": "Azure Data Lake Storage Gen2"
+        },
+        {
+          "id": "c",
+          "text": "Google Cloud Storage (GCS)"
+        },
+        {
+          "id": "d",
+          "text": "Dataverse"
+        },
+        {
+          "id": "e",
+          "text": "Another Fabric Lakehouse in the same tenant (internal item)"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "External shortcut sources are authorized through a stored-credential cloud connection and include ADLS Gen2, Azure Blob, Amazon S3 and S3-compatible, Google Cloud Storage, Dataverse, OneDrive/SharePoint, on-premises, and Iceberg. A shortcut to another Fabric Lakehouse is an internal source authorized with the calling user's identity, so option e is not an external source.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/onelake/onelake-shortcuts",
+        "https://learn.microsoft.com/fabric/data-engineering/lakehouse-shortcuts"
+      ],
+      "objective_anchor": "obj-2-2-3",
+      "objective_href": "DP-700.html#obj-2-2-3",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-012",
+      "objective": "2.2.4",
+      "type": "single",
+      "stem": "Your team needs near-real-time replication of an Azure SQL Database and an Azure Cosmos DB (NoSQL) account into OneLake as open Delta/Parquet, with no ETL pipelines to build and no impact on the production transactional workload. Which Fabric capability fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mirroring, which continuously lands the operational source into OneLake as read-only Delta near-real-time"
+        },
+        {
+          "id": "b",
+          "text": "A nightly Dataflow Gen2 refresh into a lakehouse table"
+        },
+        {
+          "id": "c",
+          "text": "A scheduled pipeline Copy activity running every hour"
+        },
+        {
+          "id": "d",
+          "text": "A OneLake shortcut to the transactional database files"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Mirroring is fully managed, low-cost, near-real-time replication that lands operational sources (including Azure SQL Database and Azure Cosmos DB NoSQL) into OneLake as open, read-only Delta/Parquet with no ETL pipelines, and Cosmos DB mirroring replicates without consuming RUs or impacting the transactional workload. A nightly Dataflow or hourly Copy is batch, not near-real-time, and a shortcut references existing OneLake-accessible data rather than replicating a live operational database.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/mirroring/overview",
+        "https://learn.microsoft.com/fabric/mirroring/azure-cosmos-db"
+      ],
+      "objective_anchor": "obj-2-2-4",
+      "objective_href": "DP-700.html#obj-2-2-4",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-013",
+      "objective": "2.2.4",
+      "type": "tf",
+      "stem": "The Delta files that mirroring lands in OneLake are read-only and should not be edited directly; you consume them with T-SQL, Spark, KQL, or Power BI Direct Lake instead.",
+      "answer": "true",
+      "explanation": "Mirrored data lands as read-only Delta in OneLake and is immediately usable by T-SQL, Spark, KQL, and Power BI Direct Lake. The mirrored Delta files are browsable read-only via OneLake/Azure Storage Explorer but must never be edited directly.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/mirroring/overview",
+        "https://learn.microsoft.com/fabric/mirroring/explore-data-directly"
+      ],
+      "options": [
+        {
+          "id": "true",
+          "text": "True"
+        },
+        {
+          "id": "false",
+          "text": "False"
+        }
+      ],
+      "objective_anchor": "obj-2-2-4",
+      "objective_href": "DP-700.html#obj-2-2-4",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-014",
+      "objective": "2.2.5",
+      "type": "single",
+      "stem": "You are building the classic watermark ingestion pattern in a Fabric data pipeline. Which activity is responsible for persisting the new high-water mark value back to the control table so the next run picks up where this one ended?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A Stored procedure activity that runs T-SQL to write the new watermark"
+        },
+        {
+          "id": "b",
+          "text": "A Lookup activity that reads the old watermark"
+        },
+        {
+          "id": "c",
+          "text": "The Copy activity that moves rows between the old and new watermark"
+        },
+        {
+          "id": "d",
+          "text": "A ForEach activity iterating over the destination tables"
+        }
+      ],
+      "answer": "a",
+      "explanation": "In the pipeline watermark pattern, a Stored procedure activity writes the new watermark value to the control table for the next run. Lookup activities read the old watermark and compute the new max, the Copy activity pulls rows between the two values, and ForEach iterates tables—none of those persist the updated watermark.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-factory/tutorial-incremental-copy-data-warehouse-lakehouse",
+        "https://learn.microsoft.com/fabric/data-factory/activity-overview"
+      ],
+      "objective_anchor": "obj-2-2-5",
+      "objective_href": "DP-700.html#obj-2-2-5",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-015",
+      "objective": "2.2.6",
+      "type": "single",
+      "stem": "You need to coerce a string amount column to double, keep only settled rows, rename cust to customer_id, then append to a Delta table in a Fabric notebook. Which PySpark snippet is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "raw.withColumn(\"amount\", col(\"amount\").cast(\"double\")).where(col(\"status\")==\"settled\").withColumnRenamed(\"cust\",\"customer_id\").write.format(\"delta\").mode(\"append\").saveAsTable(\"silver_sales\")"
+        },
+        {
+          "id": "b",
+          "text": "raw.cast(\"amount\",\"double\").filterRows(\"status=settled\").rename(\"cust\",\"customer_id\").save(\"silver_sales\")"
+        },
+        {
+          "id": "c",
+          "text": "raw.withColumn(\"amount\").select(\"double\").where(\"settled\").mode(\"overwrite\").saveAsTable(\"silver_sales\")"
+        },
+        {
+          "id": "d",
+          "text": "raw.groupBy(\"status\").agg(\"amount\").write.csv(\"silver_sales\")"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The correct DataFrame chain uses withColumn + cast for type coercion, where/filter for the status predicate, withColumnRenamed to rename the column, and write.format(\"delta\").mode(\"append\").saveAsTable(...) to append to Delta. The other options invent non-existent methods (cast/filterRows/rename at DataFrame level), overwrite instead of append, or perform an unrelated groupBy/CSV write.",
+      "refs": [
+        "https://learn.microsoft.com/azure/databricks/pyspark/basics",
+        "https://learn.microsoft.com/fabric/data-engineering/delta-lake-schema-evolution"
+      ],
+      "objective_anchor": "obj-2-2-6",
+      "objective_href": "DP-700.html#obj-2-2-6",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-016",
+      "objective": "2.2.6",
+      "type": "single",
+      "stem": "In an Eventhouse you must turn a free-text Message column such as \"user=amy ip=10.0.0.5 status=200\" into structured User, ClientIp, and integer StatusCode columns. Which KQL operator extracts the values?",
+      "options": [
+        {
+          "id": "a",
+          "text": "parse Message with \"user=\" User \" ip=\" ClientIp \" status=\" StatusCode:int"
+        },
+        {
+          "id": "b",
+          "text": "summarize Message by User, ClientIp, StatusCode"
+        },
+        {
+          "id": "c",
+          "text": "render Message to User, ClientIp, StatusCode"
+        },
+        {
+          "id": "d",
+          "text": "make-series Message on StatusCode by User"
+        }
+      ],
+      "answer": "a",
+      "explanation": "KQL parse structures free text (and JSON) into typed columns, and the pattern with a :int suffix casts StatusCode to an integer. summarize aggregates by group columns, render visualizes results, and make-series builds evenly spaced time-series arrays—none of them extract fields from a free-text string.",
+      "refs": [
+        "https://learn.microsoft.com/kusto/query/kql-quick-reference?view=microsoft-fabric"
+      ],
+      "objective_anchor": "obj-2-2-6",
+      "objective_href": "DP-700.html#obj-2-2-6",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-017",
+      "objective": "2.2.7",
+      "type": "single",
+      "stem": "You denormalize an orders fact by joining a products dimension to fold in category and brand for the Gold layer. After the join, some order rows are unexpectedly duplicated. What is the most likely cause and fix?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The product_id is not unique on the dimension side, causing one-to-many fan-out; ensure the dimension join key is unique"
+        },
+        {
+          "id": "b",
+          "text": "A left join dropped unmatched fact rows; switch to an inner join"
+        },
+        {
+          "id": "c",
+          "text": "Broadcasting the small dimension duplicated rows; disable broadcast joins"
+        },
+        {
+          "id": "d",
+          "text": "Writing in overwrite mode duplicated the data; switch to append mode"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A one-to-many join multiplies fact rows (fan-out) when the join key is not unique on the dimension side, so the fix is to ensure the dimension key is unique before denormalizing. A left join preserves (not duplicates) unmatched rows, broadcast joins optimize small-dimension joins without duplicating rows, and write mode affects how output is persisted, not join fan-out.",
+      "refs": [
+        "https://learn.microsoft.com/azure/databricks/pyspark/basics",
+        "https://learn.microsoft.com/fabric/data-warehouse/dimensional-modeling-fact-tables"
+      ],
+      "objective_anchor": "obj-2-2-7",
+      "objective_href": "DP-700.html#obj-2-2-7",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-018",
+      "objective": "2.2.8",
+      "type": "single",
+      "stem": "You need hourly event counts per State from a StormEvents table in KQL. Which query produces regularly bucketed hourly aggregates?",
+      "options": [
+        {
+          "id": "a",
+          "text": "StormEvents | summarize Events = count() by State, bin(StartTime, 1h)"
+        },
+        {
+          "id": "b",
+          "text": "StormEvents | project count() by State every 1h"
+        },
+        {
+          "id": "c",
+          "text": "StormEvents | parse StartTime with State count()"
+        },
+        {
+          "id": "d",
+          "text": "StormEvents | render timechart by State"
+        }
+      ],
+      "answer": "a",
+      "explanation": "summarize with bin(StartTime, 1h) buckets the datetime column into one-hour ranges and computes count() per State, which is the standard KQL grouping-plus-bucketing pattern. project shapes columns and does not aggregate, parse structures text, and render only visualizes an already-computed result.",
+      "refs": [
+        "https://learn.microsoft.com/kusto/query/summarize-operator?view=microsoft-fabric",
+        "https://learn.microsoft.com/kusto/query/tutorials/use-aggregation-functions?view=microsoft-fabric"
+      ],
+      "objective_anchor": "obj-2-2-8",
+      "objective_href": "DP-700.html#obj-2-2-8",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-019",
+      "objective": "2.2.9",
+      "type": "single",
+      "stem": "A streaming pipeline receives duplicate events that can arrive minutes apart, and unbounded state must be avoided. Which PySpark approach deduplicates on event_id while letting Spark evict old state?",
+      "options": [
+        {
+          "id": "a",
+          "text": "events.withWatermark(\"event_time\", \"10 minutes\").dropDuplicatesWithinWatermark([\"event_id\"])"
+        },
+        {
+          "id": "b",
+          "text": "events.dropDuplicates([\"event_id\"]) with no watermark"
+        },
+        {
+          "id": "c",
+          "text": "events.distinct() applied to the full streaming DataFrame"
+        },
+        {
+          "id": "d",
+          "text": "events.na.drop(\"any\", subset=[\"event_id\"])"
+        }
+      ],
+      "answer": "a",
+      "explanation": "dropDuplicatesWithinWatermark dedupes on a key within the watermark horizon and requires a watermark so Spark can evict old state; the threshold should exceed the max timestamp gap between duplicates. Plain dropDuplicates/distinct without a watermark keeps state indefinitely, and na.drop only removes null rows rather than deduplicating.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-engineering/structured-streaming-stateful-processing",
+        "https://learn.microsoft.com/azure/databricks/pyspark/reference/classes/dataframe/dropduplicateswithinwatermark"
+      ],
+      "objective_anchor": "obj-2-2-9",
+      "objective_href": "DP-700.html#obj-2-2-9",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-020",
+      "objective": "2.2.9",
+      "type": "multi",
+      "stem": "Select all that apply. Which techniques correctly handle duplicate or missing data before or during a load in Fabric?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pre-deduplicate the source before a Delta MERGE, because only one source row may match a target row"
+        },
+        {
+          "id": "b",
+          "text": "Use df.dropDuplicates([\"k1\",\"k2\"]) to remove duplicates on a subset of columns in batch"
+        },
+        {
+          "id": "c",
+          "text": "Use na.fill(value, subset=[...]) to impute missing values in specified columns"
+        },
+        {
+          "id": "d",
+          "text": "Insert an inferred-member placeholder from the fact load for a late-arriving dimension, then update it when detail arrives"
+        },
+        {
+          "id": "e",
+          "text": "Rely on a MERGE to automatically resolve multiple matching source rows for one target row"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "MERGE requires a de-duplicated source because only a single source row may match a target row; dropDuplicates on a subset and na.fill are correct batch techniques; and late-arriving dimensions are handled with an inferred-member placeholder that is later updated rather than versioned. A MERGE cannot auto-resolve multiple matching source rows—it fails ambiguously—so option e is false.",
+      "refs": [
+        "https://learn.microsoft.com/azure/databricks/delta/merge",
+        "https://learn.microsoft.com/fabric/data-warehouse/dimensional-modeling-load-tables"
+      ],
+      "objective_anchor": "obj-2-2-9",
+      "objective_href": "DP-700.html#obj-2-2-9",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-021",
+      "objective": "2.3.1",
+      "type": "single",
+      "stem": "A team wants no/low-code, drag-and-drop ingestion that connects Kafka, Event Hubs, and CDC databases and routes events to both an Eventhouse and a lakehouse with light windowed aggregation and no scheduled extraction. Which streaming engine fits best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Eventstreams"
+        },
+        {
+          "id": "b",
+          "text": "Spark Structured Streaming"
+        },
+        {
+          "id": "c",
+          "text": "KQL update policies only"
+        },
+        {
+          "id": "d",
+          "text": "A scheduled pipeline with a Copy activity"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Eventstreams offer no/low-code, drag-and-drop ingestion, transformation, and routing across 30+ sources to Eventhouse/Lakehouse/derived streams with event-based processing and windowed aggregation, without scheduling extractions. Spark Structured Streaming is code-first for engineering-heavy transforms, KQL update policies transform after ingest inside an Eventhouse, and a scheduled Copy pipeline is batch movement, not streaming.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/overview",
+        "https://learn.microsoft.com/azure/architecture/data-guide/technology-choices/stream-processing"
+      ],
+      "objective_anchor": "obj-2-3-1",
+      "objective_href": "DP-700.html#obj-2-3-1",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-022",
+      "objective": "2.3.2",
+      "type": "single",
+      "stem": "In Real-Time Intelligence you need the fastest possible KQL query performance with full feature support—materialized views, update policies, and streaming ingestion—for hot streaming data. Should you use native tables or OneLake shortcuts, and why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Native Eventhouse tables, because they are indexed, partitioned, SSD-cached, and support the full RTI feature set"
+        },
+        {
+          "id": "b",
+          "text": "OneLake shortcuts, because external tables are always faster than native tables"
+        },
+        {
+          "id": "c",
+          "text": "OneLake shortcuts, because materialized views and update policies work on external tables"
+        },
+        {
+          "id": "d",
+          "text": "Native tables, but only because shortcuts cannot query Delta data at all"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Native Eventhouse tables are fully indexed, partitioned, and cached on SSD (hot cache), giving the fastest KQL performance and full feature support including update policies, materialized views, and streaming ingestion. Plain shortcuts are slower (network fetches, no indexes), and materialized views and update policies are not supported on external/shortcut tables, so options b and c are wrong; shortcuts can query Delta via external_table(), so d's reasoning is false.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/real-time-intelligence/onelake-shortcuts",
+        "https://learn.microsoft.com/fabric/real-time-intelligence/query-acceleration-overview"
+      ],
+      "objective_anchor": "obj-2-3-2",
+      "objective_href": "DP-700.html#obj-2-3-2",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-023",
+      "objective": "2.3.3",
+      "type": "single",
+      "stem": "You want KQL query performance over an external OneLake delta table that is comparable to ingesting into the Eventhouse, for both existing data and new updates, without managing ingestion pipelines or duplicate copies. Which option should you enable on the shortcut?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Query acceleration, which caches data as it lands in OneLake for near-native performance"
+        },
+        {
+          "id": "b",
+          "text": "A standard (non-accelerated) shortcut, which already matches native performance"
+        },
+        {
+          "id": "c",
+          "text": "A materialized view directly on the external shortcut table"
+        },
+        {
+          "id": "d",
+          "text": "An update policy on the external table with no additional configuration"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Query acceleration applies a policy over external delta tables that caches data as it lands in OneLake, delivering performance comparable to native ingestion for existing and new data without duplicate copies or ingestion pipelines. Standard shortcuts are slower with no indexes, and materialized views and update policies remain unsupported on external/shortcut tables (an update policy can only reference an accelerated external table when its Hot period covers all data).",
+      "refs": [
+        "https://learn.microsoft.com/fabric/real-time-intelligence/query-acceleration-overview",
+        "https://learn.microsoft.com/fabric/real-time-intelligence/query-acceleration"
+      ],
+      "objective_anchor": "obj-2-3-3",
+      "objective_href": "DP-700.html#obj-2-3-3",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-024",
+      "objective": "2.3.4",
+      "type": "single",
+      "stem": "In the Eventstream event processor you apply Filter and Manage fields transformations, then want the transformed output to be reusable and consumable by other items through the Real-Time hub. What do you create?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A derived stream, created as a destination after transformations, which can be routed and consumed via Real-Time hub"
+        },
+        {
+          "id": "b",
+          "text": "A default stream, which already contains the transformed events"
+        },
+        {
+          "id": "c",
+          "text": "A materialized view on the Eventstream canvas"
+        },
+        {
+          "id": "d",
+          "text": "An update policy attached to the Filter node"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A derived stream is a destination created after transformations (Filter, Manage fields, etc.) and can itself be routed and consumed via the Real-Time hub, enabling pub/sub reuse. The default stream carries raw source events before transformation, and materialized views and update policies are Eventhouse/KQL features, not Eventstream canvas nodes.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/create-default-derived-streams",
+        "https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/overview"
+      ],
+      "objective_anchor": "obj-2-3-4",
+      "objective_href": "DP-700.html#obj-2-3-4",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-025",
+      "objective": "2.3.5",
+      "type": "single",
+      "stem": "You are deploying two independent Spark Structured Streaming queries that both write to Delta and must recover exactly-once. How should you configure checkpointing?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set a durable checkpointLocation per query on a lakehouse path; never share a checkpoint across queries"
+        },
+        {
+          "id": "b",
+          "text": "Share one checkpointLocation between both queries to save storage"
+        },
+        {
+          "id": "c",
+          "text": "Store the checkpoint in driver-local temp so it resets on restart"
+        },
+        {
+          "id": "d",
+          "text": "Omit checkpointing because Delta sinks recover automatically"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Each streaming query needs its own durable checkpointLocation on a lakehouse path (not driver storage); the checkpoint stores offsets/progress/state for fault-tolerant exactly-once recovery with Delta sinks. Sharing a checkpoint across queries is explicitly disallowed, driver-local storage is not durable, and Delta sinks still require a checkpoint to recover.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-engineering/structured-streaming-best-practices",
+        "https://learn.microsoft.com/fabric/data-engineering/structured-streaming-overview"
+      ],
+      "objective_anchor": "obj-2-3-5",
+      "objective_href": "DP-700.html#obj-2-3-5",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-026",
+      "objective": "2.3.5",
+      "type": "tf",
+      "stem": "In Spark Structured Streaming you can reuse the same readStream/writeStream logic for an always-on stream and for scheduled incremental processing simply by switching to an available-now trigger and reusing the checkpoint.",
+      "answer": "true",
+      "explanation": "The same readStream/writeStream API serves always-on streaming and scheduled incremental processing: switching to the available-now trigger processes the current data and stops while reusing the existing checkpoint, so you change the trigger and keep the logic.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-engineering/structured-streaming-triggers-output-modes",
+        "https://learn.microsoft.com/fabric/data-engineering/structured-streaming-overview"
+      ],
+      "options": [
+        {
+          "id": "true",
+          "text": "True"
+        },
+        {
+          "id": "false",
+          "text": "False"
+        }
+      ],
+      "objective_anchor": "obj-2-3-5",
+      "objective_href": "DP-700.html#obj-2-3-5",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-027",
+      "objective": "2.3.6",
+      "type": "single",
+      "stem": "In an Eventhouse you must transform each row as it is ingested from a RawData table and save the result to a TransformedData table in the same database, so that source and target aren't queryable until the transform completes. Which KQL mechanism should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An update policy on the target table, which runs at ingestion time and writes to a target in the same database"
+        },
+        {
+          "id": "b",
+          "text": "A materialized view, which aggregates or dedups post-ingestion in the background"
+        },
+        {
+          "id": "c",
+          "text": "An Eventstream Aggregate node feeding the Eventhouse"
+        },
+        {
+          "id": "d",
+          "text": "A T-SQL stored procedure scheduled hourly against the Eventhouse"
+        }
+      ],
+      "answer": "a",
+      "explanation": "An update policy is triggered when data is written to a source table, runs a transform query at ingestion time, and saves results to a target table in the same database, and because it runs at ingestion time the data isn't queryable until it completes. Materialized views run post-ingestion (source rows remain queryable beforehand), and an Eventstream node or scheduled stored procedure does not provide per-ingestion in-database transformation.",
+      "refs": [
+        "https://learn.microsoft.com/kusto/management/update-policy?view=microsoft-fabric",
+        "https://learn.microsoft.com/fabric/real-time-intelligence/tutorial-4-transform-kql-database"
+      ],
+      "objective_anchor": "obj-2-3-6",
+      "objective_href": "DP-700.html#obj-2-3-6",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q2-028",
+      "objective": "2.3.7",
+      "type": "multi",
+      "stem": "Select all that apply. Which statements about streaming windowing functions are correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tumbling windows are fixed-size, non-overlapping, contiguous intervals."
+        },
+        {
+          "id": "b",
+          "text": "Hopping windows advance by a hop and overlap when the hop is smaller than the window size."
+        },
+        {
+          "id": "c",
+          "text": "Session windows grow while events keep arriving and close after an inactivity gap or a maximum duration."
+        },
+        {
+          "id": "d",
+          "text": "Window results are emitted at the end of the window and can be timestamped with the window end."
+        },
+        {
+          "id": "e",
+          "text": "A hopping window with hop equal to size behaves differently from a tumbling window and cannot partition time."
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Tumbling windows are fixed-size, non-overlapping, contiguous intervals; hopping windows advance by a hop and overlap when hop < size; session windows grow with activity and close on an inactivity gap or max duration; and window results are emitted at window end and timestamped accordingly. A hopping window where hop equals size is exactly a tumbling window (a partition of time), so option e is false.",
+      "refs": [
+        "https://learn.microsoft.com/azure/stream-analytics/stream-analytics-window-functions",
+        "https://learn.microsoft.com/stream-analytics-query/tumbling-window-azure-stream-analytics"
+      ],
+      "objective_anchor": "obj-2-3-7",
+      "objective_href": "DP-700.html#obj-2-3-7",
+      "domain": 2,
+      "domain_title": "Ingest and transform data"
+    },
+    {
+      "id": "q3-001",
+      "objective": "3.1.1",
+      "type": "single",
+      "stem": "A data engineer needs a single place to see the status, start time, duration, and capacity used for every pipeline, Copy job, Dataflow, and Spark notebook run across a workspace, without opening each item individually. Which Fabric experience should they use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Capacity metrics app installed from AppSource"
+        },
+        {
+          "id": "b",
+          "text": "The Monitoring hub, opened from the left navigation Monitor entry"
+        },
+        {
+          "id": "c",
+          "text": "The refresh history page of each individual semantic model"
+        },
+        {
+          "id": "d",
+          "text": "The Spark History Server Diagnosis tab"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The Monitoring hub (left nav Monitor) is the single place to see all item runs including pipelines, Copy jobs, Dataflows, notebooks, and Spark apps, with status, start time, duration, submitter, workspace, and capacity used. The capacity metrics app tracks capacity consumption, not per-run item status; refresh history is scoped to one semantic model; and the Spark History Server only covers completed Spark apps.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-factory/monitor-copy-job"
+      ],
+      "objective_anchor": "obj-3-1-1",
+      "objective_href": "DP-700.html#obj-3-1-1",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-002",
+      "objective": "3.1.1",
+      "type": "single",
+      "stem": "To get log-level visibility into ingestion, a team enables Log workspace activity under Workspace settings, which auto-creates a monitoring Eventhouse. Which table should they query in KQL to find failed Copy job source-to-destination mappings along with their error codes?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ItemJobEventLogs"
+        },
+        {
+          "id": "b",
+          "text": "EventhouseIngestionResultsLogs"
+        },
+        {
+          "id": "c",
+          "text": "CopyJobActivityRunDetailsLogs"
+        },
+        {
+          "id": "d",
+          "text": "EventStreamErrorMetrics"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Copy jobs write one record per source-to-destination mapping into the CopyJobActivityRunDetailsLogs table, which can be filtered on Status == 'Failed' to project ErrorCode and FailureType. ItemJobEventLogs captures pipeline-level job events; EventhouseIngestionResultsLogs records Eventhouse ingestion results; and EventStreamErrorMetrics is an eventstream monitoring table.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-factory/copy-job-workspace-monitoring"
+      ],
+      "objective_anchor": "obj-3-1-1",
+      "objective_href": "DP-700.html#obj-3-1-1",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-003",
+      "objective": "3.1.2",
+      "type": "single",
+      "stem": "A Dataflow Gen2 refresh appears to have failed. The engineer opens the refresh history and drills into the failed run. Besides general status and timing, which detail in that drill-in view most directly helps them identify which staged entity failed and how much data it moved?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Tables section with per-entity Activity statistics (endpoints contacted, bytes/rows read and written)"
+        },
+        {
+          "id": "b",
+          "text": "The Capacity overview events threshold condition"
+        },
+        {
+          "id": "c",
+          "text": "The Spark UI Executors tab exit codes"
+        },
+        {
+          "id": "d",
+          "text": "The .show streamingingestion failures command output"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Drilling into a Dataflow Gen2 refresh exposes a Tables section that lists each staged entity plus Activity statistics such as endpoints contacted and bytes/rows read and written, which pinpoints the failing query or destination. Capacity overview events, the Spark Executors tab, and streaming ingestion failure commands relate to other Fabric items, not Dataflow refresh detail.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-factory/dataflows-gen2-monitor"
+      ],
+      "objective_anchor": "obj-3-1-2",
+      "objective_href": "DP-700.html#obj-3-1-2",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-004",
+      "objective": "3.1.2",
+      "type": "multi",
+      "stem": "An engineer is investigating a slow notebook Spark application from the Monitoring hub. Which of the following are accurate ways Fabric helps monitor Spark/notebook transformation runs? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Jobs tab of an activity detail page links to the Spark UI (Jobs, Stages, Storage, Environment, Executors)"
+        },
+        {
+          "id": "b",
+          "text": "Monitor run series auto-classifies recurring Spark applications from the same notebook into a run series with a duration trend and anomaly detection"
+        },
+        {
+          "id": "c",
+          "text": "The extended Spark History Server provides a Diagnosis tab covering data skew, time skew, and executor usage for completed apps"
+        },
+        {
+          "id": "d",
+          "text": "Spark run monitoring is only available by exporting logs to an external Azure Storage account"
+        },
+        {
+          "id": "e",
+          "text": "The Logs tab exposes Driver, Livy, and Prelaunch logs for a run"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c",
+        "e"
+      ],
+      "explanation": "The activity detail page Jobs tab links to the Spark UI, the Logs tab exposes Driver/Livy/Prelaunch logs, Monitor run series classifies recurring apps and detects anomalies, and the extended Spark History Server offers a Diagnosis tab for skew and executor usage. Spark monitoring is built into Fabric and does not require exporting logs to an external storage account, so that option is false.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-engineering/apache-spark-monitor-run-series",
+        "https://learn.microsoft.com/fabric/data-engineering/apache-spark-history-server"
+      ],
+      "objective_anchor": "obj-3-1-2",
+      "objective_href": "DP-700.html#obj-3-1-2",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-005",
+      "objective": "3.1.3",
+      "type": "single",
+      "stem": "After a Delta table in a lakehouse is updated, a Direct Lake semantic model must reflect the new data. What does a Direct Lake refresh (framing) actually do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It copies a full cached copy of the data into the model, like Import mode"
+        },
+        {
+          "id": "b",
+          "text": "It runs a low-cost metadata operation that analyzes the latest Delta metadata and re-points the model to the newest Parquet files in OneLake"
+        },
+        {
+          "id": "c",
+          "text": "It forces every query to fall back to DirectQuery against the SQL analytics endpoint"
+        },
+        {
+          "id": "d",
+          "text": "It rebuilds column statistics on the Warehouse"
+        }
+      ],
+      "answer": "b",
+      "explanation": "A Direct Lake refresh is framing: a low-cost metadata operation, usually completing in seconds, that analyzes the latest Delta table metadata and re-points the model to the newest Parquet files in OneLake. Import mode copies a full cached data copy; DirectQuery fallback is a separate condition; and framing does not rebuild Warehouse statistics.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/fundamentals/direct-lake-how-it-works"
+      ],
+      "objective_anchor": "obj-3-1-3",
+      "objective_href": "DP-700.html#obj-3-1-3",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-006",
+      "objective": "3.1.3",
+      "type": "tf",
+      "stem": "Direct Lake framing can fail when a Delta table exceeds capacity guardrails, such as a table containing more than 10,000 Parquet files, and running OPTIMIZE/VACUUM to reduce file counts is a valid remediation.",
+      "answer": "true",
+      "explanation": "Framing can fail if a Delta table exceeds capacity guardrails, for example a table with more than 10,000 Parquet files. The documented fixes are to run OPTIMIZE/VACUUM to reduce file and row-group counts, or to scale to a higher SKU.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/fundamentals/direct-lake-how-it-works"
+      ],
+      "options": [
+        {
+          "id": "true",
+          "text": "True"
+        },
+        {
+          "id": "false",
+          "text": "False"
+        }
+      ],
+      "objective_anchor": "obj-3-1-3",
+      "objective_href": "DP-700.html#obj-3-1-3",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-007",
+      "objective": "3.1.4",
+      "type": "single",
+      "stem": "A team wants to be notified in Microsoft Teams whenever a specific pipeline fails, and optionally trigger a remediation pipeline. Which Fabric capability implements this alerting logic?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fabric Activator (Reflex), where a rule combines events to monitor, conditions, and an action such as Send a Teams message or Run a Fabric item"
+        },
+        {
+          "id": "b",
+          "text": "The Lakehouse Maintenance activity"
+        },
+        {
+          "id": "c",
+          "text": "A DBCC SHOW_STATISTICS command"
+        },
+        {
+          "id": "d",
+          "text": "The Spark Advisor Diagnostics panel"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Fabric Activator (Reflex/Data Activator) is the alerting engine; an alert rule combines events to monitor, conditions, and an action such as Send email, Send a Teams message, or Run a Fabric item like a pipeline or notebook. The Lakehouse Maintenance activity, DBCC SHOW_STATISTICS, and Spark Advisor are unrelated to alert rules.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/real-time-hub/set-alerts-fabric-workspace-item-events"
+      ],
+      "objective_anchor": "obj-3-1-4",
+      "objective_href": "DP-700.html#obj-3-1-4",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-008",
+      "objective": "3.1.4",
+      "type": "single",
+      "stem": "With workspace monitoring enabled, an engineer creates a single Activator rule that runs a KQL Queryset over ItemJobEventLogs to catch failures across all pipelines. The query filters where SecondsAgo <= 540. What must be true about the Activator polling for this alert to work reliably?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Activator must poll less frequently than the KQL query window to reduce cost"
+        },
+        {
+          "id": "b",
+          "text": "Activator must poll more frequently than the KQL query window; if it is paused or disabled, expected alerts are missed"
+        },
+        {
+          "id": "c",
+          "text": "The query must filter Capacity overview events in the connection"
+        },
+        {
+          "id": "d",
+          "text": "The rule must use result set caching to avoid duplicate alerts"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Activator must poll more frequently than the KQL query window so that no failure falls between polls, and if the rule is paused or disabled the expected alerts are missed. Shorter query windows reduce duplicates while longer windows capture more failures. Capacity overview event filtering and result set caching are unrelated to this pattern.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-factory/create-alerts-for-pipeline-runs"
+      ],
+      "objective_anchor": "obj-3-1-4",
+      "objective_href": "DP-700.html#obj-3-1-4",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-009",
+      "objective": "3.2.1",
+      "type": "single",
+      "stem": "A pipeline must stop with a clear, custom error message and error code when a data-validation rule is violated so support can identify the failure in run history. Which activity is designed for this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Fail activity, placed on the True branch of an If Condition"
+        },
+        {
+          "id": "b",
+          "text": "A Copy activity with mergeFile enabled"
+        },
+        {
+          "id": "c",
+          "text": "A Notebook activity calling collect()"
+        },
+        {
+          "id": "d",
+          "text": "The Upon Skip conditional path"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The Fail activity intentionally fails a pipeline with a custom error message and error code shown in run history and logs; a common pattern places it on the True branch of an If Condition for data-validation or business-rule violations. mergeFile affects Copy parallelism, collect() is a Spark driver operation, and Upon Skip is a conditional path, not a failure generator.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-factory/fail-activity"
+      ],
+      "objective_anchor": "obj-3-2-1",
+      "objective_href": "DP-700.html#obj-3-2-1",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-010",
+      "objective": "3.2.1",
+      "type": "single",
+      "stem": "A Copy activity intermittently fails with HTTP 429 (throttling) but must not retry when it fails with an authentication error. Which pipeline feature lets the engineer retry only the transient error?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Setting the retry count to 1000 so every failure eventually succeeds"
+        },
+        {
+          "id": "b",
+          "text": "Retry conditions (preview) that match on error message, failure type, or error code such as 429"
+        },
+        {
+          "id": "c",
+          "text": "Enabling the Upon Completion path instead of Upon Success"
+        },
+        {
+          "id": "d",
+          "text": "Increasing dataIntegrationUnits to Maximum (256)"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Retry conditions (preview) let an activity match on error message, failure type, or error code (for example 429) so only transient errors are retried while non-recoverable errors like auth failures are skipped. A high retry count would also retry the auth failure, conditional paths do not filter error types, and DIU tuning affects throughput, not retry logic.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-factory/activity-overview"
+      ],
+      "objective_anchor": "obj-3-2-1",
+      "objective_href": "DP-700.html#obj-3-2-1",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-011",
+      "objective": "3.2.2",
+      "type": "single",
+      "stem": "In the workspace view, a Dataflow Gen2 shows a save/validate failure rather than a refresh failure. What does this indicate and what is the required next step?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The dataflow definition itself is invalid and must be fixed before the dataflow can run"
+        },
+        {
+          "id": "b",
+          "text": "The staging Lakehouse ran out of capacity and must be scaled up"
+        },
+        {
+          "id": "c",
+          "text": "A downstream semantic model failed to frame and needs OPTIMIZE"
+        },
+        {
+          "id": "d",
+          "text": "The gateway diagnostics consent is missing and blocks all refreshes"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The workspace Status column distinguishes refresh failures from save/validate failures; a validate failure means the dataflow definition itself is invalid and must be fixed before it can run. Staging capacity, semantic model framing, and gateway diagnostics consent are separate concerns from a definition validation error.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-factory/dataflows-gen2-monitor"
+      ],
+      "objective_anchor": "obj-3-2-2",
+      "objective_href": "DP-700.html#obj-3-2-2",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-012",
+      "objective": "3.2.3",
+      "type": "single",
+      "stem": "A notebook fails with a driver out-of-memory error. Reviewing the code, the engineer sees a line that pulls an entire large DataFrame back to the driver. Which operation is the most likely root cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A wide join across two large tables running on executors"
+        },
+        {
+          "id": "b",
+          "text": "Calling collect() or toPandas() on a large DataFrame, pulling too much data to the driver"
+        },
+        {
+          "id": "c",
+          "text": "A schema mismatch raising AnalysisException"
+        },
+        {
+          "id": "d",
+          "text": "HTTP 430 throttling from too many concurrent sessions"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Driver OOM is typically caused by collect() or toPandas() pulling too much data to the driver. Wide joins and heavy aggregations cause executor OOM (exit codes 137/143), a schema mismatch surfaces as AnalysisException, and HTTP 430 is a throttling error from too many concurrent sessions or insufficient capacity units.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-engineering/troubleshoot-spark"
+      ],
+      "objective_anchor": "obj-3-2-3",
+      "objective_href": "DP-700.html#obj-3-2-3",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-013",
+      "objective": "3.2.3",
+      "type": "multi",
+      "stem": "When triaging a failed Spark notebook, which of the following are correct associations between a symptom and its likely cause or tool? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A large gap between median and maximum task time in the Stages tab indicates data skew"
+        },
+        {
+          "id": "b",
+          "text": "Executor OOM with exit code 137 or 143 can result from wide joins, heavy aggregations, or an oversized cache"
+        },
+        {
+          "id": "c",
+          "text": "Spark Advisor auto-detects issues like skew and caching misuse and should be checked before manual log digging"
+        },
+        {
+          "id": "d",
+          "text": "A ClassNotFoundException always means the workspace is out of capacity units"
+        },
+        {
+          "id": "e",
+          "text": "Warning-level Spark Advisor advice can be safely ignored whenever the job still succeeds"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "A large median-vs-max task-time gap signals data skew, executor OOM (exit codes 137/143) stems from wide joins/aggregations/oversized cache, and Spark Advisor should be consulted before manual log digging. A ClassNotFoundException usually means a JAR was built for the wrong Spark/Scala version, not a capacity issue, and Warning advice should not be ignored just because the job succeeded.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-engineering/spark-monitoring-best-practices",
+        "https://learn.microsoft.com/fabric/data-engineering/troubleshoot-spark-session-configuration-errors"
+      ],
+      "objective_anchor": "obj-3-2-3",
+      "objective_href": "DP-700.html#obj-3-2-3",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-014",
+      "objective": "3.2.4",
+      "type": "single",
+      "stem": "An Eventhouse team runs .show ingestion failures to investigate failed ingestion management commands. One row has FailureKind = Transient with a General_RetryAttemptsExceeded-style error. What is the appropriate interpretation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The error is permanent and the source data must be corrected before any retry"
+        },
+        {
+          "id": "b",
+          "text": "The failure is transient, so retrying the ingestion may succeed"
+        },
+        {
+          "id": "c",
+          "text": "The command returns all streaming ingestion failures, so it is the only monitoring method needed"
+        },
+        {
+          "id": "d",
+          "text": "The FailureKind column does not distinguish permanent from transient failures"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The FailureKind column reports Permanent or Transient, and for transient or General_RetryAttemptsExceeded errors, retrying the ingestion may succeed. .show ingestion failures only covers ingestion management commands and excludes other stages, so it is not recommended as the sole monitoring method, but that does not change the transient interpretation.",
+      "refs": [
+        "https://learn.microsoft.com/kusto/management/ingestion-failures?view=microsoft-fabric"
+      ],
+      "objective_anchor": "obj-3-2-4",
+      "objective_href": "DP-700.html#obj-3-2-4",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-015",
+      "objective": "3.2.5",
+      "type": "single",
+      "stem": "An engineer adds a Filter operation to an eventstream but cannot publish it. The most likely reason is that authoring errors exist. Which requirement is being violated?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The eventstream lacks both a valid source and a valid destination; publish is gated while authoring errors exist"
+        },
+        {
+          "id": "b",
+          "text": "The Data insights tab is disabled for the workspace"
+        },
+        {
+          "id": "c",
+          "text": "The Runtime logs severity filter is set to Information"
+        },
+        {
+          "id": "d",
+          "text": "Workspace monitoring for eventstreams is turned off"
+        }
+      ],
+      "answer": "a",
+      "explanation": "An eventstream cannot be published while authoring errors exist, such as a Filter operation without a destination; both a valid source and a valid destination are required. Data insights and Runtime logs are monitoring surfaces, and eventstream workspace monitoring is a separate preview feature that does not gate publishing.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/edit-publish"
+      ],
+      "objective_anchor": "obj-3-2-5",
+      "objective_href": "DP-700.html#obj-3-2-5",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-016",
+      "objective": "3.2.6",
+      "type": "single",
+      "stem": "Two concurrent transactions update the same Fabric Warehouse table. At commit time one succeeds and the other rolls back with a write-write conflict error. What is the recommended way to handle this in application code?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Wrap the work in a BEGIN DISTRIBUTED TRANSACTION"
+        },
+        {
+          "id": "b",
+          "text": "Add retry logic with exponential backoff"
+        },
+        {
+          "id": "c",
+          "text": "Switch every column to varchar(max) to reduce locking"
+        },
+        {
+          "id": "d",
+          "text": "Disable snapshot isolation for the session"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Write-write conflicts are evaluated at commit at the table level, where the first transaction to commit wins and others roll back; the recommended mitigation is retry logic with exponential backoff. Distributed transactions are unsupported in Fabric Warehouse, varchar(max) hurts statistics and performance, and snapshot isolation cannot simply be disabled.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-warehouse/transactions"
+      ],
+      "objective_anchor": "obj-3-2-6",
+      "objective_href": "DP-700.html#obj-3-2-6",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-017",
+      "objective": "3.2.7",
+      "type": "single",
+      "stem": "After a producer changes OneLake permissions on a shortcut-backed table, a consumer still sees the old access for a while. Which characteristic explains this and how long can it take?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Shortcut caching keeps files for 1-28 days, so the change never propagates automatically"
+        },
+        {
+          "id": "b",
+          "text": "Producer-side permission changes may take 30-60 minutes to take effect because the item-owner storage token is cached"
+        },
+        {
+          "id": "c",
+          "text": "SQL GRANT/REVOKE at the consumer requires a workspace restart"
+        },
+        {
+          "id": "d",
+          "text": "Shortcut transformations poll the target every 2 minutes, which blocks permission changes"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Producer-side OneLake permission or role changes on shortcut-backed tables may take 30-60 minutes to take effect at the consumer because the item-owner storage token is cached. Shortcut caching (1-28 days) governs file freshness, not permissions; consumer SQL GRANT/REVOKE applies on the next query; and shortcut transformation polling is unrelated to permission propagation.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/onelake/onelake-shortcut-security"
+      ],
+      "objective_anchor": "obj-3-2-7",
+      "objective_href": "DP-700.html#obj-3-2-7",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-018",
+      "objective": "3.2.7",
+      "type": "tf",
+      "stem": "To create a OneLake shortcut, the creator needs Write permission on the item where the shortcut is created plus Read permission on the target, and external targets such as ADLS Gen2 or S3 may require additional permissions.",
+      "answer": "true",
+      "explanation": "Creating a shortcut requires Write on the item where it is created and Read on the target, and external targets like ADLS Gen2 or S3 may need extra permissions. Expired credentials are updated in Manage shortcut using Service Principal, Account Key, or SAS.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/onelake/onelake-shortcuts"
+      ],
+      "options": [
+        {
+          "id": "true",
+          "text": "True"
+        },
+        {
+          "id": "false",
+          "text": "False"
+        }
+      ],
+      "objective_anchor": "obj-3-2-7",
+      "objective_href": "DP-700.html#obj-3-2-7",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-019",
+      "objective": "3.3.1",
+      "type": "single",
+      "stem": "A lakehouse Delta table has accumulated thousands of tiny Parquet files from frequent streaming writes, slowing scans. Which command directly addresses this small-file problem, and where can it be run?",
+      "options": [
+        {
+          "id": "a",
+          "text": "OPTIMIZE, which performs bin-compaction to merge many small files into fewer larger ones; run via Spark or the Lakehouse Maintenance UI"
+        },
+        {
+          "id": "b",
+          "text": "VACUUM, run from the SQL analytics endpoint to merge small files"
+        },
+        {
+          "id": "c",
+          "text": "DBCC DROPRESULTSETCACHE, run from the Warehouse editor"
+        },
+        {
+          "id": "d",
+          "text": "OPTIMIZE, run only from the Warehouse SQL query editor"
+        }
+      ],
+      "answer": "a",
+      "explanation": "OPTIMIZE performs bin-compaction, merging many small files into fewer larger ones, and can be run via Spark SQL/PySpark/Scala, the Lakehouse Maintenance UI, or a Data Factory Lakehouse Maintenance activity. VACUUM reclaims unreferenced files rather than compacting, DBCC DROPRESULTSETCACHE clears Warehouse result cache, and OPTIMIZE is not runnable from the SQL analytics endpoint or Warehouse editor.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-engineering/table-compaction"
+      ],
+      "objective_anchor": "obj-3-3-1",
+      "objective_href": "DP-700.html#obj-3-3-1",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-020",
+      "objective": "3.3.1",
+      "type": "tf",
+      "stem": "V-Order provides its biggest read-performance gains for Direct Lake and the SQL analytics endpoint/Warehouse, but Spark-only reads see no benefit and V-Order can slow writes, so it is disabled by default on new workspaces.",
+      "answer": "true",
+      "explanation": "V-Order is a write-time Parquet layout optimization delivering the largest wins for Direct Lake (40-60% cold-cache) and roughly 10% for the SQL endpoint/Warehouse, while Spark-only reads see no benefit and writes are about 15-33% slower. It is disabled by default on new workspaces.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-engineering/delta-optimization-and-v-order"
+      ],
+      "options": [
+        {
+          "id": "true",
+          "text": "True"
+        },
+        {
+          "id": "false",
+          "text": "False"
+        }
+      ],
+      "objective_anchor": "obj-3-3-1",
+      "objective_href": "DP-700.html#obj-3-3-1",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-021",
+      "objective": "3.3.2",
+      "type": "single",
+      "stem": "A Copy activity reads from a relational source and its default Auto degree of copy parallelism is opening around 251 concurrent source sessions, overloading the source database. What is the correct tuning action?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set an explicit parallelCopies value to cap concurrent source sessions"
+        },
+        {
+          "id": "b",
+          "text": "Raise dataIntegrationUnits to Maximum (256), which reduces parallel sessions"
+        },
+        {
+          "id": "c",
+          "text": "Enable mergeFile so the source opens a single session"
+        },
+        {
+          "id": "d",
+          "text": "Switch the sink to Fabric Warehouse to remove the staging requirement"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Degree of copy parallelism (parallelCopies) is the max number of parallel read/write threads; the Auto default can over-parallelize, so setting an explicit value caps concurrent source sessions and avoids overloading the source. DIUs are orthogonal to parallelism, mergeFile disables file-level parallelism on sinks, and a Fabric Warehouse sink actually requires staging.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-factory/copy-activity-performance-and-scalability-guide"
+      ],
+      "objective_anchor": "obj-3-3-2",
+      "objective_href": "DP-700.html#obj-3-3-2",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-022",
+      "objective": "3.3.3",
+      "type": "single",
+      "stem": "A Warehouse query is slow on its first execution but fast afterward. To confirm whether a run is a cold start that fetched data from OneLake, which value should the engineer inspect in queryinsights.exec_requests_history?",
+      "options": [
+        {
+          "id": "a",
+          "text": "result_cache_hit, where 0 means fully cached"
+        },
+        {
+          "id": "b",
+          "text": "data_scanned_remote_storage_mb, where nonzero means cold (fetched from OneLake) and zero means fully cached"
+        },
+        {
+          "id": "c",
+          "text": "usedDataIntegrationUnits, where higher means colder"
+        },
+        {
+          "id": "d",
+          "text": "IngestionFailureStatus, where RetryAttemptsExceeded means cold"
+        }
+      ],
+      "answer": "b",
+      "explanation": "A nonzero data_scanned_remote_storage_mb in queryinsights.exec_requests_history indicates a cold run that fetched data from OneLake, while zero indicates the query was fully served from cache, which is ideal. result_cache_hit is a separate result-set-caching indicator, usedDataIntegrationUnits is a Copy metric, and IngestionFailureStatus belongs to Eventhouse ingestion monitoring.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-warehouse/guidelines-warehouse-performance"
+      ],
+      "objective_anchor": "obj-3-3-3",
+      "objective_href": "DP-700.html#obj-3-3-3",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-023",
+      "objective": "3.3.4",
+      "type": "multi",
+      "stem": "A team is tuning an Eventhouse (KQL database) for cost and query speed under continuous ingestion. Which statements about its data policies and materialized views are correct? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The caching (hot cache) period must be less than or equal to the retention period"
+        },
+        {
+          "id": "b",
+          "text": "Retention policy auto-removes age-based data and is key to controlling cost during continuous ingestion"
+        },
+        {
+          "id": "c",
+          "text": "Querying with the materialized_view() function returns only the materialized part and is always faster than querying the whole view"
+        },
+        {
+          "id": "d",
+          "text": "A partitioning policy should be applied to every table because it always improves performance"
+        },
+        {
+          "id": "e",
+          "text": "Increasing the caching period always reduces total cost"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "The caching period must be less than or equal to retention, retention auto-removes age-based data and controls ongoing ingestion cost, and the materialized_view() function reads only the materialized part and is always faster than querying the full view. Partitioning is optional, consumes extra CPU, and most tables do not need it; and more caching means faster queries but higher cost, not lower cost.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/real-time-intelligence/data-policies",
+        "https://learn.microsoft.com/kusto/management/materialized-views/materialized-view-policies?view=microsoft-fabric"
+      ],
+      "objective_anchor": "obj-3-3-4",
+      "objective_href": "DP-700.html#obj-3-3-4",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-024",
+      "objective": "3.3.5",
+      "type": "single",
+      "stem": "A workload is dominated by compute-intensive transformations and aggregations on Delta tables. The team wants a large speedup with no code changes and automatic fallback for unsupported operators. Which Fabric feature should they enable at the environment level?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Native Execution Engine (NEE), a vectorized C++ engine that offloads supported operators and auto-falls back to JVM Spark"
+        },
+        {
+          "id": "b",
+          "text": "High concurrency mode, so multiple notebooks share one session"
+        },
+        {
+          "id": "c",
+          "text": "Optimize Write, to bin-pack files before writing"
+        },
+        {
+          "id": "d",
+          "text": "Result set caching on the Warehouse"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The Native Execution Engine is a vectorized C++ engine (Velox plus Apache Gluten) that offloads supported operators, requires no code changes, and auto-falls back to JVM Spark for unsupported operators, delivering large gains on compute-intensive transformations. High concurrency shares sessions, Optimize Write tunes file layout, and result set caching is a Warehouse feature, none of which is the C++ execution engine.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/data-engineering/native-execution-engine-overview"
+      ],
+      "objective_anchor": "obj-3-3-5",
+      "objective_href": "DP-700.html#obj-3-3-5",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    },
+    {
+      "id": "q3-025",
+      "objective": "3.3.6",
+      "type": "multi",
+      "stem": "A KQL analyst wants to reduce the amount of data processed and speed up queries over a high-volume Eventhouse table. Which KQL best practices apply? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Apply the where filter immediately after the table reference and put single-column predicates first"
+        },
+        {
+          "id": "b",
+          "text": "Reference only the tables you need and avoid union * wildcards"
+        },
+        {
+          "id": "c",
+          "text": "For a high-cardinality summarize or join key over 1M values, use hint.shufflekey"
+        },
+        {
+          "id": "d",
+          "text": "Prefer tolower(Col) == \"x\" over Col =~ \"x\" for case-insensitive comparisons"
+        },
+        {
+          "id": "e",
+          "text": "Filter on calculated expressions rather than on real columns to help data skipping"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Reducing data processed first is the core KQL principle: filter with where right after the table reference, put single-column predicates first, reference only needed tables (no union * wildcards), and use hint.shufflekey for high-cardinality summarize/join keys. Case-insensitive compares should use Col =~ \"x\" (not tolower), and you should filter on real columns rather than calculated ones, so those two options are wrong.",
+      "refs": [
+        "https://learn.microsoft.com/kusto/query/best-practices?view=microsoft-fabric"
+      ],
+      "objective_anchor": "obj-3-3-6",
+      "objective_href": "DP-700.html#obj-3-3-6",
+      "domain": 3,
+      "domain_title": "Monitor and optimize an analytics solution"
+    }
+  ]
+}
