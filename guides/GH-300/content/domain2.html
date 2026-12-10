@@ -69,7 +69,7 @@
 </section>
 
 <section class="objective" id="obj-2-1-3" data-skill="Configure content exclusions">
-<h3 id="o-2-1-3">2.1.3 Configure content exclusions for specific files or repositories</h3>
+<h3 id="o-2-1-3">2.1.3 Configure content exclusions for specific files or repositories (app knowledge)</h3>
 <div class="concept"><p>Content exclusions tell Copilot to ignore specific files, folders, or repositories so sensitive material never informs suggestions. They are configured by repository administrators and organization owners and are a Business/Enterprise capability.</p></div>
 <div class="facts"><h4>Key facts</h4><ul>
 <li>Configure at the <b>repository</b> level: repo <b>Settings &rarr; Copilot &rarr; Repositories and paths to exclude</b>.</li>
@@ -127,7 +127,7 @@
 <div class="concept"><p>Copilot CLI installs via a package manager or an official script, then launches into an interactive session. On first launch it asks whether you trust the current folder, because it may read, modify, or execute files there.</p></div>
 <div class="facts"><h4>Key facts</h4><ul>
 <li>Install with Homebrew (macOS/Linux) or the official install script.</li>
-<li>Launch interactive mode with <code>copilot</code>; run a one-shot prompt with <code>copilot -i "…"</code>.</li>
+<li>Launch interactive mode with <code>copilot</code>; check the installed version's <code>copilot --help</code> for current prompt options.</li>
 <li>On first launch Copilot asks you to <b>trust the files in the current folder</b> — only proceed in trusted locations.</li>
 </ul></div>
 <div class="code"><pre><code class="lang-bash"># Install (choose one)
@@ -135,18 +135,14 @@ brew install copilot-cli
 curl -fsSL https://gh.io/copilot-install | bash
 
 # Launch interactive mode
-copilot
-
-# One-shot prompts (no full session)
-copilot -i "explain brew install git"
-copilot -i "suggest find large files and delete them"</code></pre></div>
+copilot</code></pre></div>
 <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
-<li><code>copilot</code> = interactive; <code>copilot -i "…"</code> = one-shot.</li>
+<li>CLI flags can change; consult the installed version's help before scripting a prompt.</li>
 <li>The first-run <b>trust prompt</b> exists because Copilot may read/modify/execute files in the directory.</li>
 </ul></div>
 <div class="practice"><h4>Practice</h4>
-<details class="q"><summary><b>Q1.</b> You just want a single explanation without entering a full session. Which command?</summary>
-<div class="answer"><b>Answer:</b> <code>copilot -i "explain &lt;command&gt;"</code>. <em>Why:</em> The <code>-i</code> one-shot flag returns an answer without starting interactive mode.</div></details>
+<details class="q"><summary><b>Q1.</b> After installing Copilot CLI, how can you start an interactive session?</summary>
+<div class="answer"><b>Answer:</b> Run <code>copilot</code>. <em>Why:</em> The command opens an interactive session where you can enter prompts.</div></details>
 </div>
 <div class="learn-more"><b>Learn more</b>
 <ul>
@@ -233,7 +229,7 @@ copilot -i "suggest find large files and delete them"</code></pre></div>
 <h2 id="g-2-3">2.3 Use GitHub Copilot features and capabilities</h2>
 
 <section class="objective" id="obj-2-3-1" data-skill="Agent Mode, Copilot Edits, MCP, Agent Sessions, Sub-Agents">
-<h3 id="o-2-3-1">2.3.1 Use Agent Mode, Copilot Edits, and MCP; manage Agent Sessions and delegate to Sub-Agents</h3>
+<h3 id="o-2-3-1">2.3.1 Use Agent Mode, Copilot Edits, and MCP for enhanced development and workflows; manage Agent Sessions and delegate tasks to Sub-Agents for optimized context usage</h3>
 <div class="concept"><p>Beyond completions and chat, Copilot offers autonomous capabilities. <b>Copilot Edits</b> applies coordinated multi-file changes; <b>Agent Mode</b> plans and iterates on complex tasks in your IDE; the <b>Model Context Protocol (MCP)</b> connects Copilot to external tools and data; and the <b>Copilot Cloud Agent</b> works as a background teammate inside GitHub, running agent sessions you can track and steer.</p></div>
 <div class="facts"><h4>Key facts</h4><ul>
 <li>Engagement ladder: inline suggestions &rarr; Chat &rarr; <b>Copilot Edits</b> (multi-file) &rarr; <b>Agent Mode</b> (autonomous, iterative).</li>
@@ -241,6 +237,8 @@ copilot -i "suggest find large files and delete them"</code></pre></div>
 <li><b>MCP</b> is an open standard ("USB-C for AI tools") that connects models to tools/data. The <b>GitHub MCP Server</b> is hosted at <code>https://api.githubcopilot.com/mcp/</code>; add it via <b>MCP: Add server &rarr; HTTP</b>, then authorize with <b>OAuth</b> (or use a PAT, or a local Docker image). It exposes 30+ tools.</li>
 <li>The <b>Cloud Agent</b> (Pro/Pro+/Business/Enterprise) runs in a GitHub Actions environment. Assign it an issue and it adds an <b>👀</b> reaction, creates a <code>copilot/</code> branch, opens a <b>draft PR</b>, runs an <b>agent session</b>, pushes commits, then posts <b>"Copilot finished work"</b> and requests review.</li>
 <li>Iterate by mentioning <b>@copilot</b> in a PR comment (write permission required). Draft PRs need <b>human approval</b>; the requester <b>can't approve their own</b>; Actions run only after <b>Approve and run workflows</b>; sessions time out after <b>1 hour</b>.</li>
+<li><b>Agent sessions</b>: each agent run is a session you can monitor, steer, and review (for the Cloud Agent, via its session log and pull request). Start a <b>new session</b> for an unrelated task instead of piling everything into one long conversation.</li>
+<li><b>Sub-agents</b>: the main agent can <b>delegate</b> a focused task (for example, researching a codebase area) to a sub-agent that works in its <b>own separate context window</b> and returns only its result. This keeps detailed intermediate work out of the main session's context, so the main agent stays focused and its context isn't exhausted.</li>
 <li>The Cloud Agent uses <b>Actions minutes + PRUs</b>; customize its environment with <code>.github/workflows/copilot-setup-steps.yml</code> and extend it with <b>MCP tools</b> (tools only; remote OAuth servers aren't supported). Defaults include the <b>GitHub</b> and <b>Playwright</b> MCP servers.</li>
 </ul></div>
 <figure class="diagram" data-svg="agent-mode-loop"><figcaption>Agent Mode iterates: plan, edit files, run commands, detect and fix failures, and repeat until the task succeeds — with the developer reviewing every change.</figcaption></figure>
@@ -260,6 +258,7 @@ copilot -i "suggest find large files and delete them"</code></pre></div>
 <li>MCP for the Cloud Agent supports <b>tools only</b> (not resources/prompts) and <b>no remote OAuth</b> servers.</li>
 <li>Comments made on the original <b>issue</b> after assignment aren't seen by the agent — add new info as comments on its <b>PR</b>.</li>
 <li>Premium reasoning roughly <b>doubles PRU</b> consumption versus the standard model.</li>
+<li>Why delegate to a sub-agent? <b>Optimized context usage</b> &mdash; the sub-agent's exploration stays in its own context; give it the background, constraints, and expected output it needs, because it doesn't inherit every detail of the parent conversation.</li>
 </ul></div>
 <div class="practice"><h4>Practice</h4>
 <details class="q"><summary><b>Q1.</b> A developer assigns an issue to Copilot, then adds clarifying details as a comment on the issue, but the agent ignores them. Why?</summary>
@@ -268,6 +267,8 @@ copilot -i "suggest find large files and delete them"</code></pre></div>
 <div class="answer"><b>Answer:</b> The requester is blocked from approving to preserve the repository's required-review rules. <em>Why:</em> An independent human reviewer must approve before merge.</div></details>
 <details class="q"><summary><b>Q3.</b> Which protocol lets Copilot reach external APIs and enterprise tools in a standardized way?</summary>
 <div class="answer"><b>Answer:</b> The Model Context Protocol (MCP). <em>Why:</em> MCP is an open standard that connects models to external tools and data, strengthening agent mode with agentic loops.</div></details>
+<details class="q"><summary><b>Q4.</b> During a long agent session, the agent must survey a large, unfamiliar module before making a small change. How do you keep the main session's context lean?</summary>
+<div class="answer"><b>Answer:</b> Delegate the survey to a sub-agent with clear instructions and expected output. <em>Why:</em> The sub-agent works in its own context window and returns only the result, so the intermediate exploration doesn't consume the main session's context.</div></details>
 </div>
 <div class="learn-more"><b>Learn more</b>
 <ul>
@@ -312,7 +313,7 @@ applyTo: "**/*.ts,**/*.tsx"
 </section>
 
 <section class="objective" id="obj-2-3-3" data-skill="Spaces, Spark, PR summaries, instructions files">
-<h3 id="o-2-3-3">2.3.3 Utilize Spaces, Spark, pull request summaries, and instructions files</h3>
+<h3 id="o-2-3-3">2.3.3 Utilize Spaces, Spark, Pull Request summaries, and customizable review standards via instructions files</h3>
 <div class="concept"><p>These features let you ground and customize Copilot. <b>Copilot Spaces</b> package curated context into a reusable, scoped workspace; <b>PR summaries</b> auto-draft descriptions; <b>instructions files</b> encode team conventions; and <b>GitHub Spark</b> builds apps from natural-language descriptions.</p></div>
 <div class="facts"><h4>Key facts</h4><ul>
 <li><b>Copilot Spaces</b>: create at <b>github.com/copilot/spaces</b>; owned by <b>you or an organization</b>. Add <b>Instructions</b> (free text) and <b>Attachments</b> — repo files/folders, linked issues/PRs, uploads, or free text.</li>
@@ -320,6 +321,8 @@ applyTo: "**/*.ts,**/*.tsx"
 <li>Governance: keep <b>one job per Space</b>, assign an owner, use clear naming conventions, and set a review cadence.</li>
 <li><b>PR summaries</b>: from the PR description editor, use the Copilot icon to generate a summary/outline; this consumes <b>PRUs</b>.</li>
 <li><b>Instructions files</b>: repo-wide <b>.github/copilot-instructions.md</b>; path-specific <b>*.instructions.md</b> with an <code>applyTo</code> glob.</li>
+<li><b>Customizable review standards</b>: Copilot code review applies those same instructions files, so its review comments follow your team's rules (naming, approved libraries, security checks). Path-scoped files apply only to changed files that match their <code>applyTo</code> pattern.</li>
+<li>Copilot code review reads instructions files from the pull request's <b>target branch</b>; edits to instruction files inside the PR under review take effect only after they're merged.</li>
 <li><b>GitHub Spark</b>: build and deploy applications from natural-language descriptions.</li>
 </ul></div>
 <div class="callout tip"><b>Tip:</b> Don't paste secrets into a Space's free-text notes — link version-controlled files instead so normal review and permissions apply.</div>
@@ -327,22 +330,26 @@ applyTo: "**/*.ts,**/*.tsx"
 <li>Spaces <b>inherit</b> existing repo/issue/PR permissions and grant <b>no new access</b> — a key governance point.</li>
 <li>Spaces track the <b>main branch's latest version</b>; keep scope narrow ("one job per Space").</li>
 <li>Instructions files come in two forms: repo-wide <b>copilot-instructions.md</b> and path-scoped <b>*.instructions.md</b>.</li>
+<li>To change what Copilot flags in reviews, update the instructions files on the <b>base branch</b>; keep each path-scoped file focused on one language or concern.</li>
 </ul></div>
 <div class="practice"><h4>Practice</h4>
 <details class="q"><summary><b>Q1.</b> A manager worries that sharing a Space will expose private repos to people who lack access. Is that a risk?</summary>
 <div class="answer"><b>Answer:</b> No. <em>Why:</em> Spaces inherit GitHub permissions and grant no new access — only users already entitled to the linked content see it reflected in answers.</div></details>
 <details class="q"><summary><b>Q2.</b> Which file makes Copilot apply security review rules only to TypeScript files?</summary>
 <div class="answer"><b>Answer:</b> A path-specific <code>*.instructions.md</code> file with <code>applyTo: "**/*.ts,**/*.tsx"</code>. <em>Why:</em> The <code>applyTo</code> glob scopes instructions to matching paths; <code>copilot-instructions.md</code> would apply repo-wide.</div></details>
+<details class="q"><summary><b>Q3.</b> A developer adds new review rules to <code>.github/copilot-instructions.md</code> in a feature-branch pull request, but Copilot's review of that same PR ignores them. Why?</summary>
+<div class="answer"><b>Answer:</b> Copilot code review reads instructions from the PR's target branch. <em>Why:</em> The new rules apply to reviews after the change is merged into the base branch.</div></details>
 </div>
 <div class="learn-more"><b>Learn more</b>
 <ul>
 <li><a href="https://learn.microsoft.com/en-us/training/modules/introduction-copilot-spaces/2-create-first-space">Creating your first Space</a></li>
 <li><a href="https://learn.microsoft.com/en-us/training/modules/introduction-copilot-spaces/3-share-discover-govern">Sharing, discoverability, and governance</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/devops/repos/git/configure-copilot-code-review-instructions">Configure Copilot code review instructions</a></li>
 </ul></div>
 </section>
 
 <section class="objective" id="obj-2-3-4" data-skill="Copilot Chat limits, options, feedback, commands, prompt files">
-<h3 id="o-2-3-4">2.3.4 Understand Copilot Chat limits, options, feedback, commands, and prompt files</h3>
+<h3 id="o-2-3-4">2.3.4 Understand the limits, options, feedback, and commands of GitHub Copilot Chat; include prompt file reuse for consistent responses</h3>
 <div class="concept"><p>Copilot Chat becomes far more effective when you scope questions, use slash commands, pick the right model, and give feedback. Prompt/instruction files keep its behavior consistent, and usage limits and model costs are worth knowing.</p></div>
 <div class="facts"><h4>Key facts</h4><ul>
 <li><b>Scope references</b>: point at a file with <code>#file:name</code>; use participants <b>@terminal</b>, <b>@vscode</b>, and <b>@github</b>.</li>
@@ -350,23 +357,29 @@ applyTo: "**/*.ts,**/*.tsx"
 <li><b>Model selection</b>: standard models (e.g., GPT-4o) cost ~<b>1 PRU</b> per request; premium reasoning models (e.g., o1-preview/o1-mini) cost ~<b>2 PRUs</b>.</li>
 <li><b>Feedback</b>: rate responses with <b>thumbs up / thumbs down</b>.</li>
 <li><b>Limits</b>: the Free tier includes <b>50 chat messages per month</b>; content exclusions are <b>not applied</b> to the <b>@github</b> participant.</li>
-<li><b>Prompt files / instructions</b>: custom prompt files keep Copilot's behavior consistent, including when working with specific MCP servers.</li>
+<li><b>Prompt files</b> (<code>*.prompt.md</code>, typically stored in <code>.github/prompts/</code>) save a reusable task prompt &mdash; instructions, context references, and expected output &mdash; so everyone on the team gets <b>consistent responses</b> for repeated tasks. Invoke one by typing <code>/</code> and its name in the chat input.</li>
+<li><b>Prompt files vs instructions files</b>: instructions files (<code>copilot-instructions.md</code>, <code>*.instructions.md</code>) are applied <b>automatically</b> as standing guidance; prompt files run <b>on demand</b> for a specific task.</li>
 </ul></div>
 <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
 <li>Premium models roughly <b>double</b> PRU cost — reserve them for complex reasoning.</li>
 <li>The <b>@github</b> participant bypasses content exclusions — a security caveat.</li>
 <li><code>#file:</code> scopes to a file; <b>@participants</b> scope to a tool/context.</li>
+<li>Need the <b>same</b> high-quality prompt reused across a team? Commit a <b>prompt file</b> to the repo rather than copy-pasting prompts.</li>
 </ul></div>
 <div class="practice"><h4>Practice</h4>
 <details class="q"><summary><b>Q1.</b> A developer needs deep reasoning on a complex multi-threaded bug and is watching PRU usage. What's the trade-off of choosing a premium model?</summary>
 <div class="answer"><b>Answer:</b> Better reasoning, but roughly double the PRU cost (~2 vs ~1). <em>Why:</em> Premium models consume more PRUs, so reserve them for genuinely complex tasks.</div></details>
 <details class="q"><summary><b>Q2.</b> How do you focus a chat question on a single file named <code>controller.js</code>?</summary>
 <div class="answer"><b>Answer:</b> Reference it with <code>#file:controller.js</code>. <em>Why:</em> The <code>#file:</code> scope tells Chat to focus on that file's contents.</div></details>
+<details class="q"><summary><b>Q3.</b> A team wants every developer to generate unit tests with the same structure and conventions, on demand. What should they create?</summary>
+<div class="answer"><b>Answer:</b> A shared prompt file (<code>*.prompt.md</code>) committed to the repository and invoked with <code>/</code> in chat. <em>Why:</em> Prompt files package a reusable prompt so repeated tasks produce consistent responses.</div></details>
 </div>
 <div class="learn-more"><b>Learn more</b>
 <ul>
 <li><a href="https://learn.microsoft.com/en-us/training/modules/github-copilot-across-environments/3-git-hub-copilot-chat">GitHub Copilot Chat</a></li>
 <li><a href="https://learn.microsoft.com/en-us/training/modules/advanced-github-copilot/">Using advanced GitHub Copilot features</a></li>
+<li><a href="https://learn.microsoft.com/en-us/training/modules/configure-customize-github-copilot-visual-studio-code/">Configure GitHub Copilot instructions and create custom agents</a></li>
+<li><a href="https://learn.microsoft.com/en-us/visualstudio/ide/copilot-chat-context">Customize chat responses and set context (Visual Studio)</a></li>
 </ul></div>
 </section>
 </section>
@@ -375,13 +388,16 @@ applyTo: "**/*.ts,**/*.tsx"
 <h2 id="g-2-4">2.4 Manage organization-wide settings and policies</h2>
 
 <section class="objective" id="obj-2-4-1" data-skill="Org policy management and Code Review policies">
-<h3 id="o-2-4-1">2.4.1 Configure organization-wide policy management and Copilot Code Review policies</h3>
+<h3 id="o-2-4-1">2.4.1 Configure organization-wide policy management; enable Copilot Code Review policies and manage feature availability across IDEs and github.com</h3>
 <div class="concept"><p>Administrators govern Copilot through plan-tier features, privacy controls, and rulesets. The plan you choose determines which management capabilities you get, and policies cascade from the enterprise down through organizations and repositories.</p></div>
 <div class="facts"><h4>Key facts</h4><ul>
 <li>Plans: <b>Free</b>, <b>Pro/Pro+</b>, <b>Business</b>, <b>Enterprise</b>. Business/Enterprise add <b>user management</b>, <b>data excluded from training by default</b>, <b>enterprise-grade security</b>, <b>IP indemnity</b>, <b>content exclusions</b>, <b>SAML SSO</b>, and <b>usage metrics</b>. <b>Require GitHub Enterprise Cloud</b> is Enterprise-only.</li>
 <li><b>Suggestions matching public code</b>: org admins (Business/Enterprise) set it at <b>Settings &rarr; Copilot &rarr; Features &rarr; Privacy</b> and choose <b>Block</b> — which is <b>required for IP indemnity</b>. Personal (Free/Pro/Pro+) users can toggle Allow/Block, but an org-provided seat may be <b>locked</b> to the org policy.</li>
 <li><b>Code Review policies</b>: create <b>rulesets</b> that <em>Require a pull request before merging</em> and <em>Request pull request review from Copilot</em>, applied to target branches/repos; optionally <em>Require conversation resolution before merging</em>.</li>
 <li>The public code filter is available on <b>all</b> plans; content exclusions are <b>Business/Enterprise</b> only.</li>
+<li><b>Enable Copilot code review</b>: an org/enterprise admin must allow the Copilot code review feature by policy before members can request Copilot as a reviewer; rulesets then make the review automatic on chosen branches.</li>
+<li><b>Feature availability across IDEs and github.com</b>: in the organization's Copilot <b>policies</b>, admins enable or disable individual features (for example, Copilot in the IDE, Copilot Chat on github.com, code review, the Cloud Agent, and preview features) so members get a consistent set of capabilities wherever they work. Enterprise-level policies take precedence over organization settings.</li>
+<li>IDE-side controls can complement this: for example, Visual Studio administrators can use administrative templates (ADMX) or Intune to disable Copilot or Copilot Free on managed machines.</li>
 </ul></div>
 <figure class="diagram" data-svg="org-policy-layers"><figcaption>Copilot policies cascade: enterprise settings flow to organizations, then repositories, then individual seats.</figcaption></figure>
 <figure class="diagram" data-svg="copilot-plans"><figcaption>Feature availability by plan — Free and Pro/Pro+ for individuals; Business and Enterprise add management, security, and indemnity controls.</figcaption></figure>
@@ -390,17 +406,21 @@ applyTo: "**/*.ts,**/*.tsx"
 <li><b>IP indemnity</b> and <b>content exclusions</b> are <b>Business/Enterprise</b> features; the <b>public code filter</b> exists on every plan.</li>
 <li>Blocking matching public code is a <b>precondition</b> for IP indemnity.</li>
 <li>An org-provided seat can have its privacy toggle <b>locked</b> by org policy.</li>
+<li>If a member can't see a Copilot feature in their IDE or on github.com, check the <b>org/enterprise feature policy</b> first &mdash; a disabled policy hides the feature regardless of the user's own settings.</li>
 </ul></div>
 <div class="practice"><h4>Practice</h4>
 <details class="q"><summary><b>Q1.</b> An enterprise legal team requires IP indemnity coverage for all Copilot suggestions. What setting is mandatory?</summary>
 <div class="answer"><b>Answer:</b> Set <em>Suggestions matching public code</em> to <b>Block</b> for the organization. <em>Why:</em> IP indemnity applies only when matching public code is blocked.</div></details>
 <details class="q"><summary><b>Q2.</b> A Pro user wants organization-level usage metrics and content exclusions. Can they get them?</summary>
 <div class="answer"><b>Answer:</b> No — those require Business or Enterprise. <em>Why:</em> Usage metrics and content exclusions are management features not available on Free or Pro.</div></details>
+<details class="q"><summary><b>Q3.</b> Developers in an organization can use Copilot in VS Code, but nobody can add Copilot as a pull request reviewer on github.com. What should an admin check first?</summary>
+<div class="answer"><b>Answer:</b> The organization (or enterprise) Copilot policy for code review. <em>Why:</em> Admins enable features per policy, so a feature can be available in the IDE yet disabled on github.com until its policy is enabled.</div></details>
 </div>
 <div class="learn-more"><b>Learn more</b>
 <ul>
 <li><a href="https://learn.microsoft.com/en-us/training/modules/github-copilot-management-and-customizations/2-explore-github-copilot-plans-associated-management-customization-features">Explore GitHub Copilot plans and management features</a></li>
 <li><a href="https://learn.microsoft.com/en-us/training/modules/github-copilot-management-and-customizations/3-github-copilot-contractual-protections-disabling-matching-public-code">Contractual protections and disabling matching public code</a></li>
+<li><a href="https://learn.microsoft.com/en-us/visualstudio/ide/visual-studio-github-copilot-admin">Admin controls for GitHub Copilot (Visual Studio)</a></li>
 </ul></div>
 </section>
 

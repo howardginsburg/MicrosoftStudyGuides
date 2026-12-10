@@ -1,0 +1,848 @@
+<section class="domain" id="domain2" data-domain="2">
+  <h1 id="d2">Domain 2 — Secure, optimize, and deploy database solutions <span class="weight">30–35%</span></h1>
+  <section class="skillgroup" id="sg-2-1"><h2 id="g-2-1">2.1 Implement database security controls</h2>
+    <section class="objective" id="obj-2-1-1" data-skill="Authentication">
+      <h3 id="o-2-1-1">2.1.1 Configure authentication mechanisms</h3>
+      <div class="concept">
+        <p>Authentication proves <em>who</em> is calling Azure Cosmos DB. An account for NoSQL accepts three kinds of data-plane credentials: <b>Microsoft Entra ID tokens</b>, <b>account keys</b> (primary/secondary, each with a read-write and a read-only variant), and <b>resource tokens</b> derived from Cosmos DB users and permissions. Entra ID is the recommended choice: no shared secret travels with the application, each caller has its own identity that appears in logs, and access is granted through data-plane role assignments (2.1.2).</p>
+        <p>For Azure-hosted code (App Service, Functions, AKS, Container Apps, VMs) use a <b>managed identity</b>. In code, pass a <code>TokenCredential</code> such as <code>DefaultAzureCredential</code> to the SDK client instead of a key. <code>DefaultAzureCredential</code> tries a chain of sources (environment variables, workload identity, managed identity, then developer sign-ins such as Azure CLI or Visual Studio), so the same code runs locally under a developer's account and in Azure under the managed identity. For a user-assigned identity, set its client ID (for example through <code>AZURE_CLIENT_ID</code> or <code>ManagedIdentityClientId</code>) so the right identity is chosen. Create a single long-lived client per application and reuse it.</p>
+        <p><b>Account keys</b> grant access to the whole account: a read-write key can read, write and delete everything, and a read-only key can read everything. If keys are unavoidable, keep them in <b>Azure Key Vault</b> (referenced from app settings or retrieved with a managed identity), never in source code, and rotate them regularly by moving clients to the secondary key, regenerating the primary, then switching back. <b>Safe key rotation</b> blocks regenerating a key that was used within the previous 12 hours, which protects against breaking a forgotten client. <b>Resource tokens</b> are short-lived tokens (one hour by default) that a trusted middle tier mints from a permission on a specific container, partition key or item, so untrusted clients such as mobile apps get scoped, temporary access without ever seeing a master key.</p>
+        <p>Once every client uses Entra ID, set <code>disableLocalAuth</code> to <code>true</code> on the account. Key-based and resource-token requests are then rejected and Entra ID becomes the only data-plane authentication path. An Azure Policy definition can audit or deny accounts that still allow local authentication.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Four account keys exist: primary, secondary, primary read-only and secondary read-only; any of them grants account-wide data access at its level.</li>
+        <li><code>properties.disableLocalAuth = true</code> turns off key (and resource-token) authentication; Entra ID with data-plane RBAC must already work for every client.</li>
+        <li>Safe key rotation refuses to regenerate a key used in the last 12 hours unless the usage check is explicitly skipped.</li>
+        <li><code>DefaultAzureCredential</code> uses a managed identity in Azure and developer credentials locally; a token alone gives no rights until a data-plane role is assigned.</li>
+        <li>Resource tokens are built from users and permissions, scoped to a resource, valid for one hour by default, and issued by a trusted service that holds a key.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-csharp">using Azure.Identity;
+    using Microsoft.Azure.Cosmos;
+    
+    // Managed identity in Azure, developer sign-in locally; no key in config
+    CosmosClient client = new(
+        accountEndpoint: "https://contoso-db.documents.azure.com:443/",
+        tokenCredential: new DefaultAzureCredential());
+    
+    Container orders = client.GetContainer("Sales", "Orders");
+    ItemResponse&lt;Order&gt; r = await orders.ReadItemAsync&lt;Order&gt;("o-1001", new PartitionKey("c-42"));</code></pre></div>
+      <div class="code"><pre><code class="lang-python">from azure.identity import DefaultAzureCredential
+    from azure.cosmos import CosmosClient
+    
+    client = CosmosClient("https://contoso-db.documents.azure.com:443/",
+                          credential=DefaultAzureCredential())
+    orders = client.get_database_client("Sales").get_container_client("Orders")
+    item = orders.read_item(item="o-1001", partition_key="c-42")</code></pre></div>
+      <div class="code"><pre><code class="lang-bash"># Rotate: move clients to the secondary key first, then regenerate the primary
+    az cosmosdb keys regenerate -g rg-app -n contoso-db --key-kind primary
+    
+    # After every client uses Entra ID, turn off key-based auth
+    az resource update -g rg-app -n contoso-db \
+      --resource-type "Microsoft.DocumentDB/databaseAccounts" \
+      --set properties.disableLocalAuth=true</code></pre></div>
+      <div class="callout warn"><b>Warning:</b> Disabling local auth before migrating every client (including infrequent batch jobs and tools that use connection strings) causes immediate 401/403 failures for those clients.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"No secrets in code or config" for an Azure-hosted app points to managed identity + <code>DefaultAzureCredential</code>, not Key Vault-stored keys.</li>
+        <li>Untrusted clients (mobile/browser) needing temporary, per-user access to a partition: resource tokens issued by a broker service.</li>
+        <li>Authentication succeeding but requests returning 403 means the identity lacks a data-plane role assignment, not that the credential is wrong.</li>
+        <li>Rotating keys safely means switching clients to the other key before regenerating; never regenerate the key that clients are currently using.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An App Service app must reach Cosmos DB with no stored secrets and the security team wants to block key use entirely. What do you configure?</summary><div class="answer"><b>Answer:</b> Enable a managed identity, connect with <code>DefaultAzureCredential</code>, assign a data-plane role, then set <code>disableLocalAuth</code> to true. <em>Why:</em> Entra tokens replace keys, and disabling local auth enforces that no key-based request is accepted.</div></details>
+        <details class="q"><summary><b>Q2.</b> A mobile app needs each user to read only their own partition for a short session. Which mechanism fits?</summary><div class="answer"><b>Answer:</b> Resource tokens minted by a trusted back-end service. <em>Why:</em> They are scoped to a specific resource or partition and expire, so the device never holds an account key.</div></details>
+        <details class="q"><summary><b>Q3.</b> A key regeneration request fails with an "in use" error. Why?</summary><div class="answer"><b>Answer:</b> Safe key rotation detected use of that key within the last 12 hours. <em>Why:</em> Move clients to the other key or to Entra ID, wait, then retry (or explicitly skip the check if certain).</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/how-to-connect-role-based-access-control">Connect using role-based access control and Microsoft Entra ID</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/how-to-rotate-keys">Rotate keys for Azure Cosmos DB for NoSQL</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/secure-access-to-data">Secure access to data</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-2-1-2" data-skill="Authorization (RBAC)">
+      <h3 id="o-2-1-2">2.1.2 Configure authorization controls</h3>
+      <div class="concept">
+        <p>Authorization decides <em>what</em> an authenticated identity may do. Azure Cosmos DB has two independent permission systems, and confusing them is the most common exam trap. The <b>control plane</b> uses ordinary <b>Azure RBAC</b> (assigned in Access control (IAM) on the subscription, resource group or account) and governs Azure Resource Manager operations: creating accounts, databases and containers, changing throughput, failover, networking, backup and listing keys. The <b>data plane</b> uses Cosmos DB's <b>native RBAC</b> (role definitions and assignments stored inside the account) and governs reading, writing, querying items, reading the change feed and running stored procedures with a Microsoft Entra token.</p>
+        <p>Key control-plane roles: <b>DocumentDB Account Contributor</b> manages accounts end to end, including retrieving keys (so in practice it can also reach the data while local auth is enabled). <b>Cosmos DB Operator</b> manages accounts, databases and containers but cannot read keys or data, which suits a platform team that provisions resources. <b>Cosmos DB Account Reader</b> reads account properties. None of these roles lets an Entra-authenticated SDK call read an item.</p>
+        <p>For the data plane, use the built-in <b>Cosmos DB Built-in Data Reader</b> (ID ending <code>...0001</code>: read metadata, read items, query, read change feed) or <b>Cosmos DB Built-in Data Contributor</b> (ID ending <code>...0002</code>: full item and container data operations). When neither fits, create a <b>custom role definition</b> that lists exact <code>DataActions</code>, such as <code>readMetadata</code>, <code>items/read</code>, <code>items/create</code>, <code>executeQuery</code> or <code>readChangeFeed</code>, with wildcards allowed. Assign the role to the identity's principal (object) ID at a <b>scope</b>: the account (<code>/</code>), a database (<code>/dbs/Sales</code>) or a container (<code>/dbs/Sales/colls/Orders</code>). Choose the narrowest scope that works.</p>
+        <p>Data-plane roles <b>cannot perform management operations</b>. An identity holding Data Contributor still cannot create a database or container, or change throughput, through the data plane with Entra ID; do those through ARM/Bicep/CLI under a control-plane role. Creating and assigning data-plane roles is itself a control-plane action that needs permissions such as <code>sqlRoleDefinitions/write</code> and <code>sqlRoleAssignments/write</code>.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Control plane = Azure RBAC (IAM blade); data plane = native Cosmos DB RBAC (<code>az cosmosdb sql role ...</code>, not visible as normal IAM assignments).</li>
+        <li>Built-in data roles: Data Reader <code>00000000-0000-0000-0000-000000000001</code>, Data Contributor <code>00000000-0000-0000-0000-000000000002</code>.</li>
+        <li>Data-plane scopes: <code>/</code> (account), <code>/dbs/&lt;db&gt;</code>, <code>/dbs/&lt;db&gt;/colls/&lt;container&gt;</code>.</li>
+        <li>SDK clients need <code>readMetadata</code>; queries need <code>executeQuery</code>; change feed needs <code>readChangeFeed</code>.</li>
+        <li>Cosmos DB Operator manages resources without key or data access; DocumentDB Account Contributor can list keys.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-json">{
+      "RoleName": "OrdersReadWriteNoDelete",
+      "Type": "CustomRole",
+      "AssignableScopes": ["/dbs/Sales"],
+      "Permissions": [{
+        "DataActions": [
+          "Microsoft.DocumentDB/databaseAccounts/readMetadata",
+          "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/items/read",
+          "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/items/create",
+          "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/items/upsert",
+          "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/executeQuery",
+          "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/readChangeFeed"
+        ]
+      }]
+    }</code></pre></div>
+      <div class="code"><pre><code class="lang-bash"># Create the custom data-plane role
+    az cosmosdb sql role definition create -g rg-app -a contoso-db --body @role.json
+    
+    # Assign built-in Data Reader to a managed identity, scoped to one container
+    az cosmosdb sql role assignment create -g rg-app -a contoso-db \
+      --role-definition-id 00000000-0000-0000-0000-000000000001 \
+      --principal-id &lt;managed-identity-object-id&gt; \
+      --scope "/dbs/Sales/colls/Orders"
+    
+    # Control-plane role for a platform team (no key/data access)
+    az role assignment create --assignee &lt;group-object-id&gt; \
+      --role "Cosmos DB Operator" \
+      --scope /subscriptions/&lt;sub&gt;/resourceGroups/rg-app/providers/Microsoft.DocumentDB/databaseAccounts/contoso-db</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Owner/Contributor on the account but SDK read returns 403 with Entra ID" means a data-plane role assignment is missing.</li>
+        <li>"App must create containers at startup using Entra ID" fails under data-plane RBAC; provision containers through ARM/Bicep/CLI instead.</li>
+        <li>Least privilege for a reporting app: Built-in Data Reader at container scope, not Data Contributor at account scope.</li>
+        <li>"Manage accounts but never see data or keys" points to Cosmos DB Operator, not DocumentDB Account Contributor.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A managed identity holds Contributor on the account, yet a query from the SDK using Entra ID is denied. What fixes it?</summary><div class="answer"><b>Answer:</b> Create a data-plane role assignment (for example Built-in Data Reader) for the identity with <code>az cosmosdb sql role assignment create</code>. <em>Why:</em> Azure RBAC control-plane roles do not grant item-level data actions.</div></details>
+        <details class="q"><summary><b>Q2.</b> An ingestion service must insert and read items in one container but never delete them. What do you configure?</summary><div class="answer"><b>Answer:</b> A custom data-plane role with <code>readMetadata</code>, <code>items/read</code>, <code>items/create</code> (and query actions as needed), assigned at <code>/dbs/&lt;db&gt;/colls/&lt;container&gt;</code>. <em>Why:</em> Data Contributor includes delete; a custom role lists only the required DataActions.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/how-to-connect-role-based-access-control">Connect using role-based access control and Microsoft Entra ID</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/reference-data-plane-security">Data plane security reference</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-2-1-3" data-skill="Network security">
+      <h3 id="o-2-1-3">2.1.3 Configure network security</h3>
+      <div class="concept">
+        <p>By default an Azure Cosmos DB account is reachable from the internet by any caller with a valid credential. Network controls restrict <em>where</em> requests may come from; they add to, but never replace, authentication and RBAC. Options, from least to most isolated:</p>
+        <p><b>IP firewall</b> (IP access control): list allowed public IPv4 addresses or CIDR ranges. Requests from anywhere else receive a generic <b>403 Forbidden</b>. Two exceptions are commonly needed: <b>Allow access from the Azure portal</b> (so Data Explorer and portal data operations work; you also add your own client IP for Data Explorer) and <b>Accept connections from within public Azure datacenters</b> (for services without fixed IPs such as Azure Functions or Stream Analytics). The datacenter option is represented by <code>0.0.0.0</code> in the IP range filter and admits traffic from <em>any</em> Azure tenant's resources, so it is broad.</p>
+        <p><b>Virtual network service endpoints</b>: enable the <code>Microsoft.AzureCosmosDB</code> service endpoint on a subnet and add a VNet rule to the account. Traffic leaves the subnet with its private source identity, but the account still uses its public endpoint and IP. Service endpoints do not help on-premises clients.</p>
+        <p><b>Private endpoints (Azure Private Link)</b>: a network interface in your VNet receives private IPs for the account (target sub-resource <code>Sql</code> for NoSQL). One private IP is reserved for the global endpoint plus one per account region, so DNS must map the global name and each regional name (for example <code>contoso-db-westus.documents.azure.com</code>) to its private IP. Integrate with the private DNS zone <code>privatelink.documents.azure.com</code> linked to the client VNets; DNS resolution determines whether traffic uses the private path. Private endpoints work from peered VNets and from on-premises over VPN or ExpressRoute. When you add a region later, the new regional record must also be created; a DNS zone group does this automatically.</p>
+        <p><b>Public network access = Disabled</b> blocks all public and service-endpoint traffic even if IP or VNet rules allow it, leaving only private endpoints. Set it at account creation so the account is never briefly exposed. <b>Network security perimeter</b> (preview) defines a logical boundary around PaaS resources such as Cosmos DB, Key Vault and Azure SQL, with inbound and outbound access rules managed centrally.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Blocked IP/VNet requests return 403 Forbidden with no further detail; check the firewall before suspecting RBAC.</li>
+        <li><code>0.0.0.0</code> in <code>--ip-range-filter</code> = accept connections from within public Azure datacenters.</li>
+        <li>Private endpoint DNS zone: <code>privatelink.documents.azure.com</code>; records for the global endpoint and every regional endpoint.</li>
+        <li><code>publicNetworkAccess=Disabled</code> overrides IP and VNet firewall rules.</li>
+        <li>Switching public access settings in the portal (off, or all networks) removes previously configured firewall IPs.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-bash"># IP firewall: office range + portal/Azure-datacenter access
+    az cosmosdb update -g rg-app -n contoso-db \
+      --ip-range-filter "203.0.113.0/24,0.0.0.0"
+    
+    # Service endpoint VNet rule
+    az cosmosdb network-rule add -g rg-app -n contoso-db \
+      --vnet-name vnet-app --subnet snet-api
+    
+    # Private endpoint for the NoSQL (Sql) sub-resource, then block public access
+    az network private-endpoint create -g rg-app -n pe-cosmos \
+      --vnet-name vnet-app --subnet snet-pe \
+      --private-connection-resource-id &lt;cosmos-account-resource-id&gt; \
+      --group-id Sql --connection-name cosmos-conn
+    az cosmosdb update -g rg-app -n contoso-db --public-network-access DISABLED</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> Choosing quickly: on-premises or cross-VNet private access, or "no public IP" requirement = private endpoint. Azure subnet only, cheap and simple = service endpoint. Known public client IPs = IP firewall. Serverless Azure services with changing IPs = Azure datacenter exception (or private endpoint with VNet integration).</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>Data Explorer fails after enabling the firewall: allow Azure portal access and add your client IP.</li>
+        <li>Private endpoint created but clients still hit the public IP: fix DNS (zone, VNet link, regional records), not RBAC.</li>
+        <li>Creating a private endpoint does not by itself guarantee private-only access; set public network access to Disabled.</li>
+        <li>Service endpoints cannot be used by on-premises networks; private endpoints can.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> On-premises apps connected over ExpressRoute must reach Cosmos DB without any public exposure. What do you configure?</summary><div class="answer"><b>Answer:</b> A private endpoint with private DNS resolution reachable from on-premises, and public network access disabled. <em>Why:</em> Service endpoints only apply to Azure subnets; private endpoints give private IPs routable over ExpressRoute.</div></details>
+        <details class="q"><summary><b>Q2.</b> After you add a second region to an account that uses a private endpoint, clients in the VNet fail to reach the new region privately. Why?</summary><div class="answer"><b>Answer:</b> The regional endpoint lacks a private DNS record. <em>Why:</em> Each region gets its own private IP and FQDN; use a DNS zone group or add the record.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/how-to-configure-firewall">Configure IP firewall for Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/how-to-configure-private-endpoints">Configure Azure Private Link for an Azure Cosmos DB account</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-configure-vnet-service-endpoint">Configure virtual network access</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/how-to-configure-nsp">Configure Network Security Perimeter for an Azure Cosmos DB account</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-2-1-4" data-skill="Dynamic data masking">
+      <h3 id="o-2-1-4">2.1.4 Configure dynamic data masking</h3>
+      <div class="concept">
+        <p><b>Dynamic data masking (DDM)</b> in Azure Cosmos DB for NoSQL is a server-side, policy-based feature that redacts sensitive property values in read and query responses for callers who lack permission to see them. The stored documents never change: masking happens at query time, so privileged users, backups and materialized views still work on the original values. Use it to limit exposure of personal or health data to support staff, analysts or low-privilege apps without maintaining a separate sanitized copy.</p>
+        <p>Setup has three parts. <b>1. Enable the feature</b> on the account (Settings &gt; Features). Enablement can take up to about 15 minutes and <b>cannot be turned off</b> afterward; removing all paths from a policy stops masking. <b>2. Control who sees clear data</b> with native data-plane RBAC: the DataAction <code>Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/items/unmask</code> lets a principal see original values. The built-in <b>Data Contributor</b> role includes unmask; the built-in <b>Data Reader</b> role does not, so readers see masked values. Create a custom role (read + executeQuery + unmask) for privileged readers. DDM requires Microsoft Entra ID authentication; account keys are not supported. <b>3. Define a container masking policy</b> (<code>dataMaskingPolicy</code>) listing <code>includedPaths</code>, each with an optional strategy, and optional <code>excludedPaths</code>.</p>
+        <p>Masking strategies: <b>Default</b> (strings become <code>XXXX</code>, numbers become <code>0</code>, booleans become <code>false</code>; used when no strategy is given), <b>MaskSubstring</b> (masks <code>length</code> characters from <code>startPosition</code>, for example a card number), and <b>Email</b> (keeps the first character of the user name and the domain suffix, for example <code>aXXXX@XXXXXXX.com</code>). Paths support nested properties and arrays with <code>[]</code> (for example <code>/projects/[]/name</code>), but a path cannot end in <code>[]</code> or target a specific array index. Excluded paths are allowed only when the root path <code>/</code> is included, which gives a "mask everything except" pattern.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Applies only to read and query response projections; creates, replaces, upserts and patches act on real data and may return unmasked values.</li>
+        <li>Unmask right = DataAction <code>.../containers/items/unmask</code>; Data Contributor has it, Data Reader does not.</li>
+        <li>Account-level enablement is permanent; NoSQL API only; Entra ID required (no account keys).</li>
+        <li>Users without unmask cannot read the change feed; masking <code>id</code> or the partition key disables the Data Explorer document view.</li>
+        <li>Masked queries consume slightly more RUs; Fabric mirroring and analytical store are not supported by default on DDM-enabled accounts.</li>
+        <li>DDM reduces exposure but is not a security boundary: complex queries can allow inference of masked values.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="dynamic-data-masking"><figcaption>Same stored item, two callers: a principal with the unmask DataAction sees original values; a reader without it gets masked projections.</figcaption></figure>
+      <div class="code"><pre><code class="lang-json">"dataMaskingPolicy": {
+      "includedPaths": [
+        { "path": "/" },
+        { "path": "/customer/email", "strategy": "Email" },
+        { "path": "/payment/cardNumber", "strategy": "MaskSubstring", "startPosition": 0, "length": 12 }
+      ],
+      "excludedPaths": [
+        { "path": "/id" },
+        { "path": "/customerId" },
+        { "path": "/orderDate" }
+      ]
+    }</code></pre></div>
+      <div class="code"><pre><code class="lang-json">{
+      "RoleName": "SupportUnmaskedReader",
+      "Type": "CustomRole",
+      "AssignableScopes": ["/"],
+      "Permissions": [{
+        "DataActions": [
+          "Microsoft.DocumentDB/databaseAccounts/readMetadata",
+          "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/items/read",
+          "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/executeQuery",
+          "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/items/unmask"
+        ]
+      }]
+    }</code></pre></div>
+      <div class="code"><pre><code class="lang-bash">az cosmosdb sql role definition create -g rg-app -a contoso-db --body @unmask-role.json
+    # Low-privilege analysts: built-in Data Reader -&gt; masked results
+    az cosmosdb sql role assignment create -g rg-app -a contoso-db \
+      --role-definition-id 00000000-0000-0000-0000-000000000001 \
+      --principal-id &lt;analyst-group-object-id&gt; --scope "/dbs/Sales/colls/Orders"</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Some users must see full values, others masked" = masking policy on the container + unmask DataAction only for privileged principals.</li>
+        <li>An app that authenticates with account keys cannot use DDM; move it to Entra ID first.</li>
+        <li>Masked output does not mean masked storage: backups and restores contain the original values.</li>
+        <li>A reporting user who needs the change feed must have unmask permission.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Analysts must query orders but see only the first letter of customer emails; fraud investigators must see everything. How do you configure this?</summary><div class="answer"><b>Answer:</b> Enable DDM, add <code>/customer/email</code> with the Email strategy to the container masking policy, give analysts Data Reader, and give investigators a role that includes <code>items/unmask</code>. <em>Why:</em> Unmask permission decides who sees original values.</div></details>
+        <details class="q"><summary><b>Q2.</b> A user with Data Reader upserts an item with a masked field. What does the response contain?</summary><div class="answer"><b>Answer:</b> It can contain unmasked values. <em>Why:</em> DDM applies only to read and query projections; write operations act on, and may return, the underlying data.</div></details>
+        <details class="q"><summary><b>Q3.</b> You want to mask every property except <code>id</code> and <code>orderDate</code>. Is that supported?</summary><div class="answer"><b>Answer:</b> Yes: include <code>/</code> and list the two properties as excluded paths. <em>Why:</em> Excluded paths are supported only when the root path is included.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/dynamic-data-masking">Dynamic Data Masking in Azure Cosmos DB for NoSQL</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/how-to-connect-role-based-access-control">Connect using role-based access control and Microsoft Entra ID</a></li>
+      </ul></div>
+    </section>
+  </section>
+  <section class="skillgroup" id="sg-2-2"><h2 id="g-2-2">2.2 Implement availability and recovery solutions</h2>
+    <section class="objective" id="obj-2-2-1" data-skill="backup and restore">
+      <h3 id="o-2-2-1">2.2.1 Configure backup and restore solutions</h3>
+      <div class="concept">
+        <p>Every Azure Cosmos DB account is backed up automatically &mdash; there is no "backups off" setting. You choose a <b>backup mode</b>: <b>periodic</b> (the default) or <b>continuous</b>. Backups run in the background, consume no provisioned RU/s and do not affect availability. Replication across regions is <em>not</em> a backup: an accidental delete or a bad deployment replicates to every region within moments, so recovery from data corruption always comes from a backup.</p>
+        <p><b>Periodic mode</b> takes full snapshots on a schedule. You configure the <b>backup interval</b> (default 4 hours; 1&ndash;24 hours) and the <b>backup retention</b> (default 8 hours, which keeps two copies; it must be at least twice the interval and can extend to about 30 days). You also pick <b>backup storage redundancy</b>: geo-redundant (default), zone-redundant or locally redundant &mdash; choose LRS/ZRS when data-residency rules forbid copies leaving the region. Restores are <b>not self-service</b>: you open a support request, and the data is restored to a new account. RPO is up to the backup interval, and RTO includes support turnaround.</p>
+        <p><b>Continuous mode</b> records changes so you can do a <b>point-in-time restore (PITR)</b> to any second within the tier's window: <code>Continuous7Days</code> (no backup-storage charge), <code>Continuous30Days</code>, or <code>Continuous35Days</code> (both charged for backup storage). Every restore is billed per GB restored on all tiers. Restore is <b>self-service</b> via portal, CLI, PowerShell or ARM. You can restore a live or deleted account to a <b>new account</b>, and you can restore a <b>deleted database or container into the same existing account</b>. Restore target must be in the same subscription and in a region where the source account had backups. Backups are kept per region (LRS by default, ZRS where the region has availability zones).</p>
+        <p><b>Migrating periodic &rarr; continuous is one-way</b>: once an account is continuous you cannot go back to periodic. You can switch between continuous tiers, but moving to a shorter window immediately loses older restore points, and moving to a longer window only fills in as new backups accumulate.</p>
+        <p>A restored account does not carry over everything: plan to reapply firewall/VNet rules, private endpoints, data-plane role assignments, keys/connection strings in applications and throughput settings, and check TTL so restored items do not expire immediately. Validate the restored data, then copy it back or repoint the application.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Periodic is the default mode; interval default 4 h (1&ndash;24 h), retention default 8 h (min 2&times; interval, up to ~30 days); restore only through a support request.</li>
+        <li>Periodic backup storage redundancy: Geo (default), Zone or Local.</li>
+        <li>Continuous tiers: 7 days (backup storage free), 30 days and 35 days (backup storage charged); every restore is charged.</li>
+        <li>PITR restores to a new account; deleted databases/containers can be restored into the existing account.</li>
+        <li>Periodic &rarr; continuous migration cannot be reversed. Restores stay within the same subscription.</li>
+        <li>Analytical store data is not included in backups.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="backup-modes"><figcaption>Periodic snapshots with support-assisted restore vs continuous backup with self-service point-in-time restore.</figcaption></figure>
+      <div class="code"><pre><code class="lang-bash"># Migrate an existing account to continuous backup (one-way)
+    az cosmosdb update -g rg-app -n cosmos-prod \
+      --backup-policy-type Continuous --continuous-tier Continuous30Days
+    
+    # Find restorable accounts and the instance ID of the source
+    az cosmosdb restorable-database-account list --account-name cosmos-prod
+    
+    # Point-in-time restore into a NEW account
+    az cosmosdb restore -g rg-app \
+      --account-name cosmos-prod \
+      --target-database-account-name cosmos-prod-restored \
+      --restore-timestamp 2026-12-01T09:15:00Z \
+      --location westus
+    
+    # Restore a deleted container into the SAME account
+    az cosmosdb sql container restore -g rg-app \
+      --account-name cosmos-prod --database-name appdb --name orders \
+      --restore-timestamp 2026-12-01T09:15:00Z</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> Pick the restore timestamp just before the bad change, and confirm it is not later than the region's latest restorable timestamp.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Self-service restore" or "restore to a specific second" &rArr; continuous. "Restore requires a support ticket" &rArr; periodic.</li>
+        <li>"Lowest cost continuous backup" &rArr; <code>Continuous7Days</code> (no backup storage charge).</li>
+        <li>Data must not leave the region &rArr; periodic with locally or zone-redundant backup storage.</li>
+        <li>Adding read regions or multi-region writes does not protect against accidental deletes &mdash; a backup does.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A script deleted a container 3 hours ago on an account using periodic backup with default settings. What must the team do?</summary><div class="answer"><b>Answer:</b> Open a support request quickly to restore from a retained snapshot to a new account. <em>Why:</em> Periodic restores are support-assisted, and default retention is only 8 hours (two 4-hour snapshots).</div></details>
+        <details class="q"><summary><b>Q2.</b> Compliance requires recovery to any second in the last 30 days with self-service restore. Which configuration?</summary><div class="answer"><b>Answer:</b> Continuous backup with the <code>Continuous30Days</code> tier (or 35 days). <em>Why:</em> Only continuous mode supports point-in-time self-service restore; the 7-day tier does not cover 30 days.</div></details>
+        <details class="q"><summary><b>Q3.</b> After migrating to continuous, can the account return to periodic mode?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> The migration is one-way; only switching between continuous tiers is possible.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/online-backup-and-restore">Online backup and on-demand data restore</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/continuous-backup-restore-introduction">Continuous backup with point-in-time restore</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/migrate-continuous-backup">Migrate from periodic to continuous backup</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/restore-account-continuous-backup">Restore an account that uses continuous backup</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-2-2-2" data-skill="multi-region reads and writes">
+      <h3 id="o-2-2-2">2.2.2 Implement multi-region read and write configurations</h3>
+      <div class="concept">
+        <p>Azure Cosmos DB replicates all data in an account to every region you associate with it. You can <b>add or remove regions</b> at any time (portal <em>Replicate data globally</em>, CLI, ARM/Bicep) without downtime; each region adds the account's provisioned RU/s and storage to the bill. In each region you can also enable <b>availability zones</b> (zone redundancy) to survive a zone outage &mdash; zone redundancy is chosen when the region is added.</p>
+        <p><b>Single-write-region</b> (the default): one region accepts writes, the others serve reads. Clients read from the nearest region listed in their SDK <b>preferred regions</b>; writes always go to the current write region. Every read region has a <b>failover priority</b> (0 = write region). With <b>service-managed failover</b> enabled, the service promotes the highest-priority healthy read region if the write region has an outage. You can also trigger a <b>manual (forced) failover</b> by changing priorities &mdash; useful for DR drills.</p>
+        <p><b>Multi-region writes</b> (<code>--enable-multiple-write-locations</code>): every region accepts writes, giving low local write latency and the highest availability. Clients must enable multi-region writes in the SDK and set preferred regions so each instance writes locally. The trade-off is <b>write conflicts</b> when the same item is changed in two regions concurrently (insert, replace or delete conflicts). <b>Strong consistency is not available with multi-region writes</b>; use bounded staleness, session, consistent prefix or eventual.</p>
+        <p>Each container has a <b>conflict resolution policy</b>, set at container creation and not changeable later:</p>
+        <ul>
+          <li><b>Last Writer Wins (default)</b> &mdash; highest value of the conflict resolution path wins; default path is <code>_ts</code>, or a custom numeric path (NoSQL only). Deletes always win over inserts/replaces. Resolved conflicts do not appear in the conflict feed.</li>
+          <li><b>Custom &mdash; merge stored procedure</b> &mdash; a server-side procedure runs exactly once per conflict to merge versions; if it fails or none is registered, the conflict goes to the <b>conflict feed</b>.</li>
+          <li><b>Custom &mdash; no procedure</b> &mdash; all conflicts land in the conflict feed for the application to resolve.</li>
+        </ul>
+        <p>Patch (partial document update) operations on different paths of the same item are merged at the path level, avoiding whole-document conflicts.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>SLA: single region 99.99% (99.995% with availability zones); multi-region with single write: 99.999% reads, 99.99% writes; multi-region writes: 99.999% reads and writes.</li>
+        <li>Strong consistency cannot be combined with multi-region writes.</li>
+        <li>LWW is the default policy on <code>_ts</code>; a custom LWW path must be a numeric property; delete wins over insert/replace.</li>
+        <li>Conflict resolution policy is fixed at container creation.</li>
+        <li>Writes in single-write accounts always go to the write region regardless of preferred regions.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="multi-region-writes"><figcaption>Multi-region writes: every region accepts writes and conflicts are resolved per container policy.</figcaption></figure>
+      <div class="code"><pre><code class="lang-bash"># Add a zone-redundant read region (priority 1) and enable service-managed failover
+    az cosmosdb update -g rg-app -n cosmos-prod \
+      --locations regionName=eastus failoverPriority=0 isZoneRedundant=true \
+      --locations regionName=westus failoverPriority=1 isZoneRedundant=true \
+      --enable-automatic-failover true
+    
+    # Turn on multi-region writes
+    az cosmosdb update -g rg-app -n cosmos-prod --enable-multiple-write-locations true</code></pre></div>
+      <div class="code"><pre><code class="lang-csharp">CosmosClient client = new CosmosClient(endpoint, credential, new CosmosClientOptions
+    {
+        ApplicationPreferredRegions = new List&lt;string&gt; { Regions.WestUS, Regions.EastUS }
+    });
+    
+    ContainerProperties props = new ContainerProperties("orders", "/customerId")
+    {
+        ConflictResolutionPolicy = new ConflictResolutionPolicy
+        {
+            Mode = ConflictResolutionMode.LastWriterWins,
+            ResolutionPath = "/version"
+        }
+    };
+    await database.CreateContainerIfNotExistsAsync(props);</code></pre></div>
+      <div class="code"><pre><code class="lang-python">client = CosmosClient(url, credential=cred,
+                          preferred_locations=["West US", "East US"],
+                          multiple_write_locations=True)</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Lowest write latency for users on several continents" or "99.999% write availability" &rArr; multi-region writes.</li>
+        <li>"Must use strong consistency across regions" &rArr; single-write region; multi-region writes is incompatible.</li>
+        <li>Need business logic to merge conflicting versions &rArr; custom policy with a merge stored procedure; need to inspect unresolved conflicts &rArr; read the conflict feed.</li>
+        <li>Changing the conflict policy requires a new container and data migration.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A multi-region-write app must keep the version with the highest application-generated <code>sequence</code> number when conflicts occur. What do you configure?</summary><div class="answer"><b>Answer:</b> Create the container with a Last Writer Wins policy whose resolution path is <code>/sequence</code>. <em>Why:</em> LWW supports a custom numeric path on API for NoSQL; the highest value wins.</div></details>
+        <details class="q"><summary><b>Q2.</b> An account uses strong consistency and the team wants to enable multi-region writes. What happens?</summary><div class="answer"><b>Answer:</b> It is not supported; the default consistency must be relaxed first. <em>Why:</em> Strong consistency is only available with a single write region.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/reliability/reliability-cosmos-db">Reliability in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/conflict-resolution-policies">Conflict types and resolution policies</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/how-to-manage-conflicts">Manage conflict resolution policies</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/global-distribution">Global data distribution under the hood</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-2-2-3" data-skill="partition failover">
+      <h3 id="o-2-2-3">2.2.3 Configure partition failover solutions</h3>
+      <div class="concept">
+        <p>Outages often affect only some physical partitions in a region, not the whole region. Azure Cosmos DB offers three failover layers, and the exam expects you to pick the right one:</p>
+        <ul>
+          <li><b>Service-managed (automatic) account failover</b> &mdash; for single-write-region accounts. If the write region suffers an outage, the service promotes the read region with the highest failover priority for the <em>whole account</em>. Typical recovery is measured in tens of minutes.</li>
+          <li><b>Manual (forced) failover</b> &mdash; you change failover priorities to move the write region yourself, for DR drills or planned moves. To test, temporarily disable service-managed failover, force the failover, monitor the app, then fail back and re-enable it.</li>
+          <li><b>Per-partition automatic failover (PPAF)</b> &mdash; only the affected partitions move their writes to a healthy secondary region; healthy partitions stay in the primary region. Recovery is much faster (RTO under 3 minutes at P99, versus 15&ndash;30 minutes for account-level failover).</li>
+        </ul>
+        <p><b>PPAF prerequisites:</b> API for NoSQL; a <b>single-write-region account with at least one read region</b>; a global Azure region; consistency of strong, session, consistent prefix or eventual (<b>bounded staleness is not yet supported</b>); and a supported SDK in <b>every</b> client instance: .NET v3 3.62.0+, Java 4.79.0+, Python 4.16.0+, Node.js 4.7.0+, Rust 1.0.0+. PPAF is part of the Business Critical service tier and is billed accordingly. Enable it under <em>Settings &gt; Features &gt; Per-partition automatic failover</em> (portal, CLI or PowerShell) only after all clients are upgraded &mdash; older SDKs can fail writes during a partition failover.</p>
+        <p>Once PPAF is on, supported SDKs detect it automatically, redirect writes for failed-over partitions, cache the partition-to-region routing, follow the account's failover priorities, and turn on the partition-level circuit breaker and read hedging by default. No code changes beyond the SDK upgrade are needed; setting preferred regions is still a best practice.</p>
+        <p><b>Partition-level circuit breaker (PPCB)</b> is a <em>client-side</em> SDK feature, independent of backend failover. The SDK counts consecutive failures (408, 503/5xx, timeouts) per physical partition and, past a threshold, routes that partition's requests to the next preferred region, while a background check probes for recovery. It applies to <b>reads</b> in single-write accounts and to <b>reads and writes</b> in multi-region-write accounts. It is off by default (enabled automatically with PPAF) and is switched on with environment variables. Compare it with a <b>threshold-based availability strategy</b> (hedging), which sends parallel reads to another region to cut tail latency at extra RU cost.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>PPAF: single write region + &ge;1 read region, NoSQL API, not bounded staleness, Business Critical tier.</li>
+        <li>Minimum SDKs for PPAF: .NET 3.62.0, Java 4.79.0, Python 4.16.0, Node.js 4.7.0.</li>
+        <li>Test PPAF with the partition fault simulation (affects 10% of partitions, 1&ndash;10); it can take up to 15 minutes to start or stop. Watch <code>PartitionWriteGlobalStatus</code> and Total Requests by region.</li>
+        <li>PPCB is client-side routing; PPAF and service-managed failover are server-side.</li>
+        <li>None of these protects against deleted or corrupted data &mdash; that needs backup/restore.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="partition-failover"><figcaption>Only the impaired partition's write leadership moves to the secondary region; other partitions keep writing in the primary.</figcaption></figure>
+      <div class="code"><pre><code class="lang-bash"># Service-managed account failover and a forced failover for a DR drill
+    az cosmosdb update -g rg-app -n cosmos-prod --enable-automatic-failover true
+    az cosmosdb failover-priority-change -g rg-app -n cosmos-prod \
+      --failover-policies westus=0 eastus=1</code></pre></div>
+      <div class="code"><pre><code class="lang-csharp">// Opt in to the partition-level circuit breaker (.NET SDK v3) before creating the client
+    Environment.SetEnvironmentVariable("AZURE_COSMOS_CIRCUIT_BREAKER_ENABLED", "true");
+    
+    CosmosClient client = new CosmosClient(endpoint, credential, new CosmosClientOptions
+    {
+        ApplicationPreferredRegions = new List&lt;string&gt; { Regions.EastUS, Regions.WestUS }
+    });</code></pre></div>
+      <div class="callout warn"><b>Warning:</b> Enabling PPAF while any application instance runs an older SDK can cause failed writes during a partition-level failover.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"One partition impaired, keep healthy partitions in place, fastest RTO" &rArr; PPAF. "Entire write region down" &rArr; service-managed failover.</li>
+        <li>PPAF is for single-write accounts; multi-region-write accounts already write in every region and use the circuit breaker for routing.</li>
+        <li>Account on bounded staleness? Change consistency before enabling PPAF.</li>
+        <li>DR drill &rArr; manual/forced failover (disable service-managed failover first).</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A single-write account in East US with a West US read region uses bounded staleness. The team wants PPAF. What must change first?</summary><div class="answer"><b>Answer:</b> Switch to a supported consistency level (for example session) and upgrade all clients to supported SDK versions. <em>Why:</em> Bounded staleness is not currently supported with PPAF, and every client needs PPAF-aware SDK logic.</div></details>
+        <details class="q"><summary><b>Q2.</b> A multi-region-write app sees repeated 503s from one partition in its local region. Which feature reroutes just that partition's traffic from the client?</summary><div class="answer"><b>Answer:</b> The SDK partition-level circuit breaker. <em>Why:</em> It tracks per-partition failures client-side and moves reads and writes for that partition to the next preferred region.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/how-to-configure-per-partition-automatic-failover">Configure per-partition automatic failover</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/per-partition-automatic-failover">Per-partition automatic failover overview</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/performance-tips-dotnet-sdk-v3">Performance tips for .NET (high availability)</a></li>
+        <li><a href="https://learn.microsoft.com/azure/reliability/reliability-cosmos-db">Reliability in Azure Cosmos DB</a></li>
+      </ul></div>
+    </section>
+  </section>
+  <section class="skillgroup" id="sg-2-3"><h2 id="g-2-3">2.3 Optimize and remediate database performance</h2>
+    <section class="objective" id="obj-2-3-1" data-skill="optimize queries">
+      <h3 id="o-2-3-1">2.3.1 Optimize query performance</h3>
+      <div class="concept">
+        <p>Query cost in Azure Cosmos DB for NoSQL is measured in request units (RUs), and latency follows how much work the engine does. The cheapest way to fetch a single item is a <b>point read</b> (<code>ReadItemAsync</code> / <code>read_item</code>) with both <code>id</code> and the full partition key value: roughly 1 RU for a 1 KB item, with no query plan. When you must query, add an equality filter on the <b>partition key</b> so the SDK routes the query to one logical partition. A query without it becomes a <b>cross-partition (fan-out)</b> query that runs against every physical partition; each partition charges RUs even when it returns nothing, so cost grows as the container scales out.</p>
+        <p>Next, shape the query and the index together. Filters on one property use the default range index, but queries that <code>ORDER BY</code> two or more properties <b>require</b> a matching <b>composite index</b> (same paths, same order, matching or fully inverted sort directions). Composite indexes also reduce RUs for queries that filter on several properties, or filter on one property and sort on another. Exclude paths you never filter or sort on (for example large text blobs) to lower write RUs and index storage. Return only needed properties with a <b>projection</b> (<code>SELECT c.id, c.total</code>) rather than <code>SELECT *</code> to shrink response size. Avoid system functions that cannot use the index in a <code>WHERE</code> clause, such as <code>UPPER()</code>/<code>LOWER()</code>; normalize data on write instead.</p>
+        <p>For paging, <code>OFFSET … LIMIT</code> still reads and discards every skipped item, so RU charge rises with the offset. For deep or infinite-scroll paging, use <b>continuation tokens</b> and <code>MaxItemCount</code> (page size). For large fan-out queries, raise <code>MaxConcurrency</code> (or set <code>-1</code> to let the SDK decide) to query partitions in parallel, and keep the client in the same region as the account. For repeated, read-heavy point reads and queries that tolerate slight staleness, connect through a <b>dedicated gateway</b> to use the <b>integrated cache</b>: cache hits cost 0 RU.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Point read (id + partition key) is cheaper than <code>SELECT * FROM c WHERE c.id = @id</code>, even when the query targets one partition.</li>
+        <li><code>ORDER BY</code> on multiple properties fails without a composite index that matches the property order and sort directions.</li>
+        <li>A composite index can optimize at most one non-equality (range) filter, and that property must be listed last; equality properties come first.</li>
+        <li><code>OFFSET n LIMIT m</code> charges for the skipped <i>n</i> items; continuation tokens resume where the previous page ended.</li>
+        <li>Integrated cache: requires the dedicated gateway endpoint, gateway connection mode, and session or eventual consistency for the request; <code>MaxIntegratedCacheStaleness</code> is set per request (setting it to 0 bypasses the cache).</li>
+      </ul></div>
+      <figure class="diagram" data-svg="composite-index"><figcaption>A composite index lists equality properties first and the range or sort property last.</figcaption></figure>
+      <div class="code"><pre><code class="lang-sql">-- Single-partition, projected, sorted query
+    SELECT c.id, c.orderDate, c.total
+    FROM c
+    WHERE c.customerId = @customerId AND c.status = "open"
+    ORDER BY c.status ASC, c.orderDate DESC</code></pre></div>
+      <div class="code"><pre><code class="lang-json">{
+      "indexingMode": "consistent",
+      "includedPaths": [ { "path": "/*" } ],
+      "excludedPaths": [ { "path": "/notes/*" }, { "path": "/\"_etag\"/?" } ],
+      "compositeIndexes": [
+        [ { "path": "/status", "order": "ascending" },
+          { "path": "/orderDate", "order": "descending" } ]
+      ]
+    }</code></pre></div>
+      <div class="code"><pre><code class="lang-csharp">var options = new QueryRequestOptions
+    {
+        PartitionKey = new PartitionKey(customerId), // route to one partition
+        MaxItemCount = 50,                           // page size
+        MaxConcurrency = -1                          // SDK chooses parallelism (fan-out queries)
+    };
+    using FeedIterator&lt;Order&gt; it = container.GetItemQueryIterator&lt;Order&gt;(
+        query, continuationToken: savedToken, requestOptions: options);
+    FeedResponse&lt;Order&gt; page = await it.ReadNextAsync();
+    string next = page.ContinuationToken; // return to client for the next page</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> An <code>ORDER BY c.a, c.b DESC</code> query can use a composite index on <code>(a ASC, b DESC)</code> or its full inverse <code>(a DESC, b ASC)</code>, but not <code>(a ASC, b ASC)</code>.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Lowest RU to fetch one known item" = point read, not a query.</li>
+        <li>"RU grows as users page deeper" points to <code>OFFSET</code>; the fix is continuation tokens.</li>
+        <li>Integrated cache helps repeated reads, not writes; strong or bounded-staleness requests bypass it, and direct mode never reaches the dedicated gateway.</li>
+        <li>Adding composite indexes or including every path raises write RU; excluding unused paths is the usual write-cost fix.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A query <code>SELECT * FROM c WHERE c.region = "west" ORDER BY c.lastName, c.firstName</code> returns an error. What do you add?</summary><div class="answer"><b>Answer:</b> A composite index on <code>/lastName</code> and <code>/firstName</code> with matching sort order. <em>Why:</em> ORDER BY on multiple properties requires a composite index; range indexes alone are not enough.</div></details>
+        <details class="q"><summary><b>Q2.</b> A catalog page issues the same product queries thousands of times per minute and tolerates data up to 10 minutes old. How do you cut RU consumption?</summary><div class="answer"><b>Answer:</b> Provision a dedicated gateway, connect in gateway mode with session or eventual consistency, and set <code>MaxIntegratedCacheStaleness</code> to 10 minutes. <em>Why:</em> integrated cache hits consume no RUs.</div></details>
+        <details class="q"><summary><b>Q3.</b> Page 200 of a report costs far more RUs than page 1. Why, and what should change?</summary><div class="answer"><b>Answer:</b> The query uses OFFSET/LIMIT, which reads and discards skipped items. <em>Why:</em> switch to continuation tokens with <code>MaxItemCount</code> so each page costs about the same.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/troubleshoot-query-performance">Troubleshoot query issues in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/performance-tips-query-sdk">Query performance tips for Azure Cosmos DB SDKs</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/index-policy">Indexing policies in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/integrated-cache">Azure Cosmos DB integrated cache overview</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/how-to-configure-integrated-cache">Configure the integrated cache</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-2-3-2" data-skill="query metrics">
+      <h3 id="o-2-3-2">2.3.2 Analyze query performance metrics</h3>
+      <div class="concept">
+        <p>Query execution metrics describe what the backend did to answer a query: how many documents it loaded, how many it returned, and where the time went. You get them in the Azure portal Data Explorer (the <b>Query Stats</b> tab next to Results) or from the SDK. In the .NET SDK (3.36.0 and later) call <code>feedResponse.Diagnostics.GetQueryMetrics()</code> to get a strongly typed <code>ServerSideCumulativeMetrics</code> object. Its <code>CumulativeMetrics</code> property aggregates all physical partitions for that round trip, <code>PartitionedMetrics</code> lists each partition, and <code>TotalRequestCharge</code> gives the RU charge. In Python, pass <code>populate_query_metrics=True</code> to <code>query_items</code> and read the <code>x-ms-documentdb-query-metrics</code> response header from <code>container.client_connection.last_response_headers</code>.</p>
+        <p>The first comparison is <b>Retrieved Document Count</b> (documents the engine loaded) against <b>Output Document Count</b> (documents returned). If retrieved is much larger than output, the filter isn't being served by the index. Common causes are a system function like <code>UPPER()</code> in <code>WHERE</code>, an excluded path, or a missing composite index. If the two counts are close, the index is working, and remaining cost comes from result size, projection, or cross-partition fan-out. Then look at the time breakdown. High <b>index lookup time</b> is normal for selective lookups. High <b>document load time</b> means many documents were read from storage. High <b>runtime execution time</b> points to expensive expressions or UDFs.</p>
+        <p>Metrics and <code>RequestCharge</code> apply <b>per page</b> (per <code>ReadNextAsync</code> call). To get the cost of a whole query, drain every page and add up the charges. Run the same query and parameters before and after a change, and compare RU charge and latency.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>.NET: <code>FeedResponse.Diagnostics.GetQueryMetrics()</code> returns <code>ServerSideCumulativeMetrics</code>; it returns null for non-query operations.</li>
+        <li><code>ServerSideCumulativeMetrics</code> = <code>CumulativeMetrics</code> (all partitions) + <code>PartitionedMetrics</code> (per partition, with request charge) + <code>TotalRequestCharge</code>.</li>
+        <li>Python: <code>populate_query_metrics=True</code>; metrics arrive in the <code>x-ms-documentdb-query-metrics</code> header.</li>
+        <li>Retrieved ≫ Output document count signals a scan or a filter that can't use the index.</li>
+        <li>Every response exposes <code>RequestCharge</code> (Python: <code>x-ms-request-charge</code> header); add all pages for the total.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="point-vs-query"><figcaption>Point reads skip the query engine entirely; queries incur plan, index lookup, and document load costs.</figcaption></figure>
+      <div class="code"><pre><code class="lang-csharp">double totalRu = 0;
+    using FeedIterator&lt;Product&gt; it = container.GetItemQueryIterator&lt;Product&gt;(query);
+    while (it.HasMoreResults)
+    {
+        FeedResponse&lt;Product&gt; page = await it.ReadNextAsync();
+        totalRu += page.RequestCharge;
+        ServerSideCumulativeMetrics m = page.Diagnostics.GetQueryMetrics();
+        ServerSideMetrics c = m.CumulativeMetrics;
+        Console.WriteLine($"retrieved={c.RetrievedDocumentCount} output={c.OutputDocumentCount} " +
+                          $"indexLookup={c.IndexLookupTime} docLoad={c.DocumentLoadTime} total={c.TotalTime}");
+    }
+    Console.WriteLine($"Total RU: {totalRu}");</code></pre></div>
+      <div class="code"><pre><code class="lang-python">items = list(container.query_items(
+        query="SELECT c.id FROM c WHERE c.category = @cat",
+        parameters=[{"name": "@cat", "value": "bikes"}],
+        enable_cross_partition_query=True,
+        populate_query_metrics=True))
+    headers = container.client_connection.last_response_headers
+    print(headers["x-ms-documentdb-query-metrics"])
+    print("RU:", headers["x-ms-request-charge"])</code></pre></div>
+      <div class="callout key"><b>Key:</b> Retrieved Document Count is the first number to check. A large gap between it and Output Document Count is the clearest sign that the query isn't using the index.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>Query metrics show <i>what</i> was expensive; index metrics (2.3.3) show <i>which index</i> to add.</li>
+        <li>One page's RU is not the query's cost; drain all continuations.</li>
+        <li>Low server time but high client latency points to network distance, page count, or client-side issues, not indexing.</li>
+        <li><code>WHERE UPPER(c.name) = 'X'</code> produces high retrieved count and document load time. Store a normalized copy of the value instead.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Metrics show Retrieved Document Count 60,000 and Output Document Count 12. What does that indicate?</summary><div class="answer"><b>Answer:</b> The filter is not served by the index (a scan). <em>Why:</em> the engine loaded far more documents than matched. Check for system functions, excluded paths, or a needed composite index.</div></details>
+        <details class="q"><summary><b>Q2.</b> In .NET, how do you get backend metrics aggregated across partitions for one query page?</summary><div class="answer"><b>Answer:</b> <code>feedResponse.Diagnostics.GetQueryMetrics().CumulativeMetrics</code>. <em>Why:</em> <code>ServerSideCumulativeMetrics</code> aggregates partitions; <code>PartitionedMetrics</code> breaks them out.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/query-metrics-performance">Get query execution metrics using the .NET SDK</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/query-metrics-performance-python">Get query execution metrics using the Python SDK</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/query-metrics">Tune query performance with query metrics</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/troubleshoot-query-performance">Troubleshoot query issues</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-2-3-3" data-skill="index metrics">
+      <h3 id="o-2-3-3">2.3.3 Analyze index performance metrics</h3>
+      <div class="concept">
+        <p><b>Index metrics</b> show which indexed paths a query actually used and which paths might help it. Turn them on for one query: in .NET, set <code>QueryRequestOptions.PopulateIndexMetrics = true</code> and read <code>FeedResponse.IndexMetrics</code>. In Python, pass <code>populate_index_metrics=True</code> and read the <code>x-ms-cosmos-index-utilization</code> response header, which appears only when the query returns items. The option defaults to <code>false</code> and adds overhead, so use it to troubleshoot specific slow queries. For ongoing monitoring, track RU charge and latency in diagnostic logs.</p>
+        <p>The output has four lists. <b>Utilized single indexes</b> and <b>utilized composite indexes</b> are proof the query used those paths. <b>Potential single indexes</b> and <b>potential composite indexes</b> are recommendations: paths the query might use if you add them. Each entry has an <b>index impact score</b> of <b>High</b> or <b>Low</b>, based only on query shape. High means that without the path, the RU charge would likely be much higher. Data distribution can still make a High recommendation useless, for example when most items match the filter anyway. Add high-impact recommendations first, let the index transformation finish, then re-measure. If a path is not listed as utilized, removing it won't affect that query, but it may serve other queries.</p>
+        <p>Indexing has a write cost. Every included path, and especially every composite index, adds RUs to each insert, replace, and delete, and adds index storage. The indexing <b>mode</b> is <code>consistent</code> (the index updates synchronously with each write; the default) or <code>none</code> (no index, so queries other than point reads scan; useful as a pure key-value store or for bulk loads). <code>lazy</code> is legacy and not available for new containers. Changing the policy starts an online <b>index transformation</b> that uses spare RUs. Track it with <code>IndexTransformationProgress</code> (0–100) by reading the container with <code>PopulateQuotaInfo = true</code>. New indexes don't benefit queries until the transformation finishes.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>SDK minimums for index metrics: .NET v3 ≥ 3.21.0, Python ≥ 4.6.0, Java v4 ≥ 4.19.0.</li>
+        <li><code>PopulateIndexMetrics</code> defaults to false; enable it only while troubleshooting.</li>
+        <li>Impact score is High or Low and is based on query shape only, not data selectivity.</li>
+        <li>Indexing modes: <code>consistent</code> (default) and <code>none</code>; <code>lazy</code> can't be selected for new containers.</li>
+        <li>Policy updates are online; check <code>IndexTransformationProgress</code> to see when the new index is fully built.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="indexing-policy"><figcaption>Included paths, excluded paths, and composite indexes make up the indexing policy that index metrics evaluate.</figcaption></figure>
+      <div class="code"><pre><code class="lang-csharp">var options = new QueryRequestOptions { PopulateIndexMetrics = true };
+    using FeedIterator&lt;Item&gt; it = container.GetItemQueryIterator&lt;Item&gt;(
+        "SELECT TOP 10 c.id FROM c WHERE c.sku = 'A-100' AND c.price &gt; 20", requestOptions: options);
+    FeedResponse&lt;Item&gt; page = await it.ReadNextAsync();
+    Console.WriteLine(page.IndexMetrics); // Utilized / Potential single + composite indexes
+    
+    // Check transformation after updating the indexing policy
+    ContainerResponse c = await container.ReadContainerAsync(
+        new ContainerRequestOptions { PopulateQuotaInfo = true });
+    string progress = c.Headers["x-ms-documentdb-collection-index-transformation-progress"];</code></pre></div>
+      <div class="code"><pre><code class="lang-python">items = list(container.query_items(
+        query="SELECT c.id FROM c WHERE c.sku = 'A-100' AND c.price &gt; 20",
+        enable_cross_partition_query=True,
+        populate_index_metrics=True))
+    print(container.client_connection.last_response_headers["x-ms-cosmos-index-utilization"])</code></pre></div>
+      <div class="code"><pre><code class="lang-json">{
+      "indexingMode": "consistent",
+      "includedPaths": [ { "path": "/sku/?" }, { "path": "/price/?" } ],
+      "excludedPaths": [ { "path": "/*" } ],
+      "compositeIndexes": [ [ { "path": "/sku", "order": "ascending" },
+                              { "path": "/price", "order": "ascending" } ] ]
+    }</code></pre></div>
+      <div class="callout warn"><b>Warning:</b> Excluding <code>/*</code> and including only the queried paths lowers write RUs, but any later query on a non-included property becomes a scan. Check index metrics for every important query before narrowing the policy.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Which index did the query use?" points to the utilized lists. "What should I add?" points to the potential lists, starting with High impact.</li>
+        <li>Write-heavy workload with high insert RU: exclude unused paths or remove unneeded composite indexes.</li>
+        <li>Bulk-loading many items: setting mode <code>none</code> temporarily lowers write cost, but queries scan until you switch back and reindexing completes.</li>
+        <li>Python index metrics header is missing when the query returns zero items.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Index metrics list <code>/Item ASC, /Price ASC</code> under Potential Composite Indexes with High impact. What next?</summary><div class="answer"><b>Answer:</b> Add that composite index, wait for the index transformation to finish, and compare the query's RU and latency, plus write RU. <em>Why:</em> potential indexes are recommendations based on query shape, not guarantees.</div></details>
+        <details class="q"><summary><b>Q2.</b> After adding a composite index, query RU hasn't dropped yet. What do you check?</summary><div class="answer"><b>Answer:</b> <code>IndexTransformationProgress</code> (read the container with <code>PopulateQuotaInfo</code>). <em>Why:</em> the new index isn't fully available until the online transformation reaches 100%.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/index-metrics">Indexing metrics in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/index-policy">Indexing policies in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/query-metrics-performance-python">Query and index metrics with the Python SDK</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-2-3-4" data-skill="End-to-end latency monitoring">
+      <h3 id="o-2-3-4">2.3.4 Monitor end-to-end latency against service objectives</h3>
+      <div class="concept">
+        <p>A service-level objective (SLO) for an AI or transactional app states what users experience, for example "99% of product lookups complete in under 50 ms over 30 days". Azure Cosmos DB backs its own side of that with a latency SLA: for reads and writes of items up to 1 KB, latency at the 99th percentile (P99) is under 10 ms when the client runs in the same Azure region. That number is <em>server-side</em> latency only. The latency your users feel is <em>end-to-end</em>: client CPU and thread-pool time, connection setup, network distance, SDK retries (including back-off after HTTP 429 throttling), query page round trips, and finally server processing.</p>
+        <p>To monitor against an SLO you therefore need two views. <b>Client-side</b>: measure elapsed time around each SDK call and record percentiles (p95/p99) by operation, region and status code, and capture SDK diagnostics for slow calls. <b>Server-side</b>: the platform metrics <b>Server Side Latency Direct</b> (direct connectivity mode) and <b>Server Side Latency Gateway</b> (gateway mode), collected automatically with no configuration, filterable by DatabaseName, CollectionName, OperationType, Region and PublicAPIType. Insights in the portal (Latency tab) shows the same server-observed numbers and explicitly does not represent end-to-end latency.</p>
+        <p>Comparing the two tells you where to look. Low server latency with high client latency points to the client: a remote region (fix with <code>ApplicationPreferredRegions</code> / <code>preferred_locations</code> and co-locating compute), a new client per request (use one singleton <code>CosmosClient</code>), CPU saturation, gateway mode where direct is possible, or retries after 429s. High server latency points to the service: large documents, expensive queries, or a hot partition. A rising 429 count inflates client latency because the SDK waits for the <code>x-ms-retry-after-ms</code> interval before retrying, even though each successful server request is fast.</p>
+        <p>In the .NET SDK v3, every response exposes <code>Diagnostics</code> (<code>CosmosDiagnostics</code>) with <code>GetClientElapsedTime()</code>, contacted regions and a full trace via <code>ToString()</code>. Rather than logging diagnostics for every call, configure <code>CosmosThresholdOptions</code> on <code>CosmosClientTelemetryOptions</code>: when an operation exceeds the point-operation (default 1 second) or non-point-operation latency threshold, the SDK emits detailed diagnostics through distributed tracing. In Python, the SDK uses the standard <code>logging</code> module under the <code>azure</code> logger; INFO logs basic HTTP session data and <code>logging_enable=True</code> on the client or a single call turns on detailed DEBUG output (which can include bodies and unredacted headers, so treat it as sensitive).</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Cosmos DB SLA: P99 latency &lt; 10 ms for reads and writes (items up to 1 KB) measured server-side, client in the same region.</li>
+        <li>Server Side Latency Direct vs Server Side Latency Gateway: pick the metric that matches the SDK connectivity mode; both are collected by default.</li>
+        <li>Server-side metrics and Insights exclude network, client and retry time; only client instrumentation shows end-to-end latency.</li>
+        <li>.NET: <code>response.Diagnostics.GetClientElapsedTime()</code>; <code>CosmosThresholdOptions.PointOperationLatencyThreshold</code> defaults to 1 second.</li>
+        <li>Python: standard <code>logging</code>, <code>logging_enable=True</code> for DEBUG detail per client or per request.</li>
+        <li>429 retries and cross-region calls are the most common reasons client p99 exceeds server p99.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="latency-slo"><figcaption>End-to-end latency = client + network + retries + server processing; only the last part is in the Server Side Latency metric.</figcaption></figure>
+      <div class="code"><pre><code class="lang-csharp">CosmosClient client = new CosmosClient(endpoint, credential, new CosmosClientOptions
+    {
+        ApplicationPreferredRegions = new List&lt;string&gt; { "West US 3", "East US 2" },
+        CosmosClientTelemetryOptions = new CosmosClientTelemetryOptions
+        {
+            CosmosThresholdOptions = new CosmosThresholdOptions
+            {
+                PointOperationLatencyThreshold = TimeSpan.FromMilliseconds(100),
+                NonPointOperationLatencyThreshold = TimeSpan.FromMilliseconds(500)
+            }
+        }
+    });
+    
+    ItemResponse&lt;Product&gt; r = await container.ReadItemAsync&lt;Product&gt;(id, new PartitionKey(category));
+    if (r.Diagnostics.GetClientElapsedTime() &gt; TimeSpan.FromMilliseconds(50))
+    {
+        logger.LogWarning("Slow read {Ru} RU: {Diag}", r.RequestCharge, r.Diagnostics.ToString());
+    }</code></pre></div>
+      <div class="code"><pre><code class="lang-python">import logging, sys
+    from azure.cosmos import CosmosClient
+    
+    logger = logging.getLogger("azure")
+    logger.setLevel(logging.DEBUG)
+    logger.addHandler(logging.StreamHandler(sys.stdout))
+    
+    client = CosmosClient(endpoint, credential, preferred_locations=["West US 3"])
+    container = client.get_database_client("shop").get_container_client("products")
+    item = container.read_item("p1", partition_key="bikes", logging_enable=True)</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> Alert and report on percentiles, not averages. A healthy average can hide a p99 that breaks the SLO.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Server latency is fine but users see slow responses" &rarr; client-side cause: region proximity, client reuse, CPU, connection mode, 429 retries.</li>
+        <li>The 10 ms SLA does not cover cross-region network latency; deploy the app in, and prefer, the closest region.</li>
+        <li>Use the Gateway latency metric for gateway-mode clients (including Python, which uses gateway mode); Direct for .NET/Java direct mode.</li>
+        <li>Use diagnostics thresholds to capture only slow operations; logging full diagnostics for every request adds overhead.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Server Side Latency Direct shows p99 of 6 ms, but the app's p99 for point reads is 180 ms. The app runs in East US; the account has only West Europe. What do you change first?</summary><div class="answer"><b>Answer:</b> Add an East US region to the account (or move compute) and set it as the preferred region. <em>Why:</em> the gap is network distance, which server-side metrics don't include.</div></details>
+        <details class="q"><summary><b>Q2.</b> You want detailed .NET diagnostics only when point reads exceed 100 ms. What do you configure?</summary><div class="answer"><b>Answer:</b> <code>CosmosThresholdOptions.PointOperationLatencyThreshold</code> on <code>CosmosClientTelemetryOptions</code>. <em>Why:</em> the SDK emits detailed diagnostics only when the threshold is crossed (default 1 second).</div></details>
+        <details class="q"><summary><b>Q3.</b> Client latency spikes coincide with a rise in HTTP 429 responses while successful requests stay fast on the server. Why?</summary><div class="answer"><b>Answer:</b> The SDK waits for the retry-after interval before retrying throttled requests. <em>Why:</em> retry delay counts toward end-to-end time but not server latency; fix throughput or partition skew.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/monitor-server-side-latency">Monitor server-side latency</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/troubleshoot-dotnet-sdk">Troubleshoot the .NET SDK</a></li>
+        <li><a href="https://learn.microsoft.com/dotnet/api/microsoft.azure.cosmos.cosmosthresholdoptions?view=azure-dotnet">CosmosThresholdOptions class</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/troubleshoot-python-sdk">Troubleshoot the Python SDK</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/insights-overview">Azure Monitor insights for Azure Cosmos DB</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-2-3-5" data-skill="Azure Monitor alerts">
+      <h3 id="o-2-3-5">2.3.5 Configure Azure Monitor alerts</h3>
+      <div class="concept">
+        <p>Azure Monitor alerts notify you, or trigger automation, when a condition in your monitoring data is met, so you can act before users notice. An alert rule has four parts: a <b>scope</b> (the Cosmos DB account, or several accounts of the same type in one region), a <b>condition</b> (signal + logic + evaluation frequency and lookback window), <b>actions</b> (an <b>action group</b>), and <b>details</b> (name, severity 0&ndash;4, enabled state). A new metric alert rule becomes active within about 10 minutes.</p>
+        <p>Choose the alert type by signal. <b>Metric alerts</b> evaluate platform metrics that Cosmos DB emits automatically (no setup), are near real time and stateful (they fire when the condition is met and resolve when it clears). Typical Cosmos DB signals: <b>Total Requests</b> split or filtered by the <code>StatusCode</code> dimension (429 = rate limited, 5xx = server errors), <b>Total Request Units</b>, <b>Normalized RU Consumption</b> (0&ndash;100% of the busiest partition key range's RU/s; sustained 100% means hot partitions or under-provisioning), <b>Server Side Latency</b> (Direct/Gateway), <b>Service Availability</b>, <b>Data Usage</b>/<b>Document Count</b> and <b>Provisioned Throughput</b>. Dimensions such as DatabaseName, CollectionName, Region and OperationType let one rule monitor each container separately. <b>Log search alerts</b> run a KQL query against a Log Analytics workspace on a schedule, which requires a diagnostic setting first; use them when the condition needs detail only resource logs carry (a specific partition key, an expensive query shape, a client IP). <b>Activity log alerts</b> fire on management events, such as account keys being regenerated, failover, or account deletion.</p>
+        <p>For the threshold, <b>static</b> uses a fixed value you choose (for example 100 or more 429s in 5 minutes); <b>dynamic</b> uses machine learning on the metric's history to learn seasonal patterns and alert on deviations, with sensitivity High/Medium/Low. Use dynamic thresholds when "normal" varies by hour or day and you don't know a good fixed value; avoid the Maximum aggregation and prefer Medium/Low sensitivity to reduce noise. An <b>action group</b> is a reusable set of notifications (email, SMS, push, voice) and actions (Azure Function, Logic App, webhook, automation runbook, ITSM) that many rules can share.</p>
+        <p>Alert on business impact, not on every 429. Some throttling is expected when throughput is used efficiently; Learn notes that 1&ndash;5% of requests returning 429 is normal if overall latency meets your goals, because the SDK retries automatically. Pair a 429 alert with a latency or Normalized RU alert to distinguish healthy saturation from a real problem.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Metric alerts need no configuration on the account; log search alerts require diagnostic logs routed to Log Analytics.</li>
+        <li>Rate limiting alert: metric Total Requests, dimension StatusCode = 429, aggregation Count, threshold over a window.</li>
+        <li>Normalized RU Consumption is a percentage (max over partition key ranges); 100% for long periods signals hot partitions or too few RU/s.</li>
+        <li>Key regeneration, failover and account changes &rarr; activity log alert, not a metric alert.</li>
+        <li>Dynamic thresholds learn history and need no fixed value; sensitivity High = more alerts, Low = fewer.</li>
+        <li>Action groups are reusable across rules; severity ranges from Sev 0 (critical) to Sev 4 (verbose).</li>
+      </ul></div>
+      <figure class="diagram" data-svg="monitor-metrics"><figcaption>Metrics feed metric alerts directly; resource logs must be routed to Log Analytics before log search alerts can query them.</figcaption></figure>
+      <div class="code"><pre><code class="lang-bash">ACCT_ID=$(az cosmosdb show -g rg-app -n cosmos-app --query id -o tsv)
+    
+    az monitor action-group create -g rg-app -n ag-dbops \
+      --short-name dbops --action email oncall oncall@contoso.com
+    
+    # Static: 100+ throttled requests in 5 minutes, per container
+    az monitor metrics alert create -g rg-app -n cosmos-429 --scopes $ACCT_ID \
+      --condition "total TotalRequests &gt; 100 where StatusCode includes 429 and CollectionName includes *" \
+      --window-size 5m --evaluation-frequency 1m --severity 2 --action ag-dbops
+    
+    # Dynamic: unusual Normalized RU Consumption
+    az monitor metrics alert create -g rg-app -n cosmos-ru-dyn --scopes $ACCT_ID \
+      --condition "avg NormalizedRUConsumption &gt; dynamic medium 2 of 4" \
+      --window-size 15m --evaluation-frequency 5m --action ag-dbops</code></pre></div>
+      <div class="callout warn"><b>Warning:</b> An empty log search alert usually means no diagnostic setting (or the wrong table mode). Metrics will still show data, which hides the cause.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Notify when keys are rotated" &rarr; activity log alert. "Notify on throttling" &rarr; metric alert on Total Requests with StatusCode 429.</li>
+        <li>"Workload varies by time of day, no known threshold" &rarr; dynamic threshold.</li>
+        <li>"Alert when a specific partition key or query pattern is expensive" &rarr; log search alert over CDBPartitionKeyRUConsumption or CDBQueryRuntimeStatistics.</li>
+        <li>Reuse one action group for email plus a Function or Logic App instead of configuring notifications per rule.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Ops wants an email whenever someone regenerates the primary key of the account. Which alert type?</summary><div class="answer"><b>Answer:</b> An activity log alert on the key-regeneration operation, with an action group. <em>Why:</em> it's a control-plane event, not a metric value.</div></details>
+        <details class="q"><summary><b>Q2.</b> Request volume follows a strong daily cycle and fixed thresholds either miss spikes or fire every morning. What do you change?</summary><div class="answer"><b>Answer:</b> Use a dynamic threshold (Medium or Low sensitivity). <em>Why:</em> it learns the seasonal baseline and alerts on deviations.</div></details>
+        <details class="q"><summary><b>Q3.</b> A container's Normalized RU Consumption is at 100% for hours while total RU used is 30% of provisioned. What does the alert indicate?</summary><div class="answer"><b>Answer:</b> A hot partition. <em>Why:</em> the metric reports the busiest partition key range, so skew drives it to 100% while the container overall has spare RU/s.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/create-alerts">Create alerts for Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/monitor">Monitor Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-dynamic-thresholds">Alert rules with dynamic thresholds</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-2-3-6" data-skill="Diagnostic logs in Log Analytics">
+      <h3 id="o-2-3-6">2.3.6 Analyze diagnostic logs in Log Analytics</h3>
+      <div class="concept">
+        <p>Platform metrics tell you <em>that</em> RU usage, throttling or latency changed; resource (diagnostic) logs tell you <em>which</em> request, query, partition key or client caused it. Unlike metrics, resource logs are not collected until you create a <b>diagnostic setting</b> on the Cosmos DB account. A setting selects log categories and one or more destinations: a Log Analytics workspace (for KQL queries and log search alerts), a storage account (cheap archive), an event hub (stream to SIEM), or a partner solution. You can have up to five settings per resource.</p>
+        <p>For Log Analytics, choose the <b>Resource specific</b> destination table mode instead of <b>Azure diagnostics</b>. Resource-specific mode writes each category to its own strongly typed table with clean column names (<code>RequestCharge</code>, <code>StatusCode</code>, <code>PartitionKey</code>), which is easier to query, faster, and cheaper to ingest. Legacy Azure diagnostics mode puts all categories into the single <code>AzureDiagnostics</code> table, filtered with <code>ResourceProvider == "MICROSOFT.DOCUMENTDB"</code> and <code>Category == "..."</code>, with suffixed columns such as <code>requestCharge_s</code>.</p>
+        <p>Key NoSQL categories and their resource-specific tables: <b>DataPlaneRequests</b> &rarr; <code>CDBDataPlaneRequests</code> (every data operation: operation, status code, RU charge, duration, client IP, user agent, ActivityId); <b>QueryRuntimeStatistics</b> &rarr; <code>CDBQueryRuntimeStatistics</code> (query text, obfuscated by default); <b>PartitionKeyStatistics</b> &rarr; <code>CDBPartitionKeyStatistics</code> (storage size of the top logical partition keys, to find storage skew); <b>PartitionKeyRUConsumption</b> &rarr; <code>CDBPartitionKeyRUConsumption</code> (RU per logical partition key and physical partition key range, to find hot partitions); <b>ControlPlaneRequests</b> &rarr; <code>CDBControlPlaneRequests</code> (account, database and container create/update/delete, throughput and key changes). Join tables on <code>ActivityId</code> to connect a throttled or expensive request to its query text.</p>
+        <p>By default, query text in logs has parameter and literal values obfuscated. Turning on the account feature <b>Diagnostics full-text query</b> logs the full query including values, which helps when only certain parameter values are slow, but the logs can then contain personal or sensitive data; enable it temporarily and restrict workspace access. Logging categories you don't need adds ingestion cost, so select deliberately.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Metrics: automatic. Resource logs: require a diagnostic setting; data appears in the workspace after a short ingestion delay.</li>
+        <li>Resource-specific tables (CDB*) are recommended over the legacy AzureDiagnostics table.</li>
+        <li>Hot partition by RU &rarr; <code>CDBPartitionKeyRUConsumption</code>; storage skew &rarr; <code>CDBPartitionKeyStatistics</code>.</li>
+        <li>Throttled requests: <code>CDBDataPlaneRequests | where StatusCode == "429"</code>; join to <code>CDBQueryRuntimeStatistics</code> on <code>ActivityId</code> for the query.</li>
+        <li>Who changed throughput or deleted a container &rarr; <code>CDBControlPlaneRequests</code>.</li>
+        <li>Full-text query logging reveals parameter values (possible PII); off by default.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="monitor-metrics"><figcaption>Diagnostic settings route resource-log categories to resource-specific CDB* tables in Log Analytics.</figcaption></figure>
+      <div class="code"><pre><code class="lang-bash">az monitor diagnostic-settings create -n cosmos-logs \
+      --resource $(az cosmosdb show -g rg-app -n cosmos-app --query id -o tsv) \
+      --workspace $(az monitor log-analytics workspace show -g rg-app -n law-app --query id -o tsv) \
+      --export-to-resource-specific true \
+      --logs '[{"category":"DataPlaneRequests","enabled":true},
+               {"category":"QueryRuntimeStatistics","enabled":true},
+               {"category":"PartitionKeyRUConsumption","enabled":true},
+               {"category":"PartitionKeyStatistics","enabled":true},
+               {"category":"ControlPlaneRequests","enabled":true}]'</code></pre></div>
+      <div class="code"><pre><code class="lang-kql">// Top 10 most expensive queries in the last 24 hours
+    CDBDataPlaneRequests
+    | where TimeGenerated &gt; ago(24h)
+    | join kind=inner (CDBQueryRuntimeStatistics | project ActivityId, QueryText) on ActivityId
+    | summarize TotalRU = sum(todouble(RequestCharge)), Calls = count() by DatabaseName, CollectionName, QueryText
+    | top 10 by TotalRU desc
+    
+    // Hot logical partition keys by RU
+    CDBPartitionKeyRUConsumption
+    | where TimeGenerated &gt; ago(1h)
+    | summarize RU = sum(todouble(RequestCharge)) by CollectionName, PartitionKey, PartitionKeyRangeId
+    | top 10 by RU desc
+    
+    // 429s per container and operation over time
+    CDBDataPlaneRequests
+    | where StatusCode == "429"
+    | summarize Throttled = count() by CollectionName, OperationName, bin(TimeGenerated, 5m)
+    | render timechart</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Which table?" questions: requests &rarr; CDBDataPlaneRequests; query text &rarr; CDBQueryRuntimeStatistics; RU per partition key &rarr; CDBPartitionKeyRUConsumption; size per key &rarr; CDBPartitionKeyStatistics; management &rarr; CDBControlPlaneRequests.</li>
+        <li>Metrics visible but tables empty &rarr; missing diagnostic setting, wrong category, or wrong workspace.</li>
+        <li>Query text shows placeholders instead of values &rarr; enable Diagnostics full-text query.</li>
+        <li>Choose resource-specific mode for new settings; AzureDiagnostics queries need Category filters and <code>_s</code> columns.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> You must find which customer ID (the partition key) drives most RU consumption in a container. Which table?</summary><div class="answer"><b>Answer:</b> <code>CDBPartitionKeyRUConsumption</code>. <em>Why:</em> it records RU per logical partition key and partition key range.</div></details>
+        <details class="q"><summary><b>Q2.</b> A slow query appears in CDBQueryRuntimeStatistics, but its filter values are obfuscated. How do you see them?</summary><div class="answer"><b>Answer:</b> Enable Diagnostics full-text query on the account. <em>Why:</em> it logs parameter values; treat the output as sensitive data.</div></details>
+        <details class="q"><summary><b>Q3.</b> A new diagnostic setting should minimize query complexity and ingestion cost. Which destination table mode?</summary><div class="answer"><b>Answer:</b> Resource specific. <em>Why:</em> per-category typed tables are cheaper and simpler than the shared AzureDiagnostics table.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/monitor">Monitor Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/monitor-logs-basic-queries">Troubleshoot issues with diagnostics queries</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/diagnostic-queries">Advanced diagnostics queries for API for NoSQL</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/monitor-resource-logs">Monitor data by using diagnostic settings</a></li>
+      </ul></div>
+    </section>
+  </section>
+  <section class="skillgroup" id="sg-2-4"><h2 id="g-2-4">2.4 Implement Fleet management and monitoring across multiple accounts and subscriptions</h2>
+    <section class="objective" id="obj-2-4-1" data-skill="Fleet throughput pools">
+      <h3 id="o-2-4-1">2.4.1 Configure Fleet level throughput management</h3>
+      <div class="concept">
+        <p><b>Fleets</b> organize the many Azure Cosmos DB for NoSQL accounts behind one multitenant application, typically one account per B2B tenant for strong security and performance isolation. The hierarchy is <b>fleet → fleetspace → fleetspace account</b>. A <b>fleet</b> maps to one application and can contain accounts from different subscriptions and resource groups. A <b>fleetspace</b> is a logical group of accounts with similar performance characteristics; every account in a fleet must belong to exactly one fleetspace, and an account can belong to only one fleet at a time (remove it before adding it elsewhere). The region you choose for the fleet resource is just where its metadata lives; it does not move or constrain account data.</p>
+        <p><b>Pooling</b> is an optional fleetspace setting. Each database or container keeps its <b>dedicated RU/s</b> (the throughput already provisioned at the shared-database or container level, guaranteed to that resource). The fleetspace adds a <b>throughput pool</b> of shared RU/s. A resource consumes its dedicated RU/s first; when demand exceeds that, it draws from the pool instead of being throttled with 429s. Because the pool belongs to the fleetspace, accounts in different subscriptions share it.</p>
+        <p>The pool is always <b>autoscale</b>: you set a minimum and maximum, the maximum can be at most <b>10×</b> the minimum, and both are whole multiples of 1,000 RU/s with a 100,000 RU/s minimum. Billing is per hour, per pool region, for the <b>highest RU/s the pool scaled to</b> in that hour; an idle pool bills its minimum. Pool min/max can be changed any time, but the fleetspace <b>service tier</b> and <b>data regions</b> are fixed at creation.</p>
+        <p><b>Eligibility:</b> every account in a pooled fleetspace must have the <b>same regional configuration</b> and the same write model — <code>GeneralPurpose</code> (single-region write) or <code>BusinessCritical</code> (multi-region write). Pool RU/s are not shared across regions; each region gets its own pool capacity. Physical partition limits still apply: by default a partition can draw up to 5,000 extra RU/s from the pool and can never exceed 10,000 RU/s total, i.e. <code>min(dedicated + 5000, 10000)</code>.</p>
+        <p><b>Choose pooling</b> when you have many tenants with uneven, non-overlapping peaks (for example 1,000 tenants that each idle at a few hundred RU/s but occasionally burst to 5,000). Size each container for typical load (e.g. 100–1,000 autoscale RU/s) and let the pool absorb bursts, rather than provisioning every container for its peak. Pooling adds little value with a handful of tenants, or when tenants are all idle or all busy at the same time — then per-account provisioning (or a bigger autoscale max) is simpler.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Up to 3,000 accounts per fleetspace and 1,000,000 pool RU/s by default (support ticket to raise).</li>
+        <li>Pool is autoscale only: max ≤ 10 × min; min ≥ 100,000 RU/s; values in multiples of 1,000.</li>
+        <li>Dedicated RU/s are consumed first; pool RU/s are used only above them.</li>
+        <li>All accounts in a pooled fleetspace: same regions + same tier (GeneralPurpose vs BusinessCritical).</li>
+        <li>Per physical partition: +5,000 RU/s from the pool, 10,000 RU/s total cap.</li>
+        <li>Monitor the pool with <code>FleetspaceAutoscaledThroughput</code>; split account <b>Total Requests</b>/<b>Total Request Units</b> by <b>Capacity Type</b> to see pool vs dedicated use.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="fleet-pooling"><figcaption>Fleet → fleetspace → accounts; containers use dedicated RU/s first, then burst into the fleetspace pool.</figcaption></figure>
+      <div class="code"><pre><code class="lang-bash"># 1) Fleet (one per multitenant app)
+    az resource create -g rg-saas -n fleet-contoso \
+      --resource-type "Microsoft.DocumentDB/fleets" \
+      --location westus2 --latest-include-preview --properties "{}"
+    
+    # 2) Pooled fleetspace (tier and regions are fixed after creation)
+    az cosmosdb fleetspace create -g rg-saas --fleet-name fleet-contoso -n fs-standard \
+      --body '{"properties":{"serviceTier":"GeneralPurpose","dataRegions":["West US 2"],
+               "throughputPoolConfiguration":{"minThroughput":100000,"maxThroughput":500000}}}'
+    
+    # 3) Register a tenant account (can live in another subscription)
+    az resource create -g rg-saas \
+      -n "fleet-contoso/fleetspaces/fs-standard/fleetspaceAccounts/tenant042" \
+      --resource-type "Microsoft.DocumentDB/fleets/fleetspaces/fleetspaceAccounts" \
+      --latest-include-preview \
+      --properties '{"accountLocation":"westus2","accountResourceIdentifier":"/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-t042/providers/Microsoft.DocumentDB/databaseAccounts/cosmos-t042"}'</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> The same resources exist in ARM/Bicep as <code>Microsoft.DocumentDB/fleets</code>, <code>.../fleetspaces</code> and <code>.../fleetspaceAccounts</code>; the portal path is <b>Azure Cosmos DB Fleets → + Create</b>, then add a fleetspace and accounts.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>Pooling does not fix a hot partition: the per-partition cap still throttles a single hot key.</li>
+        <li>A single-region account and a two-region account cannot share a pool, even if both are GeneralPurpose.</li>
+        <li>Cost: you pay dedicated RU/s on each resource <i>plus</i> the pool's hourly peak (or minimum when idle) in every pool region.</li>
+        <li>"Already in another fleetspace" is an error — remove the account first.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An ISV runs 800 tenant accounts across three subscriptions. Each container idles near 300 RU/s but tenants spike to 4,000 RU/s at different times. How should throughput be managed?</summary><div class="answer"><b>Answer:</b> Add the accounts to one fleetspace with a throughput pool, keep modest dedicated RU/s per container. <em>Why:</em> pools span subscriptions and absorb uncorrelated bursts without provisioning every container for its peak.</div></details>
+        <details class="q"><summary><b>Q2.</b> You set a pool minimum of 100,000 RU/s. What is the highest allowed maximum, and what do you pay in an idle hour?</summary><div class="answer"><b>Answer:</b> 1,000,000 RU/s; the 100,000 RU/s minimum per pool region. <em>Why:</em> max ≤ 10× min, and billing uses the hourly peak or the minimum.</div></details>
+        <details class="q"><summary><b>Q3.</b> A container has 6,000 dedicated RU/s on one physical partition. How much can that partition consume with pooling?</summary><div class="answer"><b>Answer:</b> 10,000 RU/s. <em>Why:</em> min(6,000 + 5,000, 10,000) = 10,000.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/fleet">Azure Cosmos DB fleets overview</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/fleet-pools">Azure Cosmos DB fleet pools</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/how-to-create-fleet">Create an Azure Cosmos DB fleet</a></li>
+        <li><a href="https://learn.microsoft.com/cli/azure/cosmosdb/fleetspace?view=azure-cli-latest">az cosmosdb fleetspace</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-2-4-2" data-skill="Fleet analytics">
+      <h3 id="o-2-4-2">2.4.2 Configure Fleet monitoring with fleet analytics</h3>
+      <div class="concept">
+        <p><b>Fleet analytics (preview)</b> is the fleet-wide reporting layer for Azure Cosmos DB fleets. Instead of opening Metrics on hundreds of tenant accounts one at a time, the service exports usage, performance, cost and configuration data for <b>every NoSQL account in the fleet</b> — across subscriptions and fleetspaces — into a destination you own. Data is aggregated at a <b>one-hour grain</b> and written as open <b>Delta Lake (Parquet)</b> tables organized as a <b>star schema</b>: fact tables hold the measures, dimension tables (for example <code>DimResource</code>) add subscription, resource group, account, region and resource-type context.</p>
+        <p><b>Destinations:</b> a <b>Microsoft Fabric workspace</b> (an existing OneLake lakehouse) or an <b>Azure Data Lake Storage Gen2</b> account (an existing container). Prerequisites differ: the Fabric workspace must use OneLake as default storage and run on a licensed or trial Fabric capacity; the storage account must have the <b>hierarchical namespace</b> enabled (set at creation).</p>
+        <p><b>Enable it</b> in two steps. (1) In the Azure portal open the fleet → <b>Monitoring → Fleet analytics → Add destination</b>, choose <i>Send to Fabric workspace</i> (pick workspace + lakehouse) or <i>Send to storage account</i> (pick account + container), and save. (2) Grant the shared <b>Cosmos DB Fleet Analytics</b> service principal write access: <b>Contributor</b> on the Fabric workspace, or a blob-write role on the storage account through <b>Access control (IAM)</b>. Skipping step 2 is the classic failure — the destination is saved but no data ever arrives. Because the principal gets Contributor on the whole workspace, use a <b>dedicated Fabric workspace</b> for fleet analytics. Allow up to about one hour for the first data.</p>
+        <p><b>What you can analyze:</b> request counts and RU consumption per account (<code>FactRequestHourly</code>), data and index storage (<code>FactResourceUsageHourly</code>), billed meters and consumed units for cost, and account settings (<code>FactAccountHourly</code>: consistency level, backup mode, burst, free tier, total RU/s limit, last key rotation date). Typical questions: top consumers by requests or cost, idle tenants still paying for throughput (rightsizing or pool candidates), largest accounts by storage, autoscale adoption, and accounts whose keys have not been rotated. Query with the Fabric <b>SQL analytics endpoint</b> (T-SQL) or KQL, save results as views, visualize in <b>Power BI</b>, or use Spark; set alerts with Fabric alert rules.</p>
+        <p><b>Choose the right tool:</b> fleet analytics = hourly, fleet-wide trend and cost analysis with retention you control; Azure Monitor <b>metrics</b> = near-real-time 1-minute, per account, 90-day retention, metric alerts; diagnostic <b>logs</b> = per-request detail for root-cause troubleshooting in Log Analytics.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Preview; supports only Azure Cosmos DB for NoSQL accounts that belong to the fleet.</li>
+        <li>Hourly, pre-aggregated, fleet-wide; Delta/Parquet star schema (fact + dimension tables).</li>
+        <li>Destinations: Fabric OneLake lakehouse, or ADLS Gen2 (hierarchical namespace required).</li>
+        <li>Required access: shared <b>Cosmos DB Fleet Analytics</b> principal — Fabric workspace Contributor, or blob write role on the storage account.</li>
+        <li>Costs come from the destination (Fabric capacity / storage); retention is user-defined.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-sql">-- Fabric SQL analytics endpoint: accounts with no data-plane requests in 30 days
+    -- (idle tenants: shrink dedicated RU/s, rely on a pool, or decommission)
+    SELECT DR.[SubscriptionId], DR.[AccountName],
+           MAX(FA.[TotalRUPerSecLimit])            AS ProvisionedRUs,
+           MAX(FA.[LastDateAnyAccountKeyRotated])  AS LastKeyRotation
+    FROM [DimResource] DR
+    JOIN [FactAccountHourly] FA ON FA.[ResourceId] = DR.[ResourceId]
+    LEFT JOIN [FactRequestHourly] FRH
+           ON FRH.[ResourceId] = DR.[ResourceId]
+          AND FRH.[Timestamp] &gt;= DATEADD(DAY, -30, GETDATE())
+    WHERE FA.[Timestamp] &gt;= DATEADD(DAY, -1, GETDATE())
+    GROUP BY DR.[SubscriptionId], DR.[AccountName]
+    HAVING COALESCE(SUM(FRH.[TotalRequestCount]), 0) = 0
+    ORDER BY ProvisionedRUs DESC;</code></pre></div>
+      <div class="callout warn"><b>Warn:</b> Fact rows carry only a <code>ResourceId</code>; join to <code>DimResource</code> to get account, subscription and resource group names before reporting.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Destination saved but tables are empty" → the Fleet Analytics principal lacks write permission (or wait up to an hour for first load).</li>
+        <li>Need an alert within minutes of throttling on one account → Azure Monitor metrics, not fleet analytics.</li>
+        <li>Cross-subscription cost/usage trend for all tenants → fleet analytics, not per-account Metrics Explorer.</li>
+        <li>A regular storage account without hierarchical namespace is not a valid destination.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> You add a Fabric lakehouse as the fleet analytics destination. After a day the lakehouse has no tables. What is the most likely fix?</summary><div class="answer"><b>Answer:</b> Add the Cosmos DB Fleet Analytics service principal as Contributor on the Fabric workspace. <em>Why:</em> saving the destination does not grant write access; without it nothing is written.</div></details>
+        <details class="q"><summary><b>Q2.</b> Finance wants a monthly report of the 20 most expensive tenant accounts across five subscriptions. Which tool?</summary><div class="answer"><b>Answer:</b> Fleet analytics queried in Fabric and visualized in Power BI. <em>Why:</em> it aggregates cost and usage fleet-wide with retention you control; Azure Monitor metrics are per account and kept 90 days.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/fleet-analytics">Fleet analytics in Azure Cosmos DB (preview)</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/how-to-enable-fleet-analytics">Enable fleet analytics in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/fleet-faq">Frequently asked questions about Azure Cosmos DB fleets</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/fleet">Azure Cosmos DB fleets overview</a></li>
+      </ul></div>
+    </section>
+  </section>
+</section>

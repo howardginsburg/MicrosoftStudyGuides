@@ -335,7 +335,7 @@ Sources:
 
 - **Native (managed) Eventhouse tables** ingest data directly into the KQL database: fully indexed and partitioned, cached on SSD (hot cache), giving the fastest KQL query performance and full feature support (update policies, materialized views, streaming ingestion).
 - **OneLake shortcuts in a KQL database** expose internal Fabric items (lakehouse/warehouse/KQL DB) or external stores (ADLS/S3/GCS) **without copying**, queried as external tables via the `external_table()` function. One shortcut = one folder/table; you can't rename KQL shortcuts and can create only one at a time; columns with `*` in the name aren't supported.
-- Trade-off: shortcuts avoid duplication and keep a single source of truth, but plain (non-accelerated) shortcuts are slower — network fetches from storage, no indexes. Feature limits: materialized views and update policies **aren't supported** on external/shortcut tables.
+- Trade-off: standard shortcuts avoid a separate ingestion pipeline but can be slower because they fetch storage data without native indexing. Accelerated external Delta tables have specific update-policy capabilities, including preview support for use as a policy source; see o-2-3-3.
 - The **Eventhouse endpoint** for a lakehouse/warehouse auto-attaches each source table as a OneLake shortcut with **query acceleration** applied, giving KQL/SQL over lakehouse data with fast performance and instant schema sync.
 - Choose **native tables** for hot streaming data needing full RTI features and lowest latency; choose **shortcuts** for zero-copy access to existing/dimension/historical data you want to join without re-ingesting.
 
@@ -344,6 +344,7 @@ Sources:
 - https://learn.microsoft.com/fabric/real-time-intelligence/query-acceleration-overview
 - https://learn.microsoft.com/fabric/real-time-intelligence/eventhouse-as-endpoint
 - https://learn.microsoft.com/fabric/real-time-intelligence/overview
+- https://learn.microsoft.com/kusto/management/update-policy?view=microsoft-fabric
 
 ---
 
@@ -353,7 +354,7 @@ Sources:
 - **Query acceleration** applies a policy over external delta tables that **caches data as it lands in OneLake**, giving performance comparable to ingesting into the Eventhouse — for both existing data and new updates — without managing ingestion pipelines or duplicate copies, while staying in sync.
 - Enable via the **Accelerate** toggle when creating a OneLake shortcut, or on an existing shortcut via **Manage → Data policies → Query acceleration**. Control cached volume with the **Hot** property in the query acceleration policy.
 - Supported over delta tables from OneLake shortcuts, ADLS Gen1, S3, GCS, Azure Blob external tables, and all OneLake-shortcut destinations. Keep the Eventhouse capacity in the **same region** as the external data for compliance/performance.
-- Cost/limits: accelerated external tables add to storage COGS and SSD (hot cache) usage like native tables, plus indexing/ingestion compute. They still behave like **external tables** — **materialized views and update policies remain unsupported**. An update policy query *can* reference an accelerated external table only if its Hot period covers all data (Hot ≥ 100 years).
+- Cost/limits: acceleration uses cache storage and indexing/ingestion compute. An update policy query can reference an accelerated external table if its Hot period covers all data (currently Hot ≥ 100 years). Separately, an accelerated external Delta table can be an update-policy source in preview; consult the update-policy documentation for its specific restrictions.
 - Ideal scenarios: high-performance queries over existing OneLake data; combining historical OneLake data with real-time Eventhouse streams; enriching event data with small mirrored dimension tables (SQL/Cosmos DB/Snowflake) at minimal extra cost.
 
 Sources:

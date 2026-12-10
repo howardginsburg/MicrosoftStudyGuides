@@ -780,7 +780,7 @@ filled = deduped.na.fill({"region": "UNKNOWN", "amount": 0})</code></pre>
         <ul>
           <li><strong>Native tables</strong> ingest directly into the KQL DB: indexed, partitioned, hot-cached on SSD, fastest queries, and full feature support (update policies, materialized views, streaming ingestion).</li>
           <li><strong>OneLake shortcuts</strong> expose internal Fabric items or external stores without copying, queried via <code>external_table()</code>. One shortcut = one folder/table; you can't rename KQL shortcuts, can create only one at a time, and columns containing <code>*</code> aren't supported.</li>
-          <li><strong>Feature limits:</strong> materialized views and update policies are <strong>not supported</strong> on external/shortcut tables.</li>
+          <li><strong>Feature limits:</strong> native tables support materialized views and update policies. Accelerated external Delta tables have narrower update-policy capabilities, including preview support for use as a policy source; see 2.3.3.</li>
           <li>The <strong>Eventhouse endpoint</strong> for a lakehouse/warehouse auto-attaches each source table as a shortcut with <strong>query acceleration</strong>, giving fast KQL/SQL with instant schema sync.</li>
           <li>Choose <strong>native</strong> for hot streaming data needing full RTI features and lowest latency; choose <strong>shortcuts</strong> for zero-copy access to existing/dimension/historical data you want to join without re-ingesting.</li>
         </ul>
@@ -791,7 +791,7 @@ filled = deduped.na.fill({"region": "UNKNOWN", "amount": 0})</code></pre>
       <div class="tips">
         <h4>Exam tips &amp; gotchas</h4>
         <ul>
-          <li>Update policies and materialized views require native tables — they don't work on shortcuts.</li>
+          <li>Don't assume standard shortcuts have the full features of native tables; accelerated external Delta tables have specific update-policy exceptions.</li>
           <li>Native = fastest + full features; shortcut = zero-copy but slower (no indexes) unless accelerated.</li>
           <li>KQL shortcuts can't be renamed, are created one at a time, and can't include <code>*</code>-named columns.</li>
         </ul>
@@ -800,7 +800,7 @@ filled = deduped.na.fill({"region": "UNKNOWN", "amount": 0})</code></pre>
       <div class="practice">
         <h4>Practice</h4>
         <details class="q"><summary><b>Q1.</b> You need a materialized view over incoming telemetry for dedup. Native table or shortcut?</summary>
-        <div class="answer"><b>Answer:</b> Native table. <em>Why:</em> Materialized views (and update policies) aren't supported on shortcut/external tables.</div></details>
+        <div class="answer"><b>Answer:</b> Native table. <em>Why:</em> A native table supports the materialized view over the telemetry stream.</div></details>
         <details class="q"><summary><b>Q2.</b> You want to join live events with an existing lakehouse dimension without re-ingesting it. Which option?</summary>
         <div class="answer"><b>Answer:</b> A OneLake shortcut (ideally accelerated). <em>Why:</em> Zero-copy access to existing data for enrichment.</div></details>
       </div>
@@ -809,12 +809,13 @@ filled = deduped.na.fill({"region": "UNKNOWN", "amount": 0})</code></pre>
       <ul>
         <li><a href="https://learn.microsoft.com/fabric/real-time-intelligence/onelake-shortcuts">OneLake shortcuts in Real-Time Intelligence</a></li>
         <li><a href="https://learn.microsoft.com/fabric/real-time-intelligence/eventhouse-as-endpoint">Eventhouse as an endpoint</a></li>
+        <li><a href="https://learn.microsoft.com/kusto/management/update-policy?view=microsoft-fabric">Update policy overview</a></li>
       </ul></div>
     </section>
 
     <!-- 2.3.3 -->
     <section class="objective" id="obj-2-3-3" data-skill="query-acceleration">
-      <h3 id="o-2-3-3">2.3.3 Choose between query acceleration for OneLake shortcuts and standard OneLake shortcuts in Real-Time Intelligence</h3>
+      <h3 id="o-2-3-3">2.3.3 Choose between Query acceleration for OneLake shortcuts and standard OneLake shortcuts in Real-Time Intelligence</h3>
 
       <div class="concept">
         <p><strong>Standard shortcuts</strong> query external Delta tables live, paying storage network calls with no indexes. <strong>Query acceleration</strong> caches shortcut data as it lands in OneLake, giving performance close to native ingestion — for both existing and new data — while staying in sync and avoiding duplicate copies.</p>
@@ -826,13 +827,13 @@ filled = deduped.na.fill({"region": "UNKNOWN", "amount": 0})</code></pre>
           <li>Enable acceleration via the <strong>Accelerate</strong> toggle when creating a shortcut, or on an existing one via <em>Manage → Data policies → Query acceleration</em>. Control cached volume with the <strong>Hot</strong> property.</li>
           <li>Supported over Delta tables from OneLake shortcuts, ADLS Gen1, S3, GCS, and Azure Blob external tables. Keep the Eventhouse in the <strong>same region</strong> as the external data.</li>
           <li>Accelerated external tables add storage COGS and SSD (hot cache) usage like native tables, plus indexing/ingestion compute.</li>
-          <li>They still behave as <strong>external tables</strong> — materialized views and update policies remain unsupported. An update policy query <em>can</em> reference an accelerated external table only if its Hot period covers all data (Hot ≥ 100 years).</li>
+          <li>An update policy query can reference an accelerated external table if its Hot period covers all data (currently Hot ≥ 100 years). Separately, an accelerated external Delta table can be an update-policy source in <strong>preview</strong>, subject to documented restrictions.</li>
           <li>Ideal scenarios: fast queries over existing OneLake data, combining historical OneLake data with real-time streams, and enriching events with small mirrored dimension tables at minimal cost.</li>
         </ul>
       </div>
 
       <div class="callout key">
-        <b>Key:</b> Query acceleration is the middle ground — near-native speed with zero-copy freshness — but it does <em>not</em> lift the external-table feature limits (no materialized views/update policies, save the Hot ≥ all-data exception).
+        <b>Key:</b> Query acceleration avoids a separately managed ingestion pipeline, but uses cache storage and compute. Check external-table feature limitations and preview status before designing around update policies.
       </div>
 
       <div class="tips">
@@ -841,14 +842,14 @@ filled = deduped.na.fill({"region": "UNKNOWN", "amount": 0})</code></pre>
           <li>Standard shortcut = slow but free of extra storage; accelerated shortcut = fast but adds hot-cache/indexing cost.</li>
           <li>The <strong>Hot</strong> property caps how much data is accelerated.</li>
           <li>Co-locate the Eventhouse and external data in the same region.</li>
-          <li>Accelerated tables are still external — the update-policy exception needs Hot covering all data.</li>
+          <li>Distinguish referencing an accelerated external table in a policy query from using it as a preview policy source.</li>
         </ul>
       </div>
 
       <div class="practice">
         <h4>Practice</h4>
         <details class="q"><summary><b>Q1.</b> Queries over a plain S3 shortcut are too slow, but you don't want to re-ingest. What do you enable?</summary>
-        <div class="answer"><b>Answer:</b> Query acceleration (Accelerate toggle / Data policies). <em>Why:</em> It caches the shortcut data for near-native speed while staying zero-copy.</div></details>
+        <div class="answer"><b>Answer:</b> Query acceleration (Accelerate toggle / Data policies). <em>Why:</em> It caches shortcut data for faster queries without a separately managed ingestion pipeline.</div></details>
         <details class="q"><summary><b>Q2.</b> Cost-conscious: how do you limit the volume that acceleration caches?</summary>
         <div class="answer"><b>Answer:</b> Set the <code>Hot</code> property in the query acceleration policy. <em>Why:</em> Hot controls how much data is cached/accelerated.</div></details>
       </div>
@@ -857,12 +858,13 @@ filled = deduped.na.fill({"region": "UNKNOWN", "amount": 0})</code></pre>
       <ul>
         <li><a href="https://learn.microsoft.com/fabric/real-time-intelligence/query-acceleration-overview">Query acceleration overview</a></li>
         <li><a href="https://learn.microsoft.com/fabric/real-time-intelligence/query-acceleration">Enable query acceleration for shortcuts</a></li>
+        <li><a href="https://learn.microsoft.com/kusto/management/update-policy?view=microsoft-fabric">Update policy overview</a></li>
       </ul></div>
     </section>
 
     <!-- 2.3.4 -->
     <section class="objective" id="obj-2-3-4" data-skill="eventstreams-processing">
-      <h3 id="o-2-3-4">2.3.4 Process data by using Eventstreams</h3>
+      <h3 id="o-2-3-4">2.3.4 Process data by using Eventstream</h3>
 
       <div class="concept">
         <p>An <strong>Eventstream</strong> connects a <strong>source</strong>, optionally applies no-code <strong>transformations</strong> on the event-processor canvas, and routes to one or more <strong>destinations</strong>. Kafka endpoints let external apps produce/consume with the Kafka protocol.</p>

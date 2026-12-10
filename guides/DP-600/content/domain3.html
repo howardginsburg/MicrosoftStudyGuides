@@ -137,7 +137,7 @@ CALCULATE (
       <div class="tips"><h4>Exam tips &amp; gotchas</h4>
         <ul>
           <li>To let a dimension filter through a bridge to the fact, exactly one bridge relationship must be bi-directional.</li>
-          <li><code>USERELATIONSHIP</code> only works inside <code>CALCULATE</code> and cannot be used where the base relationship is already active in the same expression.</li>
+          <li><code>USERELATIONSHIP</code> can be used in functions that take filter arguments, including <code>CALCULATE</code> and <code>CALCULATETABLE</code>; it can reference an existing active or inactive relationship.</li>
           <li>Native many-to-many cardinality is available but slower than a well-designed bridge.</li>
         </ul>
       </div>
@@ -161,7 +161,7 @@ CALCULATE (
 
     <!-- ===================== 3.1.4 ===================== -->
     <section class="objective" id="obj-3-1-4" data-skill="DAX variables and functions">
-      <h3 id="o-3-1-4">3.1.4 Write calculations that use DAX variables and functions</h3>
+      <h3 id="o-3-1-4">3.1.4 Write calculations that use DAX variables and functions, such as iterators, table filtering, windowing, and information functions</h3>
 
       <div class="concept">
         <p>Robust DAX combines variables (VAR/RETURN), iterators (SUMX), context transition and filtering (CALCULATE/FILTER/ALL/ALLEXCEPT), time-intelligence and windowing (DATESYTD/WINDOW/OFFSET), and information functions (USERPRINCIPALNAME/HASONEVALUE/SELECTEDVALUE). Understanding filter context is the key to correctness.</p>
@@ -171,12 +171,12 @@ CALCULATE (
         <ul>
           <li><b>VAR/RETURN</b>: a variable is evaluated once (improving performance and readability) in the <em>outer</em> filter context where it's defined — not where it's used.</li>
           <li><b>Iterators</b> (<code>SUMX</code>, <code>AVERAGEX</code>): evaluate an expression per row then aggregate — needed for row-level arithmetic across columns.</li>
-          <li><b>CALCULATE</b> modifies filter context; prefer <b>Boolean</b> filter arguments (SE-optimized) over <code>FILTER(table, ...)</code>. Use <code>FILTER</code> only for multi-column/measure/OR logic.</li>
+          <li><b>CALCULATE</b> modifies filter context; prefer <b>Boolean</b> filter arguments when possible, especially for Import tables. Use table filters where needed, such as a condition involving a measure.</li>
           <li><code>ALL</code> removes filters; <code>ALLEXCEPT</code> removes all filters except the listed columns (percent-of-total, running totals). <code>KEEPFILTERS</code> preserves existing filters instead of overwriting.</li>
           <li><b>Time intelligence</b>: <code>DATESYTD('Date'[Date])</code>; add a year-end (e.g. <code>"6-30"</code>) for fiscal years. Not supported in DirectQuery calculated columns / RLS.</li>
           <li><b>Windowing</b>: <code>WINDOW</code> returns multiple rows (a window); <code>OFFSET</code> returns a single row at a relative position; <code>INDEX</code> returns a single row at an absolute position — usable in measures now, not just visual calculations.</li>
           <li><b>Information functions</b>: <code>USERPRINCIPALNAME()</code> (RLS/personalization), <code>HASONEVALUE()</code>, <code>SELECTEDVALUE(col[,alt])</code> (preferred over IF+HASONEVALUE+VALUES).</li>
-          <li>Use <code>DIVIDE()</code> for safe division (BLANK on divide-by-zero); use <code>/</code> only with a constant denominator.</li>
+          <li>Use <code>DIVIDE()</code> when the denominator might be zero or BLANK; for a nonzero constant denominator, <code>/</code> avoids unnecessary checks.</li>
         </ul>
       </div>
 
@@ -185,7 +185,7 @@ CALCULATE (
       <div class="code"><pre><code class="lang-dax">-- VAR/RETURN + time intelligence (evaluate the prior year once)
 Sales YoY % =
 VAR CurrentSales  = SUM ( Sales[Amount] )
-VAR PriorYear     = CALCULATE ( SUM ( Sales[Amount] ), DATESYTD ( 'Date'[Date] ) )
+VAR PriorYear     = CALCULATE ( SUM ( Sales[Amount] ), SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
 RETURN
     DIVIDE ( CurrentSales - PriorYear, PriorYear )
 
@@ -197,11 +197,11 @@ Red Sales     = CALCULATE ( [Revenue], KEEPFILTERS ( 'Product'[Color] = "Red" ) 
 Pct of Category =
     DIVIDE ( [Revenue], CALCULATE ( [Revenue], ALLEXCEPT ( 'Product', 'Product'[Category] ) ) )
 
--- FILTER + ALL when Boolean won't do (measure comparison)
+-- FILTER + ALL for a table filter
 High Value Sales =
 CALCULATE ( [Revenue], FILTER ( ALL ( Sales ), Sales[Amount] &gt; 1000 ) )
 
--- Windowing: 3-period moving total using OFFSET
+-- Windowing: comparison with the previous period using OFFSET
 Sales vs Prev Period =
 VAR Prev = CALCULATE ( [Revenue], OFFSET ( -1, ORDERBY ( 'Date'[Date] ) ) )
 RETURN [Revenue] - Prev
@@ -218,7 +218,7 @@ IF ( SELECTEDVALUE ( Customer[Country] ) = "Australia", [Revenue] * 0.10 )</code
       <div class="tips"><h4>Exam tips &amp; gotchas</h4>
         <ul>
           <li>A VAR captures the context at definition time; referencing it later does not re-evaluate it.</li>
-          <li>Boolean filter args are faster than <code>FILTER()</code>; reach for <code>FILTER</code> only when the condition needs multiple columns, a measure, or OR logic.</li>
+          <li>Prefer Boolean filter arguments when possible; <code>FILTER</code> can be needed for conditions involving measures. Compare filter semantics before rewriting.</li>
           <li><code>OFFSET</code>/<code>INDEX</code> return one row; <code>WINDOW</code> returns a set — wrap them in an aggregator like <code>SUMX</code>/<code>AVERAGEX</code>.</li>
           <li><code>USERPRINCIPALNAME()</code> is the standard RLS identity function.</li>
         </ul>
@@ -459,11 +459,11 @@ Analyze By = {
 
       <div class="facts"><h4>Key facts</h4>
         <ul>
-          <li>Push work to the SE with Boolean column filters; avoid <code>FILTER(table, ...)</code> as a filter argument for simple conditions (it iterates the table in the FE).</li>
+          <li>For simple conditions on Import tables, prefer Boolean column filters when they preserve the intended filter semantics; test performance for the model and query.</li>
           <li>Use variables so repeated sub-expressions (e.g., prior-period CALCULATE) evaluate once.</li>
           <li>Use <code>KEEPFILTERS</code> to add a Boolean filter without discarding existing ones.</li>
-          <li>Prefer <code>DIVIDE()</code> over manual zero-checks; <code>SELECTEDVALUE</code> over IF+HASONEVALUE+VALUES; <code>COUNTROWS</code> over <code>COUNT</code> (ignores blanks, self-documenting).</li>
-          <li>Avoid complex calculated columns evaluated at query time; prefer measures. Avoid scanning large fact tables with <code>FILTER</code>.</li>
+          <li>Prefer <code>DIVIDE()</code> over manual zero-checks; <code>SELECTEDVALUE</code> over IF+HASONEVALUE+VALUES; <code>COUNTROWS</code> over <code>COUNT</code> for row counts (regardless of blank column values).</li>
+          <li>Standard calculated columns on Import tables are computed at refresh and stored in the model; DirectQuery calculated columns are unmaterialized. Measures are evaluated on demand.</li>
         </ul>
       </div>
 
@@ -485,7 +485,7 @@ Sales Red = CALCULATE ( [Sales], KEEPFILTERS ( 'Product'[Color] = "Red" ) )</cod
 
       <div class="tips"><h4>Exam tips &amp; gotchas</h4>
         <ul>
-          <li>Boolean filter arguments fold to the storage engine; <code>FILTER()</code> over a table pushes work to the slower formula engine.</li>
+          <li>Boolean filter arguments are generally efficient for Import tables; actual engine behavior depends on the expression and model.</li>
           <li>Variables both speed up and clarify DAX — evaluate once, reuse.</li>
           <li><code>COUNTROWS(table)</code> beats <code>COUNT(column)</code> for row counts.</li>
         </ul>
@@ -493,9 +493,9 @@ Sales Red = CALCULATE ( [Sales], KEEPFILTERS ( 'Product'[Color] = "Red" ) )</cod
 
       <div class="practice"><h4>Practice</h4>
         <details class="q"><summary><b>Q1.</b> A measure computes a prior-year value twice inside DIVIDE and is slow. What is the simplest optimization?</summary>
-        <div class="answer"><b>Answer:</b> Store the prior-year value in a VAR and reuse it. <em>Why:</em> The expensive CALCULATE evaluates once instead of twice, cutting engine work.</div></details>
-        <details class="q"><summary><b>Q2.</b> Which is faster for "red products": <code>CALCULATE([Sales], 'Product'[Color]="Red")</code> or <code>CALCULATE([Sales], FILTER('Product','Product'[Color]="Red"))</code>?</summary>
-        <div class="answer"><b>Answer:</b> The Boolean version. <em>Why:</em> It uses the storage engine directly, while FILTER iterates the table in the formula engine.</div></details>
+        <div class="answer"><b>Answer:</b> Store the prior-year value in a VAR and reuse it. <em>Why:</em> The variable evaluates once in its definition context; measure the actual performance improvement.</div></details>
+        <details class="q"><summary><b>Q2.</b> For a simple red-product filter on an Import table, what filter argument is generally preferred?</summary>
+        <div class="answer"><b>Answer:</b> A Boolean column filter, such as <code>KEEPFILTERS('Product'[Color]="Red")</code>. <em>Why:</em> Import tables are optimized for column filtering. Check that the rewritten filter preserves the intended behavior.</div></details>
       </div>
 
       <div class="learn-more"><b>Learn more</b>
@@ -503,6 +503,7 @@ Sales Red = CALCULATE ( [Sales], KEEPFILTERS ( 'Product'[Color] = "Red" ) )</cod
           <li><a href="https://learn.microsoft.com/en-us/power-bi/guidance/dax-variables">Use variables to improve DAX</a></li>
           <li><a href="https://learn.microsoft.com/en-us/power-bi/guidance/dax-avoid-avoid-filter-as-filter-argument">Avoid FILTER as a filter argument</a></li>
           <li><a href="https://learn.microsoft.com/en-us/power-bi/guidance/dax-countrows">COUNTROWS instead of COUNT</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-calculated-columns">Calculated column materialization</a></li>
         </ul>
       </div>
     </section>

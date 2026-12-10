@@ -1,157 +1,1156 @@
 {
   "domain": 3,
-  "domain_title": "Integrate an Azure Cosmos DB solution",
+  "domain_title": "Implement AI and analytics capabilities in database solutions",
   "questions": [
     {
       "id": "q3-001",
       "objective": "3.1.1",
       "type": "single",
-      "stem": "A team needs near real-time Power BI reporting over an Azure Cosmos DB for NoSQL container, but the production workload cannot tolerate any additional Request Unit pressure or ETL to maintain. Which integration should they configure?",
+      "stem": "A support team searches article text for product names and wants relevance-ranked results that use an efficient full-text index. What should it configure on the container?",
       "options": [
-        { "id": "a", "text": "Read the transactional store from Synapse Spark with the cosmos.oltp format" },
-        { "id": "b", "text": "Azure Cosmos DB mirroring for Microsoft Fabric" },
-        { "id": "c", "text": "An Azure Data Factory copy pipeline on a nightly schedule" },
-        { "id": "d", "text": "An Azure Functions change-feed trigger writing to Blob Storage" }
+        {
+          "id": "a",
+          "text": "Only a vector index on an unrelated path"
+        },
+        {
+          "id": "b",
+          "text": "A full-text policy with the text path and language, plus a matching path in fullTextIndexes"
+        },
+        {
+          "id": "c",
+          "text": "A unique key policy on the document ID"
+        },
+        {
+          "id": "d",
+          "text": "A composite index on the text path"
+        }
       ],
       "answer": "b",
-      "explanation": "Mirroring continuously replicates the database into OneLake as Delta/Parquet in near real-time with <strong>no RU consumption</strong> and no transactional impact, and Power BI reads it in Direct Lake mode — no ETL pipeline to build. See <a href=\"https://learn.microsoft.com/en-us/fabric/mirroring/azure-cosmos-db\">Mirroring Azure Cosmos DB in Microsoft Fabric</a>.",
-      "refs": ["https://learn.microsoft.com/en-us/fabric/mirroring/azure-cosmos-db"]
+      "explanation": "The full-text policy declares searchable paths and their languages, and the matching full-text index lets FullTextContains and FullTextScore (BM25) run efficiently. Vector, unique key and composite indexes do not support lexical search.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/full-text-search"
+      ]
     },
     {
       "id": "q3-002",
       "objective": "3.1.1",
       "type": "single",
-      "stem": "An engineer tries to enable Fabric mirroring for an Azure Cosmos DB for NoSQL account that has a single write region, but the option is unavailable. Which prerequisite is most likely missing?",
+      "stem": "A query must return only documents whose c.notes contain both \"battery\" and \"recall\", with the most relevant documents first. Which query meets the requirement?",
       "options": [
-        { "id": "a", "text": "The analytical store must be enabled on every container first" },
-        { "id": "b", "text": "Azure Synapse Link must be turned on at the account level" },
-        { "id": "c", "text": "Continuous backup (7-day or 30-day) must be enabled on the account" },
-        { "id": "d", "text": "A second write region must be added to the account" }
+        {
+          "id": "a",
+          "text": "WHERE FullTextContainsAll(c.notes, \"battery\", \"recall\") ORDER BY RANK FullTextScore(c.notes, \"battery\", \"recall\")"
+        },
+        {
+          "id": "b",
+          "text": "WHERE FullTextContainsAny(c.notes, \"battery\", \"recall\") ORDER BY c._ts DESC"
+        },
+        {
+          "id": "c",
+          "text": "WHERE CONTAINS(c.notes, \"battery recall\") ORDER BY FullTextScore(c.notes, \"battery\", \"recall\")"
+        },
+        {
+          "id": "d",
+          "text": "WHERE FullTextContains(c.notes, \"battery\") ORDER BY VectorDistance(c.notes, \"recall\")"
+        }
       ],
-      "answer": "c",
-      "explanation": "Mirroring requires <strong>continuous backup</strong> on the account; enabling 7-day continuous backup (which is free) satisfies the prerequisite. Mirroring does not depend on the analytical store or Synapse Link, and multiple write regions are actually unsupported.",
-      "refs": ["https://learn.microsoft.com/en-us/fabric/mirroring/azure-cosmos-db-tutorial"]
+      "answer": "a",
+      "explanation": "FullTextContainsAll enforces that every term is present, and ORDER BY RANK FullTextScore sorts by BM25 relevance. FullTextContainsAny is an OR match; FullTextScore must be used with ORDER BY RANK, not plain ORDER BY; VectorDistance compares vectors, not text.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/full-text-search"
+      ]
     },
     {
       "id": "q3-003",
-      "objective": "3.1.2",
-      "type": "multi",
-      "stem": "Which statements about the Azure Cosmos DB Spark connector (versus Fabric mirroring) are true? (Select all that apply.)",
-      "options": [
-        { "id": "a", "text": "Reading the transactional store with the cosmos.oltp format consumes Request Units." },
-        { "id": "b", "text": "Mirroring, unlike the Spark connector, can write results back into Cosmos DB." },
-        { "id": "c", "text": "The Spark connector can write data back to a Cosmos DB container." },
-        { "id": "d", "text": "The cosmos.olap format reads the analytical store read-only and RU-free." }
-      ],
-      "answer": ["a", "c", "d"],
-      "explanation": "The <code>cosmos.oltp</code> format reads/writes the transactional store and <strong>consumes RUs</strong>, and only the Spark connector (not mirroring) can write back; <code>cosmos.olap</code> reads the analytical store RU-free and read-only. Mirroring is one-way and read-only, so option b is false.",
-      "refs": ["https://learn.microsoft.com/en-us/fabric/mirroring/azure-cosmos-db", "https://learn.microsoft.com/en-us/azure/synapse-analytics/synapse-link/how-to-query-analytical-store-spark-3"]
+      "objective": "3.1.1",
+      "type": "tf",
+      "stem": "In Azure Cosmos DB for NoSQL, you can project FullTextScore(c.text, \"red\") in the SELECT clause of a query that has no ORDER BY RANK clause.",
+      "answer": "false",
+      "explanation": "FullTextScore can be projected in SELECT only when the same query also includes the corresponding scoring expression in ORDER BY RANK.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/full-text-search"
+      ]
     },
     {
       "id": "q3-004",
-      "objective": "3.1.3",
+      "objective": "3.1.2",
       "type": "single",
-      "stem": "When enabling the analytical store on a container, which Analytical TTL value keeps all history indefinitely?",
+      "stem": "A team stores 384-dimension embeddings and requires guaranteed 100% recall for nearest-neighbor queries. Which vector index type should it configure?",
       "options": [
-        { "id": "a", "text": "0" },
-        { "id": "b", "text": "1" },
-        { "id": "c", "text": "A positive number of seconds, such as 86400" },
-        { "id": "d", "text": "-1" }
+        {
+          "id": "a",
+          "text": "flat"
+        },
+        {
+          "id": "b",
+          "text": "diskANN"
+        },
+        {
+          "id": "c",
+          "text": "quantizedFlat"
+        },
+        {
+          "id": "d",
+          "text": "No vector index; rely on the range index on the vector path"
+        }
       ],
-      "answer": "d",
-      "explanation": "Analytical TTL of <code>-1</code> means infinite retention (keep all history), a positive <code>n</code> expires analytical data after <code>n</code> seconds, and <code>0</code> disables the analytical store. See <a href=\"https://learn.microsoft.com/en-us/azure/cosmos-db/analytical-store-introduction\">What is Azure Cosmos DB analytical store?</a>.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/analytical-store-introduction"]
+      "answer": "a",
+      "explanation": "flat performs exact brute-force search with 100% recall and supports up to 505 dimensions, so 384 dimensions fit. diskANN is approximate, quantizedFlat searches compressed vectors and can lose a small amount of accuracy, and a range index does not accelerate VectorDistance.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search"
+      ]
     },
     {
       "id": "q3-005",
-      "objective": "3.1.4",
+      "objective": "3.1.2",
       "type": "single",
-      "stem": "Which Azure Synapse serverless SQL pool construct queries the Azure Cosmos DB analytical store over Synapse Link without impacting the transactional workload?",
+      "stem": "An embedding has 1,536 dimensions. Queries always filter to a small set of documents (under 20,000 vectors), and the workload tolerates a small accuracy trade-off for lower RU cost. Which statement about vector indexes is correct?",
       "options": [
-        { "id": "a", "text": "spark.read.format(\"cosmos.oltp\")" },
-        { "id": "b", "text": "OPENROWSET with PROVIDER = 'CosmosDB'" },
-        { "id": "c", "text": "A linked-server query with OPENQUERY" },
-        { "id": "d", "text": "BULK INSERT from the container endpoint" }
+        {
+          "id": "a",
+          "text": "flat supports this vector and guarantees exact recall"
+        },
+        {
+          "id": "b",
+          "text": "diskANN guarantees the exact top matches on every query"
+        },
+        {
+          "id": "c",
+          "text": "quantizedFlat supports this dimension count and searches compressed vectors by brute force"
+        },
+        {
+          "id": "d",
+          "text": "A vector index removes the need to define a container vector policy"
+        }
       ],
-      "answer": "b",
-      "explanation": "Serverless SQL reads the isolated analytical store with <code>OPENROWSET(PROVIDER = 'CosmosDB', ...)</code>, so there is no RU cost and no transactional impact. The <code>cosmos.oltp</code> format is a Spark option that reads the transactional store and consumes RUs.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/configure-synapse-link"]
+      "answer": "c",
+      "explanation": "quantizedFlat supports up to 4,096 dimensions and brute-forces quantized vectors, making it a good fit for search scopes of roughly 50,000 vectors or fewer. flat is limited to 505 dimensions, diskANN is approximate, and a vector policy is always required.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search"
+      ]
     },
     {
       "id": "q3-006",
-      "objective": "3.1.5",
-      "type": "single",
-      "stem": "A Spark job must read the most up-to-the-second state of a container using spark.read.format(\"cosmos.oltp\"). What is the key trade-off of this approach?",
+      "objective": "3.1.2",
+      "type": "multi",
+      "stem": "You are designing a container for 1,536-dimension float32 embeddings stored at /embedding. Which statements are true? (Select all that apply.)",
       "options": [
-        { "id": "a", "text": "It can only read data that is older than two minutes" },
-        { "id": "b", "text": "It cannot be used for streaming or write-back" },
-        { "id": "c", "text": "It reads the transactional store and consumes provisioned RUs, affecting OLTP performance" },
-        { "id": "d", "text": "It requires the analytical store to be disabled first" }
+        {
+          "id": "a",
+          "text": "Add /embedding/* to excludedPaths so the vector isn't range-indexed"
+        },
+        {
+          "id": "b",
+          "text": "Changing dataType to float16 roughly halves the raw vector storage"
+        },
+        {
+          "id": "c",
+          "text": "You can later edit the existing policy's distanceFunction in place without dropping it"
+        },
+        {
+          "id": "d",
+          "text": "The vector policy's dimensions value must match the embedding model output length"
+        },
+        {
+          "id": "e",
+          "text": "With the euclidean distance function, a larger value means more similar"
+        }
       ],
-      "answer": "c",
-      "explanation": "The <code>cosmos.oltp</code> format reads the transactional store directly, returning live data but <strong>consuming RUs</strong> and potentially affecting transactional performance. When a scenario stresses no transactional impact, the analytical store (<code>cosmos.olap</code>) is the intended answer.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/synapse-analytics/synapse-link/how-to-query-analytical-store-spark-3"]
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Excluding the vector path avoids range-indexing every element; float16 uses 2 bytes per element instead of 4; dimensions must match the model. Vector policy settings can't be modified in place (drop and re-add), and euclidean distance is lower for more similar vectors.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search"
+      ]
     },
     {
       "id": "q3-007",
-      "objective": "3.1.7",
+      "objective": "3.1.3",
       "type": "single",
-      "stem": "You need an incremental feed that includes deletes and TTL removals, writes to a data lake through no-code mapping data flows, and does not consume Request Units. Which capability fits?",
+      "stem": "Searches consistently filter on tenantId. The team wants tenant-scoped DiskANN graphs while distributing operational writes with a separately designed partition key (/tenantId, /userId). What should it configure?",
       "options": [
-        { "id": "a", "text": "Change data capture in the Azure Cosmos DB analytical store" },
-        { "id": "b", "text": "The transactional change feed in latest-version mode" },
-        { "id": "c", "text": "A custom _ts-based incremental query against the container" },
-        { "id": "d", "text": "Fabric mirroring to OneLake" }
+        {
+          "id": "a",
+          "text": "A diskANN vector index with vectorIndexShardKey set to [\"/tenantId\"], keeping the tenant filter in queries"
+        },
+        {
+          "id": "b",
+          "text": "Remove the tenant filter from queries so the DiskANN graph covers all tenants"
+        },
+        {
+          "id": "c",
+          "text": "Use the vector shard key as the only tenant authorization mechanism"
+        },
+        {
+          "id": "d",
+          "text": "Replace the container partition key with the vector shard key"
+        }
       ],
       "answer": "a",
-      "explanation": "Analytical-store CDC natively captures deletes and TTL operations, runs <strong>RU-free</strong> off the analytical store through ADF/Synapse mapping data flows, and manages GLSN-based checkpoints internally for exactly-once delivery. Latest-version change feed does not emit deletes.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/analytical-store-change-data-capture", "https://learn.microsoft.com/en-us/azure/cosmos-db/get-started-change-data-capture"]
+      "explanation": "vectorIndexShardKey builds one DiskANN index per tenant value and can be any property, independent of the container partition key. It is not an authorization mechanism, and it does not replace the partition key that distributes writes and storage.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/sharded-diskann"
+      ]
     },
     {
       "id": "q3-008",
-      "objective": "3.1.8",
+      "objective": "3.1.3",
       "type": "single",
-      "stem": "In a Microsoft Fabric Warehouse using time travel with OPTION (FOR TIMESTAMP AS OF '...'), what is the default data retention window within which you can query the past?",
+      "stem": "A diskANN index returns acceptable query RU charges, but offline evaluation shows recall below target. The team can tolerate longer index builds and slower ingestion but must not raise per-query RU cost. Which change should it make?",
       "options": [
-        { "id": "a", "text": "7 days" },
-        { "id": "b", "text": "30 days" },
-        { "id": "c", "text": "90 days" },
-        { "id": "d", "text": "120 days" }
+        {
+          "id": "a",
+          "text": "Increase quantizationByteSize"
+        },
+        {
+          "id": "b",
+          "text": "Increase indexingSearchListSize and re-create the vector index"
+        },
+        {
+          "id": "c",
+          "text": "Switch the distance function from cosine to euclidean"
+        },
+        {
+          "id": "d",
+          "text": "Lower the dimensions value in the vector embedding policy"
+        }
       ],
       "answer": "b",
-      "explanation": "Fabric Warehouse time-travel retention defaults to <strong>30 days</strong> and is configurable from 1 to 120 days; a query to a point in time outside the window fails. See <a href=\"https://learn.microsoft.com/en-us/fabric/data-warehouse/data-retention\">Configurable data retention in Fabric Data Warehouse</a>.",
-      "refs": ["https://learn.microsoft.com/en-us/fabric/data-warehouse/time-travel", "https://learn.microsoft.com/en-us/fabric/data-warehouse/data-retention"]
+      "explanation": "indexingSearchListSize controls the candidate list used while building the DiskANN graph; a larger value improves recall at the cost of build time and ingestion latency. Larger quantizationByteSize raises query RU and latency. Distance function and dimensions must match the embedding model and don't tune recall this way.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/vector-search-performance-tips",
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-manage-indexing-policy"
+      ]
     },
     {
       "id": "q3-009",
-      "objective": "3.2.1",
+      "objective": "3.1.4",
       "type": "single",
-      "scenario_id": "s-iot",
-      "stem": "Which serverless design lets the downstream service react to every new or changed item in near real time and fan those events out to multiple decoupled consumers?",
+      "stem": "An application stores chunk embeddings produced by an Azure OpenAI embedding deployment. How should it retrieve the five chunks most similar to a user's question?",
       "options": [
-        { "id": "a", "text": "Enable the analytical store and query it from Synapse serverless SQL" },
-        { "id": "b", "text": "Mirror the database to OneLake and read it with Power BI Direct Lake" },
-        { "id": "c", "text": "Schedule an Azure Data Factory copy pipeline every five minutes" },
-        { "id": "d", "text": "An Azure Functions Cosmos DB trigger that publishes each change to Azure Event Hubs" }
+        {
+          "id": "a",
+          "text": "Pass the question text directly as the second argument of VectorDistance"
+        },
+        {
+          "id": "b",
+          "text": "Embed the question with the same model, then run SELECT TOP 5 ... ORDER BY VectorDistance(c.embedding, @q) with the vector as a parameter"
+        },
+        {
+          "id": "c",
+          "text": "Embed the question with any available model because all vector spaces are interchangeable"
+        },
+        {
+          "id": "d",
+          "text": "Run an unbounded query ordered by VectorDistance and keep the first five results in the client"
+        }
       ],
-      "answer": "d",
-      "explanation": "The Azure Functions Cosmos DB trigger reads the change feed with automatic checkpointing and scaling (via a lease container), and an Event Hubs output binding fans each event out to multiple decoupled consumers in near real time. Mirroring and the analytical store serve the historical-analytics need, not low-latency reaction.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/change-feed-functions", "https://learn.microsoft.com/en-us/azure/cosmos-db/change-feed-design-patterns"]
+      "answer": "b",
+      "explanation": "VectorDistance compares two vectors, so the application must embed the question with the same model that produced the stored vectors and pass it as a parameter. TOP N bounds the work; an unbounded query costs more RUs and latency.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search"
+      ]
     },
     {
       "id": "q3-010",
-      "objective": "3.2.6",
-      "type": "multi",
-      "stem": "When configuring an Azure AI Search indexer over Azure Cosmos DB for NoSQL, which configurations are required to incrementally pick up new/changed documents and to remove deleted ones from the index? (Select all that apply.)",
+      "objective": "3.1.4",
+      "type": "single",
+      "stem": "A container uses a diskANN index. To measure recall, you need the exact top 10 neighbors for a set of test queries without changing the indexing policy. What should you do?",
       "options": [
-        { "id": "a", "text": "A HighWaterMarkChangeDetectionPolicy on the _ts column" },
-        { "id": "b", "text": "A SoftDeleteColumnDeletionDetectionPolicy using a Boolean flag such as isDeleted" },
-        { "id": "c", "text": "A GROUP BY clause in the data-source query to deduplicate results" },
-        { "id": "d", "text": "Hard-delete detection that automatically removes purged items" }
+        {
+          "id": "a",
+          "text": "Call VectorDistance(c.embedding, @q, true) in ORDER BY"
+        },
+        {
+          "id": "b",
+          "text": "Add ORDER BY VectorDistance(c.embedding, @q) DESC"
+        },
+        {
+          "id": "c",
+          "text": "Set searchListSizeMultiplier to 1"
+        },
+        {
+          "id": "d",
+          "text": "Remove the TOP clause from the query"
+        }
       ],
-      "answer": ["a", "b"],
-      "explanation": "Incremental indexing relies on the <code>HighWaterMarkChangeDetectionPolicy</code> on <code>_ts</code>, and only <strong>soft-delete</strong> detection is supported (hard deletes are not detected). <code>GROUP BY</code>/<code>DISTINCT</code> in the data-source query are unsupported because they break continuation-token pagination.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/search/search-how-to-index-cosmosdb-sql", "https://learn.microsoft.com/en-us/azure/search/search-indexer-overview"]
+      "answer": "a",
+      "explanation": "The third VectorDistance argument set to true forces brute-force (exact) calculation instead of the approximate index. DESC doesn't make the search exact, a multiplier of 1 reduces recall, and removing TOP only raises cost.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/cosmos-db/query/vectordistance"
+      ]
+    },
+    {
+      "id": "q3-011",
+      "objective": "3.1.5",
+      "type": "single",
+      "stem": "A knowledge-base search must return articles that match exact product codes and also articles that describe the same issue in different words. Which query approach fits best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hybrid search using ORDER BY RANK RRF(VectorDistance(...), FullTextScore(...))"
+        },
+        {
+          "id": "b",
+          "text": "ORDER BY VectorDistance(...) only"
+        },
+        {
+          "id": "c",
+          "text": "WHERE CONTAINS(c.text, @code) with no ranking"
+        },
+        {
+          "id": "d",
+          "text": "Add the BM25 score and the vector distance in a computed property and sort by it"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Hybrid search fuses the BM25 ranking (exact terms such as product codes) with the vector ranking (semantic paraphrases) using Reciprocal Rank Fusion. Vector-only search can miss literal codes, and CONTAINS doesn't rank by relevance. Adding raw scores is unreliable because the two scores use different scales, which is why RRF fuses by rank position instead.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/hybrid-search"
+      ]
+    },
+    {
+      "id": "q3-012",
+      "objective": "3.1.5",
+      "type": "multi",
+      "stem": "You are creating a new container that will serve hybrid search queries that combine VectorDistance and FullTextScore. Which configuration items are required? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "A container vector embedding policy for the embedding path"
+        },
+        {
+          "id": "b",
+          "text": "A full-text policy that defines the text path and language"
+        },
+        {
+          "id": "c",
+          "text": "A vector index and a full-text index in the indexing policy"
+        },
+        {
+          "id": "d",
+          "text": "An analytical store enabled on the container"
+        },
+        {
+          "id": "e",
+          "text": "A composite index on the embedding path"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Hybrid search requires the vector policy and vector index for VectorDistance, and the full-text policy and full-text index for FullTextScore. Analytical store isn't involved. Composite indexes don't apply to embeddings, and the embedding path should be excluded from range indexing.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/hybrid-search"
+      ]
+    },
+    {
+      "id": "q3-013",
+      "objective": "3.1.6",
+      "type": "single",
+      "stem": "A filtered DiskANN vector search is fast, but measured recall against an exact baseline is below the target. What is the most appropriate next experiment?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Increase searchListSizeMultiplier in the VectorDistance options and measure recall, RU and latency"
+        },
+        {
+          "id": "b",
+          "text": "Remove the tenant filter so the query searches every partition"
+        },
+        {
+          "id": "c",
+          "text": "Switch the container to the flat index type for its 1,536-dimension embeddings"
+        },
+        {
+          "id": "d",
+          "text": "Lower quantizationByteSize to shrink the index"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A larger search list makes DiskANN evaluate more candidates, which improves recall at the cost of more RU and latency. Benchmark it with representative queries. Removing the filter increases fan-out and cost. The flat index supports only up to 505 dimensions. Lowering quantizationByteSize usually reduces recall further.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/vector-search-performance-tips"
+      ]
+    },
+    {
+      "id": "q3-014",
+      "objective": "3.1.6",
+      "type": "single",
+      "stem": "A multitenant container stores about 30,000 embeddings per tenant, and every vector query filters on tenantId, the partition key. The team wants good recall at low RU without maintaining a graph index. Which vector index type should they choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "quantizedFlat"
+        },
+        {
+          "id": "b",
+          "text": "flat"
+        },
+        {
+          "id": "c",
+          "text": "diskANN with no shard key"
+        },
+        {
+          "id": "d",
+          "text": "A range index on /embedding/*"
+        }
+      ],
+      "answer": "a",
+      "explanation": "quantizedFlat performs brute-force search over compressed vectors and works well when each scoped search covers up to roughly 50K vectors. flat is limited to 505 dimensions and costs more at scale. DiskANN is aimed at larger scopes. Range-indexing the embedding path adds write cost and doesn't serve vector search.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/vector-search-performance-tips"
+      ]
+    },
+    {
+      "id": "q3-015",
+      "objective": "3.1.6",
+      "type": "tf",
+      "stem": "Excluding the embedding path (for example /embedding/*) from the range indexing policy reduces write RU without preventing vector search on that path.",
+      "answer": "true",
+      "explanation": "Vector search uses the vector index defined in vectorIndexes. Range-indexing every array element of an embedding only adds write cost, so the embedding path is commonly listed in excludedPaths.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/hybrid-search"
+      ]
+    },
+    {
+      "id": "q3-016",
+      "objective": "3.1.7",
+      "type": "single",
+      "stem": "A RAG pipeline uses the change feed in latest version mode to keep chunk embeddings in sync with a source container. Deleted source documents still appear in answers. What should you change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Soft-delete source documents with a flag (or use all versions and deletes mode) and remove the associated chunks when the change is processed"
+        },
+        {
+          "id": "b",
+          "text": "Increase the TOP k value in the retrieval query"
+        },
+        {
+          "id": "c",
+          "text": "Raise searchListSizeMultiplier so the index finds newer chunks"
+        },
+        {
+          "id": "d",
+          "text": "Tell the model in the system prompt that all retrieved content is current"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Latest version change feed mode doesn't emit deletes, so the pipeline never learns that the source is gone. A soft-delete flag (or all versions and deletes mode) produces a signal the pipeline can use to remove or invalidate the chunks and embeddings. Changing k or the search multipliers affects ranking, not stale content.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/how-to-cache",
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/rag"
+      ]
+    },
+    {
+      "id": "q3-017",
+      "objective": "3.1.7",
+      "type": "single",
+      "stem": "A multitenant support assistant receives many paraphrased versions of the same questions, and LLM costs are high. You must reduce LLM calls without leaking answers between tenants. What should you implement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A semantic cache container keyed by question embeddings, filtered by tenantId, with a similarity threshold and TTL"
+        },
+        {
+          "id": "b",
+          "text": "An exact-match string cache of question text shared by all tenants"
+        },
+        {
+          "id": "c",
+          "text": "A larger TOP k in the retrieval query so the model needs fewer calls"
+        },
+        {
+          "id": "d",
+          "text": "Store LLM answers in the chunk items and return the first chunk for every question"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A semantic cache uses vector similarity, so paraphrases hit the cache. The threshold limits false matches, TTL keeps the cache bounded, and the tenant filter preserves isolation. An exact-match cache misses paraphrases and, shared across tenants, risks leakage. A larger k increases prompt cost rather than reducing calls.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/gen-ai/semantic-cache"
+      ]
+    },
+    {
+      "id": "q3-018",
+      "objective": "3.2.1",
+      "type": "single",
+      "stem": "Two agent workers read the same agent checkpoint item and update it concurrently. How can the application detect and prevent a stale overwrite?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replace the item with an If-Match condition on the previously read ETag and handle the precondition failure by reloading"
+        },
+        {
+          "id": "b",
+          "text": "Rely on last-writer-wins to merge both changes automatically"
+        },
+        {
+          "id": "c",
+          "text": "Store checkpoints only in each worker's process memory"
+        },
+        {
+          "id": "d",
+          "text": "Use the vector distance between checkpoints as a write lock"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Optimistic concurrency with an ETag If-Match condition fails with a precondition error (412) if another writer changed the item after it was read, so the application can reload and resolve the conflict. Last-writer-wins silently discards one update. Process memory isn't durable or shared across workers.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/database-transactions-optimistic-concurrency"
+      ]
+    },
+    {
+      "id": "q3-019",
+      "objective": "3.2.1",
+      "type": "single",
+      "stem": "A multitenant AI agent stores one item per conversation turn. Some tenants generate very large volumes, and most reads fetch the latest turns of a single thread. Conversation turns must expire after 30 days, but learned user facts must persist. Which design meets the requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hierarchical partition key [/tenantId, /threadId]; enable container TTL with defaultTtl = -1; set ttl = 2592000 on turn items and no ttl on fact items"
+        },
+        {
+          "id": "b",
+          "text": "Partition key /tenantId; store all turns in one array per tenant; run a nightly job to delete old turns"
+        },
+        {
+          "id": "c",
+          "text": "Partition key /id; set defaultTtl = 2592000 on the container for all items"
+        },
+        {
+          "id": "d",
+          "text": "Partition key /threadId; leave TTL disabled and set ttl = 2592000 on turn items"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A tenant-then-thread hierarchical key keeps each thread in one logical partition, routes tenant queries efficiently, and avoids the 20 GB logical-partition cap for large tenants. Container TTL must be enabled (-1 = on, no default expiry) for item-level ttl to apply, so turns expire while facts persist. Option b creates unbounded items and hot partitions. Option c expires facts too. In option d, item ttl is ignored while container TTL is disabled.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/gen-ai/agentic-memories"
+      ]
+    },
+    {
+      "id": "q3-020",
+      "objective": "3.2.2",
+      "type": "single",
+      "stem": "An agent must resume a specific conversation after its host restarts and must load only the last 10 turns. Turns are stored one item per turn in a container partitioned by /threadId. Which query should it run?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SELECT TOP 10 c.role, c.content FROM c WHERE c.threadId = @thread ORDER BY c.turnIndex DESC"
+        },
+        {
+          "id": "b",
+          "text": "SELECT c.role, c.content FROM c ORDER BY c.turnIndex DESC, then filter the thread client-side"
+        },
+        {
+          "id": "c",
+          "text": "SELECT TOP 10 c.role, c.content FROM c ORDER BY c._ts ASC"
+        },
+        {
+          "id": "d",
+          "text": "Read every item in the container with the change feed from the beginning"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Filtering on the partition key makes this a single-partition query, and TOP with ORDER BY ... DESC returns only the most recent turns (reverse them client-side for chronological order). Option b and d scan the whole container across partitions; option c returns the oldest turns of all threads.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/gen-ai/agentic-memories"
+      ]
+    },
+    {
+      "id": "q3-021",
+      "objective": "3.2.2",
+      "type": "single",
+      "stem": "A conversation can accumulate an unbounded number of messages. Which design best avoids a growing single-item transcript while keeping the prompt within the model's context window?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Store ordered turns as separate items in the thread's partition and maintain a bounded summary item used with the last N turns"
+        },
+        {
+          "id": "b",
+          "text": "Embed every message in one indefinitely growing array on the thread item"
+        },
+        {
+          "id": "c",
+          "text": "Send the full transcript to the model on every call"
+        },
+        {
+          "id": "d",
+          "text": "Keep the only copy of the history in process memory"
+        }
+      ],
+      "answer": "a",
+      "explanation": "One item per turn avoids the 2 MB item limit and costly whole-item rewrites; a periodically updated summary plus recent turns bounds the prompt size. An embedded array eventually exceeds the item limit, full transcripts overflow the context window, and in-process memory is lost on restart.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/gen-ai/agentic-memories"
+      ]
+    },
+    {
+      "id": "q3-022",
+      "objective": "3.2.2",
+      "type": "single",
+      "stem": "A multitenant agent platform stores conversation turns. Some tenants have millions of threads and exceed 20 GB. Thread history reads must stay single-partition, and tenant-level analytics must avoid fan-out to all partitions. Which partition key should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "/tenantId"
+        },
+        {
+          "id": "b",
+          "text": "A random GUID per item"
+        },
+        {
+          "id": "c",
+          "text": "A hierarchical partition key: /tenantId, /userId, /threadId"
+        },
+        {
+          "id": "d",
+          "text": "/role"
+        }
+      ],
+      "answer": "c",
+      "explanation": "A hierarchical key lifts the 20 GB cap from the tenant level to the full key path, keeps a thread's turns in one logical partition, and lets tenant-prefix queries target only that tenant's partitions. /tenantId alone hits the 20 GB logical-partition limit; a GUID makes history reads cross-partition; /role has very low cardinality.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/gen-ai/agentic-memories"
+      ]
+    },
+    {
+      "id": "q3-023",
+      "objective": "3.2.2",
+      "type": "multi",
+      "stem": "Two agent workers update the same per-thread checkpoint item and sometimes overwrite each other's summary. Raw turns must also be deleted automatically after 30 days. Which actions should you take? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replace the checkpoint with an If-Match condition on its _etag and retry after re-reading on HTTP 412"
+        },
+        {
+          "id": "b",
+          "text": "Enable TTL on the container and set a ttl of 2592000 on turn items"
+        },
+        {
+          "id": "c",
+          "text": "Switch the account to strong consistency to prevent lost updates"
+        },
+        {
+          "id": "d",
+          "text": "Set ttl on turn items without enabling TTL on the container"
+        },
+        {
+          "id": "e",
+          "text": "Use upsert without conditions so the latest writer always wins"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": "Optimistic concurrency with ETags rejects stale writes (412) so workers can merge and retry. Item-level TTL works only when the container default TTL is enabled. Consistency level doesn't prevent read-modify-write races, and unconditional upserts cause the lost updates.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/database-transactions-optimistic-concurrency"
+      ]
+    },
+    {
+      "id": "q3-024",
+      "objective": "3.2.3",
+      "type": "single",
+      "stem": "An agent must recall a user's confirmed language preference in any future conversation, even when the wording differs. What is the appropriate design?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Extract the preference as a fact item scoped to the user, store it with an embedding in a container with a vector policy, and recall it with VectorDistance filtered by user"
+        },
+        {
+          "id": "b",
+          "text": "Load the last 10 turns of the current thread on every request"
+        },
+        {
+          "id": "c",
+          "text": "Store one unscoped fact shared by all users and inject it as a system instruction"
+        },
+        {
+          "id": "d",
+          "text": "Run a cross-partition full scan with CONTAINS on every past message"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Semantic memory stores distilled, scoped facts with embeddings so they can be recalled by meaning across threads. Recent turns only cover the current thread, unscoped facts mix users and must never act as instructions, and full scans are costly and miss paraphrases.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/gen-ai/agent-memory-toolkit",
+        "https://learn.microsoft.com/agent-framework/integrations/by-component/context-providers/azure-cosmos"
+      ]
+    },
+    {
+      "id": "q3-025",
+      "objective": "3.2.3",
+      "type": "single",
+      "stem": "A memory container uses a vector policy with distanceFunction cosine. Recall returns 10 memories per request, and several are unrelated to the user's question. Which change most directly improves precision?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Increase TOP to 50"
+        },
+        {
+          "id": "b",
+          "text": "Add a relevance threshold such as VectorDistance(c.embedding, @qv) > 0.8 and keep the user filter"
+        },
+        {
+          "id": "c",
+          "text": "Add a threshold VectorDistance(c.embedding, @qv) < 0.8"
+        },
+        {
+          "id": "d",
+          "text": "Switch the vector index from diskANN to flat"
+        }
+      ],
+      "answer": "b",
+      "explanation": "With cosine, VectorDistance returns similarity where higher means closer, so a > threshold removes weak matches. A larger TOP adds more noise, < 0.8 keeps the least similar items, and changing index type affects recall/performance, not relevance filtering.",
+      "refs": [
+        "https://learn.microsoft.com/cosmos-db/query/vectordistance"
+      ]
+    },
+    {
+      "id": "q3-026",
+      "objective": "3.2.3",
+      "type": "multi",
+      "stem": "A fact-extraction job writes a new memory for every turn, and users accumulate near-identical and contradictory facts. Which practices should you implement? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Before inserting, query the user's nearest existing fact and update or merge it when similarity exceeds a high threshold"
+        },
+        {
+          "id": "b",
+          "text": "Mark contradicted facts as superseded (soft delete) and keep the newer fact"
+        },
+        {
+          "id": "c",
+          "text": "Store all facts for all users in one item's array"
+        },
+        {
+          "id": "d",
+          "text": "Re-embed stored facts when the embedding model changes"
+        },
+        {
+          "id": "e",
+          "text": "Remove the userId filter so duplicates from other users are also merged"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Similarity-based dedup prevents duplicates, superseding resolves contradictions while keeping an audit trail, and vectors from different models aren't comparable so re-embedding is required. One giant array hits the 2 MB item limit, and removing the user filter leaks memories across users.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/gen-ai/agent-memory-toolkit"
+      ]
+    },
+    {
+      "id": "q3-027",
+      "objective": "3.3.1",
+      "type": "single",
+      "stem": "A team already runs a production Azure Cosmos DB for NoSQL application with multi-region writes. Analysts want near-real-time Power BI reports over the operational data without affecting request unit consumption. What should the team do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable continuous backup and configure Fabric mirroring of the existing account"
+        },
+        {
+          "id": "b",
+          "text": "Migrate the application to Cosmos DB in Microsoft Fabric"
+        },
+        {
+          "id": "c",
+          "text": "Schedule a Fabric copy job every five minutes against the containers"
+        },
+        {
+          "id": "d",
+          "text": "Point Power BI DirectQuery at the containers"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Mirroring replicates the existing database to OneLake in near real time without consuming RUs, and it requires continuous backup. Migrating to Fabric would lose multi-region writes; copy jobs add latency and consume RUs; DirectQuery against the operational store consumes RUs.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/mirroring/azure-cosmos-db-faq",
+        "https://learn.microsoft.com/azure/cosmos-db/analytics-and-business-intelligence-overview"
+      ]
+    },
+    {
+      "id": "q3-028",
+      "objective": "3.3.1",
+      "type": "single",
+      "stem": "A new AI assistant is built by a team that works entirely in a Fabric workspace. It runs in one region, all access uses Microsoft Entra identities, costs must be charged to the existing Fabric capacity, and analysts need SQL and Spark access to the data without building pipelines. Which database should you choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Cosmos DB for NoSQL with provisioned throughput"
+        },
+        {
+          "id": "b",
+          "text": "Cosmos DB in Microsoft Fabric"
+        },
+        {
+          "id": "c",
+          "text": "Azure Cosmos DB serverless with Azure Synapse Link"
+        },
+        {
+          "id": "d",
+          "text": "A Fabric lakehouse used as the operational store"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Cosmos DB in Fabric is a SaaS database item billed in Fabric capacity units, uses Entra authentication, and automatically mirrors data to OneLake for SQL and Spark. Azure Cosmos DB is billed separately in RUs and needs mirroring set up; Synapse Link is deprecated for new workloads; a lakehouse isn't a low-latency operational document store.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/database/cosmos-db/faq"
+      ]
+    },
+    {
+      "id": "q3-029",
+      "objective": "3.3.1",
+      "type": "multi",
+      "stem": "Which requirements indicate that you should choose Azure Cosmos DB rather than Cosmos DB in Microsoft Fabric? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Writes must be accepted in two Azure regions"
+        },
+        {
+          "id": "b",
+          "text": "Legacy clients must authenticate with the account primary key"
+        },
+        {
+          "id": "c",
+          "text": "Data must be available in OneLake without configuring pipelines"
+        },
+        {
+          "id": "d",
+          "text": "The application must run the NoSQL query language with VectorDistance"
+        },
+        {
+          "id": "e",
+          "text": "The account must be reachable only through private endpoints in a customer VNet"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "e"
+      ],
+      "explanation": "Cosmos DB in Fabric is single-region, supports only Microsoft Entra authentication, and doesn't expose account-level network isolation such as private endpoints. OneLake availability is automatic in Fabric, and both products share the same engine and query language including VectorDistance.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/database/cosmos-db/faq"
+      ]
+    },
+    {
+      "id": "q3-030",
+      "objective": "3.3.1",
+      "type": "tf",
+      "stem": "Usage of Cosmos DB in Microsoft Fabric is billed in Fabric capacity units against the workspace's Fabric capacity rather than as Azure Cosmos DB request units on an Azure subscription.",
+      "answer": "true",
+      "explanation": "Cosmos DB in Fabric measures usage in capacity units (CUs) and bills through the Fabric capacity; it requires a Fabric, Power BI Premium, or trial capacity.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/database/cosmos-db/faq"
+      ]
+    },
+    {
+      "id": "q3-031",
+      "objective": "3.3.2",
+      "type": "single",
+      "stem": "You plan to mirror an Azure Cosmos DB for NoSQL account into Microsoft Fabric. The account currently uses periodic backup. What must you configure on the account first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Continuous backup (7-day or 30-day)"
+        },
+        {
+          "id": "b",
+          "text": "Analytical store on every container"
+        },
+        {
+          "id": "c",
+          "text": "A change feed processor with a lease container"
+        },
+        {
+          "id": "d",
+          "text": "Multi-region writes"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Continuous backup is a prerequisite for Fabric mirroring; the 7-day tier is free. Mirroring doesn't use analytical store or change feed as its source, and multi-region write accounts aren't supported.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/mirroring/azure-cosmos-db",
+        "https://learn.microsoft.com/fabric/mirroring/azure-cosmos-db-limitations"
+      ]
+    },
+    {
+      "id": "q3-032",
+      "objective": "3.3.2",
+      "type": "single",
+      "stem": "A source item changed five seconds ago but is not yet visible through the mirrored database's SQL analytics endpoint. What is the best first investigation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Check Monitor replication for status, last completed time and errors, allowing for near-real-time lag"
+        },
+        {
+          "id": "b",
+          "text": "Increase the container's provisioned RU/s because replication is throttled"
+        },
+        {
+          "id": "c",
+          "text": "Run an UPDATE through the SQL analytics endpoint to force the change"
+        },
+        {
+          "id": "d",
+          "text": "Enable analytical store because mirroring reads from it"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Mirroring is asynchronous and typically lags by minutes. Monitor replication shows whether it's running, rows replicated and errors. Replication uses no transactional RUs, the endpoint is read-only, and analytical store isn't the source.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/fabric/mirroring/azure-cosmos-db-tutorial",
+        "https://learn.microsoft.com/fabric/mirroring/azure-cosmos-db"
+      ]
+    },
+    {
+      "id": "q3-033",
+      "objective": "3.3.2",
+      "type": "multi",
+      "stem": "Which statements about the cost of mirroring Azure Cosmos DB into Fabric are correct? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replication does not consume the RUs provisioned for transactional workloads"
+        },
+        {
+          "id": "b",
+          "text": "Fabric compute used for replication is free"
+        },
+        {
+          "id": "c",
+          "text": "Browsing source items with the Fabric Data Explorer consumes source RUs"
+        },
+        {
+          "id": "d",
+          "text": "Querying the mirror with SQL or Spark is free of Fabric capacity usage"
+        },
+        {
+          "id": "e",
+          "text": "Enabling 30-day continuous backup for mirroring is always free"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Replication compute is free and doesn't affect transactional RUs, but Data Explorer reads of the source use RUs. Query compute is charged to Fabric capacity, and only the 7-day continuous backup tier is free.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/mirroring/azure-cosmos-db-faq"
+      ]
+    },
+    {
+      "id": "q3-034",
+      "objective": "3.3.3",
+      "type": "single",
+      "stem": "An analyst wants to correct a customer's country value in Azure Cosmos DB by running an UPDATE statement against the Fabric mirrored database's SQL analytics endpoint. What should you tell the analyst?",
+      "options": [
+        {
+          "id": "a",
+          "text": "This isn't supported; the endpoint is read-only, so update the item in Cosmos DB with an SDK or the Spark OLTP connector"
+        },
+        {
+          "id": "b",
+          "text": "It works; UPDATE statements write through to the source container"
+        },
+        {
+          "id": "c",
+          "text": "It works only after enabling analytical store on the container"
+        },
+        {
+          "id": "d",
+          "text": "It works if the analyst first creates a view over the table"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The SQL analytics endpoint over a mirror queries a read-only replica. Changes must be made in the operational container (SDK, Data Explorer or the Spark OLTP connector) and then replicate back into the mirror.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/mirroring/azure-cosmos-db"
+      ]
+    },
+    {
+      "id": "q3-035",
+      "objective": "3.3.3",
+      "type": "single",
+      "stem": "A mirrored Customers table has an items column containing a JSON array of orders. A report must list every customer with one row per order, including customers who have no items array. Which T-SQL construct should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "OUTER APPLY OPENJSON(items) WITH (...)"
+        },
+        {
+          "id": "b",
+          "text": "CROSS APPLY OPENJSON(items) WITH (...)"
+        },
+        {
+          "id": "c",
+          "text": "JSON_VALUE(items, '$.order_id')"
+        },
+        {
+          "id": "d",
+          "text": "An UPDATE that flattens the array in place"
+        }
+      ],
+      "answer": "a",
+      "explanation": "OUTER APPLY keeps parent rows when OPENJSON returns no rows, returning NULLs for order columns. CROSS APPLY drops those customers, JSON_VALUE returns a single scalar rather than one row per element, and the endpoint is read-only.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/fabric/mirroring/azure-cosmos-db-how-to-query-nested"
+      ]
+    },
+    {
+      "id": "q3-036",
+      "objective": "3.3.3",
+      "type": "single",
+      "stem": "A Fabric notebook reads a mirrored table through a Lakehouse shortcut. The items column contains a JSON array string. How should you produce one row per item while keeping rows that have no items?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Parse with from_json using an array schema, then use explode_outer"
+        },
+        {
+          "id": "b",
+          "text": "Parse with from_json, then use explode"
+        },
+        {
+          "id": "c",
+          "text": "Read the table with the Cosmos DB OLTP connector so arrays are flattened automatically"
+        },
+        {
+          "id": "d",
+          "text": "Cast the column to a struct without a schema"
+        }
+      ],
+      "answer": "a",
+      "explanation": "from_json converts the string to an array of structs; explode_outer emits a row with nulls for null or empty arrays, whereas explode drops them. The OLTP connector reads the operational container and consumes RUs.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/fabric/mirroring/azure-cosmos-db-lakehouse-notebooks"
+      ]
+    },
+    {
+      "id": "q3-037",
+      "objective": "3.3.3",
+      "type": "tf",
+      "stem": "From the SQL analytics endpoint of a mirrored Azure Cosmos DB database, you can create a view that joins the mirrored tables with a Lakehouse table in the same workspace by using three-part names, without copying the data.",
+      "answer": "true",
+      "explanation": "Mirrored tables can't be modified, but the SQL analytics endpoint supports views and cross-database queries with three-part names across items in the same workspace.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/mirroring/azure-cosmos-db"
+      ]
+    },
+    {
+      "id": "q3-038",
+      "objective": "3.3.4",
+      "type": "single",
+      "stem": "A Fabric notebook computes recommendations from mirrored Azure Cosmos DB data and must store them in the operational container so the web app can serve them. Which approach should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Write the DataFrame with the Cosmos DB Spark OLTP connector (cosmos.oltp); the writes consume the container's RUs"
+        },
+        {
+          "id": "b",
+          "text": "INSERT the rows through the mirrored database's SQL analytics endpoint"
+        },
+        {
+          "id": "c",
+          "text": "Save the DataFrame to a Lakehouse shortcut that points to the mirrored table"
+        },
+        {
+          "id": "d",
+          "text": "Write with the OLTP connector; writes are free because mirroring is enabled"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Only the OLTP connector (or an SDK) writes to the operational container, and those writes consume RUs. The mirror endpoint and shortcuts are read-only analytical copies, and mirroring doesn't make connector writes free.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/mirroring/azure-cosmos-db-lakehouse-notebooks",
+        "https://learn.microsoft.com/azure/cosmos-db/tutorial-spark-connector"
+      ]
+    },
+    {
+      "id": "q3-039",
+      "objective": "3.3.4",
+      "type": "single",
+      "stem": "A Fabric Spark job must set a churnScore property on existing customer items in Azure Cosmos DB while leaving every other property unchanged. Which spark.cosmos.write.strategy should you configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ItemPatch"
+        },
+        {
+          "id": "b",
+          "text": "ItemOverwrite"
+        },
+        {
+          "id": "c",
+          "text": "ItemAppend"
+        },
+        {
+          "id": "d",
+          "text": "ItemDelete"
+        }
+      ],
+      "answer": "a",
+      "explanation": "ItemPatch performs partial updates of the configured columns (bulk must be disabled). ItemOverwrite upserts and replaces the whole item, ItemAppend only creates new items and skips existing ids, and ItemDelete removes items.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/tutorial-spark-connector"
+      ]
+    },
+    {
+      "id": "q3-040",
+      "objective": "3.3.4",
+      "type": "multi",
+      "stem": "A nightly Fabric notebook bulk-writes to a container that also serves a customer-facing app, and the app now receives HTTP 429 responses during the job. Which actions limit the job's impact? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable spark.cosmos.throughputControl with a targetThroughputThreshold such as 0.3"
+        },
+        {
+          "id": "b",
+          "text": "Create a throughput control metadata container partitioned on /groupId with TTL enabled"
+        },
+        {
+          "id": "c",
+          "text": "Use server-side throughput buckets where supported"
+        },
+        {
+          "id": "d",
+          "text": "Increase the number of Spark executors"
+        },
+        {
+          "id": "e",
+          "text": "Switch the save mode from APPEND to OVERWRITE"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Throughput buckets or client-side global throughput control cap the job's RU usage; global control needs a metadata container keyed on /groupId with TTL. More executors increase pressure, and the save mode doesn't control RU consumption.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/throughput-control-spark"
+      ]
     }
   ]
 }

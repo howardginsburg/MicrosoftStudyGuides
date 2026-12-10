@@ -37,7 +37,7 @@
     {
       "domain": 1,
       "title": "Plan and manage an Azure AI solution",
-      "count": 30
+      "count": 31
     },
     {
       "domain": 2,
@@ -47,7 +47,7 @@
     {
       "domain": 3,
       "title": "Implement computer vision solutions",
-      "count": 14
+      "count": 16
     },
     {
       "domain": 4,
@@ -1069,10 +1069,43 @@
       "explanation": "Foundry tracing is built on OpenTelemetry, storing spans in the connected Application Insights instance. Each trace links an output to the tool calls, retrieved documents, and model invocations that produced it, providing lineage for auditing.",
       "refs": [
         "https://learn.microsoft.com/en-us/azure/ai-foundry/observability/concepts/trace-agent-concept",
-        "https://learn.microsoft.com/en-us/azure/ai-foundry/observability/how-to/trace-agents"
+        "https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/trace-agent-setup"
       ],
       "objective_anchor": "obj-1-4-3",
       "objective_href": "AI-103.html#obj-1-4-3",
+      "domain": 1,
+      "domain_title": "Plan and manage an Azure AI solution"
+    },
+    {
+      "id": "q1-031",
+      "objective": "1.4.4",
+      "type": "single",
+      "stem": "A newly created Foundry agent must read one storage resource using its own agent identity. What should an administrator do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Grant the agent identity only the required access at the storage resource"
+        },
+        {
+          "id": "b",
+          "text": "Assume the agent identity automatically has access to every storage account"
+        },
+        {
+          "id": "c",
+          "text": "Put a subscription owner secret in the agent instructions"
+        },
+        {
+          "id": "d",
+          "text": "Rely on the prompt alone to grant access"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A new agent identity starts without downstream permissions. Grant the appropriate resource-scoped role to the identity used by the tool, following least privilege; instructions do not grant authorization.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-identity"
+      ],
+      "objective_anchor": "obj-1-4-4",
+      "objective_href": "AI-103.html#obj-1-4-4",
       "domain": 1,
       "domain_title": "Plan and manage an Azure AI solution"
     },
@@ -1244,7 +1277,7 @@
       "explanation": "Prompt flow is deprecated, and the Microsoft Agent Framework together with the Responses API is its designated replacement for Foundry workflow orchestration. The Completions API is not an orchestration surface.",
       "refs": [
         "https://learn.microsoft.com/en-us/azure/ai-foundry/agents/overview",
-        "https://learn.microsoft.com/en-us/azure/ai-foundry/agents/quickstarts/responses-api"
+        "https://learn.microsoft.com/en-us/azure/foundry/agents/quickstarts/responses-api"
       ],
       "objective_anchor": "obj-2-1-3",
       "objective_href": "AI-103.html#obj-2-1-3",
@@ -1260,7 +1293,7 @@
       "explanation": "Prompt flow is officially deprecated with a scheduled retirement, so production best practice for new workflows is to build on the Agent Framework and the Responses API.",
       "refs": [
         "https://learn.microsoft.com/en-us/azure/ai-foundry/agents/overview",
-        "https://learn.microsoft.com/en-us/azure/ai-foundry/agents/quickstarts/responses-api"
+        "https://learn.microsoft.com/en-us/azure/foundry/agents/quickstarts/responses-api"
       ],
       "options": [
         {
@@ -1342,7 +1375,7 @@
       "explanation": "Quality evaluators use a judge model, evaluations can target datasets, models, agents, or traces, and agent evaluators need trace data. Safety evaluators operate on individual turns rather than scoring an entire conversation as one unit.",
       "refs": [
         "https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-metrics-built-in",
-        "https://learn.microsoft.com/en-us/azure/ai-foundry/observability/how-to/cloud-evaluation"
+        "https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation"
       ],
       "objective_anchor": "obj-2-1-4",
       "objective_href": "AI-103.html#obj-2-1-4",
@@ -1554,7 +1587,7 @@
       "explanation": "A thread stores the ordered message history across turns, so appending a new message and starting a run is enough. The Foundry service supplies the full thread context to the model on each run.",
       "refs": [
         "https://learn.microsoft.com/en-us/azure/ai-foundry/agents/overview",
-        "https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/agent-applications"
+        "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/agent-applications"
       ],
       "objective_anchor": "obj-2-2-1",
       "objective_href": "AI-103.html#obj-2-2-1",
@@ -1797,7 +1830,7 @@
       "explanation": "The name field for a ConnectedAgentTool must contain only letters and underscores. A value with spaces causes a validation error; flight_price_bot would be valid.",
       "refs": [
         "https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/connected-agents",
-        "https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/agent-applications"
+        "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/agent-applications"
       ],
       "objective_anchor": "obj-2-2-4",
       "objective_href": "AI-103.html#obj-2-2-4",
@@ -1857,7 +1890,7 @@
       "answer": "b",
       "explanation": "always_require sends an approval request for every invocation through the human-in-the-loop flow, which is appropriate for outbound, potentially irreversible actions such as customer emails. never_require runs fully autonomously.",
       "refs": [
-        "https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/human-in-the-loop-agui",
+        "https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/ui/ag-ui/human-in-the-loop",
         "https://learn.microsoft.com/en-us/azure/ai-foundry/guardrails/guardrails-overview"
       ],
       "objective_anchor": "obj-2-2-5",
@@ -1891,7 +1924,7 @@
       "answer": "b",
       "explanation": "Task Adherence detects misaligned tool invocations, including wrong tool selection, incorrect inputs, and responses inconsistent with user intent, producing a signal to block or escalate. Spotlighting mitigates prompt injection instead.",
       "refs": [
-        "https://learn.microsoft.com/en-us/azure/ai-foundry/observability/how-to/agentic-workflows-task-adherence",
+        "https://learn.microsoft.com/en-us/azure/foundry/guardrails/task-adherence",
         "https://learn.microsoft.com/en-us/azure/ai-foundry/guardrails/guardrails-overview"
       ],
       "objective_anchor": "obj-2-2-5",
@@ -1929,7 +1962,7 @@
       ],
       "explanation": "AG-UI implements HITL approval, Spotlighting mitigates cross-prompt injection, and the model's default guardrail applies when none is assigned. Irreversible high-risk actions should use always_require, not never_require.",
       "refs": [
-        "https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/human-in-the-loop-agui",
+        "https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/ui/ag-ui/human-in-the-loop",
         "https://learn.microsoft.com/en-us/azure/ai-foundry/guardrails/guardrails-overview"
       ],
       "objective_anchor": "obj-2-2-5",
@@ -1989,7 +2022,7 @@
       "answer": "b",
       "explanation": "The last_error property on a failed run holds the error code and message describing why the run failed. After reading it, trace spans in Application Insights pinpoint the specific tool or model step that failed.",
       "refs": [
-        "https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/evaluate-agents",
+        "https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/evaluate-agent",
         "https://learn.microsoft.com/en-us/azure/ai-foundry/observability/how-to/how-to-monitor-agents-dashboard"
       ],
       "objective_anchor": "obj-2-2-6",
@@ -2130,7 +2163,7 @@
       "explanation": "A self-critique loop makes an initial call, a second call to identify errors, and optionally a third to produce the revised answer, catching mistakes before the user sees the response. The other options do not add a review step.",
       "refs": [
         "https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/prompt-engineering",
-        "https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/agent-optimizer-overview"
+        "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-optimizer-overview"
       ],
       "objective_anchor": "obj-2-3-2",
       "objective_href": "AI-103.html#obj-2-3-2",
@@ -2163,7 +2196,7 @@
       "answer": "b",
       "explanation": "o-series reasoning models perform internal multi-step reasoning without explicit chain-of-thought prompting and are optimized for math, logic, and complex inference. Standard, embedding, and small models are less reliable for advanced proofs.",
       "refs": [
-        "https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/o1-o3-chain-of-thought",
+        "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning",
         "https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/prompt-engineering"
       ],
       "objective_anchor": "obj-2-3-2",
@@ -2197,8 +2230,8 @@
       "answer": "b",
       "explanation": "By default traces capture span metadata but not content text, to avoid PII exposure. Setting AZURE_TRACING_GEN_AI_CONTENT_RECORDING_ENABLED to true opts in to recording full prompt and response text.",
       "refs": [
-        "https://learn.microsoft.com/en-us/azure/ai-foundry/observability/how-to/trace-agents",
-        "https://learn.microsoft.com/en-us/azure/ai-foundry/observability/concepts/observability-overview"
+        "https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/trace-agent-setup",
+        "https://learn.microsoft.com/en-us/azure/foundry/concepts/observability"
       ],
       "objective_anchor": "obj-2-3-3",
       "objective_href": "AI-103.html#obj-2-3-3",
@@ -2543,7 +2576,7 @@
       "objective": "3.2.5",
       "type": "single",
       "scenario_id": "s-docpipe",
-      "stem": "For Fabrikam Insurance, the team needs a reusable, schema-driven analyzer that extracts fields from embedded photos and reports a confidence value for each field. Which service should they use?",
+      "stem": "For Fabrikam Insurance, the team needs a reusable, schema-driven document analyzer that extracts fields from scanned claim forms and reports field confidence. Which service should they use?",
       "options": [
         {
           "id": "a",
@@ -2563,7 +2596,7 @@
         }
       ],
       "answer": "b",
-      "explanation": "Content Understanding lets you define a reusable analyzer with a field schema and can emit per-field confidence and source estimation, which suits repeatable extraction across many similar images. The free-form chat endpoint is not schema-driven or reusable in the same way.",
+      "explanation": "Content Understanding supports reusable document analyzers with field schemas and configurable source and confidence estimates. Image Analysis Tags does not provide schema-driven document extraction.",
       "refs": [
         "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview",
         "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/quickstart/use-rest-api"
@@ -2608,6 +2641,40 @@
       "domain_title": "Implement computer vision solutions"
     },
     {
+      "id": "q3-015",
+      "objective": "3.2.7",
+      "type": "single",
+      "stem": "A team is migrating a document analyzer that used the retired Content Understanding pro mode. Which statement describes Microsoft's documented migration path?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set enableSegment to true; this is the pro-mode replacement"
+        },
+        {
+          "id": "b",
+          "text": "Evaluate agentic mode in the 2026-06-01-preview API and review its limitations"
+        },
+        {
+          "id": "c",
+          "text": "Use agentic mode for unlimited input files per request"
+        },
+        {
+          "id": "d",
+          "text": "Use the retired preview API for all new production workloads"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Microsoft directs pro-mode users to agentic mode in the newer preview, but it is not a drop-in replacement. The initial preview supports one input file per request; segmentation is a separate setting.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/agentic-mode",
+        "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/classifier"
+      ],
+      "objective_anchor": "obj-3-2-7",
+      "objective_href": "AI-103.html#obj-3-2-7",
+      "domain": 3,
+      "domain_title": "Implement computer vision solutions"
+    },
+    {
       "id": "q3-012",
       "objective": "3.2.8",
       "type": "multi",
@@ -2642,6 +2709,40 @@
       ],
       "objective_anchor": "obj-3-2-8",
       "objective_href": "AI-103.html#obj-3-2-8",
+      "domain": 3,
+      "domain_title": "Implement computer vision solutions"
+    },
+    {
+      "id": "q3-016",
+      "objective": "3.3.1",
+      "type": "single",
+      "stem": "A team moderates uploaded images and needs the severity values returned by the standalone Azure AI Content Safety image API. Which set is supported?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0, 2, 4, and 6"
+        },
+        {
+          "id": "b",
+          "text": "Only 0 and 1"
+        },
+        {
+          "id": "c",
+          "text": "Every integer from 0 through 10"
+        },
+        {
+          "id": "d",
+          "text": "Only an unscored category name"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The standalone image moderation API returns four severity levels: 0, 2, 4, and 6. The separately named Analyze Multimodal preview has its own retirement notice.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/quickstart-image",
+        "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview"
+      ],
+      "objective_anchor": "obj-3-3-1",
+      "objective_href": "AI-103.html#obj-3-3-1",
       "domain": 3,
       "domain_title": "Implement computer vision solutions"
     },

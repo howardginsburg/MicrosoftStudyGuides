@@ -764,82 +764,62 @@ StormEvents
 
 ---
 
-## o-2-3-4 — DAX measures (SUM / CALCULATE / DIVIDE / FILTER — brief)
+## o-2-3-4 — Select, filter, and aggregate data using DAX queries
 
 ### Facts
 
-- **DAX (Data Analysis Expressions)** is the formula language for Power BI semantic models,
-  Analysis Services, and Excel Power Pivot.
-- **Measures** are dynamic calculation formulas whose result changes based on **filter context**
-  (row/column headers, slicers, report filters). A measure has no inherent value — it is
-  evaluated per cell in a report visual.
-- **Basic aggregations:** `SUM()`, `AVERAGE()`, `COUNT()`, `DISTINCTCOUNT()`, `MIN()`, `MAX()`,
-  `COUNTROWS()`.
-- **`CALCULATE(expression, [filters])`**: the most important DAX function. Evaluates `expression`
-  in a **modified filter context** defined by the filter arguments. Filter arguments can add,
-  replace, or remove filters.
-  - `CALCULATE(SUM(Sales[Amount]), 'Product'[Color] = "Blue")` — evaluates sum only for blue
-    products.
-  - `CALCULATE(SUM(Sales[Amount]), REMOVEFILTERS('Sales Order'[Channel]))` — removes the Channel
-    filter (used for % of total patterns).
-  - `CALCULATE(SUM(Sales[Amount]), ALLEXCEPT(Customer, Customer[CustomerKey]))` — context
-    transition pattern in a calculated column.
-- **`DIVIDE(numerator, denominator, [alternateResult])`**: safe division; returns alternateResult
-  (default = BLANK()) when denominator is 0. Always prefer DIVIDE over `/` operator for measures.
-  ```dax
-  Profit Margin = DIVIDE([Gross Profit], [Revenue])
-  ```
-- **`FILTER(table, condition)`**: returns a filtered table (used as an argument to CALCULATE or
-  other table functions); NOT a standalone measure.
-  ```dax
-  High Value Sales = CALCULATE(SUM(Sales[Amount]), FILTER(Sales, Sales[Amount] > 1000))
-  ```
-- **`TOTALYTD`, `TOTALMTD`, `TOTALQTD`**: time intelligence functions (need a proper date table
-  marked as date table).
-  ```dax
-  YTD Sales = TOTALYTD(SUM(Sales[SaleAmount]), 'Date'[Date])
-  ```
-- **Exam note**: measures live in the semantic model (not in warehouse/lakehouse tables); they
-  are evaluated at query time, not stored. Deep DAX is covered in Domain 3; Domain 2 focus is
-  on basic measure patterns used in data preparation / model building context.
+- The current exam objective is to select, filter, and aggregate data using DAX.
+- A DAX query returns one or more result tables. At least one `EVALUATE` is required, and each
+  `EVALUATE` accepts a table expression. A scalar must be wrapped, for example
+  `EVALUATE { SUM(SalesFact[SalesAmount]) }`.
+- `SELECTCOLUMNS` projects columns, `FILTER` returns matching rows, and `SUMMARIZECOLUMNS`
+  groups by model columns and evaluates named scalar expressions or measures per group.
+- `ORDER BY` sorts the result. `TOPN` has its own ordering to select rows and does not guarantee
+  their final result order. `SUMMARIZECOLUMNS` does not guarantee order and normally omits groups
+  where every supplied expression is blank.
+- A single optional `DEFINE` block before the first `EVALUATE` can introduce query-scoped
+  measures and variables. A query-scoped measure with the same name as a model measure overrides
+  it only for that query; it does not change the stored model.
+- A measure returns a scalar in filter context; a measure definition alone is not a DAX query.
+  `CALCULATE` changes filter context and normally replaces existing filters on the same column
+  unless `KEEPFILTERS` is used. Filtering and grouping depend on model relationships.
+- Use DAX query view in Power BI Desktop or the service; Performance Analyzer can capture a
+  visual's query for inspection.
 
-### Code — DAX patterns
+### Code — DAX queries
 
 ```dax
--- Basic sum measure
-Total Sales = SUM(Sales[SalesAmount])
-
--- % of total using CALCULATE + REMOVEFILTERS
-Revenue % Total Channel =
-DIVIDE(
-    SUM(Sales[SalesAmount]),
-    CALCULATE(SUM(Sales[SalesAmount]), REMOVEFILTERS('Sales Order'[Channel]))
+EVALUATE
+SELECTCOLUMNS(
+  FILTER(SalesFact, SalesFact[SalesAmount] > 10000),
+  "Order", SalesFact[OrderID],
+  "Amount", SalesFact[SalesAmount]
 )
-
--- Conditional CALCULATE
-Blue Revenue =
-CALCULATE(
-    SUM(Sales[SalesAmount]),
-    'Product'[Color] = "Blue"
-)
-
--- Safe divide with alternate result
-Profit Margin = DIVIDE([Gross Profit], [Total Revenue], 0)
-
--- FILTER as table argument
-High Value Customers =
-CALCULATE(
-    COUNTROWS(Customer),
-    FILTER(Customer, Customer[AnnualRevenue] > 100000)
-)
+ORDER BY [Amount] DESC
 ```
+
+```dax
+DEFINE
+  MEASURE SalesFact[Query Sales] = SUM(SalesFact[SalesAmount])
+EVALUATE
+SUMMARIZECOLUMNS(
+  DimGeography[Region],
+  FILTER(DimGeography, DimGeography[Region] = "West"),
+  "Total Sales", [Query Sales],
+  "Orders", COUNTROWS(SalesFact)
+)
+ORDER BY [Total Sales] DESC
+```
+
+The grouped example assumes an active relationship from DimGeography to SalesFact.
 
 ### Sources
 
+- https://learn.microsoft.com/credentials/certifications/resources/study-guides/dp-600
+- https://learn.microsoft.com/dax/dax-queries
+- https://learn.microsoft.com/dax/summarizecolumns-function-dax
 - https://learn.microsoft.com/dax/calculate-function-dax
-- https://learn.microsoft.com/dax/divide-function-dax
-- https://learn.microsoft.com/dax/dax-overview
-- https://learn.microsoft.com/power-bi/create-reports/copilot-evaluate-data
+- https://learn.microsoft.com/power-bi/transform-model/dax-query-view
 
 ---
 

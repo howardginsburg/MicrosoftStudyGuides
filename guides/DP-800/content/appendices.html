@@ -1,0 +1,323 @@
+<section class="domain appendices" id="appendix" data-domain="9">
+  <h1 id="d9">Appendices — Quick Reference &amp; Cheat Sheets</h1>
+  <p class="domain-intro">Condensed choosers, syntax reminders, and definitions for exam review. Each table maps a requirement to the feature that fits it and the distinction most likely to be tested.</p>
+
+  <section class="skillgroup" id="apx-tables">
+    <h2 id="g-9-1">A. Specialized table chooser</h2>
+    <figure class="diagram" data-svg="specialized-tables"><figcaption>Temporal, ledger, graph, memory-optimized, and external tables compared.</figcaption></figure>
+    <table class="cmp"><thead><tr><th>Requirement</th><th>Table type</th><th>Key syntax / behavior</th></tr></thead><tbody>
+      <tr><td>Query data as it was at a point in time; audit every row version</td><td>System-versioned temporal table</td><td><code>PERIOD FOR SYSTEM_TIME</code> + <code>SYSTEM_VERSIONING = ON</code>; query with <code>FOR SYSTEM_TIME AS OF / BETWEEN / ALL</code>. History table is maintained by the engine.</td></tr>
+      <tr><td>Prove data has not been tampered with</td><td>Ledger table (updatable or append-only)</td><td><code>LEDGER = ON</code>; database digests are stored externally and verified. Append-only blocks UPDATE and DELETE. Ledger cannot be turned off for a table once enabled.</td></tr>
+      <tr><td>Model many-to-many relationships and traverse them</td><td>Graph tables</td><td><code>AS NODE</code> / <code>AS EDGE</code>; query with <code>MATCH</code> and <code>SHORTEST_PATH</code>.</td></tr>
+      <tr><td>Very high-throughput OLTP, latch-free access</td><td>Memory-optimized table</td><td><code>MEMORY_OPTIMIZED = ON</code>, <code>DURABILITY = SCHEMA_AND_DATA</code> or <code>SCHEMA_ONLY</code>. Platform and service-tier support varies.</td></tr>
+      <tr><td>Query data that stays in files or another source</td><td>External table</td><td>External data source + file format; data is not stored in the database.</td></tr>
+      <tr><td>Manage very large tables by range (load, archive, switch)</td><td>Partitioned table</td><td>Partition function → partition scheme → table/indexes on the scheme; aligned indexes enable <code>SWITCH</code>.</td></tr>
+    </tbody></table>
+    <div class="callout tip"><b>Tip:</b> Temporal answers "what did it look like?"; ledger answers "can I prove it wasn't changed?". Scenarios that need both can combine them.</div>
+    <div class="learn-more"><b>Learn more</b><ul>
+      <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/tables/temporal-tables">Temporal tables</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/security/ledger/ledger-overview">Ledger overview</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/graphs/sql-graph-overview">SQL graph</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/partitions/partitioned-tables-and-indexes">Partitioned tables and indexes</a></li>
+    </ul></div>
+  </section>
+
+  <section class="skillgroup" id="apx-tsql">
+    <h2 id="g-9-2">B. T-SQL cheat sheet</h2>
+    <figure class="diagram" data-svg="window-functions"><figcaption>Window function partition, order, and frame with a running sum.</figcaption></figure>
+    <h3>Window functions</h3>
+    <div class="code"><pre><code class="lang-sql">SELECT CustomerId, OrderDate, Amount,
+       ROW_NUMBER() OVER (PARTITION BY CustomerId ORDER BY OrderDate DESC) AS rn,
+       SUM(Amount)  OVER (PARTITION BY CustomerId ORDER BY OrderDate
+                          ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total,
+       LAG(Amount)  OVER (PARTITION BY CustomerId ORDER BY OrderDate) AS prev_amount
+FROM dbo.Orders;</code></pre></div>
+    <h3>JSON</h3>
+    <div class="code"><pre><code class="lang-sql">-- Scalar vs object/array
+SELECT JSON_VALUE(Doc, '$.customer.name') AS name,
+       JSON_QUERY(Doc, '$.items')        AS items_json
+FROM dbo.Orders WHERE ISJSON(Doc) = 1;
+
+-- Shred to rows
+SELECT j.sku, j.qty
+FROM dbo.Orders AS o
+CROSS APPLY OPENJSON(o.Doc, '$.items')
+  WITH (sku nvarchar(20) '$.sku', qty int '$.qty') AS j;
+
+-- Build JSON
+SELECT OrderId, Amount FROM dbo.Orders FOR JSON PATH, ROOT('orders');
+SELECT JSON_OBJECT('id': OrderId, 'total': Amount) FROM dbo.Orders;</code></pre></div>
+    <h3>Regular expressions</h3>
+    <div class="code"><pre><code class="lang-sql">SELECT CustomerCode,
+       REGEXP_REPLACE(Phone, '[^0-9]', '')    AS digits_only,
+       REGEXP_SUBSTR(Email, '@(.+)$', 1, 1, '', 1) AS domain,
+       REGEXP_COUNT(Notes, 'refund')          AS refund_mentions
+FROM dbo.Customers
+WHERE REGEXP_LIKE(CustomerCode, '^AC-[0-9]{4}$');   -- compatibility level 170</code></pre></div>
+    <h3>Fuzzy matching</h3>
+    <div class="code"><pre><code class="lang-sql">SELECT a.Name, b.Name,
+       EDIT_DISTANCE(a.Name, b.Name)            AS edits,        -- lower = closer
+       EDIT_DISTANCE_SIMILARITY(a.Name, b.Name) AS similarity,   -- 0..100, 100 = identical
+       JARO_WINKLER_DISTANCE(a.Name, b.Name)    AS jw_distance   -- favors common prefixes
+FROM dbo.SupplierA AS a CROSS JOIN dbo.SupplierB AS b
+WHERE EDIT_DISTANCE_SIMILARITY(a.Name, b.Name) &gt;= 85;</code></pre></div>
+    <h3>Error handling</h3>
+    <figure class="diagram" data-svg="error-handling"><figcaption>TRY…CATCH with XACT_ABORT, XACT_STATE, ROLLBACK, and THROW.</figcaption></figure>
+    <div class="code"><pre><code class="lang-sql">SET XACT_ABORT ON;
+BEGIN TRY
+  BEGIN TRANSACTION;
+    UPDATE dbo.Accounts SET Balance -= @amt WHERE Id = @from;
+    UPDATE dbo.Accounts SET Balance += @amt WHERE Id = @to;
+  COMMIT;
+END TRY
+BEGIN CATCH
+  IF XACT_STATE() &lt;&gt; 0 ROLLBACK;   -- -1 uncommittable, 1 committable
+  THROW;                            -- re-raise original error
+END CATCH;</code></pre></div>
+    <table class="cmp"><thead><tr><th>Need</th><th>Use</th><th>Remember</th></tr></thead><tbody>
+      <tr><td>Name an intermediate result</td><td>CTE</td><td>Scoped to the next statement; not guaranteed to be materialized.</td></tr>
+      <tr><td>Rank or aggregate without collapsing rows</td><td>Window function with <code>OVER</code></td><td>Use an outer <code>ORDER BY</code> to guarantee output order.</td></tr>
+      <tr><td>Return a scalar from JSON</td><td><code>JSON_VALUE</code></td><td>Use <code>JSON_QUERY</code> for objects/arrays.</td></tr>
+      <tr><td>Validate a pattern</td><td><code>REGEXP_LIKE</code></td><td>Regex ignores SQL linguistic collations.</td></tr>
+      <tr><td>Find near-duplicate strings</td><td><code>EDIT_DISTANCE_SIMILARITY</code></td><td>Tune thresholds on labeled data.</td></tr>
+      <tr><td>Re-raise an error</td><td><code>THROW</code></td><td>Preserves the original number; <code>RAISERROR</code> is legacy.</td></tr>
+    </tbody></table>
+    <div class="learn-more"><b>Learn more</b><ul>
+      <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/queries/select-over-clause-transact-sql">OVER clause</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/functions/json-functions-transact-sql">JSON functions</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/functions/regular-expressions-functions-transact-sql">Regular expressions</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/language-elements/try-catch-transact-sql">TRY…CATCH</a></li>
+    </ul></div>
+  </section>
+
+  <section class="skillgroup" id="apx-security">
+    <h2 id="g-9-3">C. Security feature chooser</h2>
+    <figure class="diagram" data-svg="sql-security-layers"><figcaption>SQL security layers from network to auditing.</figcaption></figure>
+    <table class="cmp"><thead><tr><th>Requirement</th><th>Feature</th><th>Key distinction</th></tr></thead><tbody>
+      <tr><td>DBAs and the server must never see plaintext of selected columns</td><td>Always Encrypted</td><td>Client driver encrypts/decrypts; column master key stays outside the engine. Deterministic allows equality; randomized needs a secure enclave for rich queries.</td></tr>
+      <tr><td>Encrypt selected values with keys managed in the database</td><td>Column-level encryption</td><td><code>ENCRYPTBYKEY</code> / <code>DECRYPTBYKEY</code>; the engine can decrypt for authorized users, so admins with key access can read data.</td></tr>
+      <tr><td>Hide part of a value in query results for non-privileged users</td><td>Dynamic data masking</td><td>Stored data unchanged; <code>UNMASK</code> permission reveals values. Not encryption — ad hoc queries can infer values.</td></tr>
+      <tr><td>Each user/tenant sees only their rows</td><td>Row-level security</td><td>Inline TVF predicate + security policy. Filter predicates restrict reads; block predicates reject writes.</td></tr>
+      <tr><td>Allow an operation, not table access</td><td>Permissions / stored procedures</td><td><code>GRANT EXECUTE</code> on a procedure; ownership chaining avoids granting table rights.</td></tr>
+      <tr><td>Record who did what</td><td>Auditing</td><td>Writes to storage, Log Analytics, or Event Hubs; detects but does not prevent.</td></tr>
+      <tr><td>Passwordless app or service access</td><td>Microsoft Entra ID / managed identity</td><td><code>CREATE USER … FROM EXTERNAL PROVIDER</code>; grant least privilege.</td></tr>
+    </tbody></table>
+    <div class="callout warn"><b>Gotcha:</b> Masking, RLS, and encryption complement permissions — none of them replaces least-privilege authorization.</div>
+    <div class="learn-more"><b>Learn more</b><ul>
+      <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/always-encrypted-database-engine">Always Encrypted</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/security/dynamic-data-masking">Dynamic data masking</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/security/row-level-security">Row-level security</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/azure/azure-sql/database/auditing-overview">Azure SQL auditing</a></li>
+    </ul></div>
+  </section>
+
+  <section class="skillgroup" id="apx-isolation">
+    <h2 id="g-9-4">D. Transaction isolation levels</h2>
+    <figure class="diagram" data-svg="isolation-levels"><figcaption>Isolation levels, row versioning, and prevented anomalies.</figcaption></figure>
+    <table class="cmp"><thead><tr><th>Level</th><th>Dirty read</th><th>Non-repeatable read</th><th>Phantom</th><th>Mechanism</th></tr></thead><tbody>
+      <tr><td>READ UNCOMMITTED (<code>NOLOCK</code>)</td><td>Possible</td><td>Possible</td><td>Possible</td><td>No shared locks</td></tr>
+      <tr><td>READ COMMITTED</td><td>Prevented</td><td>Possible</td><td>Possible</td><td>Shared locks released after read</td></tr>
+      <tr><td>READ COMMITTED SNAPSHOT (RCSI)</td><td>Prevented</td><td>Possible</td><td>Possible</td><td>Statement-level row versions; readers don't block writers. Default in Azure SQL Database.</td></tr>
+      <tr><td>REPEATABLE READ</td><td>Prevented</td><td>Prevented</td><td>Possible</td><td>Shared locks held to end of transaction</td></tr>
+      <tr><td>SNAPSHOT</td><td>Prevented</td><td>Prevented</td><td>Prevented</td><td>Transaction-level row versions; update conflicts raise an error</td></tr>
+      <tr><td>SERIALIZABLE</td><td>Prevented</td><td>Prevented</td><td>Prevented</td><td>Key-range locks; most blocking</td></tr>
+    </tbody></table>
+    <div class="callout key"><b>Blocking vs deadlock:</b> blocking waits for a head blocker to finish; a deadlock is a cycle that the engine resolves by killing a victim (error 1205). Fix with consistent access order, short transactions, and supporting indexes.</div>
+    <div class="learn-more"><b>Learn more</b><ul>
+      <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/statements/set-transaction-isolation-level-transact-sql">SET TRANSACTION ISOLATION LEVEL</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-transaction-locking-and-row-versioning-guide">Locking and row versioning guide</a></li>
+    </ul></div>
+  </section>
+
+  <section class="skillgroup" id="apx-perf">
+    <h2 id="g-9-5">E. Performance tools</h2>
+    <figure class="diagram" data-svg="query-tuning-tools"><figcaption>Execution plans, DMVs, Query Store, and Query Performance Insight.</figcaption></figure>
+    <table class="cmp"><thead><tr><th>Question</th><th>Tool</th><th>Notes</th></tr></thead><tbody>
+      <tr><td>Why is this query slow right now?</td><td>Actual execution plan</td><td>Look for scans, key lookups, spills, and estimated vs actual row gaps.</td></tr>
+      <tr><td>What is running or waiting now?</td><td>DMVs</td><td><code>sys.dm_exec_requests</code>, <code>sys.dm_exec_sessions</code>, <code>sys.dm_os_wait_stats</code>, <code>sys.dm_exec_query_stats</code>.</td></tr>
+      <tr><td>Did a query regress after a change?</td><td>Query Store</td><td>Persists plans and runtime stats; force a known-good plan; automatic plan correction.</td></tr>
+      <tr><td>Top resource-consuming queries in Azure SQL Database</td><td>Query Performance Insight</td><td>Portal view built on Query Store.</td></tr>
+      <tr><td>Which indexes are missing or unused?</td><td>Missing-index and index-usage DMVs</td><td>Evaluate suggestions; don't create every recommended index.</td></tr>
+      <tr><td>Who is blocking whom?</td><td><code>sys.dm_exec_requests.blocking_session_id</code>, deadlock graph</td><td>Find the head blocker; capture deadlocks with Extended Events (<code>system_health</code>).</td></tr>
+    </tbody></table>
+    <div class="learn-more"><b>Learn more</b><ul>
+      <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/performance/monitoring-performance-by-using-the-query-store">Query Store</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/azure/azure-sql/database/query-performance-insight-use">Query Performance Insight</a></li>
+    </ul></div>
+  </section>
+
+  <section class="skillgroup" id="apx-cicd">
+    <h2 id="g-9-6">F. SQL Database Projects CI/CD flow</h2>
+    <figure class="diagram" data-svg="sqlproj-cicd"><figcaption>SDK-style SQL project build to dacpac, test, publish, and drift detection.</figcaption></figure>
+    <div class="facts"><ol>
+      <li><b>Source:</b> the schema lives as <code>.sql</code> files in an SDK-style project (<code>Microsoft.Build.Sql</code>) in Git; reference data uses post-deployment scripts with idempotent <code>MERGE</code>.</li>
+      <li><b>Build:</b> <code>dotnet build</code> validates references and produces a <code>.dacpac</code>. Code analysis rules can fail the build.</li>
+      <li><b>Test:</b> deploy to an ephemeral database and run unit tests (for example, tSQLt).</li>
+      <li><b>Review:</b> <code>SqlPackage /Action:DeployReport</code> or <code>/Action:Script</code> shows the planned changes; <code>BlockOnPossibleDataLoss</code> stops destructive changes.</li>
+      <li><b>Publish:</b> <code>SqlPackage /Action:Publish</code> compares the dacpac to the target and applies the diff. Use environment approvals and secrets/managed identity in the pipeline.</li>
+      <li><b>Drift:</b> <code>/Action:DriftReport</code> detects changes made outside the pipeline.</li>
+    </ol></div>
+    <figure class="diagram" data-svg="deployment-controls"><figcaption>Branch policies, triggers, checks, approvals, and secrets in a deployment pipeline.</figcaption></figure>
+    <div class="learn-more"><b>Learn more</b><ul>
+      <li><a href="https://learn.microsoft.com/en-us/sql/tools/sql-database-projects/sql-database-projects">SQL database projects</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/sql/tools/sqlpackage/sqlpackage">SqlPackage</a></li>
+    </ul></div>
+  </section>
+
+  <section class="skillgroup" id="apx-dab">
+    <h2 id="g-9-7">G. Data API builder configuration</h2>
+    <figure class="diagram" data-svg="dab-architecture"><figcaption>Data API builder configuration, engine, and REST, GraphQL, and MCP endpoints.</figcaption></figure>
+    <div class="code"><pre><code class="lang-json">{
+  "data-source": {
+    "database-type": "mssql",
+    "connection-string": "@env('SQL_CONNECTION_STRING')"
+  },
+  "runtime": {
+    "rest":    { "enabled": true, "path": "/api" },
+    "graphql": { "enabled": true, "path": "/graphql" },
+    "mcp":     { "enabled": true, "path": "/mcp" },
+    "host": {
+      "mode": "production",
+      "authentication": { "provider": "EntraID" }
+    }
+  },
+  "entities": {
+    "Product": {
+      "source": { "object": "dbo.Products", "type": "table" },
+      "permissions": [
+        { "role": "anonymous",     "actions": [ "read" ] },
+        { "role": "authenticated", "actions": [ "create", "read", "update" ] }
+      ],
+      "relationships": {
+        "category": { "cardinality": "one", "target.entity": "Category" }
+      }
+    },
+    "GetTopProducts": {
+      "source": { "object": "dbo.usp_GetTopProducts", "type": "stored-procedure" },
+      "permissions": [ { "role": "authenticated", "actions": [ "execute" ] } ]
+    }
+  }
+}</code></pre></div>
+    <div class="callout tip"><b>CLI:</b> <code>dab init</code> creates the file, <code>dab add</code> / <code>dab update</code> manage entities, <code>dab start</code> runs the engine. Keep secrets out of the file with <code>@env()</code>. Field-level and policy-based restrictions (<code>policy.database</code>) narrow what a role can see.</div>
+    <div class="learn-more"><b>Learn more</b><ul>
+      <li><a href="https://learn.microsoft.com/en-us/azure/data-api-builder/overview">Data API builder overview</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/azure/data-api-builder/configuration/">Configuration reference</a></li>
+    </ul></div>
+  </section>
+
+  <section class="skillgroup" id="apx-change">
+    <h2 id="g-9-8">H. Change-handling chooser</h2>
+    <figure class="diagram" data-svg="change-handling"><figcaption>Change event streaming, CDC, Change Tracking, Azure Functions SQL trigger, and Logic Apps compared.</figcaption></figure>
+    <table class="cmp"><thead><tr><th>Requirement</th><th>Feature</th><th>What you get</th></tr></thead><tbody>
+      <tr><td>Push row changes as events to a stream in near real time</td><td>Change event streaming (CES)</td><td>Publishes change events to Azure Event Hubs; no polling of change tables.</td></tr>
+      <tr><td>Full history of changed column values (before/after)</td><td>Change data capture (CDC)</td><td>Reads the transaction log into change tables; query with CDC functions.</td></tr>
+      <tr><td>Know which rows changed since last sync (keys only)</td><td>Change Tracking</td><td>Lightweight; returns primary keys and operation, not old values. <code>CHANGETABLE(CHANGES …)</code>.</td></tr>
+      <tr><td>Run code when rows change</td><td>Azure Functions SQL trigger</td><td>Built on Change Tracking (must be enabled); polls and may coalesce multiple updates to a row.</td></tr>
+      <tr><td>Low-code integration workflow</td><td>Azure Logic Apps SQL connector</td><td>Triggers on new or modified rows and orchestrates downstream connectors.</td></tr>
+    </tbody></table>
+    <div class="callout key"><b>Embedding refresh:</b> use change detection to re-embed only rows whose source text changed, instead of regenerating every vector.</div>
+    <div class="learn-more"><b>Learn more</b><ul>
+      <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/track-changes/about-change-data-capture-sql-server">Change data capture</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/track-changes/about-change-tracking-sql-server">Change Tracking</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-azure-sql-trigger">Azure SQL trigger for Functions</a></li>
+    </ul></div>
+  </section>
+
+  <section class="skillgroup" id="apx-vector">
+    <h2 id="g-9-9">I. Vector functions and search chooser</h2>
+    <figure class="diagram" data-svg="ann-vs-enn"><figcaption>Exact search with VECTOR_DISTANCE versus approximate VECTOR_SEARCH with DiskANN.</figcaption></figure>
+    <table class="cmp"><thead><tr><th>Function / object</th><th>Purpose</th><th>Remember</th></tr></thead><tbody>
+      <tr><td><code>vector(n)</code></td><td>Data type storing n float dimensions</td><td>Dimensions must match the embedding model output.</td></tr>
+      <tr><td><code>AI_GENERATE_EMBEDDINGS(text USE MODEL m)</code></td><td>Generate an embedding via a registered external model</td><td>Requires <code>CREATE EXTERNAL MODEL</code> with an HTTPS location and credential.</td></tr>
+      <tr><td><code>VECTOR_DISTANCE(metric, v1, v2)</code></td><td>Exact distance between two vectors</td><td>Exact (ENN); never uses a vector index.</td></tr>
+      <tr><td><code>VECTOR_SEARCH(…)</code></td><td>Approximate nearest neighbors (ANN)</td><td>Use with <code>TOP (N) WITH APPROXIMATE</code>, <code>ORDER BY distance</code>; uses a matching DiskANN index.</td></tr>
+      <tr><td><code>VECTOR_NORMALIZE(v, 'norm2')</code></td><td>Scale to unit length</td><td>Normalized vectors make cosine and dot rankings equivalent.</td></tr>
+      <tr><td><code>VECTORPROPERTY(v, 'Dimensions')</code></td><td>Inspect metadata</td><td>Also <code>'BaseType'</code>.</td></tr>
+      <tr><td><code>CREATE VECTOR INDEX … WITH (METRIC, TYPE = 'DiskANN')</code></td><td>Build an ANN index</td><td>Query metric must match the index metric.</td></tr>
+    </tbody></table>
+    <figure class="diagram" data-svg="vector-metrics"><figcaption>Cosine, Euclidean, and dot distance metrics.</figcaption></figure>
+    <table class="cmp"><thead><tr><th>Metric</th><th>Measures</th><th>Closer =</th></tr></thead><tbody>
+      <tr><td>cosine</td><td>Angle between vectors (1 − cosine similarity)</td><td>Lower distance; most text-embedding models recommend it</td></tr>
+      <tr><td>euclidean</td><td>Straight-line distance</td><td>Lower distance; sensitive to magnitude</td></tr>
+      <tr><td>dot</td><td>Negative dot product</td><td>Lower (more negative) value</td></tr>
+    </tbody></table>
+    <table class="cmp"><thead><tr><th>Choose</th><th>When</th></tr></thead><tbody>
+      <tr><td>ENN (<code>VECTOR_DISTANCE</code> + <code>ORDER BY</code>)</td><td>Small or heavily filtered sets; perfect recall needed; recall baseline for testing ANN.</td></tr>
+      <tr><td>ANN (<code>VECTOR_SEARCH</code> + DiskANN)</td><td>Large sets where latency matters and slightly lower recall is acceptable.</td></tr>
+      <tr><td>Full-text</td><td>Exact terms, codes, names, and phrases.</td></tr>
+      <tr><td>Hybrid + RRF</td><td>Mixed queries needing both keyword precision and semantic recall; score = Σ <code>1 / (k + rank)</code>.</td></tr>
+    </tbody></table>
+    <figure class="diagram" data-svg="hybrid-rrf"><figcaption>Reciprocal rank fusion combining full-text and vector rankings.</figcaption></figure>
+    <div class="learn-more"><b>Learn more</b><ul>
+      <li><a href="https://learn.microsoft.com/en-us/sql/sql-server/ai/vectors">Vectors in the SQL Database Engine</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-search-transact-sql">VECTOR_SEARCH</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-distance-transact-sql">VECTOR_DISTANCE</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking">Hybrid ranking and RRF</a></li>
+    </ul></div>
+  </section>
+
+  <section class="skillgroup" id="apx-rag">
+    <h2 id="g-9-10">J. RAG in T-SQL skeleton</h2>
+    <figure class="diagram" data-svg="rag-sql"><figcaption>Embed the question, vector search, build JSON context, call the model, extract the answer.</figcaption></figure>
+    <div class="code"><pre><code class="lang-sql">DECLARE @question nvarchar(max) = N'Which chargers work with model X?';
+
+-- 1. Embed the question with the same model used for the stored chunks
+DECLARE @q vector(1536) = AI_GENERATE_EMBEDDINGS(@question USE MODEL ProductEmbeddings);
+
+-- 2. Retrieve authorized context
+DECLARE @context nvarchar(max) = (
+  SELECT TOP (5) WITH APPROXIMATE c.chunk_id, c.chunk_text
+  FROM VECTOR_SEARCH(TABLE = dbo.ProductChunks AS c, COLUMN = embedding,
+                     SIMILAR_TO = @q, METRIC = 'cosine') AS r
+  WHERE c.tenant_id = @tenant_id
+  ORDER BY r.distance
+  FOR JSON PATH);
+
+-- 3. Build the chat request
+DECLARE @payload nvarchar(max) = JSON_OBJECT(
+  'messages': JSON_ARRAY(
+     JSON_OBJECT('role':'system', 'content':'Answer only from the provided context.'),
+     JSON_OBJECT('role':'user',   'content': CONCAT(@question, N' Context: ', @context))));
+
+-- 4. Call the model
+DECLARE @response nvarchar(max), @rc int;
+EXEC @rc = sp_invoke_external_rest_endpoint
+     @url        = N'https://&lt;resource&gt;.openai.azure.com/openai/deployments/&lt;chat&gt;/chat/completions?api-version=&lt;version&gt;',
+     @method     = 'POST',
+     @credential = [https://&lt;resource&gt;.openai.azure.com],
+     @payload    = @payload,
+     @response   = @response OUTPUT;
+
+-- 5. Extract the answer
+SELECT JSON_VALUE(@response, '$.result.choices[0].message.content') AS answer
+WHERE @rc = 0;</code></pre></div>
+    <div class="callout warn"><b>Gotcha:</b> The procedure wraps the HTTP body under <code>$.result</code> (with status under <code>$.response</code>). Calling it requires <code>EXECUTE ANY EXTERNAL ENDPOINT</code>; the URL must be HTTPS. Use a database scoped credential or managed identity — never embed keys in code.</div>
+    <div class="learn-more"><b>Learn more</b><ul>
+      <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-invoke-external-rest-endpoint-transact-sql">sp_invoke_external_rest_endpoint</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/statements/create-external-model-transact-sql">CREATE EXTERNAL MODEL</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview">RAG overview</a></li>
+    </ul></div>
+  </section>
+
+  <section class="skillgroup" id="apx-glossary">
+    <h2 id="g-9-11">K. Glossary</h2>
+    <table class="cmp"><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody>
+      <tr><td>ANN / ENN</td><td>Approximate / exact nearest neighbor search.</td></tr>
+      <tr><td>CES</td><td>Change event streaming — publishes row changes to Azure Event Hubs.</td></tr>
+      <tr><td>CDC</td><td>Change data capture — log-based history of changed values.</td></tr>
+      <tr><td>Chunking</td><td>Splitting source text into passages sized for embedding and retrieval.</td></tr>
+      <tr><td>Column master key / column encryption key</td><td>Always Encrypted key hierarchy; the CMK protects the CEK and is stored outside the database.</td></tr>
+      <tr><td>Dacpac</td><td>Compiled schema model produced by a SQL project build and deployed with SqlPackage.</td></tr>
+      <tr><td>Data API builder (DAB)</td><td>Configuration-driven engine exposing database objects as REST, GraphQL, and MCP endpoints.</td></tr>
+      <tr><td>DiskANN</td><td>Graph-based ANN index algorithm used by SQL vector indexes.</td></tr>
+      <tr><td>Embedding</td><td>Numeric vector representing the meaning of text, produced by a model.</td></tr>
+      <tr><td>External model</td><td>Database object registering an AI model endpoint for <code>AI_GENERATE_EMBEDDINGS</code>.</td></tr>
+      <tr><td>MCP</td><td>Model Context Protocol — standard for exposing tools and data to AI agents.</td></tr>
+      <tr><td>Query Store</td><td>Persistent store of query plans and runtime statistics.</td></tr>
+      <tr><td>RAG</td><td>Retrieval-augmented generation — grounding a model's answer in retrieved data.</td></tr>
+      <tr><td>RCSI</td><td>Read committed snapshot isolation — statement-level row versioning.</td></tr>
+      <tr><td>RRF</td><td>Reciprocal rank fusion — combines ranked lists by summing <code>1 / (k + rank)</code>.</td></tr>
+      <tr><td>Secure enclave</td><td>Protected memory region allowing rich computation on Always Encrypted data.</td></tr>
+    </tbody></table>
+  </section>
+</section>

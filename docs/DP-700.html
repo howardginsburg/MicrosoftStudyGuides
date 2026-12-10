@@ -226,7 +226,7 @@ figure.diagram svg{max-width:100%;height:auto;display:block;margin:0 auto}
     <div class="cover-badge">Exam DP-700 &middot; Community Study Guide</div>
     <h1 id="d0">Implementing Data Engineering Solutions Using Microsoft Fabric</h1>
     <p class="cover-sub">A complete, exam-focused study guide</p>
-    <p class="cover-meta">Aligned to the <b>Skills Measured as of July 21, 2026</b> &middot; Independently written and grounded in publicly available <b>Microsoft Learn</b> documentation.</p>
+    <p class="cover-meta">Blueprint effective <b>October 19, 2026</b> &middot; Independently written and grounded in publicly available <b>Microsoft Learn</b> documentation.</p>
   </div>
 
   <section class="skillgroup" id="fm-disclaimer">
@@ -314,9 +314,11 @@ figure.diagram svg{max-width:100%;height:auto;display:block;margin:0 auto}
           <li><strong>Custom pools</strong> require a capacity admin to enable <em>Customized workspace pools</em> in the capacity's Spark Compute settings (on by default); create them from <em>New Pool</em> in the default-pool dropdown.</li>
           <li>Custom pool creation needs: <strong>Pool name, Node family</strong> (e.g. Memory optimized), <strong>Node size</strong> (sized in Capacity Units), <strong>Min/Max nodes</strong>, and toggles for <strong>Autoscale</strong> and <strong>Dynamically allocate executors</strong> — both on by default.</li>
           <li>Fabric supports <strong>single-node clusters</strong> (min node = 1) where driver and executor share one node — good for small workloads with restorable high availability.</li>
-          <li>The <strong>default pool</strong> is used by all notebooks/SJDs unless an <strong>Environment</strong> item overrides it. Capacity-level custom pools have ~2–3 min startup latency vs the Starter Pool's sub-5-second start.</li>
+          <li>The <strong>default pool</strong> is used by notebooks/SJDs unless an <strong>Environment</strong> item overrides it. Starter Pool warm capacity is best-effort; startup times vary.</li>
+          <li><strong>Custom live pools</strong> keep clusters warm on a schedule for notebook sessions, including pipeline-triggered notebooks. They require paid capacity and do not support Spark job definitions; unavailable warm clusters fall back to on-demand provisioning.</li>
           <li><strong>Bursting:</strong> F-SKUs can burst up to <strong>3×</strong> purchased Spark VCores (F64 → 384 VCores = 8 VCores/Medium node × 48 max nodes). Admins can <em>Disable job-level bursting</em> so one job can't consume all capacity.</li>
           <li><strong>High concurrency mode</strong> lets multiple notebooks share one Spark session — <em>For notebooks</em> (interactive) and <em>For pipeline running multiple notebooks</em> toggles. Admin-only; reduces session start time and improves throughput.</li>
+          <li><strong>Maximum job lifetime:</strong> the workspace Spark <em>Jobs</em> setting cancels eligible user-submitted jobs that exceed the configured duration, including pipeline-run notebooks and Spark job definitions. System-managed jobs, including table maintenance and materialized lake view refreshes, are excluded.</li>
           <li><strong>Runtime version</strong> is set on the Environment tab: Runtime 1.3 (GA) = Spark 3.5 / Delta 3.2 / Python 3.11; Runtime 2.0 (Preview) = Spark 4.1 / Delta 4.2 / Python 3.13.</li>
           <li><strong>Native Execution Engine (NEE):</strong> a vectorized C++ engine (Velox + Gluten) enabled at the environment level (Spark compute → Acceleration) or per-session with <code>spark.conf.set("spark.native.enabled","true")</code>; unsupported operators fall back to JVM Spark automatically.</li>
         </ul>
@@ -335,7 +337,7 @@ spark.conf.<span class="tok-fn">set</span>(<span class="tok-str">&quot;spark.nat
       </div>
 
       <div class="callout tip">
-        <b>Tip:</b> Prefer the Starter Pool for interactive/dev work (sub-5-second starts) and a custom pool with tuned node family/size for predictable production jobs. Enabling high concurrency further cuts start-up overhead when many notebooks run together.
+        <b>Tip:</b> Consider the Starter Pool for interactive work, a custom pool for tailored node sizes, and a scheduled custom live pool when supported notebook workloads need warm compute. High concurrency can reduce repeated session initialization.
       </div>
 
       <div class="tips">
@@ -352,7 +354,7 @@ spark.conf.<span class="tok-fn">set</span>(<span class="tok-str">&quot;spark.nat
       <div class="practice">
         <h4>Practice</h4>
         <details class="q"><summary><b>Q1.</b> A workspace admin wants notebooks to launch in a few seconds during development without configuring node sizes. Which pool should remain the default?</summary>
-        <div class="answer"><b>Answer:</b> The Starter Pool. <em>Why:</em> It is prehydrated with Medium nodes and best-effort warm capacity for sub-5-second starts, requiring no node-family/size configuration — ideal for interactive dev.</div></details>
+        <div class="answer"><b>Answer:</b> The Starter Pool. <em>Why:</em> It uses Medium nodes and best-effort prewarmed capacity, requiring no node-family/size configuration.</div></details>
 
         <details class="q"><summary><b>Q2.</b> Several pipeline steps each run a notebook, and start-up latency is hurting throughput. What single setting reduces session start time across those steps?</summary>
         <div class="answer"><b>Answer:</b> Enable <em>High concurrency mode → For pipeline running multiple notebooks</em>. <em>Why:</em> It lets pipeline notebook steps share one Spark session, avoiding repeated session initialization.</div></details>
@@ -368,6 +370,7 @@ spark.conf.<span class="tok-fn">set</span>(<span class="tok-str">&quot;spark.nat
         <ul>
           <li><a href="https://learn.microsoft.com/fabric/data-engineering/workspace-admin-settings">Spark workspace administration settings in Microsoft Fabric</a></li>
           <li><a href="https://learn.microsoft.com/fabric/data-engineering/create-custom-spark-pools">Create custom Spark pools in Microsoft Fabric</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/data-engineering/custom-live-pools-overview">Custom live pools</a></li>
           <li><a href="https://learn.microsoft.com/fabric/data-engineering/native-execution-engine-overview">Native execution engine for Fabric Spark</a></li>
         </ul>
       </div>
@@ -450,6 +453,7 @@ spark.conf.<span class="tok-fn">set</span>(<span class="tok-str">&quot;spark.nat
         <ul>
           <li>Workspace OneLake settings live on the <strong>Workspace settings → OneLake</strong> tab; the key control is <strong>shortcut cache</strong>: toggle it <em>On</em> and choose a <strong>Retention Period of 1–28 days</strong>.</li>
           <li>Reading a file <strong>resets its retention</strong>; unaccessed files are purged; a <strong>Reset cache</strong> button clears all shortcut-cache files in the workspace.</li>
+          <li><strong>File-level soft delete</strong> (<em>Workspace settings → OneLake → General</em>, workspace admin): on by default with a <strong>7-day</strong> retention, configurable <strong>1–365 days</strong>. Soft-deleted data is billed like active data; a retention change applies only to files deleted afterward. It doesn't protect a permanently deleted <em>workspace</em>.</li>
           <li>Caching serves subsequent reads from cache and refreshes when the remote is newer. Files <strong>&gt; 1 GB are not cached</strong>. Supported for <strong>GCS, S3, S3-compatible, and on-premises data gateway</strong> shortcuts.</li>
           <li><strong>ADLS/S3 shortcuts</strong> delegate authorization through cloud connections (bind operation); only users with permission on the connection can use it. ADLS shortcuts must target the <strong>DFS endpoint</strong>, e.g. <code>https://&lt;account&gt;.dfs.core.windows.net/</code>.</li>
           <li><strong>Trusted workspace access</strong> (GA, F-SKU only, not Trial): a workspace identity reaches firewall-enabled ADLS Gen2 via resource-instance rules — used by shortcuts, pipelines, T-SQL COPY, and import-mode semantic models.</li>
@@ -470,7 +474,7 @@ df = spark.read.<span class="tok-fn">format</span>(<span class="tok-str">&quot;d
       <div class="tips">
         <h4>Exam tips &amp; gotchas</h4>
         <ul>
-          <li>Shortcut cache retention is <strong>1–28 days</strong>; each read resets the timer for that file.</li>
+          <li>Shortcut cache retention is <strong>1–28 days</strong>; each read resets the timer for that file. Don't confuse it with file-level soft-delete retention (<strong>1–365 days</strong>, default 7).</li>
           <li>ADLS Gen2 shortcuts must use the <strong>DFS endpoint</strong> (<code>dfs.core.windows.net</code>), not the Blob endpoint.</li>
           <li>Trusted workspace access is <strong>F-SKU only</strong> and unavailable on Trial capacities.</li>
           <li>Shortcut transaction costs follow the <em>workspace hosting the shortcut</em>, while storage costs follow the <em>data's</em> capacity.</li>
@@ -494,6 +498,7 @@ df = spark.read.<span class="tok-fn">format</span>(<span class="tok-str">&quot;d
           <li><a href="https://learn.microsoft.com/fabric/onelake/onelake-shortcuts">OneLake shortcuts</a></li>
           <li><a href="https://learn.microsoft.com/fabric/security/security-trusted-workspace-access">Trusted workspace access in Microsoft Fabric</a></li>
           <li><a href="https://learn.microsoft.com/fabric/onelake/onelake-consumption">OneLake consumption and billing</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/onelake/configure-soft-delete">Configure file-level soft delete in OneLake</a></li>
         </ul>
       </div>
     </section>
@@ -1241,7 +1246,7 @@ df = spark.read.<span class="tok-fn">format</span>(<span class="tok-str">&quot;d
 
     <!-- ─── o-1-4-1 ─── -->
     <section class="objective" id="obj-1-4-1" data-skill="choose-dataflow-pipeline-notebook">
-      <h3 id="o-1-4-1">1.4.1 Choose between a Dataflow Gen2, a pipeline, and a notebook</h3>
+      <h3 id="o-1-4-1">1.4.1 Choose between Dataflow gen 2, a pipeline and a notebook</h3>
 
       <div class="concept">
         <p>Fabric offers three complementary data-integration surfaces. <strong>Dataflow Gen2</strong> is low/no-code visual prep, a <strong>pipeline</strong> is orchestration and movement, and a <strong>notebook</strong> is code-first Spark. Choosing the right one — or combining them — is a recurring exam theme.</p>
@@ -2239,7 +2244,7 @@ filled = deduped.na.<span class="tok-fn">fill</span>({<span class="tok-str">&quo
         <ul>
           <li><strong>Native tables</strong> ingest directly into the KQL DB: indexed, partitioned, hot-cached on SSD, fastest queries, and full feature support (update policies, materialized views, streaming ingestion).</li>
           <li><strong>OneLake shortcuts</strong> expose internal Fabric items or external stores without copying, queried via <code>external_table()</code>. One shortcut = one folder/table; you can't rename KQL shortcuts, can create only one at a time, and columns containing <code>*</code> aren't supported.</li>
-          <li><strong>Feature limits:</strong> materialized views and update policies are <strong>not supported</strong> on external/shortcut tables.</li>
+          <li><strong>Feature limits:</strong> native tables support materialized views and update policies. Accelerated external Delta tables have narrower update-policy capabilities, including preview support for use as a policy source; see 2.3.3.</li>
           <li>The <strong>Eventhouse endpoint</strong> for a lakehouse/warehouse auto-attaches each source table as a shortcut with <strong>query acceleration</strong>, giving fast KQL/SQL with instant schema sync.</li>
           <li>Choose <strong>native</strong> for hot streaming data needing full RTI features and lowest latency; choose <strong>shortcuts</strong> for zero-copy access to existing/dimension/historical data you want to join without re-ingesting.</li>
         </ul>
@@ -2252,7 +2257,7 @@ filled = deduped.na.<span class="tok-fn">fill</span>({<span class="tok-str">&quo
       <div class="tips">
         <h4>Exam tips &amp; gotchas</h4>
         <ul>
-          <li>Update policies and materialized views require native tables — they don't work on shortcuts.</li>
+          <li>Don't assume standard shortcuts have the full features of native tables; accelerated external Delta tables have specific update-policy exceptions.</li>
           <li>Native = fastest + full features; shortcut = zero-copy but slower (no indexes) unless accelerated.</li>
           <li>KQL shortcuts can't be renamed, are created one at a time, and can't include <code>*</code>-named columns.</li>
         </ul>
@@ -2261,7 +2266,7 @@ filled = deduped.na.<span class="tok-fn">fill</span>({<span class="tok-str">&quo
       <div class="practice">
         <h4>Practice</h4>
         <details class="q"><summary><b>Q1.</b> You need a materialized view over incoming telemetry for dedup. Native table or shortcut?</summary>
-        <div class="answer"><b>Answer:</b> Native table. <em>Why:</em> Materialized views (and update policies) aren't supported on shortcut/external tables.</div></details>
+        <div class="answer"><b>Answer:</b> Native table. <em>Why:</em> A native table supports the materialized view over the telemetry stream.</div></details>
         <details class="q"><summary><b>Q2.</b> You want to join live events with an existing lakehouse dimension without re-ingesting it. Which option?</summary>
         <div class="answer"><b>Answer:</b> A OneLake shortcut (ideally accelerated). <em>Why:</em> Zero-copy access to existing data for enrichment.</div></details>
       </div>
@@ -2270,12 +2275,13 @@ filled = deduped.na.<span class="tok-fn">fill</span>({<span class="tok-str">&quo
       <ul>
         <li><a href="https://learn.microsoft.com/fabric/real-time-intelligence/onelake-shortcuts">OneLake shortcuts in Real-Time Intelligence</a></li>
         <li><a href="https://learn.microsoft.com/fabric/real-time-intelligence/eventhouse-as-endpoint">Eventhouse as an endpoint</a></li>
+        <li><a href="https://learn.microsoft.com/kusto/management/update-policy?view=microsoft-fabric">Update policy overview</a></li>
       </ul></div>
     </section>
 
     <!-- 2.3.3 -->
     <section class="objective" id="obj-2-3-3" data-skill="query-acceleration">
-      <h3 id="o-2-3-3">2.3.3 Choose between query acceleration for OneLake shortcuts and standard OneLake shortcuts in Real-Time Intelligence</h3>
+      <h3 id="o-2-3-3">2.3.3 Choose between Query acceleration for OneLake shortcuts and standard OneLake shortcuts in Real-Time Intelligence</h3>
 
       <div class="concept">
         <p><strong>Standard shortcuts</strong> query external Delta tables live, paying storage network calls with no indexes. <strong>Query acceleration</strong> caches shortcut data as it lands in OneLake, giving performance close to native ingestion — for both existing and new data — while staying in sync and avoiding duplicate copies.</p>
@@ -2287,13 +2293,13 @@ filled = deduped.na.<span class="tok-fn">fill</span>({<span class="tok-str">&quo
           <li>Enable acceleration via the <strong>Accelerate</strong> toggle when creating a shortcut, or on an existing one via <em>Manage → Data policies → Query acceleration</em>. Control cached volume with the <strong>Hot</strong> property.</li>
           <li>Supported over Delta tables from OneLake shortcuts, ADLS Gen1, S3, GCS, and Azure Blob external tables. Keep the Eventhouse in the <strong>same region</strong> as the external data.</li>
           <li>Accelerated external tables add storage COGS and SSD (hot cache) usage like native tables, plus indexing/ingestion compute.</li>
-          <li>They still behave as <strong>external tables</strong> — materialized views and update policies remain unsupported. An update policy query <em>can</em> reference an accelerated external table only if its Hot period covers all data (Hot ≥ 100 years).</li>
+          <li>An update policy query can reference an accelerated external table if its Hot period covers all data (currently Hot ≥ 100 years). Separately, an accelerated external Delta table can be an update-policy source in <strong>preview</strong>, subject to documented restrictions.</li>
           <li>Ideal scenarios: fast queries over existing OneLake data, combining historical OneLake data with real-time streams, and enriching events with small mirrored dimension tables at minimal cost.</li>
         </ul>
       </div>
 
       <div class="callout key">
-        <b>Key:</b> Query acceleration is the middle ground — near-native speed with zero-copy freshness — but it does <em>not</em> lift the external-table feature limits (no materialized views/update policies, save the Hot ≥ all-data exception).
+        <b>Key:</b> Query acceleration avoids a separately managed ingestion pipeline, but uses cache storage and compute. Check external-table feature limitations and preview status before designing around update policies.
       </div>
 
       <div class="tips">
@@ -2302,14 +2308,14 @@ filled = deduped.na.<span class="tok-fn">fill</span>({<span class="tok-str">&quo
           <li>Standard shortcut = slow but free of extra storage; accelerated shortcut = fast but adds hot-cache/indexing cost.</li>
           <li>The <strong>Hot</strong> property caps how much data is accelerated.</li>
           <li>Co-locate the Eventhouse and external data in the same region.</li>
-          <li>Accelerated tables are still external — the update-policy exception needs Hot covering all data.</li>
+          <li>Distinguish referencing an accelerated external table in a policy query from using it as a preview policy source.</li>
         </ul>
       </div>
 
       <div class="practice">
         <h4>Practice</h4>
         <details class="q"><summary><b>Q1.</b> Queries over a plain S3 shortcut are too slow, but you don't want to re-ingest. What do you enable?</summary>
-        <div class="answer"><b>Answer:</b> Query acceleration (Accelerate toggle / Data policies). <em>Why:</em> It caches the shortcut data for near-native speed while staying zero-copy.</div></details>
+        <div class="answer"><b>Answer:</b> Query acceleration (Accelerate toggle / Data policies). <em>Why:</em> It caches shortcut data for faster queries without a separately managed ingestion pipeline.</div></details>
         <details class="q"><summary><b>Q2.</b> Cost-conscious: how do you limit the volume that acceleration caches?</summary>
         <div class="answer"><b>Answer:</b> Set the <code>Hot</code> property in the query acceleration policy. <em>Why:</em> Hot controls how much data is cached/accelerated.</div></details>
       </div>
@@ -2318,12 +2324,13 @@ filled = deduped.na.<span class="tok-fn">fill</span>({<span class="tok-str">&quo
       <ul>
         <li><a href="https://learn.microsoft.com/fabric/real-time-intelligence/query-acceleration-overview">Query acceleration overview</a></li>
         <li><a href="https://learn.microsoft.com/fabric/real-time-intelligence/query-acceleration">Enable query acceleration for shortcuts</a></li>
+        <li><a href="https://learn.microsoft.com/kusto/management/update-policy?view=microsoft-fabric">Update policy overview</a></li>
       </ul></div>
     </section>
 
     <!-- 2.3.4 -->
     <section class="objective" id="obj-2-3-4" data-skill="eventstreams-processing">
-      <h3 id="o-2-3-4">2.3.4 Process data by using Eventstreams</h3>
+      <h3 id="o-2-3-4">2.3.4 Process data by using Eventstream</h3>
 
       <div class="concept">
         <p>An <strong>Eventstream</strong> connects a <strong>source</strong>, optionally applies no-code <strong>transformations</strong> on the event-processor canvas, and routes to one or more <strong>destinations</strong>. Kafka endpoints let external apps produce/consume with the Kafka protocol.</p>
@@ -2850,7 +2857,7 @@ ItemJobEventLogs
           <li>A failed refresh shows a red status; drill in for general error info, the Tables/activities list, and where the failure occurred.</li>
           <li>Download the <b>detailed mashup logs</b> (zip) for deep troubleshooting or Microsoft support — available minutes after refresh, up to 28 days; Viewer permission; gateway needs diagnostics consent.</li>
           <li>The workspace <b>Status column</b> separates <b>refresh</b> failures from <b>save/validate</b> failures (hover for detail). A validate failure means the dataflow definition itself is invalid and must be fixed before it can run.</li>
-          <li><b>Staging</b>: entities enabled for loading go to a staging area (Fabric SQL/Lakehouse); the Tables section reflects staged entities. Staging is <b>required</b> when the downstream Copy destination is Fabric Warehouse.</li>
+          <li><b>Staging</b> can affect cost and troubleshooting. For a separate pipeline Copy activity targeting Warehouse, the need for staging depends on whether the source is compatible with the COPY command.</li>
           <li>With CI/CD/Git dataflows, <b>Save automatically publishes</b> and <b>Discard changes</b> rolls back; validation runs on save. Per-connector activity statistics pinpoint which query/destination failed.</li>
         </ul>
       </div>
@@ -2860,7 +2867,7 @@ ItemJobEventLogs
       <div class="tips"><h4>Exam tips &amp; gotchas</h4>
         <ul>
           <li>Mashup logs are the escalation path for opaque failures — same 28-day / Viewer / gateway-consent constraints as monitoring.</li>
-          <li>If a Copy destination is Fabric Warehouse, staging is mandatory — a "staging disabled" configuration will fail.</li>
+          <li>Do not assume every Warehouse copy needs staging; check whether the source and its settings meet direct COPY requirements.</li>
           <li>In Git-integrated dataflows, saving publishes; there's no separate publish step to forget.</li>
         </ul>
       </div>
@@ -2868,8 +2875,8 @@ ItemJobEventLogs
       <div class="practice"><h4>Practice</h4>
         <details class="q"><summary><b>Q1.</b> The workspace shows a red status for a dataflow, but Refresh history has no failed <em>run</em>. What kind of failure is it?</summary>
         <div class="answer"><b>Answer:</b> A save/validate failure — the dataflow definition is invalid. <em>Why:</em> The Status column flags validate failures separately; an invalid definition never produced a run to fail.</div></details>
-        <details class="q"><summary><b>Q2.</b> A Dataflow Gen2 writing to a Fabric Warehouse fails with staging disabled. Fix?</summary>
-        <div class="answer"><b>Answer:</b> Enable staging — it's required when the destination is Fabric Warehouse. <em>Why:</em> Gen2 must stage entities before loading into Warehouse.</div></details>
+        <details class="q"><summary><b>Q2.</b> A pipeline Copy activity targets a Warehouse, but its source format is incompatible with direct COPY. What option should you investigate?</summary>
+        <div class="answer"><b>Answer:</b> Enable interim staging. <em>Why:</em> The service can convert incompatible source data into a format suitable for COPY before loading it.</div></details>
       </div>
 
       <div class="learn-more"><b>Learn more</b>
@@ -2877,6 +2884,7 @@ ItemJobEventLogs
           <li><a href="https://learn.microsoft.com/fabric/data-factory/dataflows-gen2-monitor">Monitor Dataflow Gen2</a></li>
           <li><a href="https://learn.microsoft.com/fabric/data-factory/dataflow-gen2-cicd-and-git-integration">Dataflow Gen2 CI/CD and Git integration</a></li>
           <li><a href="https://learn.microsoft.com/fabric/data-factory/dataflows-gen2-overview">Dataflow Gen2 overview</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/data-factory/connector-data-warehouse-copy-activity">Warehouse Copy activity configuration</a></li>
         </ul>
       </div>
     </section>
@@ -3141,8 +3149,8 @@ ItemJobEventLogs
     <h2 id="g-3-3">3.3 Optimize performance</h2>
 
     <!-- ===================== 3.3.1 ===================== -->
-    <section class="objective" id="obj-3-3-1" data-skill="Optimize a lakehouse table">
-      <h3 id="o-3-3-1">3.3.1 Optimize a lakehouse table</h3>
+    <section class="objective" id="obj-3-3-1" data-skill="Optimize a Lakehouse table">
+      <h3 id="o-3-3-1">3.3.1 Optimize a Lakehouse table</h3>
 
       <div class="concept">
         <p>Delta table optimization tackles the <b>small-file problem</b> with <b>OPTIMIZE</b> (bin-compaction), speeds cross-engine reads with <b>V-Order</b>, improves data-skipping with <b>Z-Order</b> or <b>liquid clustering</b>, and reclaims storage with <b>VACUUM</b>. Auto features (Optimize Write, Auto Compaction) reduce manual maintenance.</p>
@@ -3151,10 +3159,11 @@ ItemJobEventLogs
       <div class="facts"><h4>Key facts</h4>
         <ul>
           <li><b>OPTIMIZE</b> merges many small files into fewer larger ones. Run via Spark SQL/PySpark/Scala, the Lakehouse <b>Maintenance</b> UI, or a Data Factory <b>Lakehouse Maintenance activity</b> — <b>not</b> from the SQL endpoint/Warehouse editor.</li>
-          <li><b>V-Order</b> is a write-time Parquet layout optimization; biggest wins for <b>Direct Lake</b> (40–60% cold-cache) and SQL endpoint/Warehouse (~10%). Spark-only reads see no benefit and ~15–33% slower writes. Disabled by default on new workspaces; controllable at session, table property (<code>delta.parquet.vorder.enabled</code>), or write/OPTIMIZE level (session precedence highest).</li>
-          <li><b>Z-Order</b> clusters related values for data skipping; combine with V-Order in one OPTIMIZE (Spark applies bin-compaction → Z-Order → V-Order). <b>Liquid clustering</b> replaces static partitioning + manual Z-Order with changeable keys; <b>incompatible with partitioning and Z-Order</b>; data clusters only when OPTIMIZE runs — use <code>OPTIMIZE FULL</code> to re-cluster after changing keys.</li>
+          <li><b>V-Order</b> is a write-time Parquet layout optimization that can improve read-heavy workloads at a write-time cost. For Spark-written tables, evaluate it for Direct Lake rather than enabling it solely for Spark or the SQL analytics endpoint. It is disabled by default in new Spark workspaces.</li>
+          <li><b>Z-Order</b> clusters related values for data skipping; combine with V-Order in one OPTIMIZE. <b>Liquid clustering</b> uses changeable keys and is incompatible with partitioning and manual Z-Order. Consider runtime-specific maintenance costs; Runtime 2.0+ supports <code>OPTIMIZE table_name FULL</code> to re-cluster existing data after key changes.</li>
           <li><b>VACUUM</b> removes unreferenced files; respect the retention threshold to preserve time travel.</li>
-          <li><b>File-size tuning</b>: target ~128 MB–1 GB per file. Prefer table properties over session configs. Medallion guidance: Bronze (optimize-write on, V-Order off), Silver/Gold (auto-compact + aggressive OPTIMIZE + liquid clustering; V-Order on for Gold).</li>
+          <li>Lakehouse destinations using <b>Dataflow Gen2 incremental refresh</b> do not support <code>OPTIMIZE</code> or <code>REORG TABLE</code>; check destination limitations before scheduling maintenance.</li>
+          <li><b>File-size tuning</b>: adaptive target file size selects 128 MB–1 GB by table size. Choose maintenance for the writer and consumers rather than by medallion label alone.</li>
         </ul>
       </div>
 
@@ -3181,12 +3190,12 @@ ALTER TABLE dbo.FactSales SET TBLPROPERTIES (
 &quot;</span><span class="tok-str">&quot;&quot;</span>)
 </code></pre></div>
 
-      <div class="callout warn"><b>Gotcha:</b> V-Order helps Direct Lake and the SQL endpoint but <em>slows Spark writes</em> and does nothing for Spark-only reads — leave it off for Bronze/Spark-only tables, on for Gold/Direct Lake tables.</div>
+      <div class="callout warn"><b>Gotcha:</b> V-Order adds write cost. Choose it based on measured consumer needs, especially Direct Lake, rather than assuming every Spark or SQL endpoint workload benefits.</div>
 
       <div class="tips"><h4>Exam tips &amp; gotchas</h4>
         <ul>
           <li>OPTIMIZE can't be run from the SQL analytics endpoint — use Spark, the Maintenance UI, or the Lakehouse Maintenance activity.</li>
-          <li>Liquid clustering is <b>mutually exclusive</b> with partitioning and Z-Order; clustering only happens on OPTIMIZE, not on every write.</li>
+          <li>Liquid clustering is <b>mutually exclusive</b> with partitioning and manual Z-Order; evaluate maintenance and runtime-specific write costs.</li>
           <li>Too many small Parquet files also breaks Direct Lake framing (3.1.3) — OPTIMIZE/VACUUM is the shared fix.</li>
         </ul>
       </div>
@@ -3195,7 +3204,7 @@ ALTER TABLE dbo.FactSales SET TBLPROPERTIES (
         <details class="q"><summary><b>Q1.</b> A Gold Delta table feeding a Direct Lake model has thousands of tiny files and slow cold queries. Which two operations help most?</summary>
         <div class="answer"><b>Answer:</b> OPTIMIZE (bin-compaction) and enable V-Order. <em>Why:</em> Compaction fixes the small-file problem; V-Order gives Direct Lake the biggest cold-cache read gains.</div></details>
         <details class="q"><summary><b>Q2.</b> A team wants changeable clustering keys without static partitions. What do they use, and when does clustering actually happen?</summary>
-        <div class="answer"><b>Answer:</b> Liquid clustering; data is only clustered when OPTIMIZE runs (use OPTIMIZE FULL after changing keys). <em>Why:</em> Liquid clustering is declarative and applied at OPTIMIZE time, and it's incompatible with partitioning/Z-Order.</div></details>
+        <div class="answer"><b>Answer:</b> Liquid clustering. <em>Why:</em> Its keys can change and maintenance organizes the layout; Runtime 2.0+ supports a full re-cluster when needed after changing keys.</div></details>
         <details class="q"><summary><b>Q3.</b> An engineer tries to run OPTIMIZE from the Warehouse SQL editor and it fails. Why?</summary>
         <div class="answer"><b>Answer:</b> OPTIMIZE isn't runnable from the SQL analytics endpoint/Warehouse editor — use Spark or the Maintenance UI/activity. <em>Why:</em> It's a Delta/Spark maintenance command.</div></details>
       </div>
@@ -3205,6 +3214,7 @@ ALTER TABLE dbo.FactSales SET TBLPROPERTIES (
           <li><a href="https://learn.microsoft.com/fabric/data-engineering/delta-optimization-and-v-order">Delta optimization and V-Order</a></li>
           <li><a href="https://learn.microsoft.com/fabric/data-engineering/liquid-clustering">Liquid clustering</a></li>
           <li><a href="https://learn.microsoft.com/fabric/data-engineering/lakehouse-table-maintenance">Lakehouse table maintenance</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/fundamentals/table-maintenance-optimization">Cross-workload table maintenance</a></li>
         </ul>
       </div>
     </section>
@@ -3219,10 +3229,10 @@ ALTER TABLE dbo.FactSales SET TBLPROPERTIES (
 
       <div class="facts"><h4>Key facts</h4>
         <ul>
-          <li><b>ITO / <code>dataIntegrationUnits</code></b>: Auto, Standard (64), Balanced (128), Maximum (256), or custom <b>4–256</b>. Higher = more throughput and more capacity units; actual used value is in <code>usedDataIntegrationUnits</code>.</li>
+          <li><b>ITO / <code>dataIntegrationUnits</code></b>: Auto, Standard, Balanced, Maximum, or custom <b>4–256</b>. Named options are dynamically applied based on the data pattern and source/destination pair; inspect <code>usedDataIntegrationUnits</code> for actual usage.</li>
           <li><b>Degree of copy parallelism</b> (<code>parallelCopies</code>): max parallel read/write threads, orthogonal to DIUs. Auto is usually optimal but can over-parallelize (e.g., 251 sessions) — set an explicit cap to protect the source DB.</li>
           <li><b>Partitioned reads</b>: Physical partitions or Dynamic range (Advanced). Dynamic range issues one query per parallel copy (<code>WHERE key &gt; x AND key &lt;= y</code>); specify partition column + bounds. Recommended parallelism ≈ (DIU or IR nodes) × 2–4.</li>
-          <li><b>Fabric Warehouse</b> runs max <b>32 concurrent queries</b> — over-parallelizing causes throttling. <b>Staging is required</b> when the Copy sink is Fabric Warehouse (ITO/parallelism then apply source→staging only).</li>
+          <li>For a <b>Fabric Warehouse</b> destination, direct COPY is possible for compatible sources; enable interim staging when the source is not natively compatible with COPY.</li>
           <li>Tuning workflow: pick a ≥10-min test dataset, baseline with defaults, iterate, and read <code>usedDataIntegrationUnits</code>/<code>usedParallelCopies</code> plus "Performance tuning tips." When writing files, output a <b>folder of files</b> (not a single merged file — <code>mergeFile</code> disables file-level parallelism).</li>
         </ul>
       </div>
@@ -3231,7 +3241,7 @@ ALTER TABLE dbo.FactSales SET TBLPROPERTIES (
 
       <div class="tips"><h4>Exam tips &amp; gotchas</h4>
         <ul>
-          <li>Copying into Fabric Warehouse always requires staging, and the 32-concurrent-query cap means "more parallelism" can make it slower via throttling.</li>
+          <li>Warehouse staging depends on the source and COPY compatibility; it is not mandatory for every copy.</li>
           <li>Leaving parallel copies on Auto can flood a source DB — set an explicit value in high-concurrency scenarios.</li>
           <li>Writing a single merged file (<code>mergeFile</code>) kills parallelism — target a folder of files instead.</li>
         </ul>
@@ -3240,14 +3250,15 @@ ALTER TABLE dbo.FactSales SET TBLPROPERTIES (
       <div class="practice"><h4>Practice</h4>
         <details class="q"><summary><b>Q1.</b> A Copy from an on-prem SQL source opens ~250 concurrent sessions and overwhelms the DB. What single setting caps this?</summary>
         <div class="answer"><b>Answer:</b> Set an explicit degree of copy parallelism (parallelCopies) instead of Auto. <em>Why:</em> It caps concurrent source sessions independently of DIUs.</div></details>
-        <details class="q"><summary><b>Q2.</b> Copying into Fabric Warehouse with high parallelism gets throttled. Two things to know?</summary>
-        <div class="answer"><b>Answer:</b> Warehouse caps at 32 concurrent queries, and staging is required for a Warehouse sink. <em>Why:</em> Excess parallelism exceeds the query limit; ITO/parallelism only apply to the source→staging leg.</div></details>
+        <details class="q"><summary><b>Q2.</b> A source cannot be loaded directly into Warehouse using COPY. What path can a Copy activity use?</summary>
+        <div class="answer"><b>Answer:</b> Enable staging. <em>Why:</em> The service converts the data in interim storage before invoking COPY.</div></details>
       </div>
 
       <div class="learn-more"><b>Learn more</b>
         <ul>
           <li><a href="https://learn.microsoft.com/fabric/data-factory/copy-activity-performance-and-scalability-guide">Copy activity performance and scalability</a></li>
           <li><a href="https://learn.microsoft.com/fabric/data-factory/copy-performance-sql-databases">Copy performance for SQL databases</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/data-factory/connector-data-warehouse-copy-activity">Warehouse Copy activity configuration</a></li>
           <li><a href="https://learn.microsoft.com/azure/data-factory/copy-activity-performance-features">Copy activity performance features</a></li>
         </ul>
       </div>
@@ -3266,7 +3277,7 @@ ALTER TABLE dbo.FactSales SET TBLPROPERTIES (
           <li><b>Statistics</b> drive plan costing. Fabric supports <b>user-defined</b> (manual CREATE/UPDATE/DROP) and <b>automatic</b> statistics (created/refreshed at query time): histogram (<code>_WA_Sys_</code>), average-column-length (<code>ACE-AverageColumnLength_</code>, for varchar &gt;100), and cardinality. Update after large DML.</li>
           <li><b>Cold start</b>: first run is slow (loading from OneLake, auto-generating stats, resuming/adding autoscaled nodes). Judge later runs; check <code>data_scanned_remote_storage_mb</code> in <code>queryinsights.exec_requests_history</code> — nonzero = cold, zero = fully cached.</li>
           <li><b>Caching</b> is automatic and always on (in-memory + SSD, LRU eviction) with full transactional consistency; users can't disable or clear it.</li>
-          <li><b>Result set caching</b> (OFF by default) caches exact-match results; cached-result queries don't consume concurrency slots. Reused only if the user can access all referenced tables, the query matches exactly, and no data/schema change occurred. Max 1 TB/DB; evicted every 48 h if unused; clear with <code>DBCC DROPRESULTSETCACHE</code>; check <code>result_cache_hit</code>.</li>
+          <li><b>Result set caching</b> is enabled by default for Fabric Warehouses and SQL analytics endpoints. Eligible SELECT results are cached opportunistically and invalidated when data changes. In <code>queryinsights.exec_requests_history</code>, <code>result_cache_hit</code> is 2 for a hit, 1 for cache creation, and 0 when inapplicable.</li>
           <li><b>String columns</b>: smallest fitting <code>varchar(n)</code> (avoid <code>varchar(max)</code>/LOBs). Spark &lt;3.5.0 doesn't generate rowgroup stats for timestamp columns — upgrade the runtime and reingest to enable rowgroup elimination.</li>
         </ul>
       </div>
@@ -3290,7 +3301,7 @@ ALTER TABLE dbo.FactSales SET TBLPROPERTIES (
         <ul>
           <li>You can't manually clear the automatic disk cache — it's LRU-managed; tuning is about stats and data types, not cache flushing.</li>
           <li><code>varchar(max)</code> hurts statistics accuracy and costing — define minimal lengths even in SparkSQL so Warehouse doesn't default to <code>varchar(8000)</code>.</li>
-          <li>Result set caching is off by default and is a dedicated-pool concept — cached-result queries skip concurrency slots.</li>
+          <li>Result-set caching is separate from the automatic data cache; it can be disabled for an item or individual query, and security features can make a query ineligible.</li>
         </ul>
       </div>
 
@@ -3307,14 +3318,15 @@ ALTER TABLE dbo.FactSales SET TBLPROPERTIES (
         <ul>
           <li><a href="https://learn.microsoft.com/fabric/data-warehouse/guidelines-warehouse-performance">Warehouse performance guidelines</a></li>
           <li><a href="https://learn.microsoft.com/fabric/data-warehouse/caching">Caching in Fabric Warehouse</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/data-warehouse/result-set-caching">Result set caching in Fabric</a></li>
           <li><a href="https://learn.microsoft.com/fabric/data-warehouse/statistics">Statistics in Fabric Warehouse</a></li>
         </ul>
       </div>
     </section>
 
     <!-- ===================== 3.3.4 ===================== -->
-    <section class="objective" id="obj-3-3-4" data-skill="Optimize Eventstreams and Eventhouses">
-      <h3 id="o-3-3-4">3.3.4 Optimize Eventstreams and Eventhouses</h3>
+    <section class="objective" id="obj-3-3-4" data-skill="Optimize Eventstream and Eventhouse">
+      <h3 id="o-3-3-4">3.3.4 Optimize Eventstream and Eventhouse</h3>
 
       <div class="concept">
         <p>Real-Time Intelligence tuning balances speed and cost through <b>caching</b> and <b>retention</b> policies, optional <b>partitioning</b>, and <b>materialized views</b>/<b>update policies</b> that precompute work. Eventstreams optimize via derived streams and ingestion mode choices.</p>
@@ -3564,10 +3576,10 @@ Telemetry
     <table class="cmp">
       <thead><tr><th>Target</th><th>Levers</th></tr></thead>
       <tbody>
-        <tr><td><b>Lakehouse Delta table</b></td><td><code>OPTIMIZE</code> (bin-compaction), <b>V-Order</b>, Z-order/clustering, <code>VACUUM</code> old files, sensible partitioning, avoid the small-file problem</td></tr>
+        <tr><td><b>Lakehouse Delta table</b></td><td>Use supported compaction, clustering, and retention-aware <code>VACUUM</code>; evaluate V-Order for the consumers. Dataflow Gen2 incremental-refresh lakehouse destinations do not support <code>OPTIMIZE</code>.</td></tr>
         <tr><td><b>Spark</b></td><td>Right-size the pool, autoscale, high-concurrency sessions, native execution engine, intelligent cache, adaptive query execution, avoid skew</td></tr>
-        <tr><td><b>Warehouse</b></td><td>Maintain statistics, result-set caching, correct data types, star schema, well-shaped queries (the engine manages distribution automatically)</td></tr>
-        <tr><td><b>Pipeline</b></td><td>Parallelism/degree of copy, staging for large loads, partitioned source reads, tune data integration units</td></tr>
+        <tr><td><b>Warehouse</b></td><td>Maintain statistics, rely on result-set caching (on by default), correct data types, star schema, well-shaped queries (the engine manages distribution automatically)</td></tr>
+        <tr><td><b>Pipeline</b></td><td>Parallelism/degree of copy, partitioned source reads, tune data integration units; enable staging only when the source isn't natively compatible with the destination's COPY path (for example, Warehouse)</td></tr>
         <tr><td><b>Eventhouse / Eventstream</b></td><td>Caching &amp; retention policies, materialized views, partitioning, batch ingestion, update policies</td></tr>
       </tbody>
     </table>
@@ -3660,7 +3672,7 @@ Events
       <dt>Mirroring</dt><dd>Near-real-time replication of an external database (Azure SQL, Cosmos DB, Snowflake) into OneLake as Delta.</dd>
       <dt>Eventstream</dt><dd>A no-code Real-Time Intelligence pipeline that routes and transforms streaming events to destinations.</dd>
       <dt>Delta / V-Order</dt><dd>Delta Lake is the open table format; V-Order is a Fabric write optimization that sorts data for fast reads.</dd>
-      <dt>OPTIMIZE / VACUUM</dt><dd>OPTIMIZE compacts small Delta files; VACUUM removes files older than the retention window.</dd>
+      <dt>OPTIMIZE / VACUUM</dt><dd>OPTIMIZE compacts small Delta files; VACUUM removes files no longer referenced by the table that are older than the retention window.</dd>
       <dt>Medallion</dt><dd>Bronze (raw) → Silver (cleaned) → Gold (curated) layered lakehouse architecture.</dd>
       <dt>Deployment pipeline</dt><dd>A Fabric feature that promotes content across Development, Test, and Production stages with deployment rules.</dd>
       <dt>Data Activator (Activator)</dt><dd>The Fabric feature that monitors data/events and triggers actions or alerts.</dd>

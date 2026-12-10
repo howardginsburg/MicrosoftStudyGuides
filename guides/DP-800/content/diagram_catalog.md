@@ -1,0 +1,28 @@
+# Diagram catalog (id — concept). Reference in HTML via <figure class="diagram" data-svg="ID">.
+
+- sql-platforms — SQL Server 2025, Azure SQL Database, Azure SQL Managed Instance and SQL database in Fabric feature differences
+- specialized-tables — Temporal, ledger, graph, memory-optimized and external tables compared
+- table-partitioning — Partition function, partition scheme, aligned indexes and partition switching
+- json-in-sql — JSON data type, JSON index, shredding and building JSON
+- programmability-objects — Views, scalar functions, inline and multi-statement table-valued functions, stored procedures and triggers
+- window-functions — Window function partition, order and frame with a running sum example
+- error-handling — TRY CATCH with XACT_ABORT, XACT_STATE, ROLLBACK and THROW
+- ai-tools-security — Security impact of AI-assisted tools and least-privilege controls
+- mcp-architecture — MCP host, client and servers for SQL and Fabric lakehouse
+- copilot-instructions — copilot-instructions.md, instructions files with applyTo, and prompt files
+- sql-security-layers — SQL security layers from network to auditing
+- always-encrypted — Always Encrypted client driver, column encryption key, column master key and secure enclaves
+- row-level-security — Row-level security predicate function, security policy, filter and block predicates
+- isolation-levels — Transaction isolation levels, row versioning and prevented anomalies
+- query-tuning-tools — Execution plans, DMVs, Query Store and Query Performance Insight
+- blocking-deadlocks — Blocking chain with head blocker compared to a deadlock cycle and victim
+- sqlproj-cicd — SDK-style SQL project build to dacpac, test, publish and schema drift detection
+- deployment-controls — Branch policies, triggers, checks, environment approvals and secrets in a deployment pipeline
+- dab-architecture — Data API builder configuration, engine and REST, GraphQL and MCP endpoints
+- change-handling — Change event streaming, CDC, Change Tracking, Azure Functions SQL trigger and Logic Apps compared
+- embedding-pipeline — Choose columns, chunk, generate embeddings, store vectors and build a vector index
+- search-choice — Choosing full-text, semantic vector or hybrid search
+- ann-vs-enn — Exact nearest neighbor with VECTOR_DISTANCE versus approximate VECTOR_SEARCH with DiskANN
+- vector-metrics — Cosine, euclidean and dot distance metrics with VECTOR_NORMALIZE and VECTORPROPERTY
+- hybrid-rrf — Reciprocal rank fusion combining full-text and vector rankings
+- rag-sql — RAG pipeline: embed the question, vector search, JSON context, call the model, extract the answer

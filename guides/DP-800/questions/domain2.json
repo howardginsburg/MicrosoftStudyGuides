@@ -1,0 +1,1667 @@
+{
+  "domain": 2,
+  "domain_title": "Secure, optimize, and deploy database solutions",
+  "questions": [
+    {
+      "id": "q2-001",
+      "objective": "2.1.1",
+      "type": "single",
+      "stem": "A company needs selected customer identifiers encrypted so database administrators without access to externally stored keys cannot read the plaintext. Which feature best fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dynamic Data Masking"
+        },
+        {
+          "id": "b",
+          "text": "Always Encrypted with an enabled client"
+        },
+        {
+          "id": "c",
+          "text": "Row-Level Security"
+        },
+        {
+          "id": "d",
+          "text": "Query Store"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Always Encrypted moves column encryption to an enabled client and separates access to the master key from database administration. Masking and row filtering are not equivalent encryption boundaries; Query Store monitors queries.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/always-encrypted-database-engine"
+      ]
+    },
+    {
+      "id": "q2-030",
+      "objective": "2.1.1",
+      "type": "multi",
+      "stem": "Which statements describe Always Encrypted? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A column encryption key protects column values"
+        },
+        {
+          "id": "b",
+          "text": "A column master key protects a column encryption key"
+        },
+        {
+          "id": "c",
+          "text": "Deterministic encryption can reveal repeated-value patterns"
+        },
+        {
+          "id": "d",
+          "text": "A dynamic mask is the required external master key"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "The column key encrypts values and is protected by the external master key. Deterministic ciphertext reveals equality patterns; a dynamic mask is a separate feature.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/always-encrypted-database-engine"
+      ]
+    },
+    {
+      "id": "q2-002",
+      "objective": "2.1.2",
+      "type": "single",
+      "stem": "A support role should see obscured email values in query results while the database retains the original values. Which approach fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add an email dynamic mask and grant SELECT without UNMASK"
+        },
+        {
+          "id": "b",
+          "text": "Grant UNMASK without SELECT"
+        },
+        {
+          "id": "c",
+          "text": "Replace every stored email with a fixed string"
+        },
+        {
+          "id": "d",
+          "text": "Disable auditing"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Dynamic masking changes the returned presentation for readers without UNMASK, not the stored value. UNMASK alone does not grant SELECT, and replacing values destroys the original data.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/security/dynamic-data-masking"
+      ]
+    },
+    {
+      "id": "q2-003",
+      "objective": "2.1.3",
+      "type": "single",
+      "stem": "A tenant isolation policy uses an RLS filter predicate on Orders. The team must also prevent insertion of rows belonging to a different tenant. What should they do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assume the filter rejects every invalid insert"
+        },
+        {
+          "id": "b",
+          "text": "Add appropriate write controls, including a supported block predicate"
+        },
+        {
+          "id": "c",
+          "text": "Grant every tenant UNMASK"
+        },
+        {
+          "id": "d",
+          "text": "Disable the security policy"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Filter predicates hide rows from reads and related operations but do not by themselves prevent all invalid inserts. Use appropriate write restrictions and block predicates where the target supports them.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/security/row-level-security"
+      ]
+    },
+    {
+      "id": "q2-004",
+      "objective": "2.1.4",
+      "type": "single",
+      "stem": "An application role must invoke dbo.GetOrder but should not receive database-wide read permission. Which grant most directly addresses the requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "GRANT EXECUTE ON OBJECT::dbo.GetOrder to the role"
+        },
+        {
+          "id": "b",
+          "text": "Grant CONTROL on the database"
+        },
+        {
+          "id": "c",
+          "text": "Grant SELECT on every schema"
+        },
+        {
+          "id": "d",
+          "text": "Grant UNMASK on the database"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Object-level EXECUTE grants the needed operation on the procedure. Verify ownership chaining and effective permissions; broad CONTROL or SELECT grants exceed the stated requirement.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/security/permissions-database-engine"
+      ]
+    },
+    {
+      "id": "q2-005",
+      "objective": "2.1.5",
+      "type": "single",
+      "stem": "An Azure-hosted function should connect to Azure SQL without storing a SQL password. What should the team configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A managed identity mapped to a database user with only required permissions"
+        },
+        {
+          "id": "b",
+          "text": "An anonymous database administrator account"
+        },
+        {
+          "id": "c",
+          "text": "A password committed to the application repository"
+        },
+        {
+          "id": "d",
+          "text": "A masking rule without a database principal"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Managed identity supplies an Entra identity without an application-managed password; the database principal and its permissions still need to be configured. Masking does not authenticate a connection.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-azure-sql-trigger",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/security/permissions-database-engine"
+      ]
+    },
+    {
+      "id": "q2-006",
+      "objective": "2.1.6",
+      "type": "single",
+      "stem": "A security analyst needs to investigate failed Microsoft Entra sign-ins to Azure SQL Database. Where should they look first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Microsoft Entra sign-in logs"
+        },
+        {
+          "id": "b",
+          "text": "Only Query Store execution plans"
+        },
+        {
+          "id": "c",
+          "text": "Only the database's successful query results"
+        },
+        {
+          "id": "d",
+          "text": "The DACPAC build output"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Failed Entra authentication occurs before the database is reached, so the SQL audit log does not record those failed logins; Entra sign-in logs provide the relevant evidence.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/azure-sql/database/auditing-overview"
+      ]
+    },
+    {
+      "id": "q2-007",
+      "objective": "2.1.7",
+      "type": "single",
+      "stem": "An Azure SQL database calls a supported Azure OpenAI endpoint through sp_invoke_external_rest_endpoint without embedding an API key. Which combination is appropriate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A managed-identity database-scoped credential and an appropriate model-service role"
+        },
+        {
+          "id": "b",
+          "text": "A public anonymous endpoint and unrestricted SQL execution"
+        },
+        {
+          "id": "c",
+          "text": "A dynamic data mask and a local administrator password"
+        },
+        {
+          "id": "d",
+          "text": "A Query Store plan and a data reader role only"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A managed-identity credential supplies an Entra token and the model service must authorize that identity. Restrict SQL execution, credential use, and outbound destinations too.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-invoke-external-rest-endpoint-transact-sql"
+      ]
+    },
+    {
+      "id": "q2-008",
+      "objective": "2.1.8",
+      "type": "single",
+      "stem": "A DAB SQL MCP endpoint is intended only for reading approved customer fields. Which security design is appropriate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Grant all actions and rely only on CORS"
+        },
+        {
+          "id": "b",
+          "text": "Authenticate callers, configure restricted entity and field permissions, and disable unnecessary tools"
+        },
+        {
+          "id": "c",
+          "text": "Use the development simulator for production"
+        },
+        {
+          "id": "d",
+          "text": "Expose all entities but hide the GraphQL schema"
+        }
+      ],
+      "answer": "b",
+      "explanation": "DAB authorization applies entity and operation permissions across its API surfaces. CORS and schema hiding do not authenticate or authorize callers; development simulation is not production authentication.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/data-api-builder/concept/security/authorization",
+        "https://learn.microsoft.com/en-us/azure/data-api-builder/mcp/overview"
+      ]
+    },
+    {
+      "id": "q2-032",
+      "objective": "2.1.8",
+      "type": "multi",
+      "stem": "Which measures help secure DAB endpoints? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Authenticate callers using an appropriate production provider"
+        },
+        {
+          "id": "b",
+          "text": "Restrict entity operations and fields for each effective role"
+        },
+        {
+          "id": "c",
+          "text": "Disable unneeded MCP tools"
+        },
+        {
+          "id": "d",
+          "text": "Treat browser CORS as a replacement for authorization"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Identity, entity and field permissions, and reducing the tool surface are complementary controls. CORS is not an authorization mechanism for arbitrary clients.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/data-api-builder/concept/security/authorization",
+        "https://learn.microsoft.com/en-us/azure/data-api-builder/configuration/runtime"
+      ]
+    },
+    {
+      "id": "q2-009",
+      "objective": "2.2.1",
+      "type": "single",
+      "stem": "An Azure SQL workload is slow because a frequently executed query scans far more rows than needed. CPU capacity is not saturated. What should the team investigate first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Its execution plan, predicates, statistics, and indexing"
+        },
+        {
+          "id": "b",
+          "text": "Immediately purchase the largest compute tier"
+        },
+        {
+          "id": "c",
+          "text": "Disable all indexes"
+        },
+        {
+          "id": "d",
+          "text": "Assume the network is the only possible cause"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Measure and tune the access pattern first. Scaling may be useful for proven resource pressure but does not inherently correct inefficient queries.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/azure-sql/database/performance-guidance"
+      ]
+    },
+    {
+      "id": "q2-010",
+      "objective": "2.2.2",
+      "type": "single",
+      "stem": "A transaction must prevent concurrent inserts into the key range it has read until it completes. Which isolation level provides this protection?",
+      "options": [
+        {
+          "id": "a",
+          "text": "READ UNCOMMITTED"
+        },
+        {
+          "id": "b",
+          "text": "READ COMMITTED"
+        },
+        {
+          "id": "c",
+          "text": "REPEATABLE READ"
+        },
+        {
+          "id": "d",
+          "text": "SERIALIZABLE"
+        }
+      ],
+      "answer": "d",
+      "explanation": "SERIALIZABLE protects qualifying key ranges against concurrent inserts, at the cost of reduced concurrency. REPEATABLE READ protects rows already read but can allow phantoms.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/t-sql/statements/set-transaction-isolation-level-transact-sql"
+      ]
+    },
+    {
+      "id": "q2-029",
+      "objective": "2.2.2",
+      "type": "multi",
+      "stem": "Which statements about SQL transaction isolation are correct? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "READ COMMITTED with READ_COMMITTED_SNAPSHOT provides a statement-level versioned view"
+        },
+        {
+          "id": "b",
+          "text": "SNAPSHOT isolation requires ALLOW_SNAPSHOT_ISOLATION to be enabled"
+        },
+        {
+          "id": "c",
+          "text": "REPEATABLE READ necessarily prevents all phantom inserts"
+        },
+        {
+          "id": "d",
+          "text": "READ UNCOMMITTED can return dirty data"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "RCSI is statement-scoped, SNAPSHOT requires its database option, and READ UNCOMMITTED permits dirty reads. REPEATABLE READ can still permit phantom rows.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/t-sql/statements/set-transaction-isolation-level-transact-sql"
+      ]
+    },
+    {
+      "id": "q2-011",
+      "objective": "2.2.3",
+      "type": "single",
+      "stem": "A query was fast yesterday but slowed after its execution plan changed. Which feature retains historical plans and runtime statistics for comparison?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Query Store"
+        },
+        {
+          "id": "b",
+          "text": "Dynamic Data Masking"
+        },
+        {
+          "id": "c",
+          "text": "A current-only blocking chain"
+        },
+        {
+          "id": "d",
+          "text": "A SQL project post-deployment script"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Query Store retains query, plan, and runtime history over time windows when capture is enabled. A current DMV snapshot is useful but is not equivalent historical evidence.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/performance/monitoring-performance-by-using-the-query-store"
+      ]
+    },
+    {
+      "id": "q2-012",
+      "objective": "2.2.4",
+      "type": "single",
+      "stem": "Two transactions each hold a resource the other needs, and SQL Server returns error 1205 to one client. What occurred?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A deadlock victim was selected and its transaction rolled back"
+        },
+        {
+          "id": "b",
+          "text": "The transaction committed twice"
+        },
+        {
+          "id": "c",
+          "text": "An audit record granted access"
+        },
+        {
+          "id": "d",
+          "text": "A schema drift report was generated"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A cyclic wait is a deadlock. SQL Server selects a victim and rolls back its transaction; investigate the deadlock graph and retry appropriately with backoff.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-deadlocks-guide"
+      ]
+    },
+    {
+      "id": "q2-013",
+      "objective": "2.3.1",
+      "type": "single",
+      "stem": "A database project builds successfully in CI, but a stored procedure calculates an incorrect discount after deployment. Which addition to the pipeline most directly catches this defect before release?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A unit test that arranges known input rows, runs the procedure, and asserts the expected discount"
+        },
+        {
+          "id": "b",
+          "text": "Rerunning dotnet build with a Release configuration"
+        },
+        {
+          "id": "c",
+          "text": "Enabling code analysis warnings as errors"
+        },
+        {
+          "id": "d",
+          "text": "Granting the build agent db_owner on production"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Build validation (including code analysis) checks references, syntax, and design rules; it never executes logic, so an incorrect calculation compiles cleanly. A behavioral unit test compares actual and expected results. Production permissions for the build agent are unrelated and unsafe.",
+      "refs": [
+        "https://learn.microsoft.com/sql/ssdt/verifying-database-code-by-using-sql-server-unit-tests",
+        "https://learn.microsoft.com/sql/tools/sql-database-projects/sql-projects-automation"
+      ]
+    },
+    {
+      "id": "q2-033",
+      "objective": "2.3.1",
+      "type": "multi",
+      "stem": "You are designing integration tests for a SQL project in a CI pipeline. The tests must be repeatable and must catch permission and upgrade defects. Which practices should you include? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Publish the built dacpac to an ephemeral database, such as a container on the build agent, for each run"
+        },
+        {
+          "id": "b",
+          "text": "Run the tests by using the application's least-privileged identity"
+        },
+        {
+          "id": "c",
+          "text": "Deploy the new dacpac over a database at the previous schema version with representative data"
+        },
+        {
+          "id": "d",
+          "text": "Copy current production customer data into the CI database"
+        },
+        {
+          "id": "e",
+          "text": "Run all tests as sa so that no test fails because of permissions"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Ephemeral targets give isolated, reproducible runs; the real application identity surfaces missing grants; and upgrading from the previous schema exposes data-motion problems that a clean deploy hides. Production personal data should not be copied into CI, and testing as sa masks permission defects.",
+      "refs": [
+        "https://learn.microsoft.com/sql/tools/sql-database-projects/sql-projects-automation",
+        "https://learn.microsoft.com/azure/azure-sql/database/azure-sql-database-container-quickstart"
+      ]
+    },
+    {
+      "id": "q2-014",
+      "objective": "2.3.2",
+      "type": "single",
+      "stem": "A SQL project deploys the same fixed order-status codes to development, test, and production, and it is published many times per week. Labels occasionally change in source. How should the rows be managed?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A versioned post-deployment script that MERGEs rows from a VALUES list on a stable StatusId key"
+        },
+        {
+          "id": "b",
+          "text": "A pre-deployment script with plain INSERT statements"
+        },
+        {
+          "id": "c",
+          "text": "Manual inserts by a DBA after each release"
+        },
+        {
+          "id": "d",
+          "text": "Rely on the dacpac schema model to create the rows from the table definition"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Post-deployment scripts run after every schema deployment, and a keyed MERGE is idempotent while also correcting changed labels. Plain INSERTs fail with duplicate keys on the second run, manual steps are not repeatable, and the schema model does not carry table contents.",
+      "refs": [
+        "https://learn.microsoft.com/sql/tools/sql-database-projects/concepts/pre-post-deployment-scripts"
+      ]
+    },
+    {
+      "id": "q2-034",
+      "objective": "2.3.2",
+      "type": "single",
+      "stem": "A developer adds a second <PostDeploy Include=...> item to an SDK-style .sqlproj to run another lookup-data script. What is the supported way to run several reference-data scripts after deployment?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep a single post-deployment script that includes each file with SQLCMD :r, and exclude the included files from the model build"
+        },
+        {
+          "id": "b",
+          "text": "Add each script as a normal Build item so it compiles into the model"
+        },
+        {
+          "id": "c",
+          "text": "Convert the scripts into pre-deployment scripts so they run first"
+        },
+        {
+          "id": "d",
+          "text": "Store the scripts outside the repository and run them from the pipeline by name"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A project supports one pre-deployment and one post-deployment script; additional files are chained with :r and removed from model compilation (Build Remove), and the SDK combines them into the dacpac. Compiling DML as Build items fails model validation, and keeping scripts out of source control loses versioning.",
+      "refs": [
+        "https://learn.microsoft.com/sql/tools/sql-database-projects/concepts/pre-post-deployment-scripts"
+      ]
+    },
+    {
+      "id": "q2-015",
+      "objective": "2.3.3",
+      "type": "single",
+      "stem": "A CI agent runs dotnet build on an SDK-style SQL database project and the build succeeds. What has been produced and verified?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A .dacpac containing a model whose object references and syntax were validated for the project's target platform"
+        },
+        {
+          "id": "b",
+          "text": "A deployment script that has already been applied to the target database"
+        },
+        {
+          "id": "c",
+          "text": "Proof that the post-deployment data scripts run without errors"
+        },
+        {
+          "id": "d",
+          "text": "Proof that every stored procedure returns correct results"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Microsoft.Build.Sql validates references between objects and T-SQL syntax against the DSP target platform, then packages the model as a dacpac. Deployment is a separate publish step, pre/post scripts are not validated with the model, and behavior needs tests.",
+      "refs": [
+        "https://learn.microsoft.com/sql/tools/sql-database-projects/sql-database-projects"
+      ]
+    },
+    {
+      "id": "q2-035",
+      "objective": "2.3.3",
+      "type": "single",
+      "stem": "A SQL project will be deployed to Azure SQL Database. Developers test locally on SQL Server 2025, and some code uses features that Azure SQL Database does not support. How do you make the build catch these problems?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set the DSP property to Microsoft.Data.Tools.Schema.Sql.SqlAzureV12DatabaseSchemaProvider"
+        },
+        {
+          "id": "b",
+          "text": "Set DSP to Sql170DatabaseSchemaProvider to match the developers' engine"
+        },
+        {
+          "id": "c",
+          "text": "Publish with /p:AllowIncompatiblePlatform=true"
+        },
+        {
+          "id": "d",
+          "text": "Disable code analysis so only errors are reported"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The target platform controls which syntax and features the build accepts, so it must match where the database runs (SqlAzureV12 for Azure SQL Database). Matching the local engine hides incompatibilities, AllowIncompatiblePlatform only bypasses the publish-time check, and code analysis is unrelated to platform validation.",
+      "refs": [
+        "https://learn.microsoft.com/sql/tools/sql-database-projects/concepts/target-platform"
+      ]
+    },
+    {
+      "id": "q2-016",
+      "objective": "2.3.4",
+      "type": "single",
+      "stem": "A team is putting an SDK-style SQL database project into Git. Builds must be reproducible from the repository, and pull requests must show readable per-object changes. What should the repository contain?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The .sqlproj and one .sql file per database object, plus deployment scripts, with bin/ and obj/ excluded by .gitignore"
+        },
+        {
+          "id": "b",
+          "text": "Only the built .dacpac from bin/Debug"
+        },
+        {
+          "id": "c",
+          "text": "A single script containing every object, plus a publish profile with the SQL admin password"
+        },
+        {
+          "id": "d",
+          "text": "Nothing; the live development database is the source of truth"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Declarative object files (one per object) plus the project and deployment scripts let CI rebuild the dacpac and give reviewers small, focused diffs. The dacpac is generated output, a single script causes merge conflicts, credentials must never be committed, and a live database is a deployment target rather than versioned source.",
+      "refs": [
+        "https://learn.microsoft.com/sql/tools/sql-database-projects/sql-database-projects",
+        "https://learn.microsoft.com/sql/tools/sql-database-projects/tutorials/create-deploy-sql-project"
+      ]
+    },
+    {
+      "id": "q2-036",
+      "objective": "2.3.4",
+      "type": "single",
+      "stem": "Developers write new stored procedures in a SQL project in VS Code and push them to the branch connected to a Fabric workspace that contains a SQL database. How are the changes applied to the Fabric SQL database?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Select Update in the workspace Source control panel, which builds the project and applies a differential publish"
+        },
+        {
+          "id": "b",
+          "text": "Select Commit in the workspace Source control panel"
+        },
+        {
+          "id": "c",
+          "text": "Edit the Fabric-generated .sqlproj so Fabric detects the files"
+        },
+        {
+          "id": "d",
+          "text": "Changes on the branch apply to the database automatically on push"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Update pulls the branch contents into the workspace: Fabric builds the SQL project (validating syntax) and publishes the difference to the database. Commit goes the other way (database to Git), the project file is generated by Fabric and manual edits are overwritten, and nothing is applied until Update runs.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/database/sql/source-control"
+      ]
+    },
+    {
+      "id": "q2-017",
+      "objective": "2.3.5",
+      "type": "single",
+      "stem": "Two feature branches add different columns to the same table script in a SQL database project, and Git reports a merge conflict. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Combine both column definitions in the file, then rebuild the project and rerun tests before completing the pull request"
+        },
+        {
+          "id": "b",
+          "text": "Accept the incoming branch's version so the merge completes quickly"
+        },
+        {
+          "id": "c",
+          "text": "Delete the table script and let deployment recreate the table"
+        },
+        {
+          "id": "d",
+          "text": "Bypass the branch policy because Git already accepted the resolution"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Each object file is the complete desired definition, so the correct resolution is the combined intended schema. A text-clean merge can still yield an invalid model, so rebuild (validation) and tests must run. Taking one side discards a change; bypassing policy skips the gate.",
+      "refs": [
+        "https://learn.microsoft.com/sql/tools/sql-database-projects/sql-projects-automation?view=sql-server-ver17"
+      ]
+    },
+    {
+      "id": "q2-037",
+      "objective": "2.3.5",
+      "type": "single",
+      "stem": "A developer must rename the column dbo.Customer.CustName to CustomerName in a SQL database project. The table holds production data. Which approach preserves the data at deployment?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use the Rename/Refactor command in the IDE so the change is recorded in the project's refactor log"
+        },
+        {
+          "id": "b",
+          "text": "Edit the column name directly in the table script"
+        },
+        {
+          "id": "c",
+          "text": "Rename the .sql file to match the new column name"
+        },
+        {
+          "id": "d",
+          "text": "Set BlockOnPossibleDataLoss to False"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The refactor log records rename intent; deployment reads it and performs an in-place rename instead of drop-and-create. Hand-editing the name is interpreted as drop old column + add new column. Disabling BlockOnPossibleDataLoss would allow the data loss rather than prevent it.",
+      "refs": [
+        "https://learn.microsoft.com/sql/tools/sql-database-projects/concepts/refactor-overview?view=sql-server-ver17"
+      ]
+    },
+    {
+      "id": "q2-038",
+      "objective": "2.3.5",
+      "type": "tf",
+      "stem": "Deleting a SQL project's .refactorlog file is safe once all renames have been deployed to production, because other target databases will still receive those renames as in-place operations.",
+      "answer": "false",
+      "explanation": "If the refactor log is deleted, its rename history is lost. Publishing to any database where those operations weren't applied (for example, a new test environment) treats them as drop-and-create, which can lose data.",
+      "refs": [
+        "https://learn.microsoft.com/sql/ssdt/how-to-use-rename-and-refactoring-to-make-changes-to-your-database-objects?view=sql-server-ver17"
+      ]
+    },
+    {
+      "id": "q2-018",
+      "objective": "2.3.6",
+      "type": "single",
+      "stem": "An Azure Pipelines release deploys a dacpac to an on-premises SQL Server 2025 instance using SQL authentication. Several pipelines need the password and security requires central rotation and auditing. What should you implement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Store the password in Azure Key Vault and link it to a variable group that the pipelines reference"
+        },
+        {
+          "id": "b",
+          "text": "Add the password to the publish profile committed with the SQL project"
+        },
+        {
+          "id": "c",
+          "text": "Define the password as a SQLCMD variable default in the .sqlproj"
+        },
+        {
+          "id": "d",
+          "text": "Pass the password as a plain pipeline variable and rely on log masking"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A variable group linked to Key Vault exposes the secret to authorized pipelines at run time while Key Vault provides central rotation and audit. Publish profiles and .sqlproj files are source-controlled, SQLCMD variables are plain values, and masking is not a complete safeguard.",
+      "refs": [
+        "https://learn.microsoft.com/azure/devops/pipelines/targets/azure-sqldb?view=azure-devops"
+      ]
+    },
+    {
+      "id": "q2-039",
+      "objective": "2.3.6",
+      "type": "single",
+      "stem": "A GitHub Actions workflow deploys a SQL project to Azure SQL Database. Security policy forbids storing any long-lived client secret or SQL password. Which configuration meets the requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Store a service principal client secret in an AZURE_CREDENTIALS repository secret"
+        },
+        {
+          "id": "b",
+          "text": "Use azure/login with an OpenID Connect federated credential, grant id-token: write, and connect with Microsoft Entra authentication"
+        },
+        {
+          "id": "c",
+          "text": "Encrypt the SQL password and commit it to the repository"
+        },
+        {
+          "id": "d",
+          "text": "Store the SQL admin password in an environment secret"
+        }
+      ],
+      "answer": "b",
+      "explanation": "OIDC exchanges a short-lived GitHub token for an Entra token via a federated credential, so no secret is stored; the deploying identity is a database user with Entra authentication. A client secret or SQL password, even in a secret store, is still a long-lived credential.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/connect-github-actions-sql-db?view=azuresql"
+      ]
+    },
+    {
+      "id": "q2-040",
+      "objective": "2.3.6",
+      "type": "multi",
+      "stem": "Which practices correctly handle credentials for SQL database project deployments? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use a managed identity or workload identity federation for the deployment identity where supported"
+        },
+        {
+          "id": "b",
+          "text": "Keep passwords out of .publish.xml files and inject secrets at run time"
+        },
+        {
+          "id": "c",
+          "text": "Store production passwords as SQLCMD variable defaults in the project"
+        },
+        {
+          "id": "d",
+          "text": "Use GitHub environment secrets with required reviewers for production"
+        },
+        {
+          "id": "e",
+          "text": "Echo the connection string in the log to troubleshoot, since it will be masked"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Federated/managed identities remove stored secrets; publish profiles are source-controlled; environment secrets with reviewers gate access. SQLCMD variable defaults live in the project file, and masking is best-effort, so echoing secrets is unsafe.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/connect-github-actions-sql-db?view=azuresql",
+        "https://learn.microsoft.com/sql/tools/sql-database-projects/sql-projects-automation?view=sql-server-ver17"
+      ]
+    },
+    {
+      "id": "q2-019",
+      "objective": "2.3.7",
+      "type": "single",
+      "stem": "Releases to an Azure SQL database are published with RegisterDataTierApplication=True. Before the next release you must list schema changes made since the last deployment, and you don't have the previously deployed dacpac. Which SqlPackage action should you run?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DriftReport against the target database"
+        },
+        {
+          "id": "b",
+          "text": "DeployReport using the new release dacpac"
+        },
+        {
+          "id": "c",
+          "text": "Script using the new release dacpac"
+        },
+        {
+          "id": "d",
+          "text": "Export to a bacpac"
+        }
+      ],
+      "answer": "a",
+      "explanation": "DriftReport compares a registered database with its registered state and needs no source dacpac. DeployReport and Script show what the new release would change, which mixes intended changes with drift. Export captures schema and data, not a drift report.",
+      "refs": [
+        "https://learn.microsoft.com/sql/tools/sqlpackage/sqlpackage-deploy-drift-report?view=sql-server-ver17"
+      ]
+    },
+    {
+      "id": "q2-041",
+      "objective": "2.3.7",
+      "type": "single",
+      "stem": "A pipeline publishes with /p:BlockWhenDriftDetected=True, but a database that was hotfixed in SSMS still deploys without error. Previous publishes used default options. What is the cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "BlockWhenDriftDetected defaults to False and is ignored on the command line"
+        },
+        {
+          "id": "b",
+          "text": "The database was never registered, so there is no registered state to compare against"
+        },
+        {
+          "id": "c",
+          "text": "Drift detection only works on SQL Server 2025, not Azure SQL Database"
+        },
+        {
+          "id": "d",
+          "text": "BlockOnPossibleDataLoss must also be True for drift blocking to work"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Drift blocking checks the current schema against the registered state; it applies only to databases previously deployed with RegisterDataTierApplication enabled. The option defaults to True and is independent of BlockOnPossibleDataLoss.",
+      "refs": [
+        "https://learn.microsoft.com/dotnet/api/microsoft.sqlserver.dac.dacdeployoptions.blockwhendriftdetected?view=sql-dacfx-162"
+      ]
+    },
+    {
+      "id": "q2-042",
+      "objective": "2.3.7",
+      "type": "single",
+      "stem": "A schema compare shows an index in production that isn't in the SQL project. The team wants to keep it permanently. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Update the project from the database in schema compare and merge the change through a pull request"
+        },
+        {
+          "id": "b",
+          "text": "Publish the current project with DropObjectsNotInSource=True"
+        },
+        {
+          "id": "c",
+          "text": "Ignore it; publish never touches objects missing from the project"
+        },
+        {
+          "id": "d",
+          "text": "Disable BlockWhenDriftDetected for all future deployments"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Adopting drift means bringing it into source control so future deployments include it. Publishing with DropObjectsNotInSource would remove the index; disabling drift checks hides future problems instead of resolving this one.",
+      "refs": [
+        "https://learn.microsoft.com/sql/tools/sqlpackage/sqlpackage-deploy-drift-report?view=sql-server-ver17"
+      ]
+    },
+    {
+      "id": "q2-020",
+      "objective": "2.3.8",
+      "type": "single",
+      "stem": "A release process for an Azure SQL Managed Instance database requires a DBA to approve the exact T-SQL that will run before any production change. The pipeline already builds the SQL project. Which SqlPackage action should run before the approval gate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Script, using the same dacpac and production publish profile, then Publish after approval"
+        },
+        {
+          "id": "b",
+          "text": "Publish with BlockOnPossibleDataLoss=False"
+        },
+        {
+          "id": "c",
+          "text": "Extract from the production database"
+        },
+        {
+          "id": "d",
+          "text": "DriftReport against the build agent's local database"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Script generates the incremental T-SQL plan for a specific target without applying it, so it can be reviewed; publishing the same dacpac afterward applies the approved plan. Publish changes the target immediately, Extract captures the existing schema, and DriftReport reports drift rather than the release plan.",
+      "refs": [
+        "https://learn.microsoft.com/sql/tools/sql-database-projects/sql-projects-automation?view=sql-server-ver17"
+      ]
+    },
+    {
+      "id": "q2-043",
+      "objective": "2.3.8",
+      "type": "single",
+      "stem": "You change a column from nvarchar(500) to nvarchar(200) in a SQL project. Publishing to the test database fails during schema validation even though the table is empty. What is the reason?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The refactor log is missing an entry for the column"
+        },
+        {
+          "id": "b",
+          "text": "BlockOnPossibleDataLoss defaults to True and blocks changes that could lose data regardless of whether rows exist"
+        },
+        {
+          "id": "c",
+          "text": "DropObjectsNotInSource is False"
+        },
+        {
+          "id": "d",
+          "text": "Post-deployment scripts can't run on empty tables"
+        }
+      ],
+      "answer": "b",
+      "explanation": "BlockOnPossibleDataLoss stops the deployment during validation for any change that could lose data, such as type narrowing, even if the target has no data. A refactor log handles renames; DropObjectsNotInSource controls dropping target-only objects.",
+      "refs": [
+        "https://learn.microsoft.com/sql/tools/sqlpackage/sqlpackage-publish?view=sql-server-ver17"
+      ]
+    },
+    {
+      "id": "q2-044",
+      "objective": "2.3.8",
+      "type": "single",
+      "stem": "Lookup rows in dbo.OrderStatus must exist and stay current in every environment after each deployment of a SQL project. What should you add?",
+      "options": [
+        {
+          "id": "a",
+          "text": "INSERT statements at the end of the table's CREATE TABLE script"
+        },
+        {
+          "id": "b",
+          "text": "A post-deployment script that uses MERGE to upsert the rows"
+        },
+        {
+          "id": "c",
+          "text": "A pre-deployment script that truncates the table on every run"
+        },
+        {
+          "id": "d",
+          "text": "A SQLCMD variable containing the row values"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Post-deployment scripts run after the schema is updated on every deployment, so an idempotent MERGE keeps reference data correct. Object scripts must be declarative definitions, truncating risks foreign-key failures and data loss, and SQLCMD variables are for parameter values.",
+      "refs": [
+        "https://learn.microsoft.com/sql/tools/sql-database-projects/concepts/pre-post-deployment-scripts?view=sql-server-ver17"
+      ]
+    },
+    {
+      "id": "q2-021",
+      "objective": "2.3.9",
+      "type": "single",
+      "stem": "A team requires an independent DBA approval before any pipeline stage deploys a dacpac to the production database. Developers who can edit the pipeline YAML must not be able to remove this gate. What should you configure in Azure Pipelines?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A manual approval check on the production environment used by the deployment stage"
+        },
+        {
+          "id": "b",
+          "text": "A condition on the production stage in the YAML file"
+        },
+        {
+          "id": "c",
+          "text": "A CI trigger that includes only the main branch"
+        },
+        {
+          "id": "d",
+          "text": "A pipeline variable named RequireApproval set to true"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Approvals and checks are attached to protected resources such as environments by the resource owner and are not stored in YAML, so pipeline authors cannot remove them. YAML conditions and variables can be edited by anyone who changes the pipeline, and a trigger only starts runs; it never approves a deployment.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals",
+        "https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies"
+      ]
+    },
+    {
+      "id": "q2-045",
+      "objective": "2.3.9",
+      "type": "multi",
+      "stem": "In Azure Repos, you protect the main branch of a SQL database project. Pull requests must build the dacpac successfully, and any change under /database/Security must be approved by the security group. Which branch policies should you configure? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Build validation policy set to Required"
+        },
+        {
+          "id": "b",
+          "text": "Automatically included reviewers set to Required with a /database/Security/* path filter"
+        },
+        {
+          "id": "c",
+          "text": "A business hours check on the repository"
+        },
+        {
+          "id": "d",
+          "text": "A scheduled trigger that builds main nightly"
+        },
+        {
+          "id": "e",
+          "text": "Granting the security group bypass policy permission"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": "Build validation pre-merges and builds each PR and blocks completion on failure. Automatically included reviewers with a path filter make the security group a required approver only for matching files. Business hours is a pipeline resource check, a nightly schedule does not gate PRs, and bypass permission weakens the policy.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies",
+        "https://learn.microsoft.com/en-us/azure/devops/repos/git/secure-repositories-pull-requests"
+      ]
+    },
+    {
+      "id": "q2-046",
+      "objective": "2.3.9",
+      "type": "single",
+      "stem": "A user manually ran the release pipeline from a feature branch and it deployed to production. Which control prevents runs from unapproved branches from consuming the production environment?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A branch control check on the production environment that allows only main and requires branch protection"
+        },
+        {
+          "id": "b",
+          "text": "A path exclude filter on the CI trigger"
+        },
+        {
+          "id": "c",
+          "text": "A CODEOWNERS file in the repository root"
+        },
+        {
+          "id": "d",
+          "text": "Giving the deployment identity db_owner on the database"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The branch control check validates the source branch of every linked resource at stage time, regardless of how the run started. Trigger filters don't apply to manual runs, CODEOWNERS governs PR reviews, and broader permissions increase risk.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/security/resources"
+      ]
+    },
+    {
+      "id": "q2-022",
+      "objective": "2.4.1",
+      "type": "single",
+      "stem": "You are writing a Data API builder configuration file. Which section defines that the dbo.Orders table is exposed as an API object named Order and which roles can read it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An entry under entities with source and permissions"
+        },
+        {
+          "id": "b",
+          "text": "data-source.options"
+        },
+        {
+          "id": "c",
+          "text": "runtime.host.authentication"
+        },
+        {
+          "id": "d",
+          "text": "runtime.rest"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Each entity maps an API name to a database object (source) and lists role permissions and actions. data-source holds connectivity, runtime.host.authentication configures the identity provider, and runtime.rest controls the global REST endpoint, not individual objects.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/data-api-builder/configuration/entities",
+        "https://learn.microsoft.com/en-us/azure/data-api-builder/overview"
+      ]
+    },
+    {
+      "id": "q2-047",
+      "objective": "2.4.1",
+      "type": "single",
+      "stem": "A team commits dab-config.json to Git and deploys it to Azure SQL Database in dev and production. Security policy forbids credentials in source control. How should the connection string be specified?",
+      "options": [
+        {
+          "id": "a",
+          "text": "\"connection-string\": \"@env('SQL_CONNECTION_STRING')\", with the variable set per environment"
+        },
+        {
+          "id": "b",
+          "text": "A literal connection string with User ID and Password, and a .gitignore entry for dab-config.json"
+        },
+        {
+          "id": "c",
+          "text": "Leave connection-string empty and pass the password as a GraphQL variable"
+        },
+        {
+          "id": "d",
+          "text": "Put the connection string in runtime.host.authentication.jwt.audience"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The @env() function resolves the value from an environment variable when DAB loads, so the same committed file works in every environment without secrets; combine it with a managed identity connection string where possible. Ignoring the file defeats version control, and the other options are not valid places for a connection string.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/data-api-builder/configuration/data-source"
+      ]
+    },
+    {
+      "id": "q2-048",
+      "objective": "2.4.1",
+      "type": "tf",
+      "stem": "True or false: running dab add Customer for an entity named Customer that already exists in the configuration file updates that entity's permissions.",
+      "answer": "false",
+      "explanation": "dab add creates a new entity and fails when the name already exists. Use dab update to change the source, permissions, or other settings of an existing entity.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/data-api-builder/configuration/entities"
+      ]
+    },
+    {
+      "id": "q2-023",
+      "objective": "2.4.2",
+      "type": "single",
+      "stem": "A DAB GraphQL query returns items, hasNextPage: true, and an endCursor value. How does the client request the following page?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Repeat the query and pass the endCursor value as the after argument"
+        },
+        {
+          "id": "b",
+          "text": "Repeat the query with skip set to the number of items already returned"
+        },
+        {
+          "id": "c",
+          "text": "Repeat the query without arguments; DAB tracks the session position"
+        },
+        {
+          "id": "d",
+          "text": "Set first to -1 to return the remaining rows"
+        }
+      ],
+      "answer": "a",
+      "explanation": "DAB uses keyset (cursor) pagination: endCursor marks the last row returned and is passed back as after. There is no offset-based skip argument, DAB is stateless between requests, and first: -1 requests max-page-size rather than continuing from a cursor.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/data-api-builder/keywords/first-graphql",
+        "https://learn.microsoft.com/en-us/azure/data-api-builder/keywords/after-rest"
+      ]
+    },
+    {
+      "id": "q2-049",
+      "objective": "2.4.2",
+      "type": "single",
+      "stem": "A DAB REST client omits $first when calling /api/Order and receives only 100 rows, although the table has 50,000. The team wants unspecified requests to return 500 rows and no request to return more than 5,000. What should you configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "runtime.pagination default-page-size 500 and max-page-size 5000"
+        },
+        {
+          "id": "b",
+          "text": "Entity cache ttl-seconds 500"
+        },
+        {
+          "id": "c",
+          "text": "runtime.host.max-response-size-mb 5000"
+        },
+        {
+          "id": "d",
+          "text": "runtime.rest.request-body-strict false"
+        }
+      ],
+      "answer": "a",
+      "explanation": "default-page-size (default 100) applies when the client omits $first, and max-page-size caps any requested page. Cache TTL controls freshness, max-response-size-mb limits payload megabytes rather than row counts, and request-body-strict concerns extra fields in request bodies.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/data-api-builder/configuration/runtime",
+        "https://learn.microsoft.com/en-us/azure/data-api-builder/keywords/first-rest"
+      ]
+    },
+    {
+      "id": "q2-050",
+      "objective": "2.4.2",
+      "type": "multi",
+      "stem": "You run three scaled-out DAB instances for a Category entity that changes rarely. Reads should be served from a shared cache for up to five minutes. Which settings are required? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "runtime.cache.enabled set to true"
+        },
+        {
+          "id": "b",
+          "text": "Entity cache enabled true with ttl-seconds 300"
+        },
+        {
+          "id": "c",
+          "text": "Entity cache level L1L2 with a distributed cache configured"
+        },
+        {
+          "id": "d",
+          "text": "Entity cache level L1 only"
+        },
+        {
+          "id": "e",
+          "text": "set-session-context enabled on the data source"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Caching must be enabled globally and on the entity, the TTL sets freshness, and L1L2 adds a distributed cache shared across instances. L1 is per-instance memory only, and session context causes requests to bypass the response cache.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/data-api-builder/configuration/entities"
+      ]
+    },
+    {
+      "id": "q2-024",
+      "objective": "2.4.3",
+      "type": "single",
+      "stem": "A DAB deployment must serve REST endpoints for all entities but must not expose any GraphQL endpoint. Which configuration is appropriate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set runtime.rest.enabled to true and runtime.graphql.enabled to false"
+        },
+        {
+          "id": "b",
+          "text": "Set graphql.enabled to true on every entity"
+        },
+        {
+          "id": "c",
+          "text": "Set runtime.graphql.allow-introspection to false"
+        },
+        {
+          "id": "d",
+          "text": "Remove the read action from every role"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The global runtime switch disables GraphQL for every entity regardless of entity settings. Turning off introspection only hides the schema, and removing read permissions would also break REST.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/data-api-builder/configuration/runtime"
+      ]
+    },
+    {
+      "id": "q2-051",
+      "objective": "2.4.3",
+      "type": "single",
+      "stem": "A DAB entity exposes the read-only stored procedure dbo.usp_top_sellers. Client calls to GET /api/TopSellers return HTTP 405, and the GraphQL field executeTopSellers appears under Mutation. You need GET support and the field under Query. What should you change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set the entity's rest.methods to include get and graphql.operation to query"
+        },
+        {
+          "id": "b",
+          "text": "Change source.type to table"
+        },
+        {
+          "id": "c",
+          "text": "Set runtime.rest.request-body-strict to false"
+        },
+        {
+          "id": "d",
+          "text": "Grant the role the read action instead of execute"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Stored-procedure entities default to POST for REST and to the Mutation type for GraphQL; rest.methods and graphql.operation change that. A procedure cannot be configured as a table, request-body-strict concerns extra body fields, and procedures use the execute action.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/data-api-builder/configuration/entities",
+        "https://learn.microsoft.com/en-us/azure/data-api-builder/concept/graphql/stored-procedures"
+      ]
+    },
+    {
+      "id": "q2-052",
+      "objective": "2.4.3",
+      "type": "tf",
+      "stem": "True or false: In a DAB instance running in production host mode, the OpenAPI description document for REST-enabled entities can still be retrieved from /{rest-path}/openapi even though Swagger UI is not available.",
+      "answer": "true",
+      "explanation": "DAB generates an OpenAPI v3 document at /{rest-path}/openapi (for example /api/openapi). The interactive Swagger UI is a development-mode feature.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/data-api-builder/concept/rest/openapi"
+      ]
+    },
+    {
+      "id": "q2-025",
+      "objective": "2.4.4",
+      "type": "single",
+      "stem": "A DAB GraphQL client must return each Book with its Authors. The tables are related through dbo.BookAuthors, and the join table must not appear in the API. What should you configure on the Book entity?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A relationship with cardinality many, target.entity Author, and linking.object dbo.BookAuthors with linking source and target fields"
+        },
+        {
+          "id": "b",
+          "text": "A relationship with cardinality one targeting a BookAuthors entity"
+        },
+        {
+          "id": "c",
+          "text": "A REST path that joins Books and Authors"
+        },
+        {
+          "id": "d",
+          "text": "A view entity with no key fields"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Many-to-many relationships without exposing the join table use cardinality many plus linking.object and linking source/target fields. Exposing BookAuthors as its own entity is an alternative but would surface the join table. REST does not support relationships, and view entities need key fields.",
+      "refs": [
+        "https://learn.microsoft.com/azure/data-api-builder/concept/graphql/relationships",
+        "https://learn.microsoft.com/azure/data-api-builder/configuration/entities#relationships-entity-name-entities"
+      ]
+    },
+    {
+      "id": "q2-053",
+      "objective": "2.4.4",
+      "type": "single",
+      "stem": "You add a DAB entity for a read-only stored procedure dbo.usp_GetInvoices. Clients report that it appears as a GraphQL mutation and that calls are denied for the authenticated role, which has the read action. What should you change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set graphql.operation to query and grant the execute action to the authenticated role"
+        },
+        {
+          "id": "b",
+          "text": "Change source.type to view and add key-fields"
+        },
+        {
+          "id": "c",
+          "text": "Grant create and update actions to the authenticated role"
+        },
+        {
+          "id": "d",
+          "text": "Add a relationship from the procedure to the Invoice entity"
+        }
+      ],
+      "answer": "a",
+      "explanation": "For stored-procedure entities, graphql.operation defaults to mutation and the required permission action is execute. A procedure cannot be redefined as a view, CRUD actions do not apply, and procedure entities do not support relationships.",
+      "refs": [
+        "https://learn.microsoft.com/azure/data-api-builder/concept/graphql/stored-procedures"
+      ]
+    },
+    {
+      "id": "q2-054",
+      "objective": "2.4.4",
+      "type": "tf",
+      "stem": "When you expose a SQL view as a Data API builder entity, DAB can infer the primary key from the view, so key fields never need to be configured.",
+      "answer": "false",
+      "explanation": "DAB cannot infer a key from a view. Declare key fields with source.key-fields, or in DAB 2.0 with the fields array and primary-key set to true.",
+      "refs": [
+        "https://learn.microsoft.com/azure/data-api-builder/concept/graphql/views",
+        "https://learn.microsoft.com/azure/data-api-builder/configuration/entities#source-entity-name-entities"
+      ]
+    },
+    {
+      "id": "q2-026",
+      "objective": "2.4.5",
+      "type": "single",
+      "stem": "You deploy DAB to Azure Container Apps. The database is Azure SQL Database, and security policy forbids stored database passwords. Which configuration should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable a managed identity on the container app, create a contained database user FROM EXTERNAL PROVIDER for it, and reference a passwordless connection string with @env()"
+        },
+        {
+          "id": "b",
+          "text": "Embed a SQL login and password in dab-config.json inside the container image"
+        },
+        {
+          "id": "c",
+          "text": "Configure the Simulator authentication provider so DAB passes each caller's token to the database"
+        },
+        {
+          "id": "d",
+          "text": "Set host.mode to development so DAB can authenticate automatically"
+        }
+      ],
+      "answer": "a",
+      "explanation": "DAB connects with its own service identity. A managed identity with a contained database user and an Authentication=Active Directory Managed Identity connection string avoids stored passwords. DAB does not pass caller tokens to the database, and the Simulator provider and development mode are for local testing.",
+      "refs": [
+        "https://learn.microsoft.com/azure/data-api-builder/concept/security/authenticate-entra",
+        "https://learn.microsoft.com/azure/data-api-builder/tutorial-deploy-container-app-cli"
+      ]
+    },
+    {
+      "id": "q2-055",
+      "objective": "2.4.5",
+      "type": "multi",
+      "stem": "You are preparing a DAB deployment for production. Which actions are appropriate? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set runtime.host.mode to production"
+        },
+        {
+          "id": "b",
+          "text": "Reference the connection string with @env() and supply it from a host secret"
+        },
+        {
+          "id": "c",
+          "text": "Keep the Simulator authentication provider so testers can switch roles"
+        },
+        {
+          "id": "d",
+          "text": "Restrict host.cors.origins to the known front-end origins"
+        },
+        {
+          "id": "e",
+          "text": "Grant the DAB identity db_owner so every entity works"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Production mode disables the developer tools and verbose errors. @env() keeps secrets out of the config and image, and CORS should allow only the expected origins. The Simulator provider is for development only, and db_owner violates least privilege.",
+      "refs": [
+        "https://learn.microsoft.com/azure/data-api-builder/concept/config/environments",
+        "https://learn.microsoft.com/azure/data-api-builder/concept/security/authenticate-entra"
+      ]
+    },
+    {
+      "id": "q2-027",
+      "objective": "2.4.6",
+      "type": "single",
+      "stem": "An API built with Data API builder fronts Azure SQL Database. Engineers must correlate slow API requests with database deadlocks and Intelligent Insights findings by using KQL. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable DAB application-insights telemetry to a workspace-based Application Insights resource, and add a diagnostic setting that sends the SQLInsights and Deadlocks categories to the same Log Analytics workspace"
+        },
+        {
+          "id": "b",
+          "text": "Rely on the database's platform metrics only, because they include deadlock details and query text"
+        },
+        {
+          "id": "c",
+          "text": "Send the database diagnostic logs only to a storage account"
+        },
+        {
+          "id": "d",
+          "text": "Enable Dynamic Data Masking on the tables"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Resource logs such as SQLInsights and Deadlocks are collected only through a diagnostic setting, and a Log Analytics workspace is the destination that supports KQL. Workspace-based Application Insights puts request telemetry in the same workspace for correlation. Metrics carry no event details, and a storage account is for archiving, not KQL querying.",
+      "refs": [
+        "https://learn.microsoft.com/azure/data-api-builder/concept/monitor/application-insights",
+        "https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview"
+      ]
+    },
+    {
+      "id": "q2-056",
+      "objective": "2.4.6",
+      "type": "single",
+      "stem": "After you add a runtime.telemetry.application-insights section with enabled set to true, DAB fails to start with an error that the connection string can't be null or empty. What is the most likely fix?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Make sure the environment variable referenced by @env() in connection-string is defined in the host"
+        },
+        {
+          "id": "b",
+          "text": "Run dab configure --app-insights-enabled false"
+        },
+        {
+          "id": "c",
+          "text": "Create a diagnostic setting on the SQL database"
+        },
+        {
+          "id": "d",
+          "text": "Switch host.mode to development"
+        }
+      ],
+      "answer": "a",
+      "explanation": "When Application Insights is enabled, DAB requires a non-empty connection string. If @env() points to a missing variable, the value is empty. Application Insights settings are managed with dab add-telemetry, not dab configure, and database diagnostic settings or host mode do not affect this error.",
+      "refs": [
+        "https://learn.microsoft.com/azure/data-api-builder/concept/monitor/application-insights"
+      ]
+    },
+    {
+      "id": "q2-028",
+      "objective": "2.4.7",
+      "type": "single",
+      "stem": "A synchronization service only needs to know which primary keys changed since its last checkpoint; it reads current values from the table and does not need intermediate values. Which feature is designed for this with the least overhead?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change Tracking"
+        },
+        {
+          "id": "b",
+          "text": "Change data capture with all-changes queries"
+        },
+        {
+          "id": "c",
+          "text": "Query Store plan forcing"
+        },
+        {
+          "id": "d",
+          "text": "A static post-deployment script"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Change Tracking records changed keys and operations (not values) and is queried with CHANGETABLE from a stored version. CDC also works but stores full before and after images, which this scenario does not need. If the checkpoint falls below CHANGE_TRACKING_MIN_VALID_VERSION, the client must reinitialize.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/track-changes/about-change-tracking-sql-server"
+      ]
+    },
+    {
+      "id": "q2-031",
+      "objective": "2.4.7",
+      "type": "multi",
+      "stem": "Which statements about SQL change-handling features are correct? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "CES can publish change events to Azure Event Hubs or Fabric Eventstream"
+        },
+        {
+          "id": "b",
+          "text": "The Azure Functions SQL trigger binding requires Change Tracking on the database and table"
+        },
+        {
+          "id": "c",
+          "text": "Change Tracking preserves every intermediate value for each row"
+        },
+        {
+          "id": "d",
+          "text": "CDC reads the transaction log and stores before and after images in change tables"
+        },
+        {
+          "id": "e",
+          "text": "CES requires SQL Server Agent jobs to poll the change tables"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "CES streams CloudEvents to Event Hubs or Eventstream, the Functions SQL trigger polls Change Tracking, and CDC captures full row images from the log. Change Tracking keeps only keys and metadata, and CES pushes events directly without change tables or Agent polling jobs.",
+      "refs": [
+        "https://learn.microsoft.com/sql/relational-databases/track-changes/change-event-streaming/overview?view=sql-server-ver17",
+        "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-azure-sql-trigger",
+        "https://learn.microsoft.com/en-us/azure/azure-sql/database/change-data-capture-overview"
+      ]
+    },
+    {
+      "id": "q2-057",
+      "objective": "2.4.7",
+      "type": "single",
+      "stem": "You must enable change event streaming (CES) on a SQL Server 2025 database so that changes to dbo.Orders are sent to Azure Event Hubs. The database uses the simple recovery model. Which step must you take before CES can work?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Switch the database to the full recovery model and enable the PREVIEW_FEATURES database scoped configuration"
+        },
+        {
+          "id": "b",
+          "text": "Enable Change Tracking on dbo.Orders"
+        },
+        {
+          "id": "c",
+          "text": "Run sys.sp_cdc_enable_db and start the SQL Server Agent capture job"
+        },
+        {
+          "id": "d",
+          "text": "Add a ROWVERSION column to dbo.Orders"
+        }
+      ],
+      "answer": "a",
+      "explanation": "CES requires the full recovery model, and on SQL Server 2025 the preview-features database scoped configuration must be enabled. After that, create the credential, run sys.sp_enable_event_stream, create a stream group, and add the table. CES does not depend on Change Tracking, CDC, or ROWVERSION columns.",
+      "refs": [
+        "https://learn.microsoft.com/sql/relational-databases/track-changes/change-event-streaming/configure?view=sql-server-ver17"
+      ]
+    }
+  ]
+}

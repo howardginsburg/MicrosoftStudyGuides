@@ -274,16 +274,16 @@
         {"id": "d", "text": "OPTIMIZE, run only from the Warehouse SQL query editor"}
       ],
       "answer": "a",
-      "explanation": "OPTIMIZE performs bin-compaction, merging many small files into fewer larger ones, and can be run via Spark SQL/PySpark/Scala, the Lakehouse Maintenance UI, or a Data Factory Lakehouse Maintenance activity. VACUUM reclaims unreferenced files rather than compacting, DBCC DROPRESULTSETCACHE clears Warehouse result cache, and OPTIMIZE is not runnable from the SQL analytics endpoint or Warehouse editor.",
+      "explanation": "OPTIMIZE performs bin-compaction, merging many small files into fewer larger ones, and can be run via Spark SQL/PySpark/Scala, the Lakehouse Maintenance UI, or a Data Factory Lakehouse Maintenance activity. VACUUM reclaims unreferenced files rather than compacting; clearing a result cache does not compact Delta files. OPTIMIZE is not run from the SQL analytics endpoint or Warehouse editor.",
       "refs": ["https://learn.microsoft.com/fabric/data-engineering/table-compaction"]
     },
     {
       "id": "q3-020",
       "objective": "3.3.1",
       "type": "tf",
-      "stem": "V-Order provides its biggest read-performance gains for Direct Lake and the SQL analytics endpoint/Warehouse, but Spark-only reads see no benefit and V-Order can slow writes, so it is disabled by default on new workspaces.",
+      "stem": "V-Order can improve read-heavy workloads at a write-time cost and is disabled by default in new Spark workspaces.",
       "answer": "true",
-      "explanation": "V-Order is a write-time Parquet layout optimization delivering the largest wins for Direct Lake (40-60% cold-cache) and roughly 10% for the SQL endpoint/Warehouse, while Spark-only reads see no benefit and writes are about 15-33% slower. It is disabled by default on new workspaces.",
+      "explanation": "V-Order changes Parquet layout for read-heavy consumers and can increase write time. It is disabled by default in new Spark workspaces; assess consumer needs and measure the tradeoff.",
       "refs": ["https://learn.microsoft.com/fabric/data-engineering/delta-optimization-and-v-order"]
     },
     {
@@ -295,11 +295,11 @@
         {"id": "a", "text": "Set an explicit parallelCopies value to cap concurrent source sessions"},
         {"id": "b", "text": "Raise dataIntegrationUnits to Maximum (256), which reduces parallel sessions"},
         {"id": "c", "text": "Enable mergeFile so the source opens a single session"},
-        {"id": "d", "text": "Switch the sink to Fabric Warehouse to remove the staging requirement"}
+        {"id": "d", "text": "Switch the sink to Fabric Warehouse to guarantee that staging is unnecessary"}
       ],
       "answer": "a",
-      "explanation": "Degree of copy parallelism (parallelCopies) is the max number of parallel read/write threads; the Auto default can over-parallelize, so setting an explicit value caps concurrent source sessions and avoids overloading the source. DIUs are orthogonal to parallelism, mergeFile disables file-level parallelism on sinks, and a Fabric Warehouse sink actually requires staging.",
-      "refs": ["https://learn.microsoft.com/fabric/data-factory/copy-activity-performance-and-scalability-guide"]
+      "explanation": "Degree of copy parallelism (parallelCopies) caps parallel read/write threads and can limit source load. DIUs are orthogonal to parallelism, mergeFile affects sink file parallelism, and Warehouse staging depends on source compatibility with COPY.",
+      "refs": ["https://learn.microsoft.com/fabric/data-factory/copy-activity-performance-and-scalability-guide", "https://learn.microsoft.com/fabric/data-factory/connector-data-warehouse-copy-activity"]
     },
     {
       "id": "q3-022",
@@ -344,7 +344,7 @@
         {"id": "d", "text": "Result set caching on the Warehouse"}
       ],
       "answer": "a",
-      "explanation": "The Native Execution Engine is a vectorized C++ engine (Velox plus Apache Gluten) that offloads supported operators, requires no code changes, and auto-falls back to JVM Spark for unsupported operators, delivering large gains on compute-intensive transformations. High concurrency shares sessions, Optimize Write tunes file layout, and result set caching is a Warehouse feature, none of which is the C++ execution engine.",
+      "explanation": "The Native Execution Engine is a vectorized C++ engine (Velox plus Apache Gluten) that offloads supported operators and falls back to JVM Spark for unsupported operators. High concurrency shares sessions, Optimize Write tunes file layout, and result set caching stores eligible query results; none is the C++ execution engine.",
       "refs": ["https://learn.microsoft.com/fabric/data-engineering/native-execution-engine-overview"]
     },
     {
@@ -362,6 +362,36 @@
       "answer": ["a", "b", "c"],
       "explanation": "Reducing data processed first is the core KQL principle: filter with where right after the table reference, put single-column predicates first, reference only needed tables (no union * wildcards), and use hint.shufflekey for high-cardinality summarize/join keys. Case-insensitive compares should use Col =~ \"x\" (not tolower), and you should filter on real columns rather than calculated ones, so those two options are wrong.",
       "refs": ["https://learn.microsoft.com/kusto/query/best-practices?view=microsoft-fabric"]
+    },
+    {
+      "id": "q3-026",
+      "objective": "3.3.3",
+      "type": "single",
+      "stem": "An engineer repeats an eligible Fabric Warehouse SELECT and wants to confirm whether the result set cache was used. What should the engineer inspect?",
+      "options": [
+        {"id": "a", "text": "result_cache_hit in queryinsights.exec_requests_history; 2 indicates a cache hit"},
+        {"id": "b", "text": "usedParallelCopies in the Copy activity output; 2 indicates a cache hit"},
+        {"id": "c", "text": "The OneLake shortcut retention setting; 2 means all queries hit cache"},
+        {"id": "d", "text": "The Spark executor count; 2 indicates a Warehouse result cache hit"}
+      ],
+      "answer": "a",
+      "explanation": "Fabric enables result set caching by default for Warehouses and SQL analytics endpoints. In queryinsights.exec_requests_history, result_cache_hit is 2 for a hit, 1 for cache creation, and 0 for an inapplicable query. Data changes invalidate cached results.",
+      "refs": ["https://learn.microsoft.com/fabric/data-warehouse/result-set-caching"]
+    },
+    {
+      "id": "q3-027",
+      "objective": "3.3.1",
+      "type": "single",
+      "stem": "A lakehouse table is the destination of a Dataflow Gen2 using incremental refresh. The team plans to schedule Spark maintenance on that table. What limitation must it account for?",
+      "options": [
+        {"id": "a", "text": "OPTIMIZE and REORG TABLE are not supported for that destination mode."},
+        {"id": "b", "text": "All lakehouse tables must be maintained through a Warehouse SQL editor."},
+        {"id": "c", "text": "VACUUM automatically compacts the active files on every read."},
+        {"id": "d", "text": "The table can be read only through Eventhouse."}
+      ],
+      "answer": "a",
+      "explanation": "Dataflow Gen2 incremental-refresh lakehouse destinations have additional maintenance restrictions, including no OPTIMIZE or REORG TABLE. Check destination-specific guidance before scheduling maintenance.",
+      "refs": ["https://learn.microsoft.com/fabric/fundamentals/table-maintenance-optimization", "https://learn.microsoft.com/fabric/data-factory/dataflow-gen2-incremental-refresh"]
     }
   ]
 }

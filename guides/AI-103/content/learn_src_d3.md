@@ -252,28 +252,30 @@ Sources:
 - An **analyzer** is the core configuration object: it defines content extraction settings, a **field extraction schema**, and the generative model deployments to use. Once configured, the analyzer applies those settings consistently to all submitted content.
 - Field extraction supports three methods per field: **Extract** (pull a value directly from the content), **Classify** (assign from a predefined enum), and **Generate** (let the generative model synthesize a value such as a summary).
 - Prebuilt analyzers cover common scenarios (tax documents, invoices, contracts, media analysis, etc.); custom analyzers let you define a `fieldSchema` object with field names, types, and natural-language descriptions.
-- **Confidence scores** (0–1) and **grounding** (source region coordinates) are optionally returned per field when `estimateFieldSourceAndConfidence` is enabled — critical for straight-through automation with quality control.
-- The service integrates with Azure AI Content Safety via Guardrails on the underlying model deployment; content filter results appear in the `content_filters` array of the analyze response.
+- Document analyzers can be configured to return field confidence and grounding; defaults vary and support depends on modality.
+- Guardrails may produce warnings, suppress generated fields, or prevent analysis from completing.
 
 ```python
 import requests, os
 
 endpoint = os.environ["CONTENT_UNDERSTANDING_ENDPOINT"]
-analyzer_id = "prebuilt-imageAnalysis"
+analyzer_id = "prebuilt-imageSearch"
 headers = {"Ocp-Apim-Subscription-Key": os.environ["CONTENT_UNDERSTANDING_KEY"],
            "Content-Type": "application/json"}
 
 resp = requests.post(
-    f"{endpoint}/contentunderstanding/analyzers/{analyzer_id}:analyze?api-version=2025-05-01-preview",
+    f"{endpoint}/contentunderstanding/analyzers/{analyzer_id}:analyze?api-version=2025-11-01",
     headers=headers,
-    json={"url": "https://example.com/product.jpg"}
+    json={"inputs": [{"url": "https://example.com/product.jpg"}]}
 )
-print(resp.json())
+resp.raise_for_status()
+print(resp.headers["Operation-Location"])
 ```
 
 Sources:
 - https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview
 - https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/quickstart/use-rest-api
+- https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/analyzer-reference
 
 ---
 
@@ -295,41 +297,23 @@ Sources:
 
 ### o-3-2-7 Configure single-task and pro-mode Content Understanding pipelines
 
-- Content Understanding does not use the literal labels "single-task" and "pro mode," but these map to the **`enableSegment`** property on a custom analyzer:
-  - **`enableSegment: false`** (whole-video / single-task mode) — the entire video (or image/document) is treated as one unit. Suitable for compliance checks or full-length summarisation.
-  - **`enableSegment: true`** (pro / segmentation mode) — the generative model segments the content based on natural-language instructions in `contentCategories`. Each segment becomes an independently analyzed unit with its own field values.
-- Custom segmentation is described in plain English: for example, "Segment the video based on each distinct news segment; ignore ads." The model interprets this and creates variable-length segments.
-- Only **one `contentCategories` object** is supported per analyzer in the current video API version.
-- Even with `enableSegment: false`, field extraction still uses the generative model and consumes tokens; segmentation adds an additional generation step per segment.
-- For image analyzers, the equivalent of segmentation is **classification routing**: a classify field assigns the image to a category which then routes it to the appropriate downstream analyzer.
-- The Foundry portal provides a no-code interface to build and test analyzers; the REST API and SDKs support full programmatic configuration.
+- Pro mode belonged to the retired `2025-05-01-preview` API. Microsoft identifies agentic mode in `2026-06-01-preview` as its migration path, with configuration and feature differences.
+- Agentic mode is a document-only preview enabled by `config.workflow: "agentic"`; it supports one input file per request and does not support `extract` fields.
+- `enableSegment` controls document or video segmentation independently of pro or agentic mode. A linked analyzer can extract fields from classified segments.
+- Video segmentation uses one category whose description guides the split; document classification can operate on the whole file or segments.
 
 ```json
 {
-  "config": {
-    "enableSegment": true,
-    "contentCategories": {
-      "news-story": {
-        "description": "Segment based on distinct news stories; exclude ads.",
-        "analyzerId": "MyNewsAnalyzer"
-      }
-    }
-  },
-  "fieldSchema": {
-    "fields": {
-      "storyHeadline": {
-        "type": "string",
-        "method": "generate",
-        "description": "Headline summarising this news story."
-      }
-    }
-  }
+  "baseAnalyzerId": "prebuilt-document",
+  "config": { "workflow": "agentic" }
 }
 ```
 
 Sources:
 - https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/video/overview
 - https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview
+- https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/agentic-mode
+- https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/classifier
 
 ---
 
@@ -358,13 +342,16 @@ Sources:
 - **Azure AI Content Safety** classifies both text and images using four harm categories: **Hate and Fairness**, **Sexual**, **Violence**, and **Self-Harm**. Each applies to image content with the same category definitions used for text.
 - Image content is scored on a **trimmed 0–7 severity scale** with only four output levels: 0, 2, 4, 6 (text supports the full 0–7 range). Higher values indicate more severe violations.
 - The **Image API** for Azure OpenAI image generation has a built-in content filter: if the prompt or generated output is flagged, the API returns `status: "Failed"` with `error.code: "contentFilter"` and does not return an image.
-- Content filters for Azure OpenAI deployments are managed via **Guardrails** (content filter policies). Severity thresholds can be adjusted per category; behaviour can be set to blocking or annotating. Modified filters require an application/approval process.
+- Foundry guardrails offer low, medium, and high blocking levels; turning off output harm filtering requires approval.
 - **Photorealistic images of minors** are blocked by default across all gpt-image models. Enterprise-tier customers can request access; enabling this capability requires an explicit Microsoft approval.
 - The **Analyze Image** endpoint in Azure Vision v3.2 includes an `Adult` visual feature that returns `isAdultContent` and `isRacyContent` flags with confidence scores — a lightweight content moderation path for image libraries.
-- **Multimodal content** (image + text together) is evaluated by a dedicated multimodal model in Content Safety that supports the full 0–7 severity scale across all four harm categories.
+- The Analyze Multimodal public preview is scheduled to retire on April 30, 2027; the standalone Analyze Image API is a separate capability.
 
 Sources:
 - https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/harm-categories
+- https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview
+- https://learn.microsoft.com/en-us/azure/ai-services/content-safety/quickstart-image
+- https://learn.microsoft.com/en-us/azure/foundry/guardrails/guardrails-overview
 - https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/dall-e
 - https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis
 

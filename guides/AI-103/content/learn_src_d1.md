@@ -492,6 +492,11 @@ Sources:
 
 ---
 
+## Current identity update for o-1-4-4
+
+- An agent identity is a specialized Entra service principal, not the project managed identity. New agent identities start without downstream permissions; grant only the access needed through the target service's authorization model.
+- Source: https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-identity
+
 ## o-1-4-1 Configure safety filters, guardrails, risk detection, content moderation (Azure AI Content Safety, content filters)
 
 - **Guardrails** in Foundry are named collections of **controls** that define: (1) the risk to detect, (2) the intervention point to scan, (3) the action to take.
@@ -621,7 +626,7 @@ Sources:
 - **Tool-access controls (least-privilege)**:
   - Grant agents access only to the specific data sources required for their function — not broad organizational data access.
   - When an agent accesses data on behalf of a user, it should inherit that user's permissions (pass the user's identity/token to downstream systems).
-  - Use **Microsoft Entra Agent ID** to create a separate managed identity for each agent — enables RBAC-scoped tool access and audit trail per agent identity.
+  - Use a distinct **Microsoft Entra agent identity** for scoped tool access and an agent-specific audit trail; it is not the project managed identity.
   - Apply **Microsoft Purview DLP policies** and sensitivity labels to data sources accessed by agents.
 - **Oversight and human approval**:
   - For high-risk actions, build in human-in-the-loop approval steps — either via Azure Logic Apps triggers, custom function tools that pause execution, or the Foundry "Ask AI" approval flow (proposes action, user reviews, then executes).

@@ -93,12 +93,12 @@ Use the real public learn.microsoft.com URLs recorded in your source pack (1–3
 - 2.2.4 Use GitHub Copilot CLI interactively and in sessions — `#obj-2-2-4` / h3 `#o-2-2-4`
 - 2.2.5 Generate scripts and manage files with GitHub Copilot CLI — `#obj-2-2-5` / h3 `#o-2-2-5`
 ### 2.3 Use GitHub Copilot features and capabilities  `#sg-2-3` / h2 `#g-2-3`
-- 2.3.1 Use Agent Mode, Copilot Edits, and MCP; manage Agent Sessions and delegate to Sub-Agents — `#obj-2-3-1` / h3 `#o-2-3-1`
+- 2.3.1 Use Agent Mode, Copilot Edits, and MCP for enhanced development and workflows; manage Agent Sessions and delegate tasks to Sub-Agents for optimized context usage — `#obj-2-3-1` / h3 `#o-2-3-1`
 - 2.3.2 Use Copilot for code review and coding assistance — `#obj-2-3-2` / h3 `#o-2-3-2`
 - 2.3.3 Utilize Spaces, Spark, pull request summaries, and instructions files — `#obj-2-3-3` / h3 `#o-2-3-3`
-- 2.3.4 Understand Copilot Chat limits, options, feedback, commands, and prompt files — `#obj-2-3-4` / h3 `#o-2-3-4`
+- 2.3.4 Understand the limits, options, feedback, and commands of GitHub Copilot Chat; include prompt file reuse for consistent responses — `#obj-2-3-4` / h3 `#o-2-3-4`
 ### 2.4 Manage organization-wide settings and policies  `#sg-2-4` / h2 `#g-2-4`
-- 2.4.1 Configure organization-wide policy management and Copilot Code Review policies — `#obj-2-4-1` / h3 `#o-2-4-1`
+- 2.4.1 Configure organization-wide policy management; enable Copilot Code Review policies and manage feature availability across IDEs and github.com — `#obj-2-4-1` / h3 `#o-2-4-1`
 - 2.4.2 Utilize audit log events — `#obj-2-4-2` / h3 `#o-2-4-2`
 - 2.4.3 Manage subscriptions using the REST API — `#obj-2-4-3` / h3 `#o-2-4-3`
 

@@ -1,0 +1,1150 @@
+<section class="domain" id="domain3" data-domain="3">
+  <h1 id="d3">Domain 3 — Implement AI capabilities in database solutions <span class="weight">25–30%</span></h1>
+  <p class="domain-intro">Connect SQL data to embedding and language models, implement lexical and vector retrieval, and assemble secure retrieval-augmented generation (RAG) workflows. SQL feature availability and syntax depend on product, update policy, and index version.</p>
+
+  <section class="skillgroup" id="sg-3-1">
+    <h2 id="g-3-1">3.1 Design and implement models and embeddings</h2>
+
+    <section class="objective" id="obj-3-1-1" data-skill="Evaluate external models">
+      <h3 id="o-3-1-1">3.1.1 Evaluate external models, including multimodal, multilanguage, sizes, and structured output</h3>
+      <div class="concept">
+        <p>An AI-enabled database usually talks to two kinds of model. An <b>embedding model</b> turns text (or another input) into a fixed-length array of numbers so that similar meanings land close together; the database stores those arrays in a <code>vector</code> column and compares them with distance functions. A <b>chat (completion) model</b> takes a prompt and generates text: summaries, classifications, extracted fields or a grounded RAG answer. In SQL, <code>CREATE EXTERNAL MODEL</code> registers embedding endpoints (<code>MODEL_TYPE = EMBEDDINGS</code>) that <code>AI_GENERATE_EMBEDDINGS</code> calls; chat models are reached with <code>sp_invoke_external_rest_endpoint</code>. Picking the wrong kind of model for a task is a classic exam distractor.</p>
+        <p>Evaluate a candidate against the real workload, not its name or size. For an <b>embedding model</b>, check the <b>dimensions</b> it outputs (for example, <code>text-embedding-3-small</code> defaults to 1,536 and <code>text-embedding-3-large</code> to 3,072, and both accept a <code>dimensions</code> request parameter to shorten vectors), its maximum input tokens, the languages it handles well and whether it accepts only text. The dimension count must match the <code>vector(n)</code> column, and every vector you compare must come from the same model: vectors from different models live in different spaces, so switching models means re-embedding the whole corpus.</p>
+        <p><b>Multilanguage:</b> a multilingual embedding model maps "red running shoes" and its French or Japanese equivalent near each other, enabling cross-language search without translation. Test with labeled queries in every language you serve. <b>Multimodal:</b> some chat models accept images or audio, but that doesn't mean the embedding endpoint does; confirm which input types each endpoint supports. <b>Size:</b> smaller models cost less per token, respond faster and have higher throughput; larger models usually score better on hard reasoning or nuanced retrieval. Choose the smallest model that meets a measured quality bar, especially for high-volume tasks such as embedding millions of rows or classifying every incoming ticket.</p>
+        <p><b>Structured output:</b> when SQL code must parse a model's reply, ask the chat model for JSON that follows a supplied <b>JSON Schema</b> (<code>response_format</code> of type <code>json_schema</code> with <code>strict: true</code> on supported models and API versions). The reply can then be shredded reliably with <code>OPENJSON</code> or <code>JSON_VALUE</code> and written into typed columns. Older <i>JSON mode</i> only guarantees syntactically valid JSON, not that the required keys exist. Neither one guarantees that the values are factually correct.</p>
+        <p><b>Hosting</b> also matters: Azure OpenAI in Microsoft Foundry Models (managed identity, private networking, regional data residency), OpenAI (API key over the public internet), Ollama for local or dev endpoints, and ONNX Runtime running on the SQL Server 2025 host on Windows (preview). Check region availability, quotas, data-governance requirements and cost per 1,000 tokens.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Embedding model = vectors for similarity search; chat model = generated text. External models in SQL support <code>MODEL_TYPE = EMBEDDINGS</code>; call chat completions through <code>sp_invoke_external_rest_endpoint</code>.</li>
+        <li>The <code>vector(n)</code> column size must equal the model's output dimensions; the <code>vector</code> type supports up to 1,998 dimensions in single precision.</li>
+        <li><code>text-embedding-3-small</code>/<code>-large</code> accept a <code>dimensions</code> parameter (set through the external model's <code>PARAMETERS</code>), trading some accuracy for less storage and faster distance math.</li>
+        <li>Changing the embedding model, or its dimensions, requires regenerating every stored vector and rebuilding any vector index.</li>
+        <li>Structured outputs (JSON Schema, strict) give a reliable shape for <code>OPENJSON</code>; JSON mode guarantees only valid JSON. Neither validates truth.</li>
+        <li>Evaluate quality per language and modality, latency, throughput/quotas, cost, context limits, region and data governance.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="embedding-pipeline"><figcaption>Source text is sent to an embedding model, and the returned vector is stored next to the row for similarity search.</figcaption></figure>
+      <div class="code"><pre><code class="lang-sql">-- Ask a chat model for schema-constrained JSON, then shred it in SQL
+    DECLARE @payload nvarchar(max) = N'{
+      "messages":[{"role":"user","content":"Classify: printer jams on page 2"}],
+      "response_format":{"type":"json_schema","json_schema":{"name":"ticket","strict":true,
+        "schema":{"type":"object","additionalProperties":false,
+          "required":["category","priority"],
+          "properties":{"category":{"type":"string"},
+                        "priority":{"type":"string","enum":["low","medium","high"]}}}}}}';
+    DECLARE @resp nvarchar(max);
+    EXEC sp_invoke_external_rest_endpoint
+         @url = N'https://contoso-ai.openai.azure.com/openai/deployments/chat-mini/chat/completions?api-version=2024-10-21',
+         @method = 'POST', @payload = @payload,
+         @credential = [https://contoso-ai.openai.azure.com/], @response = @resp OUTPUT;
+    
+    SELECT j.category, j.priority
+    FROM OPENJSON(JSON_VALUE(@resp, '$.result.choices[0].message.content'))
+         WITH (category nvarchar(50), priority nvarchar(10)) AS j;</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> "Cheapest model that passes a labeled evaluation set" is the expected reasoning. Don't pick the largest model by default, and don't pick an embedding model when the task needs generated text.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>A query vector produced by a different model than the stored vectors gives meaningless distances, even if the dimension counts match.</li>
+        <li>Image-capable chat models don't imply an image-capable embedding endpoint.</li>
+        <li>Reducing dimensions shrinks storage and speeds search, but the column definition and all existing vectors must change together.</li>
+        <li>Schema-valid output still needs business validation, such as checking that a returned category exists in a lookup table.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Product descriptions exist in English, German and Japanese, and shoppers search in any of these languages. What should you prioritize when choosing the embedding model?</summary><div class="answer"><b>Answer:</b> A multilingual embedding model, evaluated with labeled queries in each language. <em>Why:</em> Cross-language retrieval depends on the model placing equivalent meanings near each other in every language you serve.</div></details>
+        <details class="q"><summary><b>Q2.</b> A stored procedure must write a chat model's classification into typed columns without fragile string parsing. What do you request?</summary><div class="answer"><b>Answer:</b> Structured output with a strict JSON Schema, then parse it with <code>OPENJSON ... WITH</code>. <em>Why:</em> A strict schema guarantees the required keys and types; JSON mode only guarantees valid JSON.</div></details>
+        <details class="q"><summary><b>Q3.</b> You switch from a 1,536-dimension model to <code>text-embedding-3-large</code> with <code>dimensions</code> set to 1,536. Can the existing vectors stay?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> Matching lengths don't make vector spaces compatible, so re-embed the corpus with the new model.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/models">Azure OpenAI model capabilities</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/structured-outputs">Structured outputs</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/statements/create-external-model-transact-sql">CREATE EXTERNAL MODEL</a></li>
+      </ul></div>
+    </section>
+
+    <section class="objective" id="obj-3-1-2" data-skill="Create and manage external models">
+      <h3 id="o-3-1-2">3.1.2 Create and manage external models</h3>
+      <div class="concept">
+        <p>An <b>external model</b> is a database-level object that stores <i>how to reach</i> an AI inference endpoint: its URL, API format, model type, model name, authentication and optional request parameters. Creating one doesn't deploy, train or host anything. The endpoint (for example, an Azure OpenAI deployment in Microsoft Foundry) must already exist. Once the object is registered, T-SQL code refers to it by name, as in <code>AI_GENERATE_EMBEDDINGS(@text USE MODEL ProductEmbeddings)</code>, so endpoint URLs and secrets stay out of application queries and can be changed in one place.</p>
+        <p>The arguments are <code>LOCATION</code> (HTTPS endpoint URL; TLS is required), <code>API_FORMAT</code> (<code>'Azure OpenAI'</code>, <code>'OpenAI'</code>, <code>'Ollama'</code>, or <code>'ONNX Runtime'</code> for a local runtime on SQL Server 2025 on Windows, preview), <code>MODEL_TYPE</code> (only <code>EMBEDDINGS</code>), <code>MODEL</code> (for example, <code>text-embedding-3-small</code>), optional <code>CREDENTIAL</code>, optional <code>PARAMETERS</code> (JSON appended to each request, such as <code>{"dimensions":768}</code> or <code>{"sql_rest_options":{"retry_count":3}}</code> with 0–10 retries), and <code>LOCAL_RUNTIME_PATH</code> for ONNX. An optional <code>AUTHORIZATION</code> clause sets the owner.</p>
+        <p><b>Authentication</b> uses a <code>DATABASE SCOPED CREDENTIAL</code> whose <i>name is a URL</i>. It must share the endpoint's scheme and host, contain no query string, and be the same path or a more generic path than the called URL. Prefer <b>managed identity</b> (<code>IDENTITY = 'Managed Identity'</code>, <code>SECRET = '{"resourceid":"https://cognitiveservices.azure.com"}'</code>): no secret is stored, but the identity needs an Azure RBAC role on the AI resource. In Azure SQL Database and Fabric, the identity is the server or workspace identity. In SQL Server 2025, the host must be Azure Arc-enabled with its primary managed identity enabled, and <code>allow server scoped db credentials</code> must be turned on. Use an <b>API key</b> (<code>IDENTITY = 'HTTPEndpointHeaders'</code>, <code>SECRET = '{"api-key":"…"}'</code>) when managed identity isn't possible, as with OpenAI or a third-party endpoint. Credentials need a database master key.</p>
+        <p><b>Manage</b> the object with <code>ALTER EXTERNAL MODEL … SET (…)</code> to point to a new deployment, model or parameters, and with <code>DROP EXTERNAL MODEL</code>. A drop fails while a <code>SCHEMABINDING</code> view references the model. Inspect metadata in <code>sys.external_models</code> (location, api_format, model_type_desc, model, credential_id, parameters, modify_time); users see only models they own or have permission on.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Permissions: create or alter needs <code>CREATE EXTERNAL MODEL</code> or <code>ALTER ANY EXTERNAL MODEL</code>. Callers need <code>GRANT EXECUTE ON EXTERNAL MODEL::name</code>.</li>
+        <li>Platforms: SQL Server 2025, Azure SQL Database and SQL database in Fabric. Azure SQL Managed Instance requires the <b>Always-up-to-date</b> update policy.</li>
+        <li><code>sp_invoke_external_rest_endpoint</code> (used for chat models) is disabled by default in SQL Server 2025 and Managed Instance. Turn it on with <code>sp_configure 'external rest endpoint enabled', 1</code>; callers need <code>EXECUTE ANY EXTERNAL ENDPOINT</code>.</li>
+        <li>Changing <code>MODEL</code> or <code>dimensions</code> with ALTER changes the vector space or length. Existing vectors must be regenerated.</li>
+        <li>Managed identity with Azure OpenAI needs an RBAC role on the resource (for example, Cognitive Services OpenAI User or Contributor). A wrong role returns HTTP 401/403 from the endpoint, not a SQL permission error.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="sql-platforms"><figcaption>External models are available in SQL Server 2025, Azure SQL Database and SQL database in Fabric. Azure SQL Managed Instance requires the Always-up-to-date policy.</figcaption></figure>
+      <div class="code"><pre><code class="lang-sql">-- 1. Credential named for the endpoint host (managed identity, no stored secret)
+    IF NOT EXISTS (SELECT 1 FROM sys.symmetric_keys WHERE name = '##MS_DatabaseMasterKey##')
+        CREATE MASTER KEY ENCRYPTION BY PASSWORD = '&lt;strong-password&gt;';
+    CREATE DATABASE SCOPED CREDENTIAL [https://contoso-ai.openai.azure.com/]
+        WITH IDENTITY = 'Managed Identity',
+             SECRET = '{"resourceid":"https://cognitiveservices.azure.com"}';
+    
+    -- 2. Register the existing deployment
+    CREATE EXTERNAL MODEL ProductEmbeddings
+    WITH (
+      LOCATION   = 'https://contoso-ai.openai.azure.com/openai/deployments/embed-small/embeddings?api-version=2024-02-01',
+      API_FORMAT = 'Azure OpenAI',
+      MODEL_TYPE = EMBEDDINGS,
+      MODEL      = 'text-embedding-3-small',
+      CREDENTIAL = [https://contoso-ai.openai.azure.com/],
+      PARAMETERS = '{"dimensions":1536,"sql_rest_options":{"retry_count":3}}'
+    );
+    GRANT EXECUTE ON EXTERNAL MODEL::ProductEmbeddings TO SearchApp;
+    
+    -- 3. Manage
+    ALTER EXTERNAL MODEL ProductEmbeddings SET (MODEL = 'text-embedding-3-large');
+    SELECT name, api_format, model_type_desc, model, parameters, modify_time
+    FROM sys.external_models;
+    -- DROP EXTERNAL MODEL ProductEmbeddings;</code></pre></div>
+      <div class="callout warn"><b>Warning:</b> The credential name must match the endpoint's scheme and host and be a path prefix of <code>LOCATION</code>. A credential named for another host, or one that includes <code>?api-version=</code>, won't be used.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Avoid storing secrets in the database" points to a managed identity credential plus an RBAC role on the AI resource.</li>
+        <li>A user who can query tables but gets a permission error on <code>AI_GENERATE_EMBEDDINGS</code> is missing <code>EXECUTE</code> on the external model.</li>
+        <li><code>MODEL_TYPE</code> supports only <code>EMBEDDINGS</code>. Chat or generation calls go through <code>sp_invoke_external_rest_endpoint</code>.</li>
+        <li>On Managed Instance, the SQL Server 2022 update policy doesn't expose external models.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An Azure SQL Database must call Azure OpenAI without storing an API key. What do you configure?</summary><div class="answer"><b>Answer:</b> A database scoped credential with <code>IDENTITY = 'Managed Identity'</code> named for the endpoint, an RBAC role for the server identity on the OpenAI resource, and an external model that references the credential. <em>Why:</em> Managed identity removes stored secrets, and RBAC authorizes the call.</div></details>
+        <details class="q"><summary><b>Q2.</b> <code>DROP EXTERNAL MODEL</code> fails with a dependency error. What's the likely cause?</summary><div class="answer"><b>Answer:</b> A <code>SCHEMABINDING</code> view references the model. <em>Why:</em> Schema-bound dependents must be altered or dropped first.</div></details>
+        <details class="q"><summary><b>Q3.</b> A Managed Instance on the SQL Server 2022 update policy can't create an external model. What do you change?</summary><div class="answer"><b>Answer:</b> Switch to the Always-up-to-date update policy. <em>Why:</em> External models on Managed Instance require that policy.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/statements/create-external-model-transact-sql">CREATE EXTERNAL MODEL</a></li>
+        <li><a href="https://learn.microsoft.com/sql/t-sql/statements/alter-external-model-transact-sql?view=sql-server-ver17">ALTER EXTERNAL MODEL</a></li>
+        <li><a href="https://learn.microsoft.com/sql/relational-databases/system-catalog-views/sys-external-models-transact-sql?view=sql-server-ver17">sys.external_models</a></li>
+        <li><a href="https://learn.microsoft.com/sql/relational-databases/system-stored-procedures/sp-invoke-external-rest-endpoint-transact-sql?view=sql-server-ver17">sp_invoke_external_rest_endpoint</a></li>
+      </ul></div>
+    </section>
+
+    <section class="objective" id="obj-3-1-3" data-skill="Choose an embedding maintenance method">
+      <h3 id="o-3-1-3">3.1.3 Choose an embedding maintenance method, including table triggers, Change Tracking, Azure Functions with SQL trigger binding, Azure Logic Apps, CDC, CES, and Microsoft Foundry</h3>
+      <div class="concept">
+        <p>An embedding is a snapshot of the text it was generated from. When a product description is edited, its stored vector goes <b>stale</b> and search quality drops quietly. You need a pipeline that detects inserts, relevant updates and deletes, calls the embedding model, and writes the new vector back. Choose it based on <b>freshness</b> (how soon the vector must reflect the edit), <b>coupling</b> (whether a model outage may block or slow the business write), <b>volume and batching</b>, whether <b>change history</b> is needed, and the <b>platform</b>.</p>
+        <p><b>Table trigger:</b> an <code>AFTER INSERT, UPDATE</code> trigger runs inside the writing transaction. Calling <code>AI_GENERATE_EMBEDDINGS</code> there gives immediate consistency, but each write waits on a network call, and an endpoint failure or throttling (HTTP 429) rolls back the user's update. That's acceptable only for low-volume tables. A better trigger pattern is lightweight: mark the row as dirty (for example, set <code>embedding = NULL</code>) or insert its key into a queue table, then let a scheduled job or worker embed asynchronously. Filter with <code>UPDATE(Description)</code> so edits to unrelated columns don't trigger re-embedding.</p>
+        <p><b>Change Tracking (CT):</b> lightweight and synchronous with the commit. It records <i>which</i> primary keys changed and the operation type (I/U/D), not the old values. A worker calls <code>CHANGETABLE(CHANGES dbo.Product, @last_version)</code>, joins back to the table for the current text, embeds it, and stores <code>CHANGE_TRACKING_CURRENT_VERSION()</code> as its checkpoint. If the worker falls behind the retention period, it must re-sync (check <code>CHANGE_TRACKING_MIN_VALID_VERSION</code>). <b>Azure Functions SQL trigger binding</b> is built on CT. CT must be enabled on the database and table. The function polls, receives batches of changed rows (multiple updates to one row may be coalesced), tracks progress in lease tables, and can call the model and write back through an output binding. It's a good serverless, scalable, failure-isolated choice for Azure SQL Database, Managed Instance and SQL Server.</p>
+        <p><b>Change Data Capture (CDC):</b> reads the transaction log asynchronously and stores full before and after row images in change tables. Choose it when you need history or every intermediate value, such as auditing what text produced each vector or replaying changes. It has more overhead and storage than CT. <b>Change event streaming (CES, preview):</b> SQL Server 2025 and Azure SQL Database push row changes as CloudEvents to Azure Event Hubs, including Fabric Eventstream through a custom endpoint. Configure it with <code>sys.sp_enable_event_stream</code>, a stream group and added tables. Downstream consumers, such as a function, embed and write back. It's push-based and near-real-time, and it fits fan-out to many consumers. It streams only changes made after it's enabled, with no initial snapshot, and requires the full recovery model on SQL Server. <b>Azure Logic Apps:</b> low-code workflows that use the SQL connector triggers ("when an item is created/modified", which poll), call Azure OpenAI and update the row. They suit modest volumes and integration-heavy flows. <b>Microsoft Foundry:</b> hosts the embedding deployments and supports agentic or vectorization pipelines that run outside the database, offloading model work and scaling from SQL.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Synchronous (inside the transaction) = trigger calling the model. Everything else (CT worker, Functions SQL trigger, CDC, CES, Logic Apps, Foundry pipeline) is asynchronous and eventually consistent.</li>
+        <li>CT = changed keys and operation only, light overhead, with a retention window. CDC = full row images and history from the log, with more overhead.</li>
+        <li>Azure Functions SQL trigger requires Change Tracking on the database and table. It polls, batches and can coalesce multiple updates to a row.</li>
+        <li>CES (preview) pushes changes to Azure Event Hubs, with no initial snapshot. Backfill existing rows separately.</li>
+        <li>Handle deletes (remove the vector), use idempotent upserts and retries, and re-embed only when the embedded columns change.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="change-handling"><figcaption>Change detection (trigger, CT, CDC or CES) feeds an asynchronous worker that calls the embedding model and writes vectors back.</figcaption></figure>
+      <div class="code"><pre><code class="lang-sql">ALTER DATABASE CURRENT SET CHANGE_TRACKING = ON (CHANGE_RETENTION = 3 DAYS, AUTO_CLEANUP = ON);
+    ALTER TABLE dbo.Product ENABLE CHANGE_TRACKING;
+    
+    -- Worker batch: embed rows changed since the last checkpoint
+    DECLARE @last bigint = (SELECT LastVersion FROM dbo.EmbedCheckpoint);
+    DECLARE @now  bigint = CHANGE_TRACKING_CURRENT_VERSION();
+    
+    UPDATE p
+    SET p.Embedding = AI_GENERATE_EMBEDDINGS(
+            CONCAT(N'Title: ', p.Title, N' | Description: ', p.Description)
+            USE MODEL ProductEmbeddings)
+    FROM dbo.Product AS p
+    JOIN CHANGETABLE(CHANGES dbo.Product, @last) AS ct ON ct.ProductID = p.ProductID
+    WHERE ct.SYS_CHANGE_OPERATION IN ('I','U');
+    
+    UPDATE dbo.EmbedCheckpoint SET LastVersion = @now;</code></pre></div>
+      <div class="callout key"><b>Decision guide:</b> Need the vector in the same transaction with tiny volume? Use a trigger. Need serverless async with no history? Use an Azure Functions SQL trigger (or a CT worker). Need history or before and after values? Use CDC. Need push events to many consumers or Fabric? Use CES. Need low-code integration? Use Logic Apps. Need model hosting or an external vectorization pipeline? Use Foundry.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Writes must not fail or slow down when the AI endpoint is unavailable" rules out calling the model in a trigger.</li>
+        <li>CT doesn't keep intermediate values. If the question needs every version of the text, pick CDC.</li>
+        <li>A vector index updates with the table, but it never regenerates an embedding from changed text. You still need a pipeline.</li>
+        <li>CES and Functions SQL triggers capture only future changes; backfill existing rows once.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An order-entry system must not be slowed by embedding calls. Descriptions should be re-embedded within minutes, and no history is required. Which approach fits?</summary><div class="answer"><b>Answer:</b> Enable Change Tracking and use an Azure Functions SQL trigger (or a CT-based worker). <em>Why:</em> It's asynchronous, lightweight and isolates write latency and failures from the model endpoint.</div></details>
+        <details class="q"><summary><b>Q2.</b> Compliance requires knowing every prior description value that produced an embedding. Which change mechanism do you use?</summary><div class="answer"><b>Answer:</b> CDC. <em>Why:</em> It retains before and after row images; Change Tracking records only the keys that changed.</div></details>
+        <details class="q"><summary><b>Q3.</b> Changes must be pushed to Azure Event Hubs for several consumers, including the embedding worker. What do you use?</summary><div class="answer"><b>Answer:</b> Change event streaming (preview). <em>Why:</em> CES pushes change events directly from the database to Event Hubs or Fabric Eventstream.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/track-changes/about-change-tracking-sql-server">About Change Tracking</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/azure-sql/database/change-data-capture-overview">CDC in Azure SQL Database</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-azure-sql-trigger">Azure SQL trigger for Functions</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/connectors/connectors-create-api-sqlazure">Logic Apps SQL connector</a></li>
+        <li><a href="https://learn.microsoft.com/sql/relational-databases/track-changes/change-event-streaming/configure?view=sql-server-ver17">Configure change event streaming</a></li>
+      </ul></div>
+    </section>
+
+    <section class="objective" id="obj-3-1-4" data-skill="Identify which columns to include in embeddings">
+      <h3 id="o-3-1-4">3.1.4 Identify which columns to include in embeddings</h3>
+      <div class="concept">
+        <p>An embedding captures <b>meaning</b>, so build its input only from columns that express what users mean when they search: product titles, descriptions, review text, support-ticket bodies, category or tag names, and feature lists. Columns whose value is <b>exact</b> don't belong in the vector. That includes surrogate keys, SKUs, tenant or customer IDs, prices, quantities, dates, status codes and booleans. Embedding models compare numbers and identifiers poorly ("price 19.99" isn't meaningfully near "price 20.49"), and they add noise that weakens the semantic signal. Keep those columns as ordinary relational columns and apply them as <code>WHERE</code> filters next to the vector search (hybrid filtering), for example <code>WHERE TenantID = @t AND Price &lt;= 50 AND InStock = 1</code>, ordered by <code>VECTOR_DISTANCE</code>.</p>
+        <p>When several text columns matter, <b>concatenate</b> them into one input with field labels, for example <code>Title: … | Category: … | Description: …</code>. Labels give the model context about each fragment's role. Apply the same template to every row and to how you phrase indexing. Resolve foreign keys to human-readable text first: embed the category <i>name</i> from the lookup table, not <code>CategoryID = 7</code>. Handle <code>NULL</code>s with <code>CONCAT</code> or <code>CONCAT_WS</code>, which treat NULL as empty, rather than <code>+</code>, which returns NULL for the whole string. Use <b>separate vectors</b> when fields serve different search intents (for example, a short title vector and a long description vector) and measure which performs better.</p>
+        <p><b>Exclude sensitive data.</b> Everything you embed is sent to the model endpoint and is partly recoverable from vectors. Don't embed national IDs, card numbers, emails, phone numbers, health details or secrets. Remove or mask them before calling the model. Embeddings never enforce access control. Row-level security or tenant filters must run on the relational columns. Finally, respect the model's <b>input token limit</b> (for example, 8,192 tokens for the <code>text-embedding-3</code> models). Long text is truncated or rejected, so long documents must be chunked instead of concatenated endlessly. Re-embed only when an <i>embedded</i> column changes. A price update doesn't require a new vector if price isn't in the input.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Embed descriptive natural-language text. Filter on IDs, numbers, dates, flags and tenant or security keys.</li>
+        <li>Concatenate with labels and a consistent template; resolve lookup IDs to names before embedding.</li>
+        <li><code>CONCAT</code>/<code>CONCAT_WS</code> ignore NULLs; <code>+</code> concatenation returns NULL if any part is NULL, which would produce no embedding.</li>
+        <li>Strip PII and secrets before sending text to the model; embeddings don't provide authorization.</li>
+        <li>Stay under the model's token limit and chunk long text. Store metadata columns for hybrid filtering and for displaying results.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-sql">-- Build a labeled, NULL-safe embedding input from semantic columns only
+    UPDATE p
+    SET p.Embedding = AI_GENERATE_EMBEDDINGS(
+          CONCAT_WS(N' | ',
+            N'Title: '       + p.Title,
+            N'Category: '    + c.CategoryName,   -- resolved name, not CategoryID
+            N'Description: ' + LEFT(p.Description, 6000))
+          USE MODEL ProductEmbeddings)
+    FROM dbo.Product AS p
+    JOIN dbo.Category AS c ON c.CategoryID = p.CategoryID;
+    
+    -- Hybrid query: exact filters on relational columns, ranking by meaning
+    DECLARE @q vector(1536) = AI_GENERATE_EMBEDDINGS(N'waterproof hiking boots' USE MODEL ProductEmbeddings);
+    SELECT TOP (10) p.ProductID, p.Title, p.Price
+    FROM dbo.Product AS p
+    WHERE p.TenantID = @tenant AND p.Price &lt;= 150 AND p.InStock = 1
+    ORDER BY VECTOR_DISTANCE('cosine', p.Embedding, @q);</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Find products under $50 similar to…" means embed the description and filter the price. Don't embed the price.</li>
+        <li>Embedding every column adds noise, raises token cost and can leak sensitive data.</li>
+        <li>Tenant isolation is enforced by a filter or RLS on a relational column, never by vector similarity.</li>
+        <li>Changing the input template, such as adding a column, requires re-embedding all rows for consistency.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Which product columns should feed the embedding: ProductID, Title, Description, Price, CategoryName, CreatedDate?</summary><div class="answer"><b>Answer:</b> Title, Description and CategoryName, labeled and concatenated. <em>Why:</em> They carry meaning; ID, price and date are exact values better used as filters.</div></details>
+        <details class="q"><summary><b>Q2.</b> A price changes, but price isn't part of the embedded text. Must the embedding be regenerated?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> The embedding input didn't change; only the filter column did.</div></details>
+        <details class="q"><summary><b>Q3.</b> Support tickets contain customer emails and phone numbers. What should happen before embedding?</summary><div class="answer"><b>Answer:</b> Remove or mask the PII and embed only the problem description. <em>Why:</em> The text is sent to the model endpoint, and contact details add no semantic value.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/azure/azure-sql/database/ai-artificial-intelligence-intelligent-applications">Intelligent applications with Azure SQL Database</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview">Retrieval-augmented generation overview</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/models">Azure OpenAI models (embedding input limits)</a></li>
+      </ul></div>
+    </section>
+
+    <section class="objective" id="obj-3-1-5" data-skill="Design and implement chunks for embeddings">
+      <h3 id="o-3-1-5">3.1.5 Design and implement chunks for embeddings</h3>
+      <div class="concept">
+        <p><b>Why chunk?</b> Embedding models accept a limited amount of input, and a single vector for a 40-page manual blurs every topic in it into one point. Splitting each document into smaller, focused passages (chunks) gives each passage its own embedding, so a question about "battery warranty" can land on the one paragraph that answers it. Smaller chunks also mean less text is sent to the language model during retrieval-augmented generation (RAG), lowering cost and keeping the prompt within its context window.</p>
+        <p><b>Size and overlap trade-offs.</b> Chunks that are too large dilute meaning and waste prompt tokens; chunks that are too small lose the surrounding context needed to answer. <i>Overlap</i> repeats the tail of the previous chunk at the start of the next one so a sentence that straddles a boundary still appears whole in at least one chunk. More overlap improves boundary recall but increases row count, embedding calls and storage. Common strategies are fixed-size (simple, predictable), structural (split on headings, paragraphs, pages) and semantic (split where the topic changes). Tune size and overlap by measuring retrieval quality on real questions.</p>
+        <p><b>Chunking in T-SQL.</b> <code>AI_GENERATE_CHUNKS</code> is a table-valued function available in SQL Server 2025, Azure SQL Database, Azure SQL Managed Instance (SQL Server 2025 or Always-up-to-date update policy) and SQL database in Microsoft Fabric. Because it returns a rowset per input value, you call it with <code>CROSS APPLY</code> against the source table. It returns <code>chunk</code>, <code>chunk_order</code> (1, 2, 3… per source), <code>chunk_offset</code> (start position), <code>chunk_length</code> and, when enabled, <code>chunk_set_id</code>, which groups the chunks belonging to the same source row.</p>
+        <p><b>Storing chunks.</b> Persist chunks in a child table that carries the parent document key, the chunk order and offset, the chunk text and the embedding. The parent key provides provenance (cite the source), lets you join back to metadata for filtering and security, and lets you delete and regenerate all chunks for a document when it changes.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Syntax: <code>AI_GENERATE_CHUNKS(SOURCE = expr, CHUNK_TYPE = FIXED, CHUNK_SIZE = n [, OVERLAP = pct] [, ENABLE_CHUNK_SET_ID = 1])</code>. <code>FIXED</code> is the only chunk type and must be a literal.</li>
+        <li><code>CHUNK_SIZE</code> is a <b>character</b> count (not tokens), required for FIXED, and can't be NULL, zero or negative.</li>
+        <li><code>OVERLAP</code> is a whole-number <b>percentage</b> of CHUNK_SIZE from 0 to 50; default 0. OVERLAP = 10 with CHUNK_SIZE = 500 repeats 50 characters.</li>
+        <li><code>chunk_set_id</code> is returned only when <code>ENABLE_CHUNK_SET_ID = 1</code>; omitted, NULL or 0 hides the column.</li>
+        <li>Requires database compatibility level 170 or higher; below that the function isn't found.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="embedding-pipeline"><figcaption>Documents are split into chunks, each chunk is embedded, and the vectors are stored with the parent key for retrieval.</figcaption></figure>
+      <div class="code"><pre><code class="lang-sql">ALTER DATABASE CURRENT SET COMPATIBILITY_LEVEL = 170;
+    
+    CREATE TABLE dbo.DocumentChunks (
+      chunk_id     bigint IDENTITY PRIMARY KEY,
+      document_id  int NOT NULL REFERENCES dbo.Documents(document_id),
+      chunk_order  bigint NOT NULL,
+      chunk_offset bigint NOT NULL,
+      chunk_text   nvarchar(max) NOT NULL,
+      embedding    vector(1536) NULL
+    );
+    
+    INSERT INTO dbo.DocumentChunks (document_id, chunk_order, chunk_offset, chunk_text)
+    SELECT d.document_id, c.chunk_order, c.chunk_offset, c.chunk
+    FROM dbo.Documents AS d
+    CROSS APPLY AI_GENERATE_CHUNKS(
+      SOURCE = d.body, CHUNK_TYPE = FIXED, CHUNK_SIZE = 1000, OVERLAP = 15
+    ) AS c;</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> When a document is edited, delete its rows from the chunk table by <code>document_id</code> and re-chunk it; chunk boundaries shift, so patching individual chunks is unreliable.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>OVERLAP = 20 means 20 <i>percent</i> of the chunk size, not 20 characters or tokens; values above 50 are rejected.</li>
+        <li>Characters are not tokens: check the embedding model's token limit separately when choosing CHUNK_SIZE.</li>
+        <li>A table-valued function over a column needs <code>CROSS APPLY</code> (or OUTER APPLY), not a scalar call in the SELECT list.</li>
+        <li>"Function not recognized" on a supported platform usually means compatibility level is below 170.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> You use CHUNK_SIZE = 800 and OVERLAP = 25. How much text is repeated between consecutive chunks?</summary><div class="answer"><b>Answer:</b> About 200 characters. <em>Why:</em> OVERLAP is a percentage of CHUNK_SIZE, and CHUNK_SIZE is measured in characters.</div></details>
+        <details class="q"><summary><b>Q2.</b> Chunking many rows in one query, you need a column that groups chunks by their source row. What do you set?</summary><div class="answer"><b>Answer:</b> <code>ENABLE_CHUNK_SET_ID = 1</code>. <em>Why:</em> The chunk_set_id column is returned only when that flag is 1; chunk_order and chunk_offset reset for each source.</div></details>
+        <details class="q"><summary><b>Q3.</b> Why store document_id in the chunk table?</summary><div class="answer"><b>Answer:</b> For provenance, filtering, permissions and regeneration. <em>Why:</em> A retrieved vector alone can't identify or secure its source document.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/functions/ai-generate-chunks-transact-sql">AI_GENERATE_CHUNKS (Transact-SQL)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents">Chunk large documents for vector search</a></li>
+      </ul></div>
+    </section>
+
+    <section class="objective" id="obj-3-1-6" data-skill="Generate embeddings">
+      <h3 id="o-3-1-6">3.1.6 Generate embeddings</h3>
+      <div class="concept">
+        <p>An <b>embedding</b> is a fixed-length array of numbers produced by an embedding model; texts with similar meaning produce vectors that are close together. In the database engine, <code>AI_GENERATE_EMBEDDINGS</code> calls an embedding model over REST and returns the vector, so chunking, embedding and storage can all happen in T-SQL. It is available in SQL Server 2025, Azure SQL Database, Azure SQL Managed Instance (Always-up-to-date update policy) and SQL database in Microsoft Fabric.</p>
+        <p><b>Setup.</b> (1) Allow outbound REST calls: on SQL Server run <code>sp_configure 'external rest endpoint enabled', 1</code>; on Azure SQL Database and Fabric SQL database it is on by default. (2) Create a database scoped credential (API key or managed identity) for the endpoint. (3) Register the model with <code>CREATE EXTERNAL MODEL … MODEL_TYPE = EMBEDDINGS</code>, pointing at the endpoint (Azure OpenAI, OpenAI, Ollama and similar). (4) Grant users permission to use the model. Then call <code>AI_GENERATE_EMBEDDINGS(text USE MODEL model_name)</code>; an optional <code>PARAMETERS</code> JSON argument appends request-body settings such as <code>dimensions</code> and overrides the model definition at run time.</p>
+        <p><b>Storing.</b> The function returns the vector as a JSON array, which converts implicitly into a <code>vector(n)</code> column whose dimension count must equal the model's output (for example 1,536 for text-embedding-3-small at default dimensions). Store vectors in the chunk table next to the parent key.</p>
+        <p><b>Backfill and failures.</b> Each call is a network round trip that can be throttled or time out, so process large tables in batches (<code>UPDATE TOP (n) … WHERE embedding IS NULL</code> in a loop) and commit per batch so progress survives errors. Rows left NULL are naturally retried by the next batch. For new or changed rows, re-embed using triggers, change tracking, or a scheduled job rather than at query time. Use the <code>ai_generate_embeddings_summary</code> Extended Event to see endpoint status codes and errors.</p>
+        <p><b>Model changes.</b> Vectors from different models (or different <code>dimensions</code> settings) live in different spaces and can't be compared, even when the length matches. When you switch models, re-embed every stored chunk and generate query vectors with the same model; a common pattern is a new column or table populated in the background, then a cut-over.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Syntax: <code>AI_GENERATE_EMBEDDINGS(source USE MODEL model_identifier [PARAMETERS json])</code>; the model must be an external model of type EMBEDDINGS.</li>
+        <li>Output is a JSON array of floats that can be assigned to a <code>vector(n)</code> column of matching dimension.</li>
+        <li>SQL Server requires <code>external rest endpoint enabled</code> = 1; Azure SQL Database and Fabric SQL database have it enabled by default.</li>
+        <li>Query vectors and stored vectors must come from the same model and dimension setting.</li>
+        <li>Troubleshoot with the <code>ai_generate_embeddings_summary</code> and <code>external_rest_endpoint_summary</code> Extended Events.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="embedding-pipeline"><figcaption>Chunks pass through a registered embedding model; vectors are stored in a vector(n) column alongside the parent key.</figcaption></figure>
+      <div class="code"><pre><code class="lang-sql">CREATE EXTERNAL MODEL ProductEmbeddings
+    WITH (
+      LOCATION   = 'https://contoso-ai.openai.azure.com/openai/deployments/embed-small/embeddings?api-version=2024-02-01',
+      API_FORMAT = 'Azure OpenAI',
+      MODEL_TYPE = EMBEDDINGS,
+      MODEL      = 'text-embedding-3-small',
+      CREDENTIAL = [https://contoso-ai.openai.azure.com]
+    );
+    
+    -- Backfill in batches; NULL rows are retried on the next pass
+    WHILE 1 = 1
+    BEGIN
+      UPDATE TOP (200) dbo.DocumentChunks
+      SET embedding = AI_GENERATE_EMBEDDINGS(chunk_text USE MODEL ProductEmbeddings)
+      WHERE embedding IS NULL;
+      IF @@ROWCOUNT = 0 BREAK;
+    END;
+    
+    -- Query vector from the same model
+    DECLARE @q vector(1536) =
+      AI_GENERATE_EMBEDDINGS(N'How long is the battery warranty?' USE MODEL ProductEmbeddings);</code></pre></div>
+      <div class="callout warn"><b>Warning:</b> A batch loop that keeps hitting the same failing row never ends if the error leaves the row NULL. Track attempts or move poison rows aside after repeated failures.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li><code>USE MODEL</code> takes the external model's name, not the endpoint URL or deployment name.</li>
+        <li>Equal dimension counts don't make two models' vectors comparable; changing the model means re-embedding everything.</li>
+        <li>Overriding <code>dimensions</code> through PARAMETERS changes the output size; the vector column must match.</li>
+        <li>On SQL Server, a REST-disabled instance fails the call until <code>external rest endpoint enabled</code> is set.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> You replace text-embedding-ada-002 with text-embedding-3-small; both return 1,536 dimensions. What must you do with existing vectors?</summary><div class="answer"><b>Answer:</b> Regenerate them all with the new model. <em>Why:</em> Different models produce different vector spaces; mixing them corrupts similarity results.</div></details>
+        <details class="q"><summary><b>Q2.</b> A backfill of 2 million chunks fails midway with throttling errors and rolls back everything. What design fixes this?</summary><div class="answer"><b>Answer:</b> Batch updates on <code>WHERE embedding IS NULL</code> with a commit per batch. <em>Why:</em> Completed batches persist and only unprocessed rows are retried.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/functions/ai-generate-embeddings-transact-sql">AI_GENERATE_EMBEDDINGS (Transact-SQL)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/statements/create-external-model-transact-sql">CREATE EXTERNAL MODEL</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-query">Generate compatible query vectors</a></li>
+      </ul></div>
+    </section>
+  </section>
+
+  <section class="skillgroup" id="sg-3-2">
+    <h2 id="g-3-2">3.2 Design and implement intelligent search</h2>
+
+    <section class="objective" id="obj-3-2-1" data-skill="Choose from full-text, semantic vector, and hybrid search">
+      <h3 id="o-3-2-1">3.2.1 Choose from full-text, semantic vector, and hybrid search</h3>
+      <div class="concept">
+        <p>Pick the retrieval method based on what the user's query actually contains and what "relevant" means for the application: matching <b>words</b>, matching <b>meaning</b>, or both.</p>
+        <p><b>Full-text search</b> (full-text index + <code>CONTAINS</code>/<code>FREETEXT</code>) matches terms after language-aware word breaking and stemming. It excels at exact or required terms, phrases, prefixes, proximity and Boolean logic, and at identifiers such as part numbers, error codes, SKUs, names and acronyms. It is deterministic and explainable, needs no external model, and is cheap to run once the index is populated. Its weakness is vocabulary mismatch: "laptop won't power on" does not match a document that says "notebook fails to boot". <code>FREETEXT</code> adds inflections and thesaurus expansion, but it is still lexical, not semantic.</p>
+        <p><b>Semantic vector search</b> embeds the query and finds the nearest stored embeddings (<code>VECTOR_DISTANCE</code> for exact k-NN, <code>VECTOR_SEARCH</code> with a vector index for approximate). It finds paraphrases and related concepts, handles natural-language questions, and with a multilingual embedding model can match a French query to an English document. Weaknesses: codes and rare tokens embed poorly, quality depends on the model and chunking, there's always a "nearest" result even when nothing is relevant, and it costs more — embedding calls for every chunk and every query, vector storage and index memory, and re-embedding when the model changes.</p>
+        <p><b>Hybrid search</b> runs both retrievers and fuses the ranked lists, typically with <b>Reciprocal Rank Fusion (RRF)</b>: each document scores <code>1 / (k + rank)</code> in each list (k is often 60) and the sums are sorted. RRF fuses by position because BM25-style ranks and cosine distances are on incompatible scales. Hybrid usually wins for production RAG and user-facing search where queries mix exact tokens with descriptive language ("error 0x80070005 when syncing files"). Ordinary <code>WHERE</code> predicates still apply structured filters (tenant, date, category) in any approach.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Exact codes, IDs, names, required phrases, Boolean/proximity logic → full-text (or plain relational predicates for exact column values).</li>
+        <li>Paraphrased questions, concept similarity, cross-language matching with a multilingual model → vector search.</li>
+        <li>Mixed queries or general-purpose RAG retrieval → hybrid with RRF.</li>
+        <li>Cost: full-text needs no model calls; vector search adds per-chunk and per-query embedding calls plus vector storage and index resources.</li>
+        <li><code>FREETEXT</code> is lexical (inflections, thesaurus), not embedding-based semantic search.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="search-choice"><figcaption>Decision guide: keyword evidence favors full-text, meaning favors vectors, mixed queries favor hybrid with rank fusion.</figcaption></figure>
+      <div class="code"><pre><code class="lang-sql">DECLARE @text nvarchar(200) = N'error 0x80070005 when syncing files';
+    DECLARE @qv vector(1536) = AI_GENERATE_EMBEDDINGS(@text USE MODEL DocEmbeddings);
+    
+    WITH ft AS (
+      SELECT TOP (50) [KEY] AS chunk_id, ROW_NUMBER() OVER (ORDER BY [RANK] DESC) AS rnk
+      FROM FREETEXTTABLE(dbo.DocumentChunks, chunk_text, @text)
+    ),
+    vec AS (
+      SELECT TOP (50) chunk_id,
+             ROW_NUMBER() OVER (ORDER BY VECTOR_DISTANCE('cosine', embedding, @qv)) AS rnk
+      FROM dbo.DocumentChunks
+      ORDER BY VECTOR_DISTANCE('cosine', embedding, @qv)
+    )
+    SELECT TOP (10) COALESCE(ft.chunk_id, vec.chunk_id) AS chunk_id,
+           ISNULL(1.0 / (60 + ft.rnk), 0) + ISNULL(1.0 / (60 + vec.rnk), 0) AS rrf_score
+    FROM ft FULL OUTER JOIN vec ON ft.chunk_id = vec.chunk_id
+    ORDER BY rrf_score DESC;</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> Don't add or average raw full-text RANK values and cosine distances — they use different scales and directions (higher RANK is better, lower distance is better). Fuse by rank position.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>A scenario stressing product codes, SKUs or legal terms that must appear points to full-text, even if it mentions "AI".</li>
+        <li>A scenario stressing synonyms, paraphrased questions or other languages points to vector search.</li>
+        <li>"Both exact terms and meaning" or "best relevance for RAG" points to hybrid with RRF.</li>
+        <li>Vector search always returns nearest neighbors; use a distance threshold if irrelevant results must be suppressed.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Support engineers search by exact KB numbers and error codes only, and the team wants no external model cost. Which approach?</summary><div class="answer"><b>Answer:</b> Full-text search. <em>Why:</em> Exact tokens are matched deterministically with no embedding calls.</div></details>
+        <details class="q"><summary><b>Q2.</b> Customers ask questions in Spanish against an English knowledge base. Which approach?</summary><div class="answer"><b>Answer:</b> Vector search with a multilingual embedding model. <em>Why:</em> Full-text matches words in a configured language; a multilingual model places equivalent meanings near each other.</div></details>
+        <details class="q"><summary><b>Q3.</b> Why use RRF rather than summing full-text RANK and cosine distance?</summary><div class="answer"><b>Answer:</b> The scores are on incompatible scales. <em>Why:</em> RRF combines by rank position, so neither retriever dominates by scale.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/search/full-text-search">Full-text search</a></li>
+        <li><a href="https://learn.microsoft.com/azure/search/hybrid-search-overview">Hybrid search overview</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview">Retrieval-augmented generation overview</a></li>
+      </ul></div>
+    </section>
+
+    <section class="objective" id="obj-3-2-2" data-skill="Implement full-text search">
+      <h3 id="o-3-2-2">3.2.2 Implement full-text search</h3>
+      <div class="concept">
+        <p>A <b>full-text index</b> stores the words (tokens) found in character, XML or varbinary(max) document columns and maps each word to the rows that contain it. Language-specific <i>word breakers</i> split text into words, <i>stemmers</i> generate inflectional forms (run, ran, running), and a <i>stoplist</i> drops noise words such as "the". Queries then test linguistic matches far more efficiently and flexibly than <code>LIKE '%term%'</code>, which can't use a B-tree index and has no notion of words or relevance.</p>
+        <p><b>Implementation steps.</b> (1) Create a <b>full-text catalog</b> (a logical container for full-text indexes; it can be set as default). (2) Make sure the table has a <b>unique, single-column, non-nullable index</b> — usually the primary key — to name in <code>KEY INDEX</code>; full-text results return this key. (3) <code>CREATE FULLTEXT INDEX ON table (column LANGUAGE lcid) KEY INDEX … ON catalog WITH CHANGE_TRACKING = AUTO</code>. Only one full-text index is allowed per table, but it can cover several columns. (4) Query with the predicates and rowset functions below.</p>
+        <p><b>Predicates</b> (used in <code>WHERE</code>, return true/false): <code>CONTAINS</code> gives precise control — exact words and phrases (<code>'"battery life"'</code>), prefix terms (<code>'"batt*"'</code>), Boolean <code>AND</code>/<code>OR</code>/<code>AND NOT</code>, proximity with <code>NEAR</code>, inflectional and thesaurus forms with <code>FORMSOF</code>, and weighted terms. <code>FREETEXT</code> takes natural-language text, breaks it into words and automatically matches inflections and thesaurus expansions — easier for users, less precise.</p>
+        <p><b>Rowset functions</b> (used in <code>FROM</code>): <code>CONTAINSTABLE</code> and <code>FREETEXTTABLE</code> return a table with <code>[KEY]</code> (the key-index value) and <code>[RANK]</code> (relative relevance, 0–1000). Join <code>[KEY]</code> to the base table and order by <code>[RANK] DESC</code>; an optional <i>top_n_by_rank</i> argument limits results. Use these when you need relevance ordering or want to feed ranks into hybrid search.</p>
+        <p><b>Keeping it current.</b> <code>CHANGE_TRACKING = AUTO</code> (the default) propagates inserts, updates and deletes to the index automatically in the background; <code>MANUAL</code> requires <code>ALTER FULLTEXT INDEX … START UPDATE POPULATION</code>; <code>OFF</code> requires full repopulation. Population is asynchronous, so a just-inserted row may briefly be missing from results.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li><code>KEY INDEX</code> must be a unique, single-column, non-nullable index on the table; one full-text index per table.</li>
+        <li><code>CONTAINS</code> = precise (phrase, prefix <code>"term*"</code>, NEAR, Boolean, FORMSOF); <code>FREETEXT</code> = meaning-of-words matching with automatic inflections/thesaurus.</li>
+        <li><code>CONTAINSTABLE</code>/<code>FREETEXTTABLE</code> return <code>KEY</code> and <code>RANK</code>; the predicates return no rank.</li>
+        <li>Availability: SQL Server 2025 and Azure SQL Managed Instance — full support; Azure SQL Database — supported, but no third-party filters or word breakers; SQL database in Microsoft Fabric — supported as a preview feature, also without third-party filters or word breakers.</li>
+        <li>Prefix searches need double quotes inside the search string: <code>'"micro*"'</code>; without quotes the asterisk is treated as a literal.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-sql">CREATE FULLTEXT CATALOG ftDocs AS DEFAULT;
+    
+    CREATE FULLTEXT INDEX ON dbo.Products (name LANGUAGE 1033, description LANGUAGE 1033)
+      KEY INDEX PK_Products ON ftDocs
+      WITH CHANGE_TRACKING = AUTO;
+    
+    -- Precise predicate: phrase OR prefix, filtered
+    SELECT product_id, name
+    FROM dbo.Products
+    WHERE CONTAINS(description, '"battery life" OR "recharg*"');
+    
+    -- Natural-language predicate
+    SELECT product_id FROM dbo.Products
+    WHERE FREETEXT(description, N'phone that charges quickly');
+    
+    -- Ranked results joined back to the table
+    SELECT p.product_id, p.name, ft.[RANK]
+    FROM CONTAINSTABLE(dbo.Products, (name, description),
+                       'NEAR((wireless, charger), 5)', 20) AS ft
+    JOIN dbo.Products AS p ON p.product_id = ft.[KEY]
+    ORDER BY ft.[RANK] DESC;</code></pre></div>
+      <div class="callout warn"><b>Warning:</b> <code>RANK</code> values are relative to a single query; don't compare them across different queries or treat them as probabilities.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Need relevance ordering" or "join results to the table by key" → CONTAINSTABLE/FREETEXTTABLE, not CONTAINS/FREETEXT.</li>
+        <li>"Exact phrase, prefix, or two words near each other" → CONTAINS; "users type free-form sentences" → FREETEXT.</li>
+        <li>A common word that never matches is probably on the stoplist.</li>
+        <li>Custom/third-party filters or word breakers rule out Azure SQL Database and Fabric SQL database.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> CREATE FULLTEXT INDEX fails because the table's primary key is a composite (order_id, line_no). What do you add?</summary><div class="answer"><b>Answer:</b> A unique, non-nullable single-column index (for example on an identity column) to use as KEY INDEX. <em>Why:</em> The full-text key must be a single column.</div></details>
+        <details class="q"><summary><b>Q2.</b> New rows must appear in full-text results without scheduled jobs. Which setting?</summary><div class="answer"><b>Answer:</b> <code>CHANGE_TRACKING = AUTO</code>. <em>Why:</em> Changes propagate automatically in the background; MANUAL and OFF need explicit population.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/search/full-text-search">Full-text search</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/search/query-with-full-text-search">Query with full-text search</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/database/sql/limitations#features-of-azure-sql-database-and-fabric-sql-database">Limitations in SQL database in Microsoft Fabric</a></li>
+      </ul></div>
+    </section>
+
+    <section class="objective" id="obj-3-2-3" data-skill="Design for vector data">
+      <h3 id="o-3-2-3">3.2.3 Design for vector data, including vector data type, vector indexes, and size</h3>
+      <div class="concept">
+        <p><b>The vector data type.</b> <code>vector(n)</code> stores an array of n floating-point numbers in an optimized binary format and exposes it as a JSON array (for example <code>'[0.1, 2, 30]'</code>). It is available in SQL Server 2025, Azure SQL Database, Azure SQL Managed Instance (Always-up-to-date) and SQL database in Microsoft Fabric, under all compatibility levels. Strings and <code>json</code> convert implicitly or explicitly to vector when the JSON array has exactly n numbers; converting between two vectors works only when both dimension count and base type match.</p>
+        <p><b>Base type and dimensions.</b> The default base type is <b>float32</b> (4 bytes per element), supporting up to <b>1,998</b> dimensions. Specifying <code>vector(n, float16)</code> uses half precision (2 bytes per element) and supports up to <b>3,996</b> dimensions. float16 is generally available in Azure SQL Database, Azure SQL Managed Instance and Fabric SQL database, but is a <b>preview</b> feature in SQL Server 2025 that requires <code>ALTER DATABASE SCOPED CONFIGURATION SET PREVIEW_FEATURES = ON</code>.</p>
+        <p><b>Size math.</b> Element storage is bytes-per-element × dimensions: a 1,536-dimension float32 embedding is 1,536 × 4 = 6,144 bytes; the same in float16 is 3,072 bytes. Multiply by row count for capacity planning (10 million chunks × 6,144 bytes ≈ 61 GB of vector payload before index and row overhead). float16 halves storage and I/O at some precision cost — measure recall before adopting it. A model that outputs 3,072 dimensions (for example text-embedding-3-large) exceeds float32's limit, so either use float16 or request fewer dimensions from the model.</p>
+        <p><b>Column rules.</b> Only <code>NULL</code>/<code>NOT NULL</code> are allowed on vector columns: no <code>DEFAULT</code>, <code>CHECK</code>, <code>PRIMARY KEY</code>, <code>FOREIGN KEY</code> or <code>UNIQUE</code>; no equality, joins or sorting on the vector itself; not allowed in memory-optimized tables. Vector columns can't be B-tree or columnstore index keys, though they can be an included column. Keep the chunk key, parent key and filter attributes (tenant, category, date) in ordinary indexed columns. Use <code>VECTORPROPERTY(v, 'Dimensions')</code> and <code>VECTORPROPERTY(v, 'BaseType')</code> to inspect stored vectors.</p>
+        <p><b>Vector indexes.</b> Exact k-NN search with <code>VECTOR_DISTANCE</code> scans every row — fine for small sets. For large tables, <code>CREATE VECTOR INDEX … WITH (METRIC = 'cosine' | 'euclidean' | 'dot', TYPE = 'DiskANN')</code> builds an approximate nearest neighbor (ANN) index used by <code>VECTOR_SEARCH</code>. The metric must match how the embeddings are meant to be compared (cosine is typical for text embeddings). Vector indexes and <code>VECTOR_SEARCH</code> are GA in Azure SQL Database, Fabric SQL database and Managed Instance (Always-up-to-date), and preview in SQL Server 2025 and Managed Instance with the SQL Server 2025 update policy (requires <code>PREVIEW_FEATURES = ON</code>). The latest index version supports full DML with automatic maintenance and iterative filtering; older-version indexes made the table read-only and must be dropped and recreated to upgrade.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Max dimensions: float32 = 1,998; float16 = 3,996. Default base type is float32.</li>
+        <li>Storage per vector ≈ 4 × n bytes (float32) or 2 × n bytes (float16); 1,536 dims = 6,144 bytes float32.</li>
+        <li>float16: GA in Azure SQL Database, Azure SQL MI and Fabric SQL database; preview in SQL Server 2025 (<code>PREVIEW_FEATURES = ON</code>).</li>
+        <li>Creating a vector index requires at least <b>100 rows with non-NULL vectors</b> (otherwise error 42266); base tables only; DiskANN is the only type.</li>
+        <li>Vector indexes can't be partitioned, aren't replicated to subscribers, and block <code>TRUNCATE TABLE</code> (drop the index first).</li>
+      </ul></div>
+      <figure class="diagram" data-svg="vector-metrics"><figcaption>Cosine, Euclidean and dot-product metrics compare vectors differently; the index metric must match how embeddings are compared.</figcaption></figure>
+      <div class="code"><pre><code class="lang-sql">CREATE TABLE dbo.DocumentChunks (
+      chunk_id     int IDENTITY PRIMARY KEY,
+      document_id  int NOT NULL,
+      tenant_id    int NOT NULL,             -- ordinary column for filtering
+      chunk_text   nvarchar(max) NOT NULL,
+      embedding    vector(1536) NULL,         -- float32: 6,144 bytes
+      embedding_hp vector(3072, float16) NULL -- 3,072 dims needs float16
+    );
+    
+    SELECT TOP (1)
+      VECTORPROPERTY(embedding, 'Dimensions') AS dims,
+      VECTORPROPERTY(embedding, 'BaseType')   AS base_type
+    FROM dbo.DocumentChunks
+    WHERE embedding IS NOT NULL;
+    
+    -- After at least 100 rows have non-NULL embeddings
+    CREATE VECTOR INDEX vix_chunks_embedding
+    ON dbo.DocumentChunks (embedding)
+    WITH (METRIC = 'cosine', TYPE = 'DiskANN');</code></pre></div>
+      <div class="callout key"><b>Key:</b> On SQL Server 2025, both float16 vectors and vector indexes need <code>PREVIEW_FEATURES = ON</code>; on Azure SQL Database and Fabric SQL database neither does.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>A 3,072-dimension model can't use <code>vector(3072)</code> (float32 max is 1,998); choose float16 or reduce dimensions.</li>
+        <li>Index creation failing on a freshly created, nearly empty table → fewer than 100 non-NULL vectors.</li>
+        <li>"Add a unique constraint / default / primary key on the embedding" is never valid.</li>
+        <li>Exact search (VECTOR_DISTANCE) is precise but scans; ANN (vector index + VECTOR_SEARCH) trades a little recall for speed.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> How much element storage does a vector(1024) float32 value need, and in float16?</summary><div class="answer"><b>Answer:</b> 4,096 bytes; 2,048 bytes. <em>Why:</em> float32 uses 4 bytes per element and float16 uses 2.</div></details>
+        <details class="q"><summary><b>Q2.</b> On SQL Server 2025, <code>vector(768, float16)</code> fails but works in Azure SQL Database. Why?</summary><div class="answer"><b>Answer:</b> float16 is preview in SQL Server 2025 and needs <code>PREVIEW_FEATURES = ON</code>. <em>Why:</em> It is GA in Azure SQL Database, MI and Fabric.</div></details>
+        <details class="q"><summary><b>Q3.</b> CREATE VECTOR INDEX returns error 42266 on a table with 40 embedded rows. Fix?</summary><div class="answer"><b>Answer:</b> Load at least 100 rows with non-NULL vectors, then create the index. <em>Why:</em> Vector indexes have a 100-row minimum; use exact search until then.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/data-types/vector-data-type">Vector data type</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/statements/create-vector-index-transact-sql">CREATE VECTOR INDEX</a></li>
+      </ul></div>
+    </section>
+
+    <section class="objective" id="obj-3-2-4" data-skill="Identify when to use vector-related types and functions">
+      <h3 id="o-3-2-4">3.2.4 Identify when to use vector-related types and functions for semantic searching, including VECTOR_NORMALIZE, VECTOR_DISTANCE, VECTORPROPERTY, and VECTOR_SEARCH</h3>
+      <div class="concept">
+        <p>Semantic search in the SQL Database Engine is built from one data type and a small family of functions. The <code>vector(n)</code> type stores an embedding as an optimized binary array of <em>n</em> float values (single-precision by default); you can assign it from a JSON array string such as <code>'[0.1, -2, 42]'</code>. Every function then has a narrow, distinct job, and the exam tests whether you can pick the right one for a scenario.</p>
+        <p><b>VECTORPROPERTY</b> inspects metadata: <code>'Dimensions'</code> returns an <b>int</b> dimension count and <code>'BaseType'</code> returns the element type name (<b>sysname</b>). Use it to validate that stored embeddings match the model you query with (for example, 1,536 dimensions for <code>text-embedding-3-small</code>). <b>VECTOR_NORM</b> returns a <b>float</b> magnitude; <b>VECTOR_NORMALIZE</b> returns a <b>vector</b> with the same direction scaled to length 1 under the chosen norm: <code>'norm1'</code> (sum of absolute values), <code>'norm2'</code> (Euclidean, square root of sum of squares) or <code>'norminf'</code> (largest absolute component). Normalization matters when a model does not emit unit vectors; Azure OpenAI embedding models already return normalized vectors.</p>
+        <p><b>VECTOR_DISTANCE(metric, v1, v2)</b> computes an <b>exact</b> scalar distance between two vectors of the same dimension. It is a plain scalar function: use it in a <code>SELECT</code>, <code>WHERE</code> (threshold) or <code>ORDER BY</code> to run exact k-NN, and it never uses a vector index. <b>VECTOR_SEARCH</b> is a table-valued function that returns the base table's columns plus a generated <code>distance</code> column and is designed for <b>approximate</b> nearest-neighbor (ANN) retrieval through a matching DiskANN vector index. It is GA in Azure SQL Database, SQL database in Fabric and Managed Instance (Always-up-to-date policy), but a preview feature in SQL Server 2025 and MI with the SQL Server 2025 policy, where you must enable the <code>PREVIEW_FEATURES</code> database scoped configuration.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Metrics for both <code>VECTOR_DISTANCE</code> and <code>VECTOR_SEARCH</code>: <code>'cosine'</code> (cosine <em>distance</em> = 1 − similarity, range 0–2), <code>'euclidean'</code> (L2, 0 to ∞) and <code>'dot'</code> (<b>negative</b> dot product). For all three, <b>smaller = more similar</b>, so always <code>ORDER BY distance ASC</code>.</li>
+        <li><code>VECTOR_NORMALIZE(v, 'norm2')</code> → vector; <code>VECTOR_NORM(v, 'norm2')</code> → float. An invalid norm type raises an error; a NULL input returns NULL.</li>
+        <li>On unit (norm2-normalized) vectors, cosine, dot and Euclidean produce the <b>same ranking</b>, so dot is the cheapest equivalent choice.</li>
+        <li>Both vectors passed to <code>VECTOR_DISTANCE</code> must have the same dimension count, or an error is raised.</li>
+        <li><code>VECTOR_SEARCH</code> needs a base table (not a view or temp table), a <code>vector</code> column and a <code>vector</code> variable/column for <code>SIMILAR_TO</code>; it can't be used inside a view body.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="vector-metrics"><figcaption>Cosine, Euclidean and dot-product distance: all return lower values for closer vectors.</figcaption></figure>
+      <div class="code"><pre><code class="lang-sql">DECLARE @q    vector(3) = '[1, 2, 3]';
+    DECLARE @item vector(3) = '[2, 3, 4]';
+    
+    SELECT VECTORPROPERTY(@q, 'Dimensions')         AS dims,        -- 3
+           VECTORPROPERTY(@q, 'BaseType')           AS base_type,   -- element type name
+           VECTOR_NORM(@q, 'norm2')                 AS l2_length,   -- 3.7416...
+           VECTOR_NORMALIZE(@q, 'norm2')            AS unit_q,      -- length 1
+           VECTOR_DISTANCE('cosine', @q, @item)     AS cos_dist,
+           VECTOR_DISTANCE('euclidean', @q, @item)  AS l2_dist,
+           VECTOR_DISTANCE('dot', @q, @item)        AS neg_dot;     -- -20
+    
+    -- Data-quality check: find rows embedded with the wrong model size
+    SELECT id FROM dbo.DocChunks
+    WHERE VECTORPROPERTY(embedding, 'Dimensions') &lt;&gt; 1536;</code></pre></div>
+      <div class="callout key"><b>Key:</b> Need a number for one pair, a threshold filter, or exact top-k? <code>VECTOR_DISTANCE</code>. Need fast top-k over a large indexed table? <code>VECTOR_SEARCH</code>. Need to check shape? <code>VECTORPROPERTY</code>. Need unit length? <code>VECTOR_NORMALIZE</code>.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>Cosine <em>distance</em> is not cosine <em>similarity</em>: identical vectors give 0, opposite vectors give 2. Sorting DESC returns the least similar rows.</li>
+        <li>The <code>'dot'</code> metric is negated: a larger raw dot product becomes a more negative (smaller) distance, so ASC ordering still returns the best matches.</li>
+        <li>Don't confuse <code>VECTOR_NORM</code> (returns a float length) with <code>VECTOR_NORMALIZE</code> (returns a rescaled vector).</li>
+        <li>Distances are meaningful only when both vectors come from the same embedding model and dimension count.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> After a model upgrade, some rows may hold 3,072-dimension embeddings while the column expects 1,536. Which function lets you find them?</summary><div class="answer"><b>Answer:</b> <code>VECTORPROPERTY(embedding, 'Dimensions')</code>. <em>Why:</em> It returns the integer dimension count of each vector; norms and distances don't report shape.</div></details>
+        <details class="q"><summary><b>Q2.</b> You need every product whose cosine distance to a query vector is below 0.25 on a 5,000-row table. Which function?</summary><div class="answer"><b>Answer:</b> <code>VECTOR_DISTANCE</code> in a <code>WHERE</code> clause. <em>Why:</em> A threshold filter needs an exact scalar per row; <code>VECTOR_SEARCH</code> is a top-k ANN retrieval function.</div></details>
+        <details class="q"><summary><b>Q3.</b> A custom model emits non-unit vectors and you want to use the dot metric. What should you do first?</summary><div class="answer"><b>Answer:</b> Normalize with <code>VECTOR_NORMALIZE(v, 'norm2')</code> when storing and querying. <em>Why:</em> On unit vectors the negative dot product ranks exactly like cosine; on raw vectors magnitude skews the result.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-normalize-transact-sql">VECTOR_NORMALIZE</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-norm-transact-sql">VECTOR_NORM</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/functions/vectorproperty-transact-sql">VECTORPROPERTY</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-distance-transact-sql">VECTOR_DISTANCE</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-search-transact-sql">VECTOR_SEARCH</a></li>
+      </ul></div>
+    </section>
+
+    <section class="objective" id="obj-3-2-5" data-skill="Choose between using ANN and ENN for vector search">
+      <h3 id="o-3-2-5">3.2.5 Choose between using ANN and ENN for vector search</h3>
+      <div class="concept">
+        <p><b>Exact nearest neighbor (ENN)</b>, also called exact k-nearest neighbor (kNN), computes the distance from the query vector to <em>every</em> qualifying row, sorts, and keeps the closest <em>k</em>. Recall is perfect (1.0) by definition, but cost grows linearly with the number of vectors scanned: it's a full scan with heavy CPU. In T-SQL you write ENN with <code>VECTOR_DISTANCE</code> plus <code>TOP (k) ... ORDER BY distance</code>. No vector index is needed or used. A <code>VECTOR_SEARCH</code> query that uses plain <code>TOP</code> (without <code>WITH APPROXIMATE</code>) and orders by distance also runs as exact kNN.</p>
+        <p><b>Approximate nearest neighbor (ANN)</b> navigates a DiskANN graph index to find <em>most</em> of the true neighbors while touching only a fraction of the vectors. It delivers far lower latency and resource use at scale, at the price of recall slightly below 1. In T-SQL you write ANN with <code>VECTOR_SEARCH</code> against a column that has a matching <code>CREATE VECTOR INDEX</code> and, on the latest index version, <code>SELECT TOP (N) WITH APPROXIMATE</code>. Because embeddings are already an approximation of meaning, a recall close to 1 rarely changes the answer quality of a RAG or recommendation app.</p>
+        <p>The decision hinges on <b>how many vectors the query actually has to compare</b>, not total table size. Microsoft's general guidance is to prefer exact search below about <b>50,000 vectors</b>. A table can hold millions of rows and still be a good ENN candidate if selective relational predicates (tenant, category, date) cut the candidate set below that size first. ENN is also the ground truth you use to measure ANN recall.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>ENN: <code>VECTOR_DISTANCE</code> + <code>TOP</code>/<code>ORDER BY</code>; exhaustive scan; recall = 1; no index; available on all four platforms without preview settings.</li>
+        <li>ANN: <code>VECTOR_SEARCH</code> + DiskANN vector index; sub-linear search; recall &lt; 1; GA in Azure SQL Database, Fabric SQL database and MI (Always-up-to-date); preview in SQL Server 2025 (requires <code>PREVIEW_FEATURES = ON</code>).</li>
+        <li>Rule of thumb: fewer than ~50,000 vectors to compare after filtering → ENN; larger sets with latency/throughput targets → ANN.</li>
+        <li>Recall@k = (ANN results that also appear in the exact top-k) ÷ k. Example: 9 of the exact top 10 → 0.9.</li>
+        <li>If no index matches the column and metric, <code>VECTOR_SEARCH</code> raises a warning and falls back to kNN; on the latest index version the optimizer can also choose kNN itself when that is cheaper.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="ann-vs-enn"><figcaption>ENN scans every candidate for perfect recall; ANN walks a DiskANN graph for speed with recall slightly below 1.</figcaption></figure>
+      <div class="code"><pre><code class="lang-sql">DECLARE @qv vector(1536) =
+        AI_GENERATE_EMBEDDINGS(N'waterproof hiking boots' USE MODEL ProductEmbeddings);
+    
+    -- ENN: exact top 10 within one tenant (small filtered set, no index required)
+    SELECT TOP (10) p.ProductId, p.Name,
+           VECTOR_DISTANCE('cosine', @qv, p.Embedding) AS distance
+    FROM dbo.Products AS p
+    WHERE p.TenantId = 42
+    ORDER BY distance;
+    
+    -- ANN: approximate top 10 across millions of rows (needs a cosine vector index)
+    SELECT TOP (10) WITH APPROXIMATE p.ProductId, p.Name, r.distance
+    FROM VECTOR_SEARCH(TABLE = dbo.Products AS p, COLUMN = Embedding,
+                       SIMILAR_TO = @qv, METRIC = 'cosine') AS r
+    ORDER BY r.distance;</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> To validate an ANN index, run the same query both ways on a sample of real queries and compute recall@k. Compare like for like: same snapshot, model, metric, filters and k.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Must always return the mathematically closest rows" or "audit/ground-truth" → ENN, regardless of size.</li>
+        <li>"Millions of embeddings, low latency, many concurrent users" → ANN with a DiskANN vector index.</li>
+        <li>A large table with a highly selective filter can still be an ENN case; judge by vectors compared, not rows stored.</li>
+        <li><code>TOP ... WITH APPROXIMATE</code> fails if the query uses <code>VECTOR_DISTANCE</code> instead of <code>VECTOR_SEARCH</code>.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A SaaS app stores 20 million chunks, but each query is limited to one customer's ~8,000 chunks by <code>CustomerId</code>. Exact results are preferred. ANN or ENN?</summary><div class="answer"><b>Answer:</b> ENN with <code>VECTOR_DISTANCE</code> after filtering on <code>CustomerId</code>. <em>Why:</em> Only ~8,000 vectors are compared, well under the ~50,000 guidance, so the exact scan is cheap and gives perfect recall.</div></details>
+        <details class="q"><summary><b>Q2.</b> An ANN query returns 8 of the 10 rows an exact query returns. What is recall@10, and is the index broken?</summary><div class="answer"><b>Answer:</b> 0.8; not necessarily broken. <em>Why:</em> ANN trades recall for speed; decide whether 0.8 meets the app's quality bar.</div></details>
+        <details class="q"><summary><b>Q3.</b> You need ANN on SQL Server 2025 and <code>CREATE VECTOR INDEX</code> fails. What is the likely cause?</summary><div class="answer"><b>Answer:</b> The <code>PREVIEW_FEATURES</code> database scoped configuration isn't enabled. <em>Why:</em> Vector indexes and <code>VECTOR_SEARCH</code> are preview in SQL Server 2025.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/sql/sql-server/ai/vectors">Vector search and vector indexes in the SQL Database Engine</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-search-transact-sql">VECTOR_SEARCH</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-distance-transact-sql">VECTOR_DISTANCE</a></li>
+      </ul></div>
+    </section>
+
+    <section class="objective" id="obj-3-2-6" data-skill="Evaluate vector index types and metrics">
+      <h3 id="o-3-2-6">3.2.6 Evaluate vector index types and metrics</h3>
+      <div class="concept">
+        <p>A vector index in the SQL Database Engine is not a B-tree: it's an <b>approximate</b> graph structure built with Microsoft's <b>DiskANN</b> algorithm, which keeps most of the graph on SSD with a small memory footprint while delivering low latency and high throughput. You create it with <code>CREATE VECTOR INDEX</code> on a single <code>vector</code> column of a base table (not a view or temp table). <code>TYPE = 'DiskANN'</code> is the only supported type and the default. Other Microsoft products use other ANN types (Azure AI Search uses HNSW; PostgreSQL offers IVFFlat/HNSW/DiskANN), so don't carry their options into T-SQL.</p>
+        <p>The <b>metric</b> is baked into the index: <code>'cosine'</code>, <code>'euclidean'</code> or <code>'dot'</code> (negative dot product). A <code>VECTOR_SEARCH</code> query uses the index only when its <code>METRIC</code> and <code>COLUMN</code> match an existing index; otherwise it raises a warning and runs exact kNN. Choose the metric the embedding model was trained/documented for. Cosine is the usual default for text embeddings because it ignores magnitude. Euclidean suits models where absolute position matters (often image embeddings). Dot is the cheapest metric and is equivalent to cosine <b>only when vectors are unit length</b> (for example, Azure OpenAI embeddings or vectors passed through <code>VECTOR_NORMALIZE(v,'norm2')</code>). On unnormalized vectors, dot favors long vectors.</p>
+        <p><b>Index versions differ by platform</b>, and this is heavily tested. The latest version (build parameter <code>Version</code> = 3) is available in Azure SQL Database, SQL database in Fabric and Managed Instance (Always-up-to-date), where vector indexes are GA. It supports full DML with real-time maintenance, iterative filtering, optimizer choice between index seek and kNN, and built-in quantization. Earlier versions, including what SQL Server 2025 and MI with the SQL Server 2025 policy offer as <b>preview</b> (with <code>PREVIEW_FEATURES = ON</code>), make the table <b>read-only</b> after the index is built. You can allow DML with stale results by setting the <code>ALLOW_STALE_VECTOR_INDEX</code> database scoped configuration. These versions also post-filter only, need <code>TOP_N</code>, and require a clustered primary key on an <b>int</b> column.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Syntax: <code>CREATE VECTOR INDEX name ON table(col) WITH (METRIC = 'cosine'|'euclidean'|'dot', TYPE = 'DiskANN', MAXDOP = n)</code>.</li>
+        <li>Latest-version indexes need at least <b>100 rows</b> with non-NULL vectors before creation.</li>
+        <li>One metric per index; query metric + column must match for the index to be used.</li>
+        <li>Earlier-version indexes can't be upgraded in place: drop and recreate (approximate search is unavailable meanwhile). Check the version with <code>JSON_VALUE(build_parameters,'$.Version')</code> in <code>sys.vector_indexes</code>.</li>
+        <li>All versions: no partitioned vector indexes, no <code>TRUNCATE TABLE</code> on the indexed table, not replicated to subscribers, not deployable through DACPAC.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-sql">-- SQL Server 2025 only: vector indexes are preview
+    ALTER DATABASE SCOPED CONFIGURATION SET PREVIEW_FEATURES = ON;
+    
+    -- Text embeddings from a model that recommends cosine
+    CREATE VECTOR INDEX IX_DocChunks_Embedding
+    ON dbo.DocChunks (Embedding)
+    WITH (METRIC = 'cosine', TYPE = 'DiskANN', MAXDOP = 4);
+    
+    -- Check index version (3 = latest: full DML + iterative filtering)
+    SELECT i.name, JSON_VALUE(v.build_parameters, '$.Version') AS index_version
+    FROM sys.vector_indexes AS v
+    JOIN sys.indexes AS i ON i.object_id = v.object_id AND i.index_id = v.index_id;
+    
+    -- Earlier-version index (read-only table): accept stale results to allow DML
+    ALTER DATABASE SCOPED CONFIGURATION SET ALLOW_STALE_VECTOR_INDEX = ON;</code></pre></div>
+      <div class="callout warn"><b>Warning:</b> An index built with <code>METRIC = 'cosine'</code> is ignored by a query that asks for <code>METRIC = 'dot'</code>, even on unit vectors where the rankings would agree. Create the index with the metric your queries will use.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Inserts fail after creating a vector index" → earlier-version index (for example on SQL Server 2025); use <code>ALLOW_STALE_VECTOR_INDEX</code> or move to a platform with the latest version.</li>
+        <li>"Filtered ANN query returns fewer rows than TOP" → earlier-version post-filtering; latest version filters iteratively.</li>
+        <li>HNSW, IVFFlat and <code>flat</code> are not valid <code>TYPE</code> values in T-SQL.</li>
+        <li>Normalized embeddings: cosine and dot give the same ranking; unnormalized: they don't.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Your embedding model returns unit-length vectors and you want the cheapest metric with cosine-equivalent ranking. Which metric for the index and queries?</summary><div class="answer"><b>Answer:</b> <code>'dot'</code> on both. <em>Why:</em> For unit vectors the negative dot product ranks identically to cosine distance; the query metric must match the index metric.</div></details>
+        <details class="q"><summary><b>Q2.</b> On SQL Server 2025, after creating a vector index, nightly INSERTs fail. Which setting lets them run if slightly stale search results are acceptable?</summary><div class="answer"><b>Answer:</b> <code>ALLOW_STALE_VECTOR_INDEX = ON</code>. <em>Why:</em> Earlier-version vector indexes make the table read-only; this setting allows DML without immediate index maintenance.</div></details>
+        <details class="q"><summary><b>Q3.</b> <code>CREATE VECTOR INDEX</code> on a new Azure SQL Database table with 40 rows fails. Why?</summary><div class="answer"><b>Answer:</b> Latest-version indexes require at least 100 rows with non-NULL vectors. <em>Why:</em> Load data first, then build the index.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/statements/create-vector-index-transact-sql">CREATE VECTOR INDEX</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/sql/sql-server/ai/vectors">Vector search and vector indexes in the SQL Database Engine</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-normalize-transact-sql">VECTOR_NORMALIZE</a></li>
+      </ul></div>
+    </section>
+
+    <section class="objective" id="obj-3-2-7" data-skill="Implement vector search">
+      <h3 id="o-3-2-7">3.2.7 Implement vector search</h3>
+      <div class="concept">
+        <p>A working vector search has three steps. (1) <b>Embed the query text</b> with the <em>same</em> model and dimension count used for the stored rows, typically <code>AI_GENERATE_EMBEDDINGS(@text USE MODEL model_name)</code>, which calls an external model registered with <code>CREATE EXTERNAL MODEL</code> and returns a <code>vector</code>. (2) <b>Search</b> the vector column, either exactly with <code>VECTOR_DISTANCE</code> or approximately with <code>VECTOR_SEARCH</code>. (3) <b>Return useful rows</b>: join back to the source tables for text, titles and provenance, apply security and business filters, and order by distance ascending.</p>
+        <p><code>VECTOR_SEARCH(TABLE = t AS alias, COLUMN = col, SIMILAR_TO = @qv, METRIC = '...')</code> returns every column of the searched table plus a generated <code>distance</code> column. Reference table columns through the <b>TABLE alias</b> (<code>t.Title</code>), not the function's result alias; use the result alias only for <code>distance</code>. <code>SIMILAR_TO</code> must be a <code>vector</code> variable or column, so assign the embedding to a variable first. On <b>latest-version</b> indexes (Azure SQL Database, Fabric SQL database, MI Always-up-to-date), request ANN with <code>SELECT TOP (N) WITH APPROXIMATE</code>, and the <code>ORDER BY</code> must be <code>distance</code> ascending only. <code>WHERE</code> predicates are applied <b>iteratively</b> during the search, so you get N qualifying rows when they exist. On <b>earlier-version</b> indexes (SQL Server 2025 preview with <code>PREVIEW_FEATURES = ON</code>), use the deprecated <code>TOP_N = k</code> argument inside the function. Filters are applied <b>after</b> the k neighbors are found, so oversample <code>TOP_N</code>. Using <code>TOP_N</code> against a latest-version index raises error 42274.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li><code>TOP (N) WITH APPROXIMATE</code> requires a <code>VECTOR_SEARCH</code> in the query and an <code>ORDER BY distance</code> (ASC only, no other columns); DESC or extra sort keys fail.</li>
+        <li><code>VECTOR_SEARCH</code> with plain <code>TOP</code> + <code>ORDER BY distance</code> runs exact kNN; with no <code>TOP</code> or an order by another column, it scans the whole table.</li>
+        <li>To sort by distance <em>and</em> another column, run the approximate query in a subquery/CTE and sort in the outer query.</li>
+        <li><code>TABLE</code> must be a base table; <code>VECTOR_SEARCH</code> can't appear in a view body.</li>
+        <li>If the table already has a column named <code>distance</code>, qualify columns with aliases to avoid an ambiguity error.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="search-choice"><figcaption>Pick exact VECTOR_DISTANCE, approximate VECTOR_SEARCH, or keyword search based on data size and the question asked.</figcaption></figure>
+      <div class="code"><pre><code class="lang-sql">-- 1. Embed the user question with the same model used for the stored chunks
+    DECLARE @qv vector(1536) =
+        AI_GENERATE_EMBEDDINGS(N'How do I reset my router?' USE MODEL SupportEmbeddings);
+    
+    -- 2a. Exact k-NN (small or highly filtered sets)
+    SELECT TOP (5) c.ChunkId, c.ChunkText,
+           VECTOR_DISTANCE('cosine', @qv, c.Embedding) AS distance
+    FROM dbo.KbChunks AS c
+    WHERE c.Language = 'en'
+    ORDER BY distance;
+    
+    -- 2b. Approximate search, latest-version index, iterative filtering, join back
+    SELECT TOP (5) WITH APPROXIMATE
+           c.ChunkId, a.Title, a.SourceUrl, c.ChunkText, r.distance
+    FROM VECTOR_SEARCH(
+            TABLE      = dbo.KbChunks AS c,
+            COLUMN     = Embedding,
+            SIMILAR_TO = @qv,
+            METRIC     = 'cosine'
+         ) AS r
+    JOIN dbo.KbArticles AS a ON a.ArticleId = c.ArticleId
+    WHERE c.Language = 'en' AND a.IsPublished = 1
+    ORDER BY r.distance;
+    
+    -- 2c. Earlier-version index (SQL Server 2025 preview): TOP_N, post-filtered, so oversample
+    SELECT TOP (5) c.ChunkId, c.ChunkText, r.distance
+    FROM VECTOR_SEARCH(TABLE = dbo.KbChunks AS c, COLUMN = Embedding,
+                       SIMILAR_TO = @qv, METRIC = 'cosine', TOP_N = 50) AS r
+    WHERE c.Language = 'en'
+    ORDER BY r.distance;</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> In RAG, keep the chunk key, title and URL in the result so the model's answer can cite sources. Apply row-level security or tenant predicates in the same query rather than filtering in the app.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>Error 42274 ("does not support explicit TOP_N") → remove <code>TOP_N</code> and use <code>TOP (N) WITH APPROXIMATE</code>.</li>
+        <li>A filtered ANN query on SQL Server 2025 returns too few or zero rows → post-filtering on an earlier-version index; raise <code>TOP_N</code>.</li>
+        <li>The <code>METRIC</code> in the query must equal the index metric or the engine falls back to kNN with a warning.</li>
+        <li>Embedding the query with a different model or dimension than the stored vectors gives meaningless distances or a dimension-mismatch error.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> On Azure SQL Database, <code>SELECT TOP (10) WITH APPROXIMATE ... ORDER BY r.distance, t.PublishedDate DESC</code> fails. How do you fix it?</summary><div class="answer"><b>Answer:</b> Order only by <code>r.distance</code> in the approximate query, wrap it in a subquery or CTE, and apply the secondary sort outside. <em>Why:</em> Distance ascending is the only valid ordering key for approximate search.</div></details>
+        <details class="q"><summary><b>Q2.</b> In the SELECT list, which alias exposes the source table's <code>Title</code> column: the TABLE alias or the VECTOR_SEARCH result alias?</summary><div class="answer"><b>Answer:</b> The TABLE alias (for example <code>t.Title</code>). <em>Why:</em> The result alias exposes only the generated <code>distance</code> column.</div></details>
+        <details class="q"><summary><b>Q3.</b> A product search filtered by <code>Category = 'tents'</code> returns 2 rows instead of 10 on SQL Server 2025 with <code>TOP_N = 10</code>. Why?</summary><div class="answer"><b>Answer:</b> The earlier-version index post-filters: it returns 10 neighbors, then the WHERE clause removes 8. <em>Why:</em> Oversample <code>TOP_N</code> there; latest-version indexes filter iteratively.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-search-transact-sql">VECTOR_SEARCH syntax, versions and expected behaviors</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-distance-transact-sql">VECTOR_DISTANCE</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/sql/sql-server/ai/vectors">Vector search and vector indexes in the SQL Database Engine</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/statements/create-vector-index-transact-sql">CREATE VECTOR INDEX</a></li>
+      </ul></div>
+    </section>
+
+    <section class="objective" id="obj-3-2-8" data-skill="Implement hybrid search">
+      <h3 id="o-3-2-8">3.2.8 Implement hybrid search</h3>
+      <div class="concept">
+        <p><b>Hybrid search</b> runs a lexical (keyword) query and a semantic (vector) query over the same rows, then merges the two candidate lists into one ranking. Each branch covers the other's blind spot: full-text search finds exact terms, product codes, error numbers and names that embeddings can blur; vector search finds passages that mean the same thing with different wording ("laptop won't charge" vs "battery not powering on"). In the SQL Database Engine you build hybrid search yourself in T-SQL &mdash; there is no single built-in hybrid operator.</p>
+        <p><b>Lexical branch.</b> With a full-text index on the text column, use <code>CONTAINSTABLE</code> (precise: phrases, prefix <code>"charg*"</code>, <code>NEAR</code>, <code>ISABOUT</code> weighting) or <code>FREETEXTTABLE</code> (natural language: stemming and thesaurus applied to free text). Both are rowset functions that return <code>[KEY]</code> (the value of the table's full-text key index column) and <code>[RANK]</code> (0&ndash;1000, higher is better); an optional <code>top_n_by_rank</code> argument caps the candidates. <code>CONTAINS</code>/<code>FREETEXT</code> predicates only filter and give no rank, so they can't feed a ranked fusion.</p>
+        <p><b>Vector branch.</b> Embed the user's query with the same model used for the stored embeddings, then retrieve the nearest rows &mdash; exact with <code>VECTOR_DISTANCE</code> + <code>ORDER BY distance</code>, or approximate with <code>VECTOR_SEARCH</code> over a DiskANN vector index. Distance is lower-is-better (cosine distance ranges 0&ndash;2).</p>
+        <p><b>Merge.</b> Put each branch in a CTE (or temp table), join on the shared key with a <code>FULL OUTER JOIN</code> so rows found by only one branch survive, and <code>COALESCE</code> the keys. Because RANK and distance have different ranges and opposite directions, convert both to a common scale before combining: e.g. divide RANK by the branch maximum (min&ndash;max to 0&ndash;1) and turn cosine distance into similarity (<code>1 - distance</code>), then compute a weighted sum. The more robust alternative is rank-based fusion (RRF, next objective).</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li><code>CONTAINSTABLE</code>/<code>FREETEXTTABLE</code> return <code>[KEY]</code> and <code>[RANK]</code>; join <code>[KEY]</code> to the table's unique full-text key column.</li>
+        <li>RANK is relative within one query (0&ndash;1000) and is not comparable across queries; vector distance is ascending-is-better. Never add them raw.</li>
+        <li><code>FULL OUTER JOIN</code> keeps rows from either branch; an <code>INNER JOIN</code> silently drops everything that only one method found.</li>
+        <li>Apply the same business/security filters (tenant, category, language, RLS) in <b>both</b> branches; over-fetch candidates (e.g. 50 per branch) and return the final top 10.</li>
+        <li>The query embedding must come from the same model and dimension as the stored vectors (e.g. via <code>AI_GENERATE_EMBEDDINGS</code> or the application).</li>
+      </ul></div>
+      <figure class="diagram" data-svg="search-choice"><figcaption>Choosing full-text, vector or hybrid retrieval.</figcaption></figure>
+      <div class="code"><pre><code class="lang-sql">DECLARE @q nvarchar(400) = N'laptop will not charge';
+    DECLARE @qv vector(1536) = AI_GENERATE_EMBEDDINGS(@q USE MODEL MyEmbeddingModel);
+    
+    WITH ft AS (            -- lexical branch
+      SELECT k.[KEY] AS doc_id, k.[RANK] AS ft_rank
+      FROM FREETEXTTABLE(dbo.Docs, body, @q, 50) AS k
+      JOIN dbo.Docs AS d ON d.doc_id = k.[KEY]
+      WHERE d.category = N'Support'
+    ),
+    vec AS (                -- semantic branch (exact here)
+      SELECT TOP (50) d.doc_id,
+             VECTOR_DISTANCE('cosine', d.embedding, @qv) AS dist
+      FROM dbo.Docs AS d
+      WHERE d.category = N'Support'
+      ORDER BY dist
+    )
+    SELECT TOP (10)
+           COALESCE(ft.doc_id, vec.doc_id) AS doc_id,
+           0.4 * ISNULL(ft.ft_rank * 1.0 / NULLIF(MAX(ft.ft_rank) OVER (), 0), 0)
+         + 0.6 * ISNULL(1 - vec.dist, 0)   AS hybrid_score
+    FROM ft
+    FULL OUTER JOIN vec ON vec.doc_id = ft.doc_id
+    ORDER BY hybrid_score DESC;</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> Use <code>CONTAINSTABLE</code> when the user types exact identifiers or phrases ("error 0x80070005"); use <code>FREETEXTTABLE</code> for conversational questions where stemming and synonyms help.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Keyword matches are being lost" or "rows found by only one method disappear" &rarr; the join is INNER, or a branch's candidate depth is too small.</li>
+        <li>A filter applied only to the final merged list can leave too few results and can leak disallowed rows if one branch ignores it; filter inside each branch.</li>
+        <li>Score normalization with weights needs tuning and is sensitive to outliers; RRF avoids scale issues entirely.</li>
+        <li>Hybrid search requires both a full-text catalog/index and stored embeddings for the same rows; new rows without embeddings appear only in the lexical branch.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Your hybrid query joins the full-text CTE and the vector CTE with an INNER JOIN. Users report that exact part-number searches return nothing. Why?</summary><div class="answer"><b>Answer:</b> Use a FULL OUTER JOIN and COALESCE the key. <em>Why:</em> Part numbers match lexically but may not be in the vector top-N, so the inner join removes them.</div></details>
+        <details class="q"><summary><b>Q2.</b> Which full-text function supplies a rank you can fuse with vector results: CONTAINS or CONTAINSTABLE?</summary><div class="answer"><b>Answer:</b> CONTAINSTABLE (or FREETEXTTABLE). <em>Why:</em> They return KEY and RANK columns; the CONTAINS predicate only filters rows.</div></details>
+        <details class="q"><summary><b>Q3.</b> Why not compute <code>ft_rank + distance</code>?</summary><div class="answer"><b>Answer:</b> The scales and directions differ. <em>Why:</em> RANK is 0&ndash;1000 higher-is-better; cosine distance is 0&ndash;2 lower-is-better, so the raw sum is meaningless.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/search/query-with-full-text-search">Query with full-text search</a></li>
+        <li><a href="https://learn.microsoft.com/sql/sql-server/ai/vectors?view=sql-server-ver17">Vector search and vector indexes in the SQL Database Engine</a></li>
+        <li><a href="https://learn.microsoft.com/azure/search/hybrid-search-ranking">Relevance scoring in hybrid search using RRF</a></li>
+      </ul></div>
+    </section>
+
+    <section class="objective" id="obj-3-2-9" data-skill="Implement reciprocal rank fusion">
+      <h3 id="o-3-2-9">3.2.9 Implement reciprocal rank fusion (RRF)</h3>
+      <div class="concept">
+        <p><b>Reciprocal rank fusion (RRF)</b> merges several ranked lists using only each item's <i>position</i>, not its raw score. For every list in which a document appears, it earns <code>1 / (k + rank)</code>, where <code>rank</code> is its 1-based position in that list; the contributions are summed and the documents sorted by the total, highest first. A list that doesn't contain the document adds nothing.</p>
+        <p><b>Why rank-based?</b> Full-text RANK (0&ndash;1000, higher is better, relative to one query) and vector distance (e.g. cosine 0&ndash;2, lower is better) live on different scales with opposite directions and skewed distributions. Normalizing and weighting them is fragile. RRF sidesteps this: position 1 is position 1 in either list. Documents that appear high in <i>both</i> lists float to the top, which is exactly the "agreement" signal hybrid search wants.</p>
+        <p><b>The constant k</b> (commonly <b>60</b>, the value Azure AI Search uses) damps the advantage of the very top positions. With k = 60, rank 1 scores 1/61 &asymp; 0.0164 and rank 10 scores 1/70 &asymp; 0.0143 &mdash; so a document ranked moderately in both lists beats one ranked first in only one list. A smaller k makes the top few positions dominate; a larger k flattens the curve. k is unrelated to the number of nearest neighbors retrieved.</p>
+        <p><b>T-SQL implementation.</b> In each branch, assign a position with <code>ROW_NUMBER()</code>: full-text <code>ORDER BY [RANK] DESC</code>, vector <code>ORDER BY distance ASC</code>, plus a key as a deterministic tiebreaker. Then either <code>UNION ALL</code> the two position lists and <code>GROUP BY</code> key with <code>SUM(1.0/(k+pos))</code>, or <code>FULL OUTER JOIN</code> them and add the two terms with <code>ISNULL(...,0)</code>. You can multiply a branch's term by a weight to favor it.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Formula: <code>RRF(d) = &Sigma; 1 / (k + rank_i(d))</code> over the lists that contain d; rank is 1-based.</li>
+        <li>k is commonly 60; it is a smoothing constant, not "top k".</li>
+        <li>Use <code>ROW_NUMBER()</code> (not <code>RANK()</code>) with a tiebreaker so every row gets a unique, deterministic position.</li>
+        <li>Use <code>1.0</code> (decimal) in the numerator; <code>1/(60+pos)</code> with integers evaluates to 0 in T-SQL.</li>
+        <li>Fuse at document level: if a branch returns several chunks per document, aggregate (e.g. best chunk) first so one document can't collect multiple contributions from one list.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="hybrid-rrf"><figcaption>Two ranked lists fused with reciprocal rank fusion.</figcaption></figure>
+      <div class="code"><pre><code class="lang-sql">DECLARE @k int = 60;
+    
+    WITH ft AS (
+      SELECT k.[KEY] AS doc_id,
+             ROW_NUMBER() OVER (ORDER BY k.[RANK] DESC, k.[KEY]) AS pos
+      FROM CONTAINSTABLE(dbo.Docs, body, N'"battery" OR "charger"', 50) AS k
+    ),
+    vec AS (
+      SELECT TOP (50) d.doc_id,
+             ROW_NUMBER() OVER (ORDER BY VECTOR_DISTANCE('cosine', d.embedding, @qv), d.doc_id) AS pos
+      FROM dbo.Docs AS d
+      ORDER BY pos
+    )
+    SELECT TOP (10)
+           COALESCE(ft.doc_id, vec.doc_id) AS doc_id,
+           ISNULL(1.0 / (@k + ft.pos), 0) + ISNULL(1.0 / (@k + vec.pos), 0) AS rrf_score
+    FROM ft
+    FULL OUTER JOIN vec ON vec.doc_id = ft.doc_id
+    ORDER BY rrf_score DESC, doc_id;</code></pre></div>
+      <div class="callout key"><b>Worked example (k = 60):</b> Doc A is #1 in full-text and absent from vector &rarr; 1/61 &asymp; 0.0164. Doc B is #3 in full-text and #2 in vector &rarr; 1/63 + 1/62 &asymp; 0.0320. B ranks above A.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>Watch for integer division and for ordering the vector branch descending &mdash; both silently break the ranking.</li>
+        <li>RRF scores are small and only meaningful for ordering within one query; don't use them as absolute relevance thresholds.</li>
+        <li>Increasing per-branch candidate depth (e.g. 50 instead of 10) lets more documents appear in both lists; it changes the result more than small changes to k.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A document is absent from one ranked list. What is that list's RRF contribution?</summary><div class="answer"><b>Answer:</b> Zero. <em>Why:</em> Only lists containing the document contribute a reciprocal rank.</div></details>
+        <details class="q"><summary><b>Q2.</b> Is the RRF constant the same parameter as the number of vector neighbors?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> One smooths reciprocal ranks; the other controls retrieval depth.</div></details>
+        <details class="q"><summary><b>Q3.</b> Your RRF query returns 0 for every score. The expression is <code>1/(60+pos)</code>. Fix?</summary><div class="answer"><b>Answer:</b> Use <code>1.0/(60+pos)</code>. <em>Why:</em> Integer division in T-SQL truncates to 0.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/search/hybrid-search-ranking">Relevance scoring in hybrid search using Reciprocal Rank Fusion (RRF)</a></li>
+        <li><a href="https://learn.microsoft.com/cosmos-db/hybrid-search">Hybrid search in Cosmos DB (RRF function)</a></li>
+      </ul></div>
+    </section>
+
+    <section class="objective" id="obj-3-2-10" data-skill="Evaluate performance of vector and hybrid search">
+      <h3 id="o-3-2-10">3.2.10 Evaluate performance of vector and hybrid search</h3>
+      <div class="concept">
+        <p>Evaluating search means measuring two things that trade off against each other: <b>quality</b> (did we return the right rows?) and <b>cost</b> (latency, CPU, I/O, memory, storage). Exact k-nearest-neighbor search (<code>VECTOR_DISTANCE</code> + <code>ORDER BY</code>) compares the query vector to every row: perfect recall, but cost grows linearly with table size. Approximate nearest neighbor (ANN) search with <code>VECTOR_SEARCH</code> over a DiskANN vector index visits only part of a graph: much faster on large tables, but it can miss some true neighbors.</p>
+        <p><b>Recall@k</b> quantifies that miss rate: run the same query both ways on the same data snapshot, metric and filters, and compute <i>|ANN top-k &cap; exact top-k| / k</i>. Average it over a representative set of queries. Recall@k measures fidelity to the exact answer, not business relevance &mdash; for that, use a labeled query set (precision@k, nDCG) and compare lexical-only, vector-only, and hybrid/RRF rankings.</p>
+        <p><b>Operational measurements.</b> Use the actual execution plan to confirm the vector index is used (a matching index must exist on the same column with the same metric; otherwise the engine falls back to a scan). Use <code>SET STATISTICS TIME, IO ON</code> for single runs and <b>Query Store</b> to track duration, CPU and logical reads over time, spot plan regressions and compare query variants. Also record p50/p95 latency under realistic concurrency, index build time and size (DiskANN builds are CPU- and memory-intensive on large tables), the time for new rows to become searchable, and the cost of generating the query embedding, which is often larger than the search itself.</p>
+        <p><b>Tuning levers.</b> Candidate depth (<code>TOP (N)</code> per branch), selectivity of filters, vector dimensions, chunk size, and RRF settings. With latest-version vector indexes, <code>WHERE</code> predicates are applied <i>during</i> the search (iterative filtering), so filtered queries still return N rows. With earlier-version indexes, filters are applied only <i>after</i> the top N are found (post-filtering), so a selective filter can return fewer rows than requested &mdash; raise the deprecated <code>TOP_N</code> or migrate the index.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Exact search: always 100% recall, linear cost; ANN: sub-linear cost, recall &lt; 100%. Exact is a fine choice for small tables or highly selective filters.</li>
+        <li>Latest vector index syntax: <code>SELECT TOP (N) WITH APPROXIMATE ... FROM VECTOR_SEARCH(...) ORDER BY distance</code>. The <code>TOP_N</code> argument is deprecated (earlier index versions only) and errors with latest-version indexes.</li>
+        <li>Results must be ordered by the generated <code>distance</code> column, ascending only.</li>
+        <li><code>VECTOR_SEARCH</code> and vector indexes are GA in Azure SQL Database, SQL database in Fabric and Azure SQL MI (Always-up-to-date); in SQL Server 2025 they are (preview) and need the <code>PREVIEW_FEATURES</code> database scoped configuration.</li>
+        <li>Compare methods with the same snapshot, filters, metric, k and concurrency; change one variable at a time.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-sql">-- Exact baseline (full scan)
+    SELECT TOP (10) d.doc_id
+    INTO #exact
+    FROM dbo.Docs AS d
+    WHERE d.category = N'Support'
+    ORDER BY VECTOR_DISTANCE('cosine', d.embedding, @qv), d.doc_id;
+    
+    -- Approximate (DiskANN index, latest syntax)
+    SET STATISTICS TIME, IO ON;
+    SELECT TOP (10) WITH APPROXIMATE t.doc_id, r.distance
+    INTO #ann
+    FROM VECTOR_SEARCH(
+           TABLE = dbo.Docs AS t, COLUMN = embedding,
+           SIMILAR_TO = @qv, METRIC = 'cosine') AS r
+    WHERE t.category = N'Support'
+    ORDER BY r.distance;
+    SET STATISTICS TIME, IO OFF;
+    
+    -- recall@10 for this query
+    SELECT COUNT(*) / 10.0 AS recall_at_10
+    FROM #ann AS a JOIN #exact AS e ON e.doc_id = a.doc_id;</code></pre></div>
+      <div class="callout warn"><b>Warning:</b> If the plan shows a full scan for <code>VECTOR_SEARCH</code>, check that the vector index exists on that column and was created with the same metric used in the query.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Recall dropped after we added a filter" on an earlier-version index &rarr; post-filtering; increase candidate depth or migrate to the latest index version.</li>
+        <li>"Latency is fine in testing but slow in production" &rarr; tests ran unfiltered, single-user, warm cache; re-test with real filters and concurrency and check Query Store.</li>
+        <li>High recall doesn't prove answers are good; evaluate relevance with labeled queries too.</li>
+        <li>Larger candidate pools in each hybrid branch improve fusion quality but add CPU and latency.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> How can you quantify ANN approximation error?</summary><div class="answer"><b>Answer:</b> Compare ANN top-k IDs against exact top-k IDs. <em>Why:</em> Their overlap divided by k gives recall@k for that query.</div></details>
+        <details class="q"><summary><b>Q2.</b> Which feature tracks duration and CPU of vector queries over time and exposes plan regressions?</summary><div class="answer"><b>Answer:</b> Query Store. <em>Why:</em> It persists runtime statistics and plans per query.</div></details>
+        <details class="q"><summary><b>Q3.</b> A query against a latest-version vector index uses <code>TOP_N = 10</code> and fails. Fix?</summary><div class="answer"><b>Answer:</b> Use <code>SELECT TOP (10) WITH APPROXIMATE</code> without TOP_N. <em>Why:</em> TOP_N is deprecated and only valid for earlier index versions.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/sql/sql-server/ai/vectors?view=sql-server-ver17">Vector search and vector indexes in the SQL Database Engine</a></li>
+        <li><a href="https://learn.microsoft.com/sql/t-sql/functions/vector-search-transact-sql?view=sql-server-ver17">VECTOR_SEARCH (Transact-SQL)</a></li>
+        <li><a href="https://learn.microsoft.com/sql/t-sql/statements/create-vector-index-transact-sql?view=sql-server-ver17">CREATE VECTOR INDEX (Transact-SQL)</a></li>
+      </ul></div>
+    </section>
+  </section>
+
+  <section class="skillgroup" id="sg-3-3">
+    <h2 id="g-3-3">3.3 Design and implement retrieval-augmented generation (RAG)</h2>
+
+    <section class="objective" id="obj-3-3-1" data-skill="Identify use cases for RAG">
+      <h3 id="o-3-3-1">3.3.1 Identify use cases for RAG</h3>
+      <div class="concept">
+        <p><b>Retrieval-augmented generation (RAG)</b> answers a question in two steps: <b>retrieve</b> the most relevant, permitted content from your own data, then <b>generate</b> an answer by sending that content to a language model in the prompt with instructions to answer only from it. The model's weights don't change; the knowledge arrives at inference time. That makes RAG the default pattern when answers must reflect <i>private</i> data the model never saw, <i>current</i> data that changes daily, or <i>verifiable</i> answers that cite their sources.</p>
+        <p><b>SQL as the retrieval store.</b> SQL Server 2025, Azure SQL Database, Azure SQL Managed Instance and SQL database in Fabric can hold the source rows, their chunks and embeddings (<code>vector</code> type) side by side. Retrieval uses vector search, full-text search, hybrid/RRF, or plain relational filters and joins &mdash; in one query, against live transactional data, with the database's existing security (row-level security, permissions, Dynamic Data Masking). The prompt can then be sent to a model from T-SQL with <code>sp_invoke_external_rest_endpoint</code> or from the application.</p>
+        <p><b>Choose the right pattern:</b></p>
+        <ul>
+          <li><b>Plain query (no LLM)</b> &mdash; the question maps to exact, structured data ("open orders for customer 42", totals, counts). A T-SQL query is cheaper, deterministic and exact.</li>
+          <li><b>RAG</b> &mdash; natural-language questions over unstructured or semi-structured text (manuals, policies, tickets, product descriptions), where data is private or changes often and answers should cite sources.</li>
+          <li><b>Fine-tuning</b> &mdash; you need to change the model's <i>behavior</i>: tone, output format, domain jargon or a specialized task. It is costly, point-in-time, and doesn't give citations or per-user access control; it can be combined with RAG.</li>
+        </ul>
+        <p>Typical RAG use cases: support and help-desk assistants over knowledge-base articles; policy/HR Q&amp;A grounded in the latest approved documents; product discovery that combines semantic matching with price/stock filters; summarizing customer history before a call; and natural-language exploration of catalog or case notes.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>RAG grounds answers at inference time; it does not retrain or update model weights.</li>
+        <li>Freshness comes from re-embedding changed rows (triggers, change tracking/CDC, scheduled jobs); stale embeddings yield stale answers.</li>
+        <li>Return source keys/titles with each retrieved chunk so the answer can cite them and users can verify.</li>
+        <li>Security trimming must happen during retrieval: with RLS, the retrieval query runs under the user's context so only permitted rows reach the prompt. The model can't "un-see" data.</li>
+        <li>The prompt's context window is limited; retrieve the top few relevant chunks, not whole tables.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="rag-sql"><figcaption>RAG with SQL as the retrieval store: embed the question, retrieve authorized chunks, build the prompt, generate a grounded answer.</figcaption></figure>
+      <div class="code"><pre><code class="lang-sql">-- Retrieval step under the caller's identity (RLS applies to dbo.KbChunks)
+    SELECT TOP (5) c.article_id, c.title, c.chunk_text,
+           VECTOR_DISTANCE('cosine', c.embedding, @qv) AS distance
+    FROM dbo.KbChunks AS c
+    WHERE c.status = N'Approved'
+    ORDER BY distance;
+    -- The chunks plus article_id/title are added to the prompt for citations.</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Answers must use data updated hourly" or "must cite the source" &rarr; RAG, not fine-tuning.</li>
+        <li>"Exact totals/counts from tables" &rarr; a SQL query (or NL-to-SQL), not vector RAG.</li>
+        <li>RAG reduces but doesn't eliminate hallucination; instruct the model to answer only from context and say "I don't know" when nothing relevant is retrieved.</li>
+        <li>Retrieved text can contain prompt-injection content; treat it as data, not instructions.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A policy assistant must reference the latest approved internal handbook. What pattern fits?</summary><div class="answer"><b>Answer:</b> RAG over authorized handbook passages. <em>Why:</em> Fresh source text can be retrieved at question time.</div></details>
+        <details class="q"><summary><b>Q2.</b> Does RAG automatically update a model's weights?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> It provides retrieved context during inference.</div></details>
+        <details class="q"><summary><b>Q3.</b> Managers may see only their region's case notes. Where do you enforce this in a SQL-based RAG app?</summary><div class="answer"><b>Answer:</b> In the retrieval query, e.g. with row-level security under the user's context. <em>Why:</em> Anything placed in the prompt can appear in the answer.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/azure-sql/database/ai-artificial-intelligence-intelligent-applications?view=azuresql">Intelligent applications and AI (Azure SQL)</a></li>
+        <li><a href="https://learn.microsoft.com/training/modules/design-implement-rag-with-sql/">Design and implement RAG with SQL</a></li>
+        <li><a href="https://learn.microsoft.com/azure/search/retrieval-augmented-generation-overview">RAG overview</a></li>
+      </ul></div>
+    </section>
+
+    <section class="objective" id="obj-3-3-2" data-skill="Create a prompt by using the sp_invoke_external_rest_endpoint stored procedure">
+      <h3 id="o-3-3-2">3.3.2 Create a prompt by using the sp_invoke_external_rest_endpoint stored procedure</h3>
+      <div class="concept"><p><code>sys.sp_invoke_external_rest_endpoint</code> lets T-SQL make an HTTPS call to a REST endpoint and capture the reply in a variable. For retrieval-augmented generation (RAG) inside the database, you use it to call a chat-completions endpoint such as Azure OpenAI: the query retrieves relevant rows, you build a JSON request body containing a <b>system</b> message (rules and tone), a <b>user</b> message (the question) and the <b>retrieved context</b>, and the procedure sends it. The procedure only transports the request; the prompt design and the payload schema are yours and must match the model API.</p>
+      <p>A working call needs four things: the feature available on the platform, permission to run it, a database scoped credential that authenticates to the endpoint (preferably with a managed identity, so no key is stored), and an endpoint the platform allows. Keep instructions in the system message and place retrieved text in a clearly delimited section of the user message so that content from documents is treated as data, not as instructions.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Parameters: <code>@url</code> (HTTPS only, required), <code>@method</code> (default <code>POST</code>; also GET, PUT, PATCH, DELETE, HEAD), <code>@headers</code> (JSON object of extra headers), <code>@payload</code> (request body, usually JSON), <code>@credential</code> (database scoped credential name), <code>@timeout</code> (seconds, default 30, range 1–230), <code>@retry_count</code> (0–10, default 0) and <code>@response</code> <code>nvarchar(max) OUTPUT</code>.</li>
+        <li>Availability: enabled by default in Azure SQL Database and SQL database in Microsoft Fabric. In SQL Server 2025 and Azure SQL Managed Instance (SQL Server 2025 or Always-up-to-date update policy) it's disabled until you run <code>sp_configure 'external rest endpoint enabled', 1</code> and <code>RECONFIGURE</code> (requires ALTER SETTINGS).</li>
+        <li>Permission: the caller needs the database permission <code>EXECUTE ANY EXTERNAL ENDPOINT</code> (<code>GRANT EXECUTE ANY EXTERNAL ENDPOINT TO app_user;</code>).</li>
+        <li>Credential: <code>CREATE DATABASE SCOPED CREDENTIAL [https://&lt;resource&gt;.openai.azure.com]</code> <code>WITH IDENTITY = 'Managed Identity', SECRET = '{"resourceid":"https://cognitiveservices.azure.com"}'</code>. The credential name must be a URL prefix of <code>@url</code>; a database master key must exist. The identity needs an Azure role such as Cognitive Services OpenAI User on the resource. Alternative: <code>IDENTITY = 'HTTPEndpointHeaders'</code> with an <code>api-key</code> header in the secret.</li>
+        <li>Allowed endpoints: Azure SQL Database and Managed Instance only call a fixed list of Azure service domains (for example <code>*.openai.azure.com</code>, <code>*.cognitiveservices.azure.com</code>, <code>*.azurewebsites.net</code>, <code>*.azure-api.net</code>); outbound firewall rules can narrow it further. SQL Server 2025 can call any HTTPS endpoint.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="rag-sql"><figcaption>RAG inside the database: retrieve rows, build the prompt payload, call the model with sp_invoke_external_rest_endpoint, parse the answer.</figcaption></figure>
+      <div class="code"><pre><code class="lang-sql">-- One-time setup (SQL Server 2025 / Managed Instance only)
+    EXEC sp_configure 'external rest endpoint enabled', 1;
+    RECONFIGURE WITH OVERRIDE;
+    
+    -- Per database
+    CREATE MASTER KEY ENCRYPTION BY PASSWORD = '&lt;strong password&gt;';
+    CREATE DATABASE SCOPED CREDENTIAL [https://contoso-ai.openai.azure.com]
+      WITH IDENTITY = 'Managed Identity',
+           SECRET = '{"resourceid":"https://cognitiveservices.azure.com"}';
+    GRANT EXECUTE ANY EXTERNAL ENDPOINT TO app_user;
+    
+    -- Build the prompt and call the model
+    DECLARE @question nvarchar(1000) = N'How long is the return period?';
+    DECLARE @context nvarchar(max) = N'[{"id":"P42","text":"Returns accepted within 30 days."}]';
+    DECLARE @payload nvarchar(max) = JSON_OBJECT(
+      'messages': JSON_ARRAY(
+         JSON_OBJECT('role':'system','content':
+           N'Answer only from the sources. Cite source ids. If the sources do not contain the answer, say you do not know.'),
+         JSON_OBJECT('role':'user','content':
+           CONCAT(N'Sources: ', @context, N' Question: ', @question))),
+      'temperature': 0, 'max_tokens': 400);
+    
+    DECLARE @rc int, @response nvarchar(max);
+    EXEC @rc = sys.sp_invoke_external_rest_endpoint
+      @url = N'https://contoso-ai.openai.azure.com/openai/deployments/gpt-4o/chat/completions?api-version=2024-10-21',
+      @method = 'POST',
+      @headers = N'{"Content-Type":"application/json"}',
+      @payload = @payload,
+      @credential = [https://contoso-ai.openai.azure.com],
+      @timeout = 60,
+      @response = @response OUTPUT;</code></pre></div>
+      <div class="callout key"><b>Key:</b> Feature off? Use sp_configure (SQL Server 2025 / MI). Permission error? Grant EXECUTE ANY EXTERNAL ENDPOINT. 401/403 from the endpoint? Fix the credential, its resourceid, or the identity's Azure role.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li><code>sp_configure 'external rest endpoint enabled'</code> isn't needed (or available) in Azure SQL Database or Fabric; it's the answer only for SQL Server 2025 and Managed Instance.</li>
+        <li>The credential's name must match the start of the URL; a mismatch means the credential isn't applied.</li>
+        <li>Prefer managed identity over storing an API key in a credential; never put keys in <code>@headers</code> literals in code.</li>
+        <li>Build the body with JSON functions so quotes and line breaks in retrieved text are escaped correctly.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> On Azure SQL Managed Instance, calls fail with a message that the procedure is disabled. What do you run?</summary><div class="answer"><b>Answer:</b> <code>EXEC sp_configure 'external rest endpoint enabled', 1; RECONFIGURE;</code> <em>Why:</em> The feature is off by default on SQL Server 2025 and Managed Instance; Azure SQL Database and Fabric have it on already.</div></details>
+        <details class="q"><summary><b>Q2.</b> A developer must call Azure OpenAI without storing a key. What credential do you create?</summary><div class="answer"><b>Answer:</b> A database scoped credential named with the endpoint URL, <code>IDENTITY = 'Managed Identity'</code> and <code>SECRET = '{"resourceid":"https://cognitiveservices.azure.com"}'</code>, plus an OpenAI user role for the identity. <em>Why:</em> The token is obtained from the server's managed identity at call time.</div></details>
+        <details class="q"><summary><b>Q3.</b> Where should the instruction "answer only from the sources" go?</summary><div class="answer"><b>Answer:</b> In the system message. <em>Why:</em> It separates trusted rules from untrusted retrieved content in the user message.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-invoke-external-rest-endpoint-transact-sql">sys.sp_invoke_external_rest_endpoint (Transact-SQL)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/azure-sql/database/ai-artificial-intelligence-intelligent-applications">Intelligent applications with Azure SQL Database</a></li>
+      </ul></div>
+    </section>
+
+    <section class="objective" id="obj-3-3-3" data-skill="Convert structured data to JSON for language model processing">
+      <h3 id="o-3-3-3">3.3.3 Convert structured data to JSON for language model processing</h3>
+      <div class="concept"><p>Language models accept text, and chat-completions APIs accept a JSON request body. Converting the retrieved rows to JSON gives the model clearly labeled fields (id, title, price, text) and gives you a string that can be dropped safely into the request. SQL offers two families of tools: the <b>FOR JSON</b> clause, which serializes an entire result set, and the <b>JSON constructor functions</b> (<code>JSON_OBJECT</code>, <code>JSON_ARRAY</code>, <code>JSON_ARRAYAGG</code>), which build individual objects and arrays inline. Both escape quotes, backslashes and control characters for you; string concatenation does not.</p>
+      <p>Choose by shape. Use <code>FOR JSON PATH</code> when you want an array of row objects with control over property names and nesting (dot-separated aliases such as <code>[product.name]</code>). Use <code>FOR JSON AUTO</code> when you want nesting derived automatically from the joined tables. Add <code>WITHOUT_ARRAY_WRAPPER</code> when the query returns one row and you need a single object instead of a one-element array. Use <code>JSON_OBJECT</code>/<code>JSON_ARRAYAGG</code> when assembling a request body or aggregating per group in a single expression. Use <code>STRING_AGG</code> when the model just needs compact delimited text rather than JSON.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li><code>FOR JSON PATH</code> / <code>AUTO</code> return a single <code>nvarchar(max)</code> value; an empty result set returns NULL (not <code>[]</code>), so wrap with <code>ISNULL(..., '[]')</code> if needed.</li>
+        <li>NULL columns are omitted by default; add <code>INCLUDE_NULL_VALUES</code> to keep them. <code>ROOT('name')</code> wraps the array in a named object.</li>
+        <li>To nest a JSON string inside another JSON value without it being escaped as text, wrap it in <code>JSON_QUERY()</code> (or produce it with a JSON function / FOR JSON subquery).</li>
+        <li><code>JSON_OBJECT('k':v, ...)</code> and <code>JSON_ARRAY(...)</code> build values inline; <code>JSON_ARRAYAGG(expr ORDER BY ...)</code> aggregates rows into a JSON array (SQL Server 2025, Azure SQL, Fabric).</li>
+        <li>Token cost grows with every character: select only needed columns, filter to the top-ranked rows (<code>TOP (n)</code> ordered by vector distance or score), use short property names and truncate long text with <code>LEFT()</code>.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="json-in-sql"><figcaption>Rows to JSON with FOR JSON or JSON constructor functions, then nested into a request body.</figcaption></figure>
+      <div class="code"><pre><code class="lang-sql">-- Array of the 5 best chunks, only needed columns, compact names
+    DECLARE @context nvarchar(max) = (
+      SELECT TOP (5) c.chunk_id AS id, p.name AS product, LEFT(c.chunk_text, 800) AS txt
+      FROM dbo.ProductChunks AS c
+      JOIN dbo.Products AS p ON p.product_id = c.product_id
+      ORDER BY VECTOR_DISTANCE('cosine', c.embedding, @qvec)
+      FOR JSON PATH);
+    
+    -- Single customer as one object (not an array)
+    DECLARE @customer nvarchar(max) = (
+      SELECT name, tier, region FROM dbo.Customers WHERE customer_id = @id
+      FOR JSON PATH, WITHOUT_ARRAY_WRAPPER);
+    
+    -- Constructor functions: one object per order with an aggregated array of lines
+    SELECT JSON_OBJECT('order': o.order_id,
+             'lines': JSON_ARRAYAGG(JSON_OBJECT('sku': l.sku, 'qty': l.qty)))
+    FROM dbo.Orders AS o JOIN dbo.OrderLines AS l ON l.order_id = o.order_id
+    GROUP BY o.order_id;
+    
+    -- Nest the context as JSON, not as an escaped string
+    SELECT JSON_OBJECT('customer': JSON_QUERY(@customer), 'sources': JSON_QUERY(@context));
+    
+    -- Plain text alternative
+    SELECT STRING_AGG(CONCAT(chunk_id, ': ', chunk_text), CHAR(10)) FROM dbo.ProductChunks;</code></pre></div>
+      <div class="callout warn"><b>Warning:</b> Building JSON with <code>'{"text":"' + col + '"}'</code> breaks as soon as a value contains a quote or newline, and it can let data inject extra JSON. Use FOR JSON or JSON functions.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Single object, not an array" = <code>WITHOUT_ARRAY_WRAPPER</code>. "Keep null properties" = <code>INCLUDE_NULL_VALUES</code>.</li>
+        <li>If a nested value shows up as <code>"[{\"id\":...}]"</code> (escaped), the fix is <code>JSON_QUERY</code>.</li>
+        <li>PATH gives you explicit control of names and nesting; AUTO derives nesting from table order in the SELECT/JOIN.</li>
+        <li>Reducing payload size (columns, rows, text length) lowers cost and latency and helps stay inside the model's context window.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A query returns one product row and the prompt needs <code>{"name":...}</code>, not <code>[{"name":...}]</code>. What do you add?</summary><div class="answer"><b>Answer:</b> <code>FOR JSON PATH, WITHOUT_ARRAY_WRAPPER</code>. <em>Why:</em> It removes the enclosing square brackets for single-row output.</div></details>
+        <details class="q"><summary><b>Q2.</b> The context array appears inside the payload as an escaped string. How do you fix it?</summary><div class="answer"><b>Answer:</b> Wrap the variable in <code>JSON_QUERY()</code> when nesting it. <em>Why:</em> It marks the text as valid JSON so it's embedded as an array.</div></details>
+        <details class="q"><summary><b>Q3.</b> Prompts are expensive and slow. What two changes reduce the JSON context size?</summary><div class="answer"><b>Answer:</b> Select only required columns and limit rows with TOP (n) by relevance (optionally truncate long text). <em>Why:</em> Fewer tokens means lower cost, faster responses and no context-window overflow.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/json/format-query-results-as-json-with-for-json-sql-server">Format query results as JSON with FOR JSON</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/json/json-data-sql-server">JSON data in SQL Server</a></li>
+      </ul></div>
+    </section>
+
+    <section class="objective" id="obj-3-3-4" data-skill="Send results to language model">
+      <h3 id="o-3-3-4">3.3.4 Send results to language model</h3>
+      <div class="concept"><p>Sending results means embedding the serialized context (from 3.3.3) into the model's request body and executing <code>sys.sp_invoke_external_rest_endpoint</code> against the chat-completions URL. The context goes into the messages array, usually in the user message next to the question; generation settings such as <code>max_tokens</code> and <code>temperature</code> go at the top level of the body. The call runs synchronously inside the session, so a slow model holds the session (and any open transaction) for the entire round trip.</p>
+      <p>Production calls must plan for failure. The model can throttle (HTTP 429), reject the body (400, including content-filter blocks), refuse authentication (401/403) or time out. The procedure's integer return value tells you which happened, the built-in <code>@retry_count</code> handles transient errors with backoff, and a log table gives you an audit trail of what was sent, how long it took and how many tokens it consumed.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Return value: <code>0</code> when the endpoint returns HTTP 2xx; otherwise the HTTP status code (for example 400, 401, 404, 429, 500). If no HTTP call can be made at all (DNS, TLS, endpoint not allowed), the procedure raises an error instead, so use <code>TRY...CATCH</code>.</li>
+        <li><code>@timeout</code> is in seconds, default 30, maximum 230. Long generations need a higher value; lower <code>max_tokens</code> to shorten responses.</li>
+        <li><code>@retry_count</code> (0–10, default 0) retries failed calls; it waits for the <code>Retry-After</code> header when the service sends one (typical for 429), uses exponential backoff for specific errors, and otherwise waits 200 ms.</li>
+        <li>Token limits: prompt tokens (system + user + context) plus <code>max_tokens</code> must fit the model's context window; exceeding it returns HTTP 400. Trim context with TOP (n) and column selection rather than truncating mid-JSON.</li>
+        <li>Don't call the model inside a long explicit transaction; locks stay held for the duration of the HTTP call.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-sql">DECLARE @payload nvarchar(max) = JSON_OBJECT(
+      'messages': JSON_ARRAY(
+        JSON_OBJECT('role':'system','content':N'Answer only from the sources; cite ids.'),
+        JSON_OBJECT('role':'user','content':
+          CONCAT(N'Sources: ', ISNULL(@context, N'[]'), N' Question: ', @question))),
+      'max_tokens': 500, 'temperature': 0);
+    
+    DECLARE @rc int, @response nvarchar(max), @t0 datetime2 = SYSUTCDATETIME();
+    BEGIN TRY
+      EXEC @rc = sys.sp_invoke_external_rest_endpoint
+        @url = N'https://contoso-ai.openai.azure.com/openai/deployments/gpt-4o/chat/completions?api-version=2024-10-21',
+        @method = 'POST', @payload = @payload,
+        @credential = [https://contoso-ai.openai.azure.com],
+        @timeout = 120, @retry_count = 3,
+        @response = @response OUTPUT;
+    END TRY
+    BEGIN CATCH
+      SET @rc = -1;   -- no HTTP response at all
+      SET @response = ERROR_MESSAGE();
+    END CATCH;
+    
+    INSERT dbo.LlmCallLog (called_at, duration_ms, return_code, http_status, total_tokens, request_chars)
+    VALUES (@t0, DATEDIFF(ms, @t0, SYSUTCDATETIME()), @rc,
+            JSON_VALUE(@response, '$.response.status.http.code'),
+            JSON_VALUE(@response, '$.result.usage.total_tokens'),
+            LEN(@payload));
+    
+    IF @rc = 429 THROW 50001, 'Model throttled; retry later.', 1;
+    IF @rc &lt;&gt; 0 THROW 50002, 'Model call failed; see dbo.LlmCallLog.', 1;</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> Map codes to actions: 401/403 = credential or role; 404 = wrong deployment name or URL; 400 = bad body, context too long or content filter; 429 = throttled (retry with backoff); 5xx/timeout = transient (retry, raise @timeout).</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>A non-zero return value is not an exception; you must test it explicitly. An exception means the call never got an HTTP response.</li>
+        <li>"Fix throttling with minimal code" = set <code>@retry_count</code>; the procedure honors <code>Retry-After</code>.</li>
+        <li>Log token usage (<code>usage.prompt_tokens</code>, <code>completion_tokens</code>) for cost tracking, but avoid logging sensitive prompt content unless policy allows.</li>
+        <li>Return code 0 only proves HTTP success; the answer still needs parsing and validation (3.3.5).</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Calls intermittently return 429. What's the simplest in-procedure mitigation?</summary><div class="answer"><b>Answer:</b> Set <code>@retry_count</code> (for example 3). <em>Why:</em> The procedure retries and waits for the Retry-After interval sent by the service.</div></details>
+        <details class="q"><summary><b>Q2.</b> Long answers fail after about 30 seconds. What do you change?</summary><div class="answer"><b>Answer:</b> Increase <code>@timeout</code> (up to 230 seconds) and/or lower <code>max_tokens</code>. <em>Why:</em> The default timeout is 30 seconds.</div></details>
+        <details class="q"><summary><b>Q3.</b> The call returns 400 after you add 200 retrieved chunks. Likely cause?</summary><div class="answer"><b>Answer:</b> The prompt exceeds the model's context window. <em>Why:</em> Prompt tokens plus max_tokens must fit; reduce rows and columns.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-invoke-external-rest-endpoint-transact-sql">sys.sp_invoke_external_rest_endpoint (Transact-SQL)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/azure-sql/database/ai-artificial-intelligence-intelligent-applications">Intelligent applications with Azure SQL Database</a></li>
+      </ul></div>
+    </section>
+
+    <section class="objective" id="obj-3-3-5" data-skill="Extract language model responses">
+      <h3 id="o-3-3-5">3.3.5 Extract language model responses</h3>
+      <div class="concept"><p><code>sp_invoke_external_rest_endpoint</code> doesn't return the model's JSON directly. It returns an <b>envelope</b> in <code>@response</code>: a <code>response</code> object with HTTP metadata (<code>status.http.code</code>, <code>status.http.description</code>, <code>headers</code>) and a <code>result</code> object holding the service's body. For a chat-completions call the answer therefore lives at <code>$.result.choices[0].message.content</code>, the stop reason at <code>$.result.choices[0].finish_reason</code> and token counts at <code>$.result.usage</code>. On failure, <code>result</code> holds the service's error object (for example <code>$.result.error.code</code> and <code>.message</code>).</p>
+      <p>Extraction is a two-step decision: first decide whether the call succeeded (return code, HTTP code, finish reason), then pull the values with the right function. <code>JSON_VALUE</code> returns one scalar, <code>JSON_QUERY</code> returns an object or array, and <code>OPENJSON</code> shreds arrays into rows, optionally with a typed <code>WITH</code> schema. When you ask the model for <b>structured output</b> (a JSON answer, for example via a <code>response_format</code> JSON schema), the <code>content</code> property is itself a JSON <i>string</i>; extract it, check it with <code>ISJSON</code>, then parse it a second time with <code>OPENJSON</code>.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Envelope paths: <code>$.response.status.http.code</code> (HTTP status), <code>$.result</code> (service body). A 204 No Content response has no <code>result</code>.</li>
+        <li><code>JSON_VALUE</code> returns <code>nvarchar(4000)</code> by default; in lax mode a longer value returns NULL silently. Use <code>OPENJSON ... WITH (col nvarchar(max) '$.path')</code> (or the <code>RETURNING</code> clause where supported) for long answers. Prefix a path with <code>strict</code> to raise an error when it's missing.</li>
+        <li><code>OPENJSON(@response, '$.result.choices')</code> returns one row per choice; <code>WITH</code> maps properties to typed columns. Use <code>AS JSON</code> on an <code>nvarchar(max)</code> column to keep a nested object or array.</li>
+        <li><code>finish_reason</code>: <code>stop</code> = complete; <code>length</code> = cut off by <code>max_tokens</code> (output incomplete or, for structured output, invalid JSON); <code>content_filter</code> = output filtered. A prompt blocked by the content filter typically returns HTTP 400 with an error code of <code>content_filter</code>.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-sql">-- 1) Success check and scalar answer (long text safe)
+    IF @rc = 0
+      SELECT c.answer, c.finish_reason, u.total_tokens
+      FROM OPENJSON(@response, '$.result.choices')
+           WITH (answer nvarchar(max) '$.message.content',
+                 finish_reason varchar(20) '$.finish_reason') AS c
+      CROSS APPLY OPENJSON(@response, '$.result.usage')
+           WITH (total_tokens int '$.total_tokens') AS u;
+    ELSE
+      SELECT @rc AS return_code,
+             JSON_VALUE(@response, '$.result.error.code')    AS error_code,
+             JSON_VALUE(@response, '$.result.error.message') AS error_message;
+    
+    -- 2) Structured output: content is a JSON string that must be parsed again
+    DECLARE @content nvarchar(max), @finish varchar(20);
+    SELECT @content = answer, @finish = finish_reason
+    FROM OPENJSON(@response, '$.result.choices[0]')
+         WITH (answer nvarchar(max) '$.message.content', finish_reason varchar(20) '$.finish_reason');
+    
+    IF @finish &lt;&gt; 'stop' OR ISJSON(@content) &lt;&gt; 1
+      THROW 50003, 'Incomplete, filtered or invalid model output.', 1;
+    
+    INSERT dbo.TicketTags (ticket_id, tag, confidence)
+    SELECT @ticket_id, tag, confidence
+    FROM OPENJSON(@content, '$.tags')
+         WITH (tag nvarchar(50) '$.name', confidence decimal(3,2) '$.score');</code></pre></div>
+      <div class="callout key"><b>Key:</b> Remember the extra <code>result</code> level. <code>$.choices[0].message.content</code> against <code>@response</code> returns NULL; the correct path is <code>$.result.choices[0].message.content</code>.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>Scalar = <code>JSON_VALUE</code>; object/array = <code>JSON_QUERY</code>; array to rows = <code>OPENJSON</code>.</li>
+        <li>A NULL answer from <code>JSON_VALUE</code> may mean the text exceeded 4000 characters in lax mode, not that the model returned nothing.</li>
+        <li>HTTP 200 isn't enough: check <code>finish_reason</code>, validate structured output with <code>ISJSON</code>, and validate values (types, allowed lists) before writing them to tables.</li>
+        <li>Treat model output as untrusted input: never execute it as dynamic SQL.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Which path returns the chat answer from @response?</summary><div class="answer"><b>Answer:</b> <code>$.result.choices[0].message.content</code>. <em>Why:</em> The procedure wraps the service body under <code>result</code>.</div></details>
+        <details class="q"><summary><b>Q2.</b> JSON_VALUE returns NULL for long answers but works for short ones. Fix?</summary><div class="answer"><b>Answer:</b> Use <code>OPENJSON ... WITH (answer nvarchar(max) ...)</code> (or JSON_VALUE with RETURNING nvarchar(max) where supported). <em>Why:</em> JSON_VALUE defaults to nvarchar(4000) and returns NULL in lax mode on overflow.</div></details>
+        <details class="q"><summary><b>Q3.</b> finish_reason is <code>length</code> on a structured-output call. What's the risk?</summary><div class="answer"><b>Answer:</b> The JSON is truncated and likely invalid. <em>Why:</em> Generation stopped at max_tokens; reject it or retry with a higher limit.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-invoke-external-rest-endpoint-transact-sql">sys.sp_invoke_external_rest_endpoint response format</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/functions/openjson-transact-sql">OPENJSON (Transact-SQL)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/sql/t-sql/functions/json-value-transact-sql">JSON_VALUE (Transact-SQL)</a></li>
+      </ul></div>
+    </section>
+  </section>
+</section>

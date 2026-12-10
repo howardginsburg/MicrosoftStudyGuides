@@ -579,53 +579,49 @@ print(response.choices[0].message.content)
 <div class="concept">
 <p><strong>Azure AI Content Understanding</strong> is a Foundry Tool that applies generative AI to extract structured output from images, documents, videos, and audio. Its core concept is the <strong>analyzer</strong>: a reusable configuration object that defines a field extraction schema, the method for each field, and the underlying generative model deployments. Once configured, an analyzer applies those settings consistently to every submitted content item.</p>
 <p>Each field in the schema uses one of three extraction methods: <strong>Extract</strong> (pull a value directly from the content), <strong>Classify</strong> (assign from a predefined enumeration), or <strong>Generate</strong> (have the model synthesise a value, such as a summary or description). Prebuilt analyzers cover common document and media scenarios; custom analyzers accept a <code>fieldSchema</code> object with field names, types, and natural-language descriptions authored by the developer.</p>
-<p>When <code>estimateFieldSourceAndConfidence</code> is enabled, the API returns confidence scores (0–1) and source region coordinates alongside each extracted field, enabling automated quality gates in straight-through processing pipelines.</p>
+<p>For supported document analyzers, <code>estimateFieldSourceAndConfidence</code> enables field confidence and grounding information. Check support for the analyzer and modality instead of assuming image fields have the same behavior.</p>
 </div>
 
 <div class="facts">
 <h4>Key facts</h4>
 <ul>
   <li>Three field extraction methods: <strong>Extract</strong>, <strong>Classify</strong>, <strong>Generate</strong>.</li>
-  <li>The <code>prebuilt-imageAnalysis</code> analyzer is ready to use without custom configuration.</li>
-  <li>API pattern: <code>POST …/contentunderstanding/analyzers/{analyzerId}:analyze?api-version=2025-05-01-preview</code>.</li>
-  <li>Confidence scores and source region coordinates are only returned when <code>estimateFieldSourceAndConfidence: true</code> is set.</li>
-  <li>Content Safety Guardrails integration: content filter results appear in the <code>content_filters</code> array of the analyze response.</li>
+  <li>The <code>prebuilt-imageSearch</code> analyzer provides an image description without a custom analyzer.</li>
+  <li>The GA REST API uses <code>2025-11-01</code>; submit an <code>inputs</code> array and poll the returned <code>Operation-Location</code>.</li>
+  <li>Document field confidence and grounding depend on the analyzer configuration; defaults can vary.</li>
+  <li>Guardrails can return warnings, suppress generated fields, or stop analysis.</li>
   <li>Analyzers are <strong>reusable</strong> — configure once, run against many content items.</li>
 </ul>
 </div>
 
-<figure class="diagram" data-svg="content-understanding"><figcaption>Content Understanding pipeline: content (image, video, document, or audio) flows into an analyzer, which applies Extract, Classify, or Generate per-field operations and returns structured JSON with optional confidence scores and source region coordinates.</figcaption></figure>
+<figure class="diagram" data-svg="content-understanding"><figcaption>Content Understanding processes multimodal inputs with an analyzer and returns structured content; supported document fields can include confidence and source information.</figcaption></figure>
 
 <div class="code">
 <pre><code class="lang-python">import requests, os
 
 endpoint = os.environ["CONTENT_UNDERSTANDING_ENDPOINT"]
 key = os.environ["CONTENT_UNDERSTANDING_KEY"]
-analyzer_id = "prebuilt-imageAnalysis"
+analyzer_id = "prebuilt-imageSearch"
 
 resp = requests.post(
     f"{endpoint}/contentunderstanding/analyzers/{analyzer_id}:analyze"
-    "?api-version=2025-05-01-preview",
+    "?api-version=2025-11-01",
     headers={"Ocp-Apim-Subscription-Key": key, "Content-Type": "application/json"},
-    json={
-        "url": "https://example.com/product-photo.jpg",
-        "estimateFieldSourceAndConfidence": True    # required to get confidence scores
-    }
+    json={"inputs": [{"url": "https://example.com/product-photo.jpg"}]},
 )
-result = resp.json()
-for field, value in result.get("fields", {}).items():
-    conf = value.get("confidence", "N/A")
-    print(f"{field}: {value['value']}  (confidence: {conf})")
+resp.raise_for_status()
+print(resp.headers["Operation-Location"])
 </code></pre>
 </div>
+  <p>Poll the operation URL until the analysis succeeds or fails; the initial response is not the completed result.</p>
 
 <div class="tips">
 <h4>Exam tips &amp; gotchas</h4>
 <ul>
   <li>Analyzers are reusable — configure once, call many times; not a single-use object.</li>
   <li>Choose the method that fits: Extract for reading values, Classify for categorisation, Generate for synthesis — using Generate where Extract would work wastes tokens.</li>
-  <li>Confidence scores and grounding coordinates require explicitly setting <code>estimateFieldSourceAndConfidence: true</code> — they are not returned by default.</li>
-  <li>Content filter results appear in <code>content_filters</code> in the response body — not as HTTP 4xx errors as with the image generation API.</li>
+  <li>For document fields, check confidence and source settings on the analyzer; do not assume the same settings apply to image analyzers.</li>
+  <li>Check warnings and failures before using generated fields downstream.</li>
 </ul>
 </div>
 
@@ -633,14 +629,15 @@ for field, value in result.get("fields", {}).items():
 <h4>Practice</h4>
 <details class="q"><summary><b>Q1.</b> A developer wants to classify product images as "electronics", "apparel", or "furniture". Which Content Understanding field method should they use?</summary>
 <div class="answer"><b>Answer:</b> <code>Classify</code>. <em>Why:</em> The Classify method assigns an output from a predefined enumeration, making it the right choice for category assignment tasks.</div></details>
-<details class="q"><summary><b>Q2.</b> An automated pipeline must reject field extraction results with confidence below 0.7. What must be enabled in the API call?</summary>
-<div class="answer"><b>Answer:</b> Set <code>estimateFieldSourceAndConfidence: true</code>. <em>Why:</em> Confidence scores are only returned when this flag is explicitly enabled; without it, no confidence value is present to compare against the threshold.</div></details>
+<details class="q"><summary><b>Q2.</b> An asynchronous analysis request has been accepted. Where does the client retrieve its result?</summary>
+<div class="answer"><b>Answer:</b> Poll the URL in the <code>Operation-Location</code> response header. <em>Why:</em> The initial response starts an operation rather than returning the completed analysis.</div></details>
 </div>
 
 <div class="learn-more"><b>Learn more</b>
 <ul>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview">Azure AI Content Understanding overview</a></li>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/quickstart/use-rest-api">Content Understanding REST API quickstart</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/analyzer-reference">Analyzer configuration reference</a></li>
 </ul></div>
 </section>
 
@@ -695,60 +692,32 @@ for field, value in result.get("fields", {}).items():
 <h3 id="o-3-2-7">3.2.7 Configure single-task and pro-mode Content Understanding pipelines</h3>
 
 <div class="concept">
-<p>Content Understanding analyzers operate in one of two behavioural modes, controlled by the <strong><code>enableSegment</code></strong> property. When <code>enableSegment: false</code> (the default, equivalent to "single-task" or whole-content mode), the entire submitted item is treated as one analysis unit, returning a single set of field values. This mode suits end-to-end summarisation, compliance checks, and global extraction across a full document or video.</p>
-<p>When <code>enableSegment: true</code> (pro / segmentation mode), the generative model first divides the content into variable-length segments according to plain-English instructions in <code>contentCategories</code>. Each resulting segment is then analysed independently, producing its own field values. This mode is ideal when different parts of a video or document need separate, granular extraction — such as individual news stories in a broadcast or distinct clauses in a contract.</p>
-<p>For image analyzers, classification routing plays an equivalent role: a classify field assigns the image to a category, which routes it to an appropriate downstream analyzer for further processing rather than segmenting the content inline.</p>
+<p>For a straightforward document extraction task, use a standard document analyzer. For more complex document reasoning, the <code>2026-06-01-preview</code> API supports an agentic workflow. The exam outline mentions pro mode, but that mode belonged to the retired <code>2025-05-01-preview</code> API; agentic mode is its documented migration path, not a drop-in replacement.</p>
+<p>Segmentation is a separate choice: <code>enableSegment</code> splits and classifies supported document or video content according to <code>contentCategories</code>. A category can optionally route a segment to another analyzer for extraction.</p>
 </div>
 
 <div class="facts">
 <h4>Key facts</h4>
 <ul>
-  <li><code>enableSegment: false</code> — whole-content mode; one set of field values per submitted item.</li>
-  <li><code>enableSegment: true</code> — segmentation mode; variable-length segments each with their own field values.</li>
-  <li>Segmentation instructions are written as plain English in <code>contentCategories</code> (e.g., "Segment by distinct news stories; ignore commercials").</li>
-  <li>Only <strong>one <code>contentCategories</code> object</strong> is supported per analyzer in the current API version.</li>
-  <li>Segmentation mode adds an extra generative step per segment — higher token consumption than whole-content mode.</li>
-  <li>The Foundry portal provides a no-code interface to build and test analyzers; the REST API and SDKs support full programmatic configuration.</li>
+  <li>Set <code>config.workflow</code> to <code>agentic</code> when creating a preview document analyzer for complex reasoning.</li>
+  <li>Agentic mode is preview, supports one input file per request, and does not support fields using the <code>extract</code> method.</li>
+  <li><code>enableSegment</code> controls segmentation, not pro or agentic mode. Documents can be classified as a whole; video classification uses segmentation.</li>
+  <li>For video segmentation, define a single category with a description; link an analyzer if the segments also need field extraction.</li>
 </ul>
 </div>
 
 <div class="code">
 <pre><code class="lang-json">{
-  "config": {
-    "enableSegment": true,
-    "contentCategories": {
-      "news-story": {
-        "description": "Segment based on individual news stories; skip commercial breaks.",
-        "analyzerId": "MyNewsStoryAnalyzer"
-      }
-    }
-  },
-  "fieldSchema": {
-    "fields": {
-      "headline": {
-        "type": "string",
-        "method": "generate",
-        "description": "A headline summarising the key point of this news story segment."
-      },
-      "sentiment": {
-        "type": "string",
-        "method": "classify",
-        "enum": ["positive", "neutral", "negative"],
-        "description": "Overall sentiment of this news story."
-      }
-    }
-  }
-}
-</code></pre>
+  "baseAnalyzerId": "prebuilt-document",
+  "config": { "workflow": "agentic" }
+}</code></pre>
 </div>
 
 <div class="tips">
 <h4>Exam tips &amp; gotchas</h4>
 <ul>
-  <li>The exam may use "single-task mode" for <code>enableSegment: false</code> and "pro mode" for <code>enableSegment: true</code> — know both labels map to this single property.</li>
-  <li>Only one <code>contentCategories</code> object is allowed per analyzer — you cannot define multiple independent segmentation strategies in a single analyzer.</li>
-  <li>Segmentation mode increases token consumption because each segment requires an independent generative pass.</li>
-  <li>Classification routing (for images) is functionally analogous to segmentation: it routes to a downstream analyzer rather than processing segments inline.</li>
+  <li>Do not equate pro mode with segmentation; they describe different capabilities.</li>
+  <li>Agentic mode can cost more and take longer than standard analysis. Validate preview limitations before migration.</li>
 </ul>
 </div>
 
@@ -757,13 +726,15 @@ for field, value in result.get("fields", {}).items():
 <details class="q"><summary><b>Q1.</b> A compliance team needs to analyse an entire contract as one unit and extract five standard fields. Which <code>enableSegment</code> value should they use?</summary>
 <div class="answer"><b>Answer:</b> <code>enableSegment: false</code>. <em>Why:</em> Whole-content mode treats the entire document as one unit, returning a single set of field values — correct for full-document extraction without segmentation.</div></details>
 <details class="q"><summary><b>Q2.</b> A broadcaster wants each distinct news story in a video extracted independently with its own headline and sentiment. What must the analyzer config include?</summary>
-<div class="answer"><b>Answer:</b> <code>enableSegment: true</code> and a <code>contentCategories</code> object with a plain-English segmentation description. <em>Why:</em> Segmentation mode divides the video per <code>contentCategories</code> instructions, producing independent field values per segment.</div></details>
+<div class="answer"><b>Answer:</b> <code>enableSegment: true</code>, one category describing the split, and a linked analyzer for field extraction. <em>Why:</em> Segmentation creates the segments; the linked analyzer processes them.</div></details>
 </div>
 
 <div class="learn-more"><b>Learn more</b>
 <ul>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/video/overview">Content Understanding video analysis overview</a></li>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview">Azure AI Content Understanding overview</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/agentic-mode">Agentic mode and migration from pro mode</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/classifier">Classification and segmentation</a></li>
 </ul></div>
 </section>
 
@@ -825,7 +796,7 @@ for field, value in result.get("fields", {}).items():
 
 <div class="concept">
 <p><strong>Azure AI Content Safety</strong> classifies both text and images across four harm categories: <strong>Hate and Fairness</strong>, <strong>Sexual</strong>, <strong>Violence</strong>, and <strong>Self-Harm</strong>. For standalone images, each category is scored on a <strong>trimmed four-level scale</strong> — 0, 2, 4, or 6 — where higher values indicate greater severity. This is narrower than the full 0–7 range supported for text content.</p>
-<p>For Azure OpenAI image generation, a built-in content filter runs automatically on both the prompt and the generated output. If either is flagged, the API returns a failure with error code <code>contentFilter</code> — no image is produced. Deployment-level filter policies (Guardrails) allow severity thresholds to be adjusted per category, but threshold changes are not self-service and require a Microsoft approval process.</p>
+<p>For Azure OpenAI image generation, a built-in content filter runs automatically on both the prompt and the generated output. If either is flagged, the API returns a failure with error code <code>contentFilter</code> — no image is produced. Guardrail blocking levels can be configured per category; turning off output harm filtering requires approval.</p>
 <p>For image libraries and user-submitted uploads outside the generation API, the Azure Vision v3.2 <strong>Analyze Image</strong> endpoint includes an <code>Adult</code> visual feature returning <code>isAdultContent</code> and <code>isRacyContent</code> boolean flags with confidence scores — a lightweight alternative to the full Content Safety API when granular severity scoring is not required.</p>
 </div>
 
@@ -834,7 +805,7 @@ for field, value in result.get("fields", {}).items():
 <ul>
   <li>Four harm categories: Hate and Fairness, Sexual, Violence, Self-Harm — same definitions for image and text content.</li>
   <li>Standalone image severity outputs: <strong>0, 2, 4, 6</strong> only — not the full 0–7 range.</li>
-  <li>Multimodal content (image + text together) is evaluated by a dedicated multimodal model supporting the full 0–7 scale.</li>
+  <li>The preview Analyze Multimodal capability is scheduled to retire on <strong>April 30, 2027</strong>; this is distinct from the standalone Analyze Image API.</li>
   <li>Generation API returns <code>contentFilter</code> error code on violations — never a partial image or HTTP 200 with blank data.</li>
   <li>Photorealistic images of minors are blocked by default across all gpt-image models; enterprise access requires explicit Microsoft approval.</li>
   <li>Azure Vision v3.2 <code>Adult</code> feature: <code>isAdultContent</code> / <code>isRacyContent</code> flags — simpler but less granular than Content Safety.</li>
@@ -846,8 +817,8 @@ for field, value in result.get("fields", {}).items():
 <div class="tips">
 <h4>Exam tips &amp; gotchas</h4>
 <ul>
-  <li>Image-only content is scored at 0, 2, 4, or 6 — <em>never</em> odd values or 7. Multimodal evaluation uses the full 0–7 scale.</li>
-  <li>Filter threshold adjustments via Guardrails require Microsoft approval — this is not a self-service configuration change.</li>
+  <li>The standalone image moderation API returns severity levels 0, 2, 4, or 6.</li>
+  <li>Low, medium, and high blocking levels are available to customers; disabling output harm filtering requires approval.</li>
   <li>The generation API returns <code>contentFilter</code> as a specific error code — not a generic HTTP 400 or 500.</li>
   <li>Azure Vision v3.2 <code>Adult</code> is a lightweight check; use Content Safety when granular per-category severity is needed for policy enforcement.</li>
 </ul>
@@ -858,12 +829,14 @@ for field, value in result.get("fields", {}).items():
 <details class="q"><summary><b>Q1.</b> An image generation pipeline returns an error with <code>"code": "contentFilter"</code>. What happened, and what should the developer do?</summary>
 <div class="answer"><b>Answer:</b> The prompt or generated image was flagged by the built-in moderation filter; no image was returned. The developer should revise the prompt to remove policy-violating content. <em>Why:</em> All generation calls pass through content moderation; violations return the <code>contentFilter</code> error code instead of image data.</div></details>
 <details class="q"><summary><b>Q2.</b> What severity levels are possible when Azure AI Content Safety evaluates a standalone image?</summary>
-<div class="answer"><b>Answer:</b> 0, 2, 4, or 6. <em>Why:</em> The image content safety model uses a trimmed four-level scale; the full 0–7 range applies to text and multimodal (image + text) evaluations, not to standalone images.</div></details>
+<div class="answer"><b>Answer:</b> 0, 2, 4, or 6. <em>Why:</em> The standalone image moderation API uses four severity levels.</div></details>
 </div>
 
 <div class="learn-more"><b>Learn more</b>
 <ul>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/harm-categories">Azure AI Content Safety harm categories</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview">Content Safety capabilities and retirement notices</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/guardrails/guardrails-overview">Foundry guardrail blocking levels</a></li>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/dall-e">Image generation with Azure OpenAI</a></li>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis">Azure AI Vision Image Analysis</a></li>
 </ul></div>
@@ -918,7 +891,7 @@ for field, value in result.get("fields", {}).items():
 
 <!-- ═══════════════════ o-3-3-3 ═══════════════════ -->
 <section class="objective" id="obj-3-3-3" data-skill="visual policy watermarks provenance brand prohibited">
-<h3 id="o-3-3-3">3.3.3 Enforce visual policy rules, such as watermarks, flagging prohibited symbols, brand usage, and detecting inappropriate content</h3>
+<h3 id="o-3-3-3">3.3.3 Enforce visual policy rules, such as applying watermarks, flagging prohibited symbols, upholding brand usage requirements, and detecting potentially inappropriate content</h3>
 
 <div class="concept">
 <p>Every image generated by Azure OpenAI gpt-image models is automatically embedded with <strong>Content Credentials</strong> — a cryptographically signed provenance manifest based on the open <strong>C2PA (Coalition for Content Provenance and Authenticity)</strong> standard. The manifest identifies the image as AI-generated, records the software agent (e.g., <code>Azure OpenAI ImageGen</code>), and timestamps creation. C2PA-compliant tools can read and display this metadata to end users, supporting transparency without a visible pixel-level watermark.</p>

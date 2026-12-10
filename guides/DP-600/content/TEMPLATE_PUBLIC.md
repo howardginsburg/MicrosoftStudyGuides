@@ -70,9 +70,9 @@ Use the real public Microsoft Learn URLs recorded in your source pack for this o
   - `o-1-2-1` 1.2.1 Configure version control for a workspace
   - `o-1-2-2` 1.2.2 Create and manage a Power BI Desktop project (.pbip)
   - `o-1-2-3` 1.2.3 Create and configure deployment pipelines
-  - `o-1-2-4` 1.2.4 Perform impact analysis of downstream dependencies (lakehouses, warehouses, dataflows, semantic models)
+  - `o-1-2-4` 1.2.4 Perform impact analysis of downstream dependencies from lakehouses, warehouses, dataflows, and semantic models
   - `o-1-2-5` 1.2.5 Deploy and manage semantic models by using the XMLA endpoint
-  - `o-1-2-6` 1.2.6 Create and update reusable assets (.pbit, .pbids, shared semantic models)
+  - `o-1-2-6` 1.2.6 Create and update reusable assets, including Power BI template (.pbit) files, Power BI data source (.pbids) files, and shared semantic models
 
 ### Domain 2 — Prepare data (45–50%) → domain2.html, id="domain2"
 - h2 `g-2-1` "2.1 Get data"
@@ -102,7 +102,7 @@ Use the real public Microsoft Learn URLs recorded in your source pack for this o
   - `o-3-1-1` 3.1.1 Choose a storage mode
   - `o-3-1-2` 3.1.2 Implement a star schema for a semantic model
   - `o-3-1-3` 3.1.3 Implement relationships, such as bridge tables and many-to-many relationships
-  - `o-3-1-4` 3.1.4 Write calculations that use DAX variables and functions (iterators, table filtering, windowing, information functions)
+  - `o-3-1-4` 3.1.4 Write calculations that use DAX variables and functions, such as iterators, table filtering, windowing, and information functions
   - `o-3-1-5` 3.1.5 Implement calculation groups, dynamic format strings, and field parameters
   - `o-3-1-6` 3.1.6 Identify use cases for and configure large semantic model storage format
   - `o-3-1-7` 3.1.7 Design and build composite models

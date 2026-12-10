@@ -261,6 +261,7 @@ figure.diagram svg{max-width:100%;height:auto;display:block;margin:0 auto}
     <div class="facts"><h4>Exam facts</h4>
       <ul>
         <li><b>Passing score:</b> 700 (on a scale to 1000).</li>
+        <li><b>Assessment time:</b> 100 minutes. As checked December 10, 2026, Microsoft lists this certification for scheduling; check the official page for changes.</li>
         <li><b>Role:</b> Azure AI engineer — you build, manage, and deploy agents and AI solutions that take advantage of <b>Microsoft Foundry</b> (Azure AI Foundry), partnering with architects, data scientists, DevOps, and security engineers.</li>
         <li><b>Prerequisite skills:</b> developing apps with <b>Python</b>, plus familiarity with general AI, generative AI, and Azure services.</li>
         <li><b>Focus areas:</b> planning &amp; managing AI solutions, generative AI and <b>agents</b>, computer vision, text analysis, and information extraction.</li>
@@ -300,7 +301,7 @@ figure.diagram svg{max-width:100%;height:auto;display:block;margin:0 auto}
 
 <!-- o-1-1-1 -->
 <section class="objective" id="obj-1-1-1" data-skill="model-selection">
-<h3 id="o-1-1-1">1.1.1 Choose an appropriate model for each task</h3>
+<h3 id="o-1-1-1">1.1.1 Choose an appropriate model for each task, including large language models (LLMs), small language models, multimodal models, and Foundry Tools</h3>
 
 <div class="concept">
 <p>The Azure AI Foundry model catalog aggregates more than 1,900 models from Microsoft, OpenAI, Anthropic, Meta, Mistral, DeepSeek, xAI, and the broader Hugging Face community. Models fall into two top-level catalog categories: <strong>Foundry Models sold by Azure</strong> (hosted and billed by Azure, covered by Microsoft SLAs, using fungible PTU quota) and <strong>Foundry Models from partners and community</strong> (governed by third-party terms, available via pay-as-you-go serverless or managed compute).</p>
@@ -839,7 +840,7 @@ agent = project.agents.<span class="tok-fn">create_version</span>(
 
 <!-- o-1-2-4 -->
 <section class="objective" id="obj-1-2-4" data-skill="cicd-integration">
-<h3 id="o-1-2-4">1.2.4 Integrate Foundry projects with CI/CD pipelines</h3>
+<h3 id="o-1-2-4">1.2.4 Integrate Foundry projects with continuous integration and continuous deployment (CI/CD) pipelines</h3>
 
 <div class="concept">
 <p>The <strong>Azure Developer CLI (<code>azd</code>)</strong> with the <code>microsoft.foundry</code> extension is the recommended tool for automating Foundry agent deployments end-to-end. Running <code>azd pipeline config</code> auto-detects the Git provider (GitHub or Azure DevOps), creates a federated Entra credential, configures repository variables and secrets, and generates the pipeline YAML — eliminating manual setup of service principals and stored secrets.</p>
@@ -1134,7 +1135,7 @@ az search indexer get-status \
 
 <!-- o-1-3-4 -->
 <section class="objective" id="obj-1-3-4" data-skill="security-configuration">
-<h3 id="o-1-3-4">1.3.4 Configure security (managed identity, private networking, keyless credentials, role policies)</h3>
+<h3 id="o-1-3-4">1.3.4 Configure security, including managed identity, private networking, keyless credentials, and role policies</h3>
 
 <div class="concept">
 <p>Keyless authentication using <strong>Microsoft Entra ID</strong> is the preferred approach over API keys for Foundry solutions. The <code>DefaultAzureCredential</code> class from the <code>azure-identity</code> SDK automatically selects the appropriate credential type — a managed identity when running in Azure, and a developer credential (Azure CLI, VS Code) when running locally. This means the same code works across development and production environments without configuration changes, and no API keys are stored in code or configuration files.</p>
@@ -1324,7 +1325,7 @@ guardrail = {
 
 <!-- o-1-4-2 -->
 <section class="objective" id="obj-1-4-2" data-skill="rai-instrumentation">
-<h3 id="o-1-4-2">1.4.2 Apply responsible AI instrumentation (evaluators, safety evaluations, explanation tooling)</h3>
+<h3 id="o-1-4-2">1.4.2 Apply responsible AI instrumentation, including evaluators, safety evaluations, and explanation tooling</h3>
 
 <div class="concept">
 <p>Azure AI Foundry provides a rich library of <strong>built-in evaluators</strong> that measure different quality and safety dimensions of generative AI outputs. Evaluators are organised into categories: General Purpose (coherence, fluency), Textual Similarity (BLEU, ROUGE, METEOR for n-gram overlap), RAG quality (Groundedness, Relevance, Retrieval, Response Completeness), Risk and Safety (hate, violence, XPIA, code vulnerability), and Agent-specific (Task Adherence, Tool Call Accuracy, Intent Resolution, Customer Satisfaction). Custom evaluators (preview) and the Rubric evaluator allow teams to define business-specific scoring criteria.</p>
@@ -1385,7 +1386,7 @@ guardrail = {
 
 <!-- o-1-4-3 -->
 <section class="objective" id="obj-1-4-3" data-skill="auditing-tracing">
-<h3 id="o-1-4-3">1.4.3 Implement auditing (trace logging, provenance metadata, approval workflows)</h3>
+<h3 id="o-1-4-3">1.4.3 Implement auditing through trace logging, provenance metadata, and approval workflows</h3>
 
 <div class="concept">
 <p>Foundry tracing is built on <strong>OpenTelemetry (OTel)</strong> — the industry-standard observability framework. Traces are stored in the Azure Monitor Application Insights instance connected to the Foundry project. A <strong>trace</strong> captures the complete journey of a request: user inputs, model outputs, tool invocations and results, token consumption, latency at each step, and retry events. Each trace is composed of <strong>spans</strong> (individual operations, nestable in parent-child hierarchies) and <strong>attributes</strong> (key-value metadata on each span, such as function parameters and return values).</p>
@@ -1462,11 +1463,11 @@ project = <span class="tok-fn">AIProjectClient</span>(
 
 <!-- o-1-4-4 -->
 <section class="objective" id="obj-1-4-4" data-skill="agent-governance">
-<h3 id="o-1-4-4">1.4.4 Govern agent behavior (oversight modes, constraints, tool-access controls)</h3>
+<h3 id="o-1-4-4">1.4.4 Govern agent behavior with oversight modes, constraints, and tool-access controls</h3>
 
 <div class="concept">
 <p>Governing agent behaviour requires applying the Microsoft Responsible AI framework across three phases: <strong>Discover</strong> (red-team and adversarially test agents before deployment to find risks like jailbreaks, data leakage, or scope violations), <strong>Protect</strong> (apply guardrails with tool call and tool response intervention points, restrict tool access to least-privilege, scan proposed agent actions), and <strong>Govern</strong> (maintain trace logs, run continuous evaluation, integrate with compliance and audit systems).</p>
-<p>Tool-access controls enforce the principle of least privilege: each agent should only have access to the specific data sources and tools it needs for its defined function. When an agent acts on behalf of a user, it should inherit the user's permissions — not use broad shared credentials that exceed individual user rights. <strong>Microsoft Entra Agent ID</strong> provides a distinct managed identity for each agent, enabling RBAC-scoped tool access and a per-agent audit trail in Azure activity logs.</p>
+<p>Tool-access controls enforce least privilege: grant only the data and tools needed for the task. An agent identity is a specialized Microsoft Entra service principal, distinct from a project managed identity. New agent identities start without downstream resource permissions; an administrator grants access through the target service's authorization model. Delegated calls also require the user's access and appropriate delegated authorization.</p>
 <p>For high-risk or irreversible actions, agents should include human-in-the-loop approval steps — via Azure Logic Apps triggers, custom function tools that pause execution pending approval, or the Foundry "Ask AI" approval flow. System-level constraints are enforced through the agent's <code>instructions</code> field (system prompt), guardrail assignment (controlling what the agent can say and do), and the tool catalog (controlling what actions the agent can take).</p>
 </div>
 
@@ -1476,7 +1477,8 @@ project = <span class="tok-fn">AIProjectClient</span>(
 <li><strong>Discover → Protect → Govern</strong>: Microsoft RAI Standard framework for agent lifecycle; discover risks early, protect in production, govern continuously.</li>
 <li><strong>Least-privilege tool access</strong>: grant each agent access only to the specific data sources it requires for its function.</li>
 <li><strong>User identity inheritance</strong>: when agents access data on behalf of a user, they should pass the user's identity/token to downstream systems — not use broad shared credentials.</li>
-<li><strong>Microsoft Entra Agent ID</strong>: distinct managed identity per agent; enables RBAC-scoped access and per-agent audit trails.</li>
+<li><strong>Microsoft Entra Agent ID</strong>: a distinct agent identity supports scoped access and per-agent audit trails; it is not the project managed identity.</li>
+<li><strong>New agent identity</strong>: no downstream permissions are granted automatically. Assign only the needed permissions at the target resource.</li>
 <li><strong>Human-in-the-loop</strong>: Azure Logic Apps triggers, custom function tools that pause execution, or Foundry "Ask AI" approval flow for high-risk actions.</li>
 <li><strong>Transparency</strong>: disclose AI involvement clearly in agent interfaces; notify users when the agent is acting on their behalf.</li>
 <li><strong>Azure Policy</strong>: enforce infrastructure governance (private endpoints, CMK, allowed model SKUs) using <code>Microsoft.CognitiveServices</code> aliases.</li>
@@ -1522,7 +1524,7 @@ agent = project.agents.<span class="tok-fn">create_version</span>(
 <ul>
 <li>System prompt constraints can be overridden by adversarial users — they must be backed by guardrails with Tool Call intervention points for robust governance.</li>
 <li>Connected sub-agents with narrow tool sets reduce <em>blast radius</em> — if one agent is compromised, it cannot reach resources outside its assigned scope.</li>
-<li>Entra Agent ID provides a <em>per-agent</em> managed identity — this is important for audit trails when multiple agents share the same Foundry resource.</li>
+<li>Entra Agent ID provides an agent identity distinct from a project managed identity, supporting per-agent audit trails.</li>
 <li>Human-in-the-loop approval is critical for <em>irreversible</em> actions (data deletion, financial transactions, system configuration changes) — agents should pause, not proceed, without approval.</li>
 <li>Microsoft Purview DLP policies apply to the <em>data sources</em> accessed by agents — they do not replace guardrails on agent outputs.</li>
 </ul>
@@ -1535,12 +1537,13 @@ agent = project.agents.<span class="tok-fn">create_version</span>(
 <details class="q"><summary><b>Q2.</b> A financial services agent must confirm with a human operator before executing any wire transfer action. Which mechanism should be implemented in the agent workflow?</summary>
 <div class="answer"><b>Answer:</b> A human-in-the-loop approval step — either using a custom function tool that pauses execution pending human approval, an Azure Logic Apps trigger that routes to an approval workflow, or the Foundry "Ask AI" approval flow. <em>Why:</em> Wire transfers are irreversible high-risk actions; human oversight before execution is a core responsible AI control for such scenarios.</div></details>
 <details class="q"><summary><b>Q3.</b> An organisation wants each of its ten deployed agents to have a distinct audit trail in Azure activity logs. What should be provisioned for each agent?</summary>
-<div class="answer"><b>Answer:</b> A separate Microsoft Entra Agent ID (distinct managed identity) for each agent. <em>Why:</em> Each agent having its own managed identity means Azure activity logs record actions against that specific identity — enabling per-agent audit trails that distinguish which agent performed which action.</div></details>
+<div class="answer"><b>Answer:</b> A distinct Microsoft Entra agent identity for each agent. <em>Why:</em> Per-agent identities allow access and identity activity to be audited separately.</div></details>
 </div>
 
 <div class="learn-more"><b>Learn more</b>
 <ul>
 <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/guardrails/guardrails-overview">Guardrails in Azure AI Foundry</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-identity">Agent identity concepts</a></li>
 <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/observability/concepts/trace-agent-concept">Tracing concepts for agents in Foundry</a></li>
 <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/architecture">Azure AI Foundry architecture</a></li>
 <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/built-in-evaluators">Built-in evaluators in Azure AI Foundry</a></li>
@@ -1720,7 +1723,7 @@ search_client = <span class="tok-fn">SearchClient</span>(
 <ul>
   <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation">RAG concepts in Azure AI Foundry</a></li>
   <li><a href="https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview">Retrieval-augmented generation in Azure AI Search</a></li>
-  <li><a href="https://learn.microsoft.com/en-us/training/modules/develop-rag-solution-azure-ai-foundry/">Develop a RAG solution with Azure AI Foundry (Learn module)</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/training/modules/aaai-implement-advanced-rag-azure-ai-search/">Implement advanced RAG pipelines with Azure AI Search and Microsoft Foundry (Learn module)</a></li>
 </ul></div>
 </section>
 
@@ -1803,8 +1806,8 @@ response = client.chat.completions.<span class="tok-fn">create</span>(
 <div class="learn-more"><b>Learn more</b>
 <ul>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/agents/overview">Azure AI Foundry Agents overview</a></li>
-  <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/agents/quickstarts/responses-api">Responses API quickstart</a></li>
-  <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/tools/toolbox">Foundry Toolbox</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/quickstarts/responses-api">Quickstart: Build agents using the Responses API</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox">Create and manage a toolbox in Foundry</a></li>
 </ul></div>
 </section>
 
@@ -1878,7 +1881,7 @@ eval_run = project_client.evals.runs.<span class="tok-fn">create</span>(
 <ul>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/how-to/evaluate-generative-ai-app">Evaluate generative AI applications</a></li>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-metrics-built-in">Built-in evaluation metrics</a></li>
-  <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/observability/how-to/cloud-evaluation">Cloud evaluation in Azure AI Foundry</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation">Cloud evaluation with the Microsoft Foundry SDK</a></li>
 </ul></div>
 </section>
 
@@ -2127,7 +2130,7 @@ thread = project_client.agents.threads.<span class="tok-fn">create</span>()
 <ul>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/agents/overview">Azure AI Foundry Agents overview</a></li>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/development-lifecycle">Agent development lifecycle</a></li>
-  <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/agent-applications">Agent Applications</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/agent-applications">Publish your agent as an Agent Application</a></li>
 </ul></div>
 </section>
 
@@ -2193,7 +2196,7 @@ msg = project_client.agents.messages.<span class="tok-fn">get_last_message_by_ro
   <li>The run status sequence is: <code>queued</code> → <code>in_progress</code> → <code>requires_action</code> (if tool needed) → back to <code>in_progress</code> → <code>completed</code> (or <code>failed</code>).</li>
   <li>Tool outputs have a hard <strong>10-minute expiry</strong> from run creation — not from when <code>requires_action</code> is detected.</li>
   <li>File search indexes uploaded files for retrieval; use it when documents are known ahead of time. Use function calling for real-time or dynamic data.</li>
-  <li>Memory tool (preview) persists cross-session state; within a single session, threads already maintain conversation continuity.</li>
+  <li>Memory (preview) in Foundry Agent Service persists long-term state across sessions; within a single session, the conversation already maintains continuity.</li>
 </ul>
 </div>
 
@@ -2211,7 +2214,7 @@ msg = project_client.agents.messages.<span class="tok-fn">get_last_message_by_ro
 <ul>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/tools/function-calling">Function calling in Foundry agents</a></li>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/tools/file-search">File search tool</a></li>
-  <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/tools/memory">Memory tool</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-memory">Memory in Foundry Agent Service (preview)</a></li>
 </ul></div>
 </section>
 
@@ -2380,7 +2383,7 @@ run = project_client.agents.runs.<span class="tok-fn">create_and_process</span>(
 <ul>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/connected-agents">Connected agents in Azure AI Foundry</a></li>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/workflow">Agent Workflows API concepts</a></li>
-  <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/agent-applications">Agent Applications</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/agent-applications">Publish your agent as an Agent Application</a></li>
 </ul></div>
 </section>
 
@@ -2445,9 +2448,9 @@ run = project_client.agents.runs.<span class="tok-fn">create_and_process</span>(
 
 <div class="learn-more"><b>Learn more</b>
 <ul>
-  <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/human-in-the-loop-agui">Human-in-the-loop with AG-UI</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/ui/ag-ui/human-in-the-loop">Human-in-the-loop with AG-UI (Agent Framework)</a></li>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/guardrails/guardrails-overview">Foundry guardrails overview</a></li>
-  <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/observability/how-to/agentic-workflows-task-adherence">Task Adherence monitoring</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/guardrails/task-adherence">Task Adherence for agentic workflows (preview)</a></li>
 </ul></div>
 </section>
 
@@ -2524,7 +2527,7 @@ tracer = trace.<span class="tok-fn">get_tracer</span>(__name__)
 <div class="learn-more"><b>Learn more</b>
 <ul>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/observability/how-to/how-to-monitor-agents-dashboard">Agent Monitoring Dashboard</a></li>
-  <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/evaluate-agents">Evaluate agent behavior</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/evaluate-agent">Evaluate your AI agents</a></li>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/observability/concepts/trace-agent-concept">Agent tracing concepts</a></li>
 </ul></div>
 </section>
@@ -2696,8 +2699,8 @@ r2 = client.<span class="tok-fn">complete</span>(
 <div class="learn-more"><b>Learn more</b>
 <ul>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/prompt-engineering">Prompt engineering techniques (CoT)</a></li>
-  <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/o1-o3-chain-of-thought">o1/o3 chain-of-thought reasoning models</a></li>
-  <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/agent-optimizer-overview">Agent optimizer and reflection overview</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning">Azure OpenAI reasoning models</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-optimizer-overview">What is the agent optimizer?</a></li>
 </ul></div>
 </section>
 
@@ -2771,8 +2774,8 @@ tracer = trace.<span class="tok-fn">get_tracer</span>(<span class="tok-str">&quo
 
 <div class="learn-more"><b>Learn more</b>
 <ul>
-  <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/observability/how-to/trace-agents">Trace agent runs in Azure AI Foundry</a></li>
-  <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/observability/concepts/observability-overview">Observability concepts in Azure AI Foundry</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/trace-agent-setup">Set up tracing in Microsoft Foundry</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/observability">Observability in generative AI (Microsoft Foundry)</a></li>
   <li><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview">Azure Application Insights overview</a></li>
 </ul></div>
 </section>
@@ -2851,7 +2854,7 @@ BLOCKED = {<span class="tok-str">&quot;competitor&quot;</span>, <span class="tok
 <ul>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/model-router">Model Router concepts</a></li>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/model-router">How to use Model Router</a></li>
-  <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/use-model-router-with-agents">Use Model Router with agents</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/model-router-agents">Use model router with agents</a></li>
 </ul></div>
 </section>
 
@@ -3444,55 +3447,51 @@ response = client.chat.completions.<span class="tok-fn">create</span>(
 <div class="concept">
 <p><strong>Azure AI Content Understanding</strong> is a Foundry Tool that applies generative AI to extract structured output from images, documents, videos, and audio. Its core concept is the <strong>analyzer</strong>: a reusable configuration object that defines a field extraction schema, the method for each field, and the underlying generative model deployments. Once configured, an analyzer applies those settings consistently to every submitted content item.</p>
 <p>Each field in the schema uses one of three extraction methods: <strong>Extract</strong> (pull a value directly from the content), <strong>Classify</strong> (assign from a predefined enumeration), or <strong>Generate</strong> (have the model synthesise a value, such as a summary or description). Prebuilt analyzers cover common document and media scenarios; custom analyzers accept a <code>fieldSchema</code> object with field names, types, and natural-language descriptions authored by the developer.</p>
-<p>When <code>estimateFieldSourceAndConfidence</code> is enabled, the API returns confidence scores (0–1) and source region coordinates alongside each extracted field, enabling automated quality gates in straight-through processing pipelines.</p>
+<p>For supported document analyzers, <code>estimateFieldSourceAndConfidence</code> enables field confidence and grounding information. Check support for the analyzer and modality instead of assuming image fields have the same behavior.</p>
 </div>
 
 <div class="facts">
 <h4>Key facts</h4>
 <ul>
   <li>Three field extraction methods: <strong>Extract</strong>, <strong>Classify</strong>, <strong>Generate</strong>.</li>
-  <li>The <code>prebuilt-imageAnalysis</code> analyzer is ready to use without custom configuration.</li>
-  <li>API pattern: <code>POST …/contentunderstanding/analyzers/{analyzerId}:analyze?api-version=2025-05-01-preview</code>.</li>
-  <li>Confidence scores and source region coordinates are only returned when <code>estimateFieldSourceAndConfidence: true</code> is set.</li>
-  <li>Content Safety Guardrails integration: content filter results appear in the <code>content_filters</code> array of the analyze response.</li>
+  <li>The <code>prebuilt-imageSearch</code> analyzer provides an image description without a custom analyzer.</li>
+  <li>The GA REST API uses <code>2025-11-01</code>; submit an <code>inputs</code> array and poll the returned <code>Operation-Location</code>.</li>
+  <li>Document field confidence and grounding depend on the analyzer configuration; defaults can vary.</li>
+  <li>Guardrails can return warnings, suppress generated fields, or stop analysis.</li>
   <li>Analyzers are <strong>reusable</strong> — configure once, run against many content items.</li>
 </ul>
 </div>
 
 <figure class="diagram">
 <svg viewBox='0 0 800 290' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Content Understanding analyzers structured output' font-family='Segoe UI,Arial,sans-serif'><title>Content Understanding analyzers structured output</title><rect x='0' y='0' width='800' height='290' fill='#ffffff'/><defs><marker id='ah' markerWidth='10' markerHeight='10' refX='8' refY='3' orient='auto' markerUnits='strokeWidth'><path d='M0,0 L8,3 L0,6 Z' fill='#5b6b7a'/></marker><marker id='ahb' markerWidth='10' markerHeight='10' refX='8' refY='3' orient='auto' markerUnits='strokeWidth'><path d='M0,0 L8,3 L0,6 Z' fill='#0f6cbd'/></marker><marker id='ahg' markerWidth='10' markerHeight='10' refX='8' refY='3' orient='auto' markerUnits='strokeWidth'><path d='M0,0 L8,3 L0,6 Z' fill='#107c41'/></marker></defs><text x='400' y='30' text-anchor='middle' fill='#0b3d63' font-size='19' font-weight='700'>Azure AI Content Understanding</text><rect x='40' y='64' width='140' height='40' rx='8' fill='#3a9bdc' stroke='none' stroke-width='1.5'/><text x='110.0' y='90.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='600'>Documents</text><line x1='180' y1='84' x2='300' y2='132' stroke='#5b6b7a' stroke-width='2' marker-end='url(#ah)'/><rect x='40' y='112' width='140' height='40' rx='8' fill='#3a9bdc' stroke='none' stroke-width='1.5'/><text x='110.0' y='138.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='600'>Images</text><line x1='180' y1='132' x2='300' y2='132' stroke='#5b6b7a' stroke-width='2' marker-end='url(#ah)'/><rect x='40' y='160' width='140' height='40' rx='8' fill='#3a9bdc' stroke='none' stroke-width='1.5'/><text x='110.0' y='186.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='600'>Audio</text><line x1='180' y1='180' x2='300' y2='132' stroke='#5b6b7a' stroke-width='2' marker-end='url(#ah)'/><rect x='40' y='208' width='140' height='40' rx='8' fill='#3a9bdc' stroke='none' stroke-width='1.5'/><text x='110.0' y='234.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='600'>Video</text><line x1='180' y1='228' x2='300' y2='132' stroke='#5b6b7a' stroke-width='2' marker-end='url(#ah)'/><rect x='300' y='108' width='200' height='60' rx='12' fill='#0b3d63' stroke='none' stroke-width='1.5'/><text x='400.0' y='134.0' text-anchor='middle' fill='#ffffff' font-size='15' font-weight='600'>Analyzer</text><text x='400.0' y='153.0' text-anchor='middle' fill='#ffffff' font-size='10.5'>field schema + prompts</text><rect x='600' y='80' width='170' height='44' rx='9' fill='#107c41' stroke='none' stroke-width='1.5'/><text x='685.0' y='108.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='600'>Structured JSON</text><rect x='600' y='148' width='170' height='44' rx='9' fill='#0f6cbd' stroke='none' stroke-width='1.5'/><text x='685.0' y='176.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='600'>Markdown output</text><line x1='500' y1='128' x2='600' y2='102' stroke='#5b6b7a' stroke-width='2' marker-end='url(#ah)'/><line x1='500' y1='148' x2='600' y2='170' stroke='#5b6b7a' stroke-width='2' marker-end='url(#ah)'/><text x='400' y='272' text-anchor='middle' fill='#5b6b7a' font-size='11.5' font-weight='400'>Define an analyzer to turn any modality into clean structured or markdown output for RAG and agents</text></svg>
-<figcaption>Content Understanding pipeline: content (image, video, document, or audio) flows into an analyzer, which applies Extract, Classify, or Generate per-field operations and returns structured JSON with optional confidence scores and source region coordinates.</figcaption></figure>
+<figcaption>Content Understanding processes multimodal inputs with an analyzer and returns structured content; supported document fields can include confidence and source information.</figcaption></figure>
 
 <div class="code">
 <pre><code class="lang-python"><span class="tok-kw">import</span> requests, os
 
 endpoint = os.environ[<span class="tok-str">&quot;CONTENT_UNDERSTANDING_ENDPOINT&quot;</span>]
 key = os.environ[<span class="tok-str">&quot;CONTENT_UNDERSTANDING_KEY&quot;</span>]
-analyzer_id = <span class="tok-str">&quot;prebuilt-imageAnalysis&quot;</span>
+analyzer_id = <span class="tok-str">&quot;prebuilt-imageSearch&quot;</span>
 
 resp = requests.<span class="tok-fn">post</span>(
     f<span class="tok-str">&quot;{endpoint}/contentunderstanding/analyzers/{analyzer_id}:analyze&quot;</span>
-    <span class="tok-str">&quot;?api-version=2025-05-01-preview&quot;</span>,
+    <span class="tok-str">&quot;?api-version=2025-11-01&quot;</span>,
     headers={<span class="tok-str">&quot;Ocp-Apim-Subscription-Key&quot;</span>: key, <span class="tok-str">&quot;Content-Type&quot;</span>: <span class="tok-str">&quot;application/json&quot;</span>},
-    json={
-        <span class="tok-str">&quot;url&quot;</span>: <span class="tok-str">&quot;https://example.com/product-photo.jpg&quot;</span>,
-        <span class="tok-str">&quot;estimateFieldSourceAndConfidence&quot;</span>: <span class="tok-kw">True</span>    <span class="tok-com"># required to get confidence scores</span>
-    }
+    json={<span class="tok-str">&quot;inputs&quot;</span>: [{<span class="tok-str">&quot;url&quot;</span>: <span class="tok-str">&quot;https://example.com/product-photo.jpg&quot;</span>}]},
 )
-result = resp.<span class="tok-fn">json</span>()
-<span class="tok-kw">for</span> field, value <span class="tok-kw">in</span> result.<span class="tok-fn">get</span>(<span class="tok-str">&quot;fields&quot;</span>, {}).<span class="tok-fn">items</span>():
-    conf = value.<span class="tok-fn">get</span>(<span class="tok-str">&quot;confidence&quot;</span>, <span class="tok-str">&quot;N/A&quot;</span>)
-    <span class="tok-fn">print</span>(f<span class="tok-str">&quot;{field}: {value[&#x27;value&#x27;]}  (confidence: {conf})&quot;</span>)
+resp.<span class="tok-fn">raise_for_status</span>()
+<span class="tok-fn">print</span>(resp.headers[<span class="tok-str">&quot;Operation-Location&quot;</span>])
 </code></pre>
 </div>
+  <p>Poll the operation URL until the analysis succeeds or fails; the initial response is not the completed result.</p>
 
 <div class="tips">
 <h4>Exam tips &amp; gotchas</h4>
 <ul>
   <li>Analyzers are reusable — configure once, call many times; not a single-use object.</li>
   <li>Choose the method that fits: Extract for reading values, Classify for categorisation, Generate for synthesis — using Generate where Extract would work wastes tokens.</li>
-  <li>Confidence scores and grounding coordinates require explicitly setting <code>estimateFieldSourceAndConfidence: true</code> — they are not returned by default.</li>
-  <li>Content filter results appear in <code>content_filters</code> in the response body — not as HTTP 4xx errors as with the image generation API.</li>
+  <li>For document fields, check confidence and source settings on the analyzer; do not assume the same settings apply to image analyzers.</li>
+  <li>Check warnings and failures before using generated fields downstream.</li>
 </ul>
 </div>
 
@@ -3500,14 +3499,15 @@ result = resp.<span class="tok-fn">json</span>()
 <h4>Practice</h4>
 <details class="q"><summary><b>Q1.</b> A developer wants to classify product images as "electronics", "apparel", or "furniture". Which Content Understanding field method should they use?</summary>
 <div class="answer"><b>Answer:</b> <code>Classify</code>. <em>Why:</em> The Classify method assigns an output from a predefined enumeration, making it the right choice for category assignment tasks.</div></details>
-<details class="q"><summary><b>Q2.</b> An automated pipeline must reject field extraction results with confidence below 0.7. What must be enabled in the API call?</summary>
-<div class="answer"><b>Answer:</b> Set <code>estimateFieldSourceAndConfidence: true</code>. <em>Why:</em> Confidence scores are only returned when this flag is explicitly enabled; without it, no confidence value is present to compare against the threshold.</div></details>
+<details class="q"><summary><b>Q2.</b> An asynchronous analysis request has been accepted. Where does the client retrieve its result?</summary>
+<div class="answer"><b>Answer:</b> Poll the URL in the <code>Operation-Location</code> response header. <em>Why:</em> The initial response starts an operation rather than returning the completed analysis.</div></details>
 </div>
 
 <div class="learn-more"><b>Learn more</b>
 <ul>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview">Azure AI Content Understanding overview</a></li>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/quickstart/use-rest-api">Content Understanding REST API quickstart</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/analyzer-reference">Analyzer configuration reference</a></li>
 </ul></div>
 </section>
 
@@ -3562,60 +3562,32 @@ result = resp.<span class="tok-fn">json</span>()
 <h3 id="o-3-2-7">3.2.7 Configure single-task and pro-mode Content Understanding pipelines</h3>
 
 <div class="concept">
-<p>Content Understanding analyzers operate in one of two behavioural modes, controlled by the <strong><code>enableSegment</code></strong> property. When <code>enableSegment: false</code> (the default, equivalent to "single-task" or whole-content mode), the entire submitted item is treated as one analysis unit, returning a single set of field values. This mode suits end-to-end summarisation, compliance checks, and global extraction across a full document or video.</p>
-<p>When <code>enableSegment: true</code> (pro / segmentation mode), the generative model first divides the content into variable-length segments according to plain-English instructions in <code>contentCategories</code>. Each resulting segment is then analysed independently, producing its own field values. This mode is ideal when different parts of a video or document need separate, granular extraction — such as individual news stories in a broadcast or distinct clauses in a contract.</p>
-<p>For image analyzers, classification routing plays an equivalent role: a classify field assigns the image to a category, which routes it to an appropriate downstream analyzer for further processing rather than segmenting the content inline.</p>
+<p>For a straightforward document extraction task, use a standard document analyzer. For more complex document reasoning, the <code>2026-06-01-preview</code> API supports an agentic workflow. The exam outline mentions pro mode, but that mode belonged to the retired <code>2025-05-01-preview</code> API; agentic mode is its documented migration path, not a drop-in replacement.</p>
+<p>Segmentation is a separate choice: <code>enableSegment</code> splits and classifies supported document or video content according to <code>contentCategories</code>. A category can optionally route a segment to another analyzer for extraction.</p>
 </div>
 
 <div class="facts">
 <h4>Key facts</h4>
 <ul>
-  <li><code>enableSegment: false</code> — whole-content mode; one set of field values per submitted item.</li>
-  <li><code>enableSegment: true</code> — segmentation mode; variable-length segments each with their own field values.</li>
-  <li>Segmentation instructions are written as plain English in <code>contentCategories</code> (e.g., "Segment by distinct news stories; ignore commercials").</li>
-  <li>Only <strong>one <code>contentCategories</code> object</strong> is supported per analyzer in the current API version.</li>
-  <li>Segmentation mode adds an extra generative step per segment — higher token consumption than whole-content mode.</li>
-  <li>The Foundry portal provides a no-code interface to build and test analyzers; the REST API and SDKs support full programmatic configuration.</li>
+  <li>Set <code>config.workflow</code> to <code>agentic</code> when creating a preview document analyzer for complex reasoning.</li>
+  <li>Agentic mode is preview, supports one input file per request, and does not support fields using the <code>extract</code> method.</li>
+  <li><code>enableSegment</code> controls segmentation, not pro or agentic mode. Documents can be classified as a whole; video classification uses segmentation.</li>
+  <li>For video segmentation, define a single category with a description; link an analyzer if the segments also need field extraction.</li>
 </ul>
 </div>
 
 <div class="code">
 <pre><code class="lang-json">{
-  <span class="tok-str">&quot;config&quot;</span>: {
-    <span class="tok-str">&quot;enableSegment&quot;</span>: <span class="tok-kw">true</span>,
-    <span class="tok-str">&quot;contentCategories&quot;</span>: {
-      <span class="tok-str">&quot;news-story&quot;</span>: {
-        <span class="tok-str">&quot;description&quot;</span>: <span class="tok-str">&quot;Segment based on individual news stories; skip commercial breaks.&quot;</span>,
-        <span class="tok-str">&quot;analyzerId&quot;</span>: <span class="tok-str">&quot;MyNewsStoryAnalyzer&quot;</span>
-      }
-    }
-  },
-  <span class="tok-str">&quot;fieldSchema&quot;</span>: {
-    <span class="tok-str">&quot;fields&quot;</span>: {
-      <span class="tok-str">&quot;headline&quot;</span>: {
-        <span class="tok-str">&quot;type&quot;</span>: <span class="tok-str">&quot;string&quot;</span>,
-        <span class="tok-str">&quot;method&quot;</span>: <span class="tok-str">&quot;generate&quot;</span>,
-        <span class="tok-str">&quot;description&quot;</span>: <span class="tok-str">&quot;A headline summarising the key point of this news story segment.&quot;</span>
-      },
-      <span class="tok-str">&quot;sentiment&quot;</span>: {
-        <span class="tok-str">&quot;type&quot;</span>: <span class="tok-str">&quot;string&quot;</span>,
-        <span class="tok-str">&quot;method&quot;</span>: <span class="tok-str">&quot;classify&quot;</span>,
-        <span class="tok-str">&quot;enum&quot;</span>: [<span class="tok-str">&quot;positive&quot;</span>, <span class="tok-str">&quot;neutral&quot;</span>, <span class="tok-str">&quot;negative&quot;</span>],
-        <span class="tok-str">&quot;description&quot;</span>: <span class="tok-str">&quot;Overall sentiment of this news story.&quot;</span>
-      }
-    }
-  }
-}
-</code></pre>
+  <span class="tok-str">&quot;baseAnalyzerId&quot;</span>: <span class="tok-str">&quot;prebuilt-document&quot;</span>,
+  <span class="tok-str">&quot;config&quot;</span>: { <span class="tok-str">&quot;workflow&quot;</span>: <span class="tok-str">&quot;agentic&quot;</span> }
+}</code></pre>
 </div>
 
 <div class="tips">
 <h4>Exam tips &amp; gotchas</h4>
 <ul>
-  <li>The exam may use "single-task mode" for <code>enableSegment: false</code> and "pro mode" for <code>enableSegment: true</code> — know both labels map to this single property.</li>
-  <li>Only one <code>contentCategories</code> object is allowed per analyzer — you cannot define multiple independent segmentation strategies in a single analyzer.</li>
-  <li>Segmentation mode increases token consumption because each segment requires an independent generative pass.</li>
-  <li>Classification routing (for images) is functionally analogous to segmentation: it routes to a downstream analyzer rather than processing segments inline.</li>
+  <li>Do not equate pro mode with segmentation; they describe different capabilities.</li>
+  <li>Agentic mode can cost more and take longer than standard analysis. Validate preview limitations before migration.</li>
 </ul>
 </div>
 
@@ -3624,13 +3596,15 @@ result = resp.<span class="tok-fn">json</span>()
 <details class="q"><summary><b>Q1.</b> A compliance team needs to analyse an entire contract as one unit and extract five standard fields. Which <code>enableSegment</code> value should they use?</summary>
 <div class="answer"><b>Answer:</b> <code>enableSegment: false</code>. <em>Why:</em> Whole-content mode treats the entire document as one unit, returning a single set of field values — correct for full-document extraction without segmentation.</div></details>
 <details class="q"><summary><b>Q2.</b> A broadcaster wants each distinct news story in a video extracted independently with its own headline and sentiment. What must the analyzer config include?</summary>
-<div class="answer"><b>Answer:</b> <code>enableSegment: true</code> and a <code>contentCategories</code> object with a plain-English segmentation description. <em>Why:</em> Segmentation mode divides the video per <code>contentCategories</code> instructions, producing independent field values per segment.</div></details>
+<div class="answer"><b>Answer:</b> <code>enableSegment: true</code>, one category describing the split, and a linked analyzer for field extraction. <em>Why:</em> Segmentation creates the segments; the linked analyzer processes them.</div></details>
 </div>
 
 <div class="learn-more"><b>Learn more</b>
 <ul>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/video/overview">Content Understanding video analysis overview</a></li>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview">Azure AI Content Understanding overview</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/agentic-mode">Agentic mode and migration from pro mode</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/classifier">Classification and segmentation</a></li>
 </ul></div>
 </section>
 
@@ -3692,7 +3666,7 @@ result = resp.<span class="tok-fn">json</span>()
 
 <div class="concept">
 <p><strong>Azure AI Content Safety</strong> classifies both text and images across four harm categories: <strong>Hate and Fairness</strong>, <strong>Sexual</strong>, <strong>Violence</strong>, and <strong>Self-Harm</strong>. For standalone images, each category is scored on a <strong>trimmed four-level scale</strong> — 0, 2, 4, or 6 — where higher values indicate greater severity. This is narrower than the full 0–7 range supported for text content.</p>
-<p>For Azure OpenAI image generation, a built-in content filter runs automatically on both the prompt and the generated output. If either is flagged, the API returns a failure with error code <code>contentFilter</code> — no image is produced. Deployment-level filter policies (Guardrails) allow severity thresholds to be adjusted per category, but threshold changes are not self-service and require a Microsoft approval process.</p>
+<p>For Azure OpenAI image generation, a built-in content filter runs automatically on both the prompt and the generated output. If either is flagged, the API returns a failure with error code <code>contentFilter</code> — no image is produced. Guardrail blocking levels can be configured per category; turning off output harm filtering requires approval.</p>
 <p>For image libraries and user-submitted uploads outside the generation API, the Azure Vision v3.2 <strong>Analyze Image</strong> endpoint includes an <code>Adult</code> visual feature returning <code>isAdultContent</code> and <code>isRacyContent</code> boolean flags with confidence scores — a lightweight alternative to the full Content Safety API when granular severity scoring is not required.</p>
 </div>
 
@@ -3701,7 +3675,7 @@ result = resp.<span class="tok-fn">json</span>()
 <ul>
   <li>Four harm categories: Hate and Fairness, Sexual, Violence, Self-Harm — same definitions for image and text content.</li>
   <li>Standalone image severity outputs: <strong>0, 2, 4, 6</strong> only — not the full 0–7 range.</li>
-  <li>Multimodal content (image + text together) is evaluated by a dedicated multimodal model supporting the full 0–7 scale.</li>
+  <li>The preview Analyze Multimodal capability is scheduled to retire on <strong>April 30, 2027</strong>; this is distinct from the standalone Analyze Image API.</li>
   <li>Generation API returns <code>contentFilter</code> error code on violations — never a partial image or HTTP 200 with blank data.</li>
   <li>Photorealistic images of minors are blocked by default across all gpt-image models; enterprise access requires explicit Microsoft approval.</li>
   <li>Azure Vision v3.2 <code>Adult</code> feature: <code>isAdultContent</code> / <code>isRacyContent</code> flags — simpler but less granular than Content Safety.</li>
@@ -3715,8 +3689,8 @@ result = resp.<span class="tok-fn">json</span>()
 <div class="tips">
 <h4>Exam tips &amp; gotchas</h4>
 <ul>
-  <li>Image-only content is scored at 0, 2, 4, or 6 — <em>never</em> odd values or 7. Multimodal evaluation uses the full 0–7 scale.</li>
-  <li>Filter threshold adjustments via Guardrails require Microsoft approval — this is not a self-service configuration change.</li>
+  <li>The standalone image moderation API returns severity levels 0, 2, 4, or 6.</li>
+  <li>Low, medium, and high blocking levels are available to customers; disabling output harm filtering requires approval.</li>
   <li>The generation API returns <code>contentFilter</code> as a specific error code — not a generic HTTP 400 or 500.</li>
   <li>Azure Vision v3.2 <code>Adult</code> is a lightweight check; use Content Safety when granular per-category severity is needed for policy enforcement.</li>
 </ul>
@@ -3727,12 +3701,14 @@ result = resp.<span class="tok-fn">json</span>()
 <details class="q"><summary><b>Q1.</b> An image generation pipeline returns an error with <code>"code": "contentFilter"</code>. What happened, and what should the developer do?</summary>
 <div class="answer"><b>Answer:</b> The prompt or generated image was flagged by the built-in moderation filter; no image was returned. The developer should revise the prompt to remove policy-violating content. <em>Why:</em> All generation calls pass through content moderation; violations return the <code>contentFilter</code> error code instead of image data.</div></details>
 <details class="q"><summary><b>Q2.</b> What severity levels are possible when Azure AI Content Safety evaluates a standalone image?</summary>
-<div class="answer"><b>Answer:</b> 0, 2, 4, or 6. <em>Why:</em> The image content safety model uses a trimmed four-level scale; the full 0–7 range applies to text and multimodal (image + text) evaluations, not to standalone images.</div></details>
+<div class="answer"><b>Answer:</b> 0, 2, 4, or 6. <em>Why:</em> The standalone image moderation API uses four severity levels.</div></details>
 </div>
 
 <div class="learn-more"><b>Learn more</b>
 <ul>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/harm-categories">Azure AI Content Safety harm categories</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview">Content Safety capabilities and retirement notices</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/foundry/guardrails/guardrails-overview">Foundry guardrail blocking levels</a></li>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/dall-e">Image generation with Azure OpenAI</a></li>
   <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis">Azure AI Vision Image Analysis</a></li>
 </ul></div>
@@ -3787,7 +3763,7 @@ result = resp.<span class="tok-fn">json</span>()
 
 <!-- ═══════════════════ o-3-3-3 ═══════════════════ -->
 <section class="objective" id="obj-3-3-3" data-skill="visual policy watermarks provenance brand prohibited">
-<h3 id="o-3-3-3">3.3.3 Enforce visual policy rules, such as watermarks, flagging prohibited symbols, brand usage, and detecting inappropriate content</h3>
+<h3 id="o-3-3-3">3.3.3 Enforce visual policy rules, such as applying watermarks, flagging prohibited symbols, upholding brand usage requirements, and detecting potentially inappropriate content</h3>
 
 <div class="concept">
 <p>Every image generated by Azure OpenAI gpt-image models is automatically embedded with <strong>Content Credentials</strong> — a cryptographically signed provenance manifest based on the open <strong>C2PA (Coalition for Content Provenance and Authenticity)</strong> standard. The manifest identifies the image as AI-generated, records the software agent (e.g., <code>Azure OpenAI ImageGen</code>), and timestamps creation. C2PA-compliant tools can read and display this metadata to end users, supporting transparency without a visible pixel-level watermark.</p>
@@ -3851,7 +3827,7 @@ result = resp.<span class="tok-fn">json</span>()
 
     <!-- ═══════════════════════════════════════════════════════════ -->
     <section class="objective" id="obj-4-1-1" data-skill="Extract entities, topics, summaries, and structured JSON outputs">
-      <h3 id="o-4-1-1">4.1.1 Extract entities, topics, summaries, and structured JSON outputs</h3>
+      <h3 id="o-4-1-1">4.1.1 Implement solutions to extract entities, topics, summaries, and structured JSON outputs by using generative prompting and Foundry Tools</h3>
 
       <div class="concept">
         <p>Azure AI Language provides prebuilt NLP capabilities for entity recognition and summarization that require no model training. Named Entity Recognition (NER) identifies and categorizes entities such as people, places, organizations, and quantities from unstructured text using a preset taxonomy. A custom NER variant allows training on domain-specific entity types that go beyond the standard list—useful for legal, medical, or financial text.</p>
@@ -4013,7 +3989,7 @@ pii_results = client.<span class="tok-fn">recognize_pii_entities</span>(pii_docs
 
     <!-- ═══════════════════════════════════════════════════════════ -->
     <section class="objective" id="obj-4-1-3" data-skill="Translate text using Azure Translator in Foundry Tools or LLM-powered flows">
-      <h3 id="o-4-1-3">4.1.3 Translate text using Azure Translator in Foundry Tools or LLM-powered translation flows</h3>
+      <h3 id="o-4-1-3">4.1.3 Build solutions that translate text by using Azure Translator in Foundry Tools or LLM-powered translation flows</h3>
 
       <div class="concept">
         <p>Azure Translator is a cloud-based neural machine translation (NMT) service accessible via REST API. Beginning with the 2026-06-06 GA API release, individual translation requests can optionally route through a large language model (for example, GPT-5.4) for context-aware, tonally adaptive translation. Standard NMT continues to work with existing Translator or multi-service resources; LLM-powered translation requires a Foundry resource.</p>
@@ -4086,7 +4062,7 @@ response = requests.<span class="tok-fn">post</span>(
 
     <!-- ═══════════════════════════════════════════════════════════ -->
     <section class="objective" id="obj-4-1-4" data-skill="Customize language model outputs for domain tasks">
-      <h3 id="o-4-1-4">4.1.4 Customize language model outputs for domain tasks such as compliance summarization and domain extraction</h3>
+      <h3 id="o-4-1-4">4.1.4 Customize language model outputs for domain tasks, such as compliance summarization and domain extraction</h3>
 
       <div class="concept">
         <p>Domain customization spans both classical Language Service features and generative model configuration. Custom NER allows labeling and training on entity types specific to a business domain—contract clause types, pharmaceutical drug names, financial instruments—that the prebuilt taxonomy does not cover. Custom Translator trains domain-adapted machine translation models using parallel bilingual document pairs; a Category ID is assigned to the trained model and supplied in Translator API calls to route requests through it.</p>
@@ -4174,7 +4150,7 @@ poller = client.<span class="tok-fn">begin_analyze_actions</span>(
 
     <!-- ═══════════════════════════════════════════════════════════ -->
     <section class="objective" id="obj-4-2-1" data-skill="Convert speech to text and text to speech for agentic interactions">
-      <h3 id="o-4-2-1">4.2.1 Convert speech to text and text to speech for agentic interactions</h3>
+      <h3 id="o-4-2-1">4.2.1 Implement workflows to convert speech to text and text to speech for agentic interactions</h3>
 
       <div class="concept">
         <p>The Azure AI Speech SDK provides a unified API surface for speech-to-text (STT), text-to-speech (TTS), speech translation, and related audio capabilities. It is available for C#, C++, Java, JavaScript, Python, Go, Objective-C, and Swift across Windows, Linux, macOS, Android, iOS, and browser environments, making it well-suited for embedding voice modalities into agent applications across diverse deployment targets.</p>
@@ -4397,7 +4373,7 @@ response = client.chat.completions.<span class="tok-fn">create</span>(
 
     <!-- ═══════════════════════════════════════════════════════════ -->
     <section class="objective" id="obj-4-2-4" data-skill="Translate speech into other languages using language models and Foundry Tools">
-      <h3 id="o-4-2-4">4.2.4 Translate speech into other languages using language models and Foundry Tools</h3>
+      <h3 id="o-4-2-4">4.2.4 Translate speech into other languages by using language models and Foundry Tools</h3>
 
       <div class="concept">
         <p>Azure AI Speech Translation provides real-time speech-to-text and speech-to-speech translation via the Speech SDK or CLI. The standard Speech Translation API supports up to two target languages in a single call; producing output in more than two languages requires a multi-service Foundry resource, with Azure Translator pricing applied for each additional target language beyond the second. Outputs include STT translation, speech-to-speech synthesis, and multi-lingual conversation translation.</p>
@@ -4487,7 +4463,7 @@ recognizer.<span class="tok-fn">stop_continuous_recognition</span>()</code></pre
     <h2 id="g-5-1">5.1 Build retrieval and grounding pipelines</h2>
 
     <section class="objective" id="obj-5-1-1" data-skill="ingest-index">
-      <h3 id="o-5-1-1">5.1.1 Ingest and index content (documents, images, audio, video)</h3>
+      <h3 id="o-5-1-1">5.1.1 Ingest and index content, such as documents, images, audio, and video</h3>
 
       <div class="concept">
         <p>Azure AI Search uses <strong>indexers</strong> as pull-based crawlers that connect to a supported data source, crack document formats, optionally apply AI enrichment, and load content into a search index—eliminating the need for custom ingestion code for common sources such as Azure Blob Storage, Azure Data Lake Storage Gen2, Azure SQL Database, Azure Cosmos DB, and SharePoint Online.</p>
@@ -4652,7 +4628,7 @@ recognizer.<span class="tok-fn">stop_continuous_recognition</span>()</code></pre
     </section>
 
     <section class="objective" id="obj-5-1-3" data-skill="skillset-enrichment">
-      <h3 id="o-5-1-3">5.1.3 Implement enrichment using custom or built-in skills for text, images, and layout</h3>
+      <h3 id="o-5-1-3">5.1.3 Implement enrichment by using custom or built-in skills for text, images, and layout</h3>
 
       <div class="concept">
         <p>A <strong>skillset</strong> is a JSON-defined collection of skills attached to an indexer. It functions as a transformation pipeline—a "pipeline within the pipeline"—operating on an <em>enriched document tree</em> that accumulates outputs from each skill before writing them to the search index or other destinations. Skillsets allow AI enrichment (OCR, language understanding, embeddings) without custom ingestion code.</p>
@@ -4727,7 +4703,7 @@ recognizer.<span class="tok-fn">stop_continuous_recognition</span>()</code></pre
     </section>
 
     <section class="objective" id="obj-5-1-4" data-skill="rag-ingestion">
-      <h3 id="o-5-1-4">5.1.4 Configure RAG ingestion flow, including documents and OCR</h3>
+      <h3 id="o-5-1-4">5.1.4 Configure RAG ingestion flow, including documents and using optical character recognition (OCR)</h3>
 
       <div class="concept">
         <p><strong>Integrated vectorization</strong> extends the indexer pipeline to handle both chunking and embedding generation in a single indexer run without custom orchestration. A Text Split skill (or Azure Content Understanding skill) divides documents into appropriately sized fragments, and an embedding skill converts each fragment into a vector—all in the same pipeline that also runs OCR and field mappings.</p>
@@ -4893,7 +4869,7 @@ grounding_content = response[<span class="tok-str">&quot;content&quot;</span>]  
     <h2 id="g-5-2">5.2 Extract content from documents</h2>
 
     <section class="objective" id="obj-5-2-1" data-skill="doc-intelligence">
-      <h3 id="o-5-2-1">5.2.1 Extract information via multimodal pipelines combining OCR, layout analysis, and field extraction</h3>
+      <h3 id="o-5-2-1">5.2.1 Extract information by using multimodal pipelines that combine OCR, layout analysis, and field extraction</h3>
 
       <div class="concept">
         <p>Azure AI Document Intelligence's <strong>layout model</strong> (<code>prebuilt-layout</code>, GA v4.0 / 2024-11-30) combines OCR and document structure analysis in a single API call. It extracts text, tables, selection marks, figures, headings, and logical roles (title, section heading, footer) from a broad range of file formats. The distinction between <em>geometric roles</em> (text blocks, tables, figures, selection marks) and <em>logical roles</em> (titles, headings, footers) is fundamental to structure-aware downstream processing.</p>
@@ -4979,7 +4955,7 @@ markdown_content = result.content  <span class="tok-com"># tables and headings p
     </section>
 
     <section class="objective" id="obj-5-2-2" data-skill="content-understanding-rag">
-      <h3 id="o-5-2-2">5.2.2 Produce clean, grounded representations for agents and RAG by using Content Understanding</h3>
+      <h3 id="o-5-2-2">5.2.2 Produce clean, grounded representations to use with agents and RAG by using Content Understanding</h3>
 
       <div class="concept">
         <p><strong>Azure AI Content Understanding</strong> is a Foundry Tool that processes documents, images, audio, and video into user-defined structured output using generative AI. For RAG and agentic pipelines it delivers <strong>clean Markdown representations</strong> with full layout context preserved—paragraphs, tables, and figures are structured, and AI-generated textual descriptions of charts and diagrams replace opaque visual content that standard text-only extractors cannot capture.</p>
@@ -5054,7 +5030,7 @@ Content-Type: application/json
     </section>
 
     <section class="objective" id="obj-5-2-3" data-skill="content-understanding-analyzers">
-      <h3 id="o-5-2-3">5.2.3 Implement analyzers generating structured or markdown outputs for downstream reasoning by using Content Understanding</h3>
+      <h3 id="o-5-2-3">5.2.3 Implement analyzers for generating structured or markdown outputs for downstream reasoning by using Content Understanding</h3>
 
       <div class="concept">
         <p>An <strong>analyzer</strong> in Azure AI Content Understanding is a versioned, reusable configuration that specifies the content type (document, image, audio, video), extraction settings, field schema, output format, and which Foundry AI models to invoke. Analyzers are the atomic unit of work in the service—all processing is performed by submitting content to a named analyzer endpoint.</p>

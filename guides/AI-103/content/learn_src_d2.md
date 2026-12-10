@@ -96,7 +96,7 @@ Sources:
 - https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation
 - https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview
 - https://learn.microsoft.com/en-us/azure/search/agentic-knowledge-source-overview
-- https://learn.microsoft.com/en-us/training/modules/develop-rag-solution-azure-ai-foundry/
+- https://learn.microsoft.com/en-us/training/modules/aaai-implement-advanced-rag-azure-ai-search/
 - https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-foundry-iq
 
 ---
@@ -142,8 +142,8 @@ response = client.chat.completions.create(model="gpt-4o", messages=messages, too
 Sources:
 - https://learn.microsoft.com/en-us/azure/foundry-classic/how-to/prompt-flow/develop-prompt-flow
 - https://learn.microsoft.com/en-us/azure/ai-foundry/agents/overview
-- https://learn.microsoft.com/en-us/azure/ai-foundry/agents/quickstarts/responses-api
-- https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/tools/toolbox
+- https://learn.microsoft.com/en-us/azure/foundry/agents/quickstarts/responses-api
+- https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox
 - https://learn.microsoft.com/en-us/azure/ai-foundry/how-to/develop/sdk-overview
 
 ---
@@ -180,10 +180,10 @@ print(f"Evaluation run ID: {eval_run.id}")
 
 Sources:
 - https://learn.microsoft.com/en-us/azure/ai-foundry/how-to/evaluate-generative-ai-app
-- https://learn.microsoft.com/en-us/azure/ai-foundry/observability/how-to/cloud-evaluation
+- https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation
 - https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-metrics-built-in
 - https://learn.microsoft.com/en-us/azure/ai-foundry/how-to/evaluate-results
-- https://learn.microsoft.com/en-us/azure/ai-foundry/observability/concepts/observability-overview
+- https://learn.microsoft.com/en-us/azure/foundry/concepts/observability
 
 ---
 
@@ -218,7 +218,7 @@ Sources:
 - https://learn.microsoft.com/en-us/azure/ai-foundry/how-to/develop/sdk-overview
 - https://learn.microsoft.com/en-us/azure/ai-foundry/how-to/connections-add
 - https://learn.microsoft.com/en-us/python/api/overview/azure/ai-projects-readme
-- https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/tools/toolbox
+- https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox
 - https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/migrate
 
 ---
@@ -315,7 +315,7 @@ print(f"Thread ID: {thread.id}")
 Sources:
 - https://learn.microsoft.com/en-us/azure/ai-foundry/agents/overview
 - https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/development-lifecycle
-- https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/agent-applications
+- https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/agent-applications
 - https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/agent-identity
 - https://learn.microsoft.com/en-us/azure/ai-foundry/agents/quickstarts/get-started-code
 
@@ -368,7 +368,7 @@ print(msg.text_messages[0].text.value)
 Sources:
 - https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/tools/function-calling
 - https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/tools/file-search
-- https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/tools/memory
+- https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-memory
 - https://learn.microsoft.com/en-us/python/api/overview/azure/ai-agents-readme
 - https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/tool-catalog
 
@@ -468,7 +468,7 @@ Sources:
 - https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/connected-agents
 - https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/workflow
 - https://learn.microsoft.com/en-us/azure/ai-foundry/agents/overview
-- https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/agent-applications
+- https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/agent-applications
 - https://learn.microsoft.com/en-us/azure/ai-foundry/how-to/develop/sdk-overview
 
 ---
@@ -500,9 +500,9 @@ def read_record(record_id: str) -> dict:
 ```
 
 Sources:
-- https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/human-in-the-loop-agui
+- https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/ui/ag-ui/human-in-the-loop
 - https://learn.microsoft.com/en-us/azure/ai-foundry/guardrails/guardrails-overview
-- https://learn.microsoft.com/en-us/azure/ai-foundry/observability/how-to/agentic-workflows-task-adherence
+- https://learn.microsoft.com/en-us/azure/foundry/guardrails/task-adherence
 - https://learn.microsoft.com/en-us/azure/ai-foundry/agents/overview#enterprise-capabilities
 - https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/virtual-networks
 
@@ -545,8 +545,8 @@ with tracer.start_as_current_span("agent-invocation"):
 
 Sources:
 - https://learn.microsoft.com/en-us/azure/ai-foundry/observability/how-to/how-to-monitor-agents-dashboard
-- https://learn.microsoft.com/en-us/azure/ai-foundry/observability/how-to/cloud-evaluation
-- https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/evaluate-agents
+- https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation
+- https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/evaluate-agent
 - https://learn.microsoft.com/en-us/azure/ai-foundry/observability/concepts/trace-agent-concept
 - https://learn.microsoft.com/en-us/azure/ai-foundry/how-to/develop/run-scans-ai-red-teaming-agent
 
@@ -631,9 +631,9 @@ print(r2.choices[0].message.content)
 
 Sources:
 - https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/prompt-engineering
-- https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/o1-o3-chain-of-thought
-- https://learn.microsoft.com/en-us/azure/ai-foundry/observability/how-to/agentic-workflows-task-adherence
-- https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/agent-optimizer-overview
+- https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning
+- https://learn.microsoft.com/en-us/azure/foundry/guardrails/task-adherence
+- https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-optimizer-overview
 - https://learn.microsoft.com/en-us/azure/ai-foundry/how-to/evaluate-generative-ai-app
 
 ---
@@ -674,11 +674,11 @@ with tracer.start_as_current_span("rag-pipeline") as span:
 ```
 
 Sources:
-- https://learn.microsoft.com/en-us/azure/ai-foundry/observability/how-to/trace-agents
+- https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/trace-agent-setup
 - https://learn.microsoft.com/en-us/python/api/overview/azure/ai-agents-readme#tracing
 - https://learn.microsoft.com/en-us/azure/ai-foundry/observability/how-to/how-to-monitor-agents-dashboard
 - https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview
-- https://learn.microsoft.com/en-us/azure/ai-foundry/observability/concepts/observability-overview
+- https://learn.microsoft.com/en-us/azure/foundry/concepts/observability
 
 ---
 
@@ -724,7 +724,7 @@ def safe_complete(user_message: str) -> str:
 Sources:
 - https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/model-router
 - https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/model-router
-- https://learn.microsoft.com/en-us/azure/ai-foundry/agents/how-to/use-model-router-with-agents
+- https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/model-router-agents
 - https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/workflow
 - https://learn.microsoft.com/en-us/semantic-kernel/overview/
 

@@ -320,7 +320,7 @@
         {"id": "d", "text": "Native tables, but only because shortcuts cannot query Delta data at all"}
       ],
       "answer": "a",
-      "explanation": "Native Eventhouse tables are fully indexed, partitioned, and cached on SSD (hot cache), giving the fastest KQL performance and full feature support including update policies, materialized views, and streaming ingestion. Plain shortcuts are slower (network fetches, no indexes), and materialized views and update policies are not supported on external/shortcut tables, so options b and c are wrong; shortcuts can query Delta via external_table(), so d's reasoning is false.",
+      "explanation": "Native Eventhouse tables support indexed ingestion, materialized views, and update policies. Standard shortcuts access external data instead. Accelerated external Delta tables have specific update-policy capabilities, including preview functionality, but that does not make an unaccelerated shortcut equivalent to a native table.",
       "refs": ["https://learn.microsoft.com/fabric/real-time-intelligence/onelake-shortcuts", "https://learn.microsoft.com/fabric/real-time-intelligence/query-acceleration-overview"]
     },
     {
@@ -335,7 +335,7 @@
         {"id": "d", "text": "An update policy on the external table with no additional configuration"}
       ],
       "answer": "a",
-      "explanation": "Query acceleration applies a policy over external delta tables that caches data as it lands in OneLake, delivering performance comparable to native ingestion for existing and new data without duplicate copies or ingestion pipelines. Standard shortcuts are slower with no indexes, and materialized views and update policies remain unsupported on external/shortcut tables (an update policy can only reference an accelerated external table when its Hot period covers all data).",
+      "explanation": "Query acceleration caches external Delta data for faster queries without a separately managed ingestion pipeline, at a storage and compute cost. Update-policy access to accelerated external tables has specific conditions; using an accelerated external Delta table as a policy source is in preview.",
       "refs": ["https://learn.microsoft.com/fabric/real-time-intelligence/query-acceleration-overview", "https://learn.microsoft.com/fabric/real-time-intelligence/query-acceleration"]
     },
     {

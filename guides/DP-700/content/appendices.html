@@ -92,10 +92,10 @@
     <table class="cmp">
       <thead><tr><th>Target</th><th>Levers</th></tr></thead>
       <tbody>
-        <tr><td><b>Lakehouse Delta table</b></td><td><code>OPTIMIZE</code> (bin-compaction), <b>V-Order</b>, Z-order/clustering, <code>VACUUM</code> old files, sensible partitioning, avoid the small-file problem</td></tr>
+        <tr><td><b>Lakehouse Delta table</b></td><td>Use supported compaction, clustering, and retention-aware <code>VACUUM</code>; evaluate V-Order for the consumers. Dataflow Gen2 incremental-refresh lakehouse destinations do not support <code>OPTIMIZE</code>.</td></tr>
         <tr><td><b>Spark</b></td><td>Right-size the pool, autoscale, high-concurrency sessions, native execution engine, intelligent cache, adaptive query execution, avoid skew</td></tr>
-        <tr><td><b>Warehouse</b></td><td>Maintain statistics, result-set caching, correct data types, star schema, well-shaped queries (the engine manages distribution automatically)</td></tr>
-        <tr><td><b>Pipeline</b></td><td>Parallelism/degree of copy, staging for large loads, partitioned source reads, tune data integration units</td></tr>
+        <tr><td><b>Warehouse</b></td><td>Maintain statistics, rely on result-set caching (on by default), correct data types, star schema, well-shaped queries (the engine manages distribution automatically)</td></tr>
+        <tr><td><b>Pipeline</b></td><td>Parallelism/degree of copy, partitioned source reads, tune data integration units; enable staging only when the source isn't natively compatible with the destination's COPY path (for example, Warehouse)</td></tr>
         <tr><td><b>Eventhouse / Eventstream</b></td><td>Caching &amp; retention policies, materialized views, partitioning, batch ingestion, update policies</td></tr>
       </tbody>
     </table>
@@ -188,7 +188,7 @@ ALTER COLUMN email ADD MASKED WITH (FUNCTION = 'email()');
       <dt>Mirroring</dt><dd>Near-real-time replication of an external database (Azure SQL, Cosmos DB, Snowflake) into OneLake as Delta.</dd>
       <dt>Eventstream</dt><dd>A no-code Real-Time Intelligence pipeline that routes and transforms streaming events to destinations.</dd>
       <dt>Delta / V-Order</dt><dd>Delta Lake is the open table format; V-Order is a Fabric write optimization that sorts data for fast reads.</dd>
-      <dt>OPTIMIZE / VACUUM</dt><dd>OPTIMIZE compacts small Delta files; VACUUM removes files older than the retention window.</dd>
+      <dt>OPTIMIZE / VACUUM</dt><dd>OPTIMIZE compacts small Delta files; VACUUM removes files no longer referenced by the table that are older than the retention window.</dd>
       <dt>Medallion</dt><dd>Bronze (raw) → Silver (cleaned) → Gold (curated) layered lakehouse architecture.</dd>
       <dt>Deployment pipeline</dt><dd>A Fabric feature that promotes content across Development, Test, and Production stages with deployment rules.</dd>
       <dt>Data Activator (Activator)</dt><dd>The Fabric feature that monitors data/events and triggers actions or alerts.</dd>

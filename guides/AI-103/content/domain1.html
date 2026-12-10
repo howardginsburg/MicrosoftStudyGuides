@@ -8,7 +8,7 @@
 
 <!-- o-1-1-1 -->
 <section class="objective" id="obj-1-1-1" data-skill="model-selection">
-<h3 id="o-1-1-1">1.1.1 Choose an appropriate model for each task</h3>
+<h3 id="o-1-1-1">1.1.1 Choose an appropriate model for each task, including large language models (LLMs), small language models, multimodal models, and Foundry Tools</h3>
 
 <div class="concept">
 <p>The Azure AI Foundry model catalog aggregates more than 1,900 models from Microsoft, OpenAI, Anthropic, Meta, Mistral, DeepSeek, xAI, and the broader Hugging Face community. Models fall into two top-level catalog categories: <strong>Foundry Models sold by Azure</strong> (hosted and billed by Azure, covered by Microsoft SLAs, using fungible PTU quota) and <strong>Foundry Models from partners and community</strong> (governed by third-party terms, available via pay-as-you-go serverless or managed compute).</p>
@@ -539,7 +539,7 @@ print(f"Agent version: {agent.id}")
 
 <!-- o-1-2-4 -->
 <section class="objective" id="obj-1-2-4" data-skill="cicd-integration">
-<h3 id="o-1-2-4">1.2.4 Integrate Foundry projects with CI/CD pipelines</h3>
+<h3 id="o-1-2-4">1.2.4 Integrate Foundry projects with continuous integration and continuous deployment (CI/CD) pipelines</h3>
 
 <div class="concept">
 <p>The <strong>Azure Developer CLI (<code>azd</code>)</strong> with the <code>microsoft.foundry</code> extension is the recommended tool for automating Foundry agent deployments end-to-end. Running <code>azd pipeline config</code> auto-detects the Git provider (GitHub or Azure DevOps), creates a federated Entra credential, configures repository variables and secrets, and generates the pipeline YAML — eliminating manual setup of service principals and stored secrets.</p>
@@ -832,7 +832,7 @@ az search indexer get-status \
 
 <!-- o-1-3-4 -->
 <section class="objective" id="obj-1-3-4" data-skill="security-configuration">
-<h3 id="o-1-3-4">1.3.4 Configure security (managed identity, private networking, keyless credentials, role policies)</h3>
+<h3 id="o-1-3-4">1.3.4 Configure security, including managed identity, private networking, keyless credentials, and role policies</h3>
 
 <div class="concept">
 <p>Keyless authentication using <strong>Microsoft Entra ID</strong> is the preferred approach over API keys for Foundry solutions. The <code>DefaultAzureCredential</code> class from the <code>azure-identity</code> SDK automatically selects the appropriate credential type — a managed identity when running in Azure, and a developer credential (Azure CLI, VS Code) when running locally. This means the same code works across development and production environments without configuration changes, and no API keys are stored in code or configuration files.</p>
@@ -1018,7 +1018,7 @@ print(json.dumps(guardrail, indent=2))
 
 <!-- o-1-4-2 -->
 <section class="objective" id="obj-1-4-2" data-skill="rai-instrumentation">
-<h3 id="o-1-4-2">1.4.2 Apply responsible AI instrumentation (evaluators, safety evaluations, explanation tooling)</h3>
+<h3 id="o-1-4-2">1.4.2 Apply responsible AI instrumentation, including evaluators, safety evaluations, and explanation tooling</h3>
 
 <div class="concept">
 <p>Azure AI Foundry provides a rich library of <strong>built-in evaluators</strong> that measure different quality and safety dimensions of generative AI outputs. Evaluators are organised into categories: General Purpose (coherence, fluency), Textual Similarity (BLEU, ROUGE, METEOR for n-gram overlap), RAG quality (Groundedness, Relevance, Retrieval, Response Completeness), Risk and Safety (hate, violence, XPIA, code vulnerability), and Agent-specific (Task Adherence, Tool Call Accuracy, Intent Resolution, Customer Satisfaction). Custom evaluators (preview) and the Rubric evaluator allow teams to define business-specific scoring criteria.</p>
@@ -1077,7 +1077,7 @@ print(json.dumps(guardrail, indent=2))
 
 <!-- o-1-4-3 -->
 <section class="objective" id="obj-1-4-3" data-skill="auditing-tracing">
-<h3 id="o-1-4-3">1.4.3 Implement auditing (trace logging, provenance metadata, approval workflows)</h3>
+<h3 id="o-1-4-3">1.4.3 Implement auditing through trace logging, provenance metadata, and approval workflows</h3>
 
 <div class="concept">
 <p>Foundry tracing is built on <strong>OpenTelemetry (OTel)</strong> — the industry-standard observability framework. Traces are stored in the Azure Monitor Application Insights instance connected to the Foundry project. A <strong>trace</strong> captures the complete journey of a request: user inputs, model outputs, tool invocations and results, token consumption, latency at each step, and retry events. Each trace is composed of <strong>spans</strong> (individual operations, nestable in parent-child hierarchies) and <strong>attributes</strong> (key-value metadata on each span, such as function parameters and return values).</p>
@@ -1154,11 +1154,11 @@ print("Tracing enabled — agent runs will appear in Application Insights.")
 
 <!-- o-1-4-4 -->
 <section class="objective" id="obj-1-4-4" data-skill="agent-governance">
-<h3 id="o-1-4-4">1.4.4 Govern agent behavior (oversight modes, constraints, tool-access controls)</h3>
+<h3 id="o-1-4-4">1.4.4 Govern agent behavior with oversight modes, constraints, and tool-access controls</h3>
 
 <div class="concept">
 <p>Governing agent behaviour requires applying the Microsoft Responsible AI framework across three phases: <strong>Discover</strong> (red-team and adversarially test agents before deployment to find risks like jailbreaks, data leakage, or scope violations), <strong>Protect</strong> (apply guardrails with tool call and tool response intervention points, restrict tool access to least-privilege, scan proposed agent actions), and <strong>Govern</strong> (maintain trace logs, run continuous evaluation, integrate with compliance and audit systems).</p>
-<p>Tool-access controls enforce the principle of least privilege: each agent should only have access to the specific data sources and tools it needs for its defined function. When an agent acts on behalf of a user, it should inherit the user's permissions — not use broad shared credentials that exceed individual user rights. <strong>Microsoft Entra Agent ID</strong> provides a distinct managed identity for each agent, enabling RBAC-scoped tool access and a per-agent audit trail in Azure activity logs.</p>
+<p>Tool-access controls enforce least privilege: grant only the data and tools needed for the task. An agent identity is a specialized Microsoft Entra service principal, distinct from a project managed identity. New agent identities start without downstream resource permissions; an administrator grants access through the target service's authorization model. Delegated calls also require the user's access and appropriate delegated authorization.</p>
 <p>For high-risk or irreversible actions, agents should include human-in-the-loop approval steps — via Azure Logic Apps triggers, custom function tools that pause execution pending approval, or the Foundry "Ask AI" approval flow. System-level constraints are enforced through the agent's <code>instructions</code> field (system prompt), guardrail assignment (controlling what the agent can say and do), and the tool catalog (controlling what actions the agent can take).</p>
 </div>
 
@@ -1168,7 +1168,8 @@ print("Tracing enabled — agent runs will appear in Application Insights.")
 <li><strong>Discover → Protect → Govern</strong>: Microsoft RAI Standard framework for agent lifecycle; discover risks early, protect in production, govern continuously.</li>
 <li><strong>Least-privilege tool access</strong>: grant each agent access only to the specific data sources it requires for its function.</li>
 <li><strong>User identity inheritance</strong>: when agents access data on behalf of a user, they should pass the user's identity/token to downstream systems — not use broad shared credentials.</li>
-<li><strong>Microsoft Entra Agent ID</strong>: distinct managed identity per agent; enables RBAC-scoped access and per-agent audit trails.</li>
+<li><strong>Microsoft Entra Agent ID</strong>: a distinct agent identity supports scoped access and per-agent audit trails; it is not the project managed identity.</li>
+<li><strong>New agent identity</strong>: no downstream permissions are granted automatically. Assign only the needed permissions at the target resource.</li>
 <li><strong>Human-in-the-loop</strong>: Azure Logic Apps triggers, custom function tools that pause execution, or Foundry "Ask AI" approval flow for high-risk actions.</li>
 <li><strong>Transparency</strong>: disclose AI involvement clearly in agent interfaces; notify users when the agent is acting on their behalf.</li>
 <li><strong>Azure Policy</strong>: enforce infrastructure governance (private endpoints, CMK, allowed model SKUs) using <code>Microsoft.CognitiveServices</code> aliases.</li>
@@ -1214,7 +1215,7 @@ print(f"Constrained HR agent created: {agent.id}")
 <ul>
 <li>System prompt constraints can be overridden by adversarial users — they must be backed by guardrails with Tool Call intervention points for robust governance.</li>
 <li>Connected sub-agents with narrow tool sets reduce <em>blast radius</em> — if one agent is compromised, it cannot reach resources outside its assigned scope.</li>
-<li>Entra Agent ID provides a <em>per-agent</em> managed identity — this is important for audit trails when multiple agents share the same Foundry resource.</li>
+<li>Entra Agent ID provides an agent identity distinct from a project managed identity, supporting per-agent audit trails.</li>
 <li>Human-in-the-loop approval is critical for <em>irreversible</em> actions (data deletion, financial transactions, system configuration changes) — agents should pause, not proceed, without approval.</li>
 <li>Microsoft Purview DLP policies apply to the <em>data sources</em> accessed by agents — they do not replace guardrails on agent outputs.</li>
 </ul>
@@ -1227,12 +1228,13 @@ print(f"Constrained HR agent created: {agent.id}")
 <details class="q"><summary><b>Q2.</b> A financial services agent must confirm with a human operator before executing any wire transfer action. Which mechanism should be implemented in the agent workflow?</summary>
 <div class="answer"><b>Answer:</b> A human-in-the-loop approval step — either using a custom function tool that pauses execution pending human approval, an Azure Logic Apps trigger that routes to an approval workflow, or the Foundry "Ask AI" approval flow. <em>Why:</em> Wire transfers are irreversible high-risk actions; human oversight before execution is a core responsible AI control for such scenarios.</div></details>
 <details class="q"><summary><b>Q3.</b> An organisation wants each of its ten deployed agents to have a distinct audit trail in Azure activity logs. What should be provisioned for each agent?</summary>
-<div class="answer"><b>Answer:</b> A separate Microsoft Entra Agent ID (distinct managed identity) for each agent. <em>Why:</em> Each agent having its own managed identity means Azure activity logs record actions against that specific identity — enabling per-agent audit trails that distinguish which agent performed which action.</div></details>
+<div class="answer"><b>Answer:</b> A distinct Microsoft Entra agent identity for each agent. <em>Why:</em> Per-agent identities allow access and identity activity to be audited separately.</div></details>
 </div>
 
 <div class="learn-more"><b>Learn more</b>
 <ul>
 <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/guardrails/guardrails-overview">Guardrails in Azure AI Foundry</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-identity">Agent identity concepts</a></li>
 <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/observability/concepts/trace-agent-concept">Tracing concepts for agents in Foundry</a></li>
 <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/architecture">Azure AI Foundry architecture</a></li>
 <li><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/built-in-evaluators">Built-in evaluators in Azure AI Foundry</a></li>

@@ -1,0 +1,1466 @@
+{
+  "domain": 3,
+  "domain_title": "Implement AI capabilities in database solutions",
+  "questions": [
+    {
+      "id": "q3-001",
+      "objective": "3.1.1",
+      "type": "single",
+      "stem": "A support application must classify tickets written in three languages, and a stored procedure must write the model's response into typed columns. How should the team choose a model?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Test representative tickets in each language and confirm support for strict JSON Schema structured output, as well as cost and latency"
+        },
+        {
+          "id": "b",
+          "text": "Choose the model with the most parameters without testing"
+        },
+        {
+          "id": "c",
+          "text": "Use an embedding model, because embedding models return schema-constrained JSON"
+        },
+        {
+          "id": "d",
+          "text": "Evaluate only English tickets, because multilingual quality is uniform"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Model fitness depends on measured quality in each required language, plus structured-output support and operational constraints. Parameter count alone proves nothing, embedding models return vectors rather than generated JSON, and quality varies by language.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/models",
+        "https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/structured-outputs"
+      ]
+    },
+    {
+      "id": "q3-022",
+      "objective": "3.1.1",
+      "type": "single",
+      "stem": "A table stores 1,536-dimension vectors from text-embedding-ada-002. The team wants to move to text-embedding-3-large with the dimensions parameter set to 1536 and keep the same vector(1536) column. What must they do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Regenerate embeddings for every row with the new model before comparing new query vectors against them"
+        },
+        {
+          "id": "b",
+          "text": "Nothing, because the dimension counts match"
+        },
+        {
+          "id": "c",
+          "text": "Convert the existing vectors with CAST to the new model's format"
+        },
+        {
+          "id": "d",
+          "text": "Change only the distance metric from cosine to Euclidean"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Vectors from different models are in different vector spaces, so equal lengths do not make them comparable. The whole corpus must be re-embedded, and any vector index rebuilt. CAST and a different distance metric don't translate between models.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/models",
+        "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-external-model-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-023",
+      "objective": "3.1.1",
+      "type": "tf",
+      "stem": "A chat model response that conforms exactly to a strict JSON Schema can be stored without further business validation, because schema conformance guarantees the values are correct.",
+      "answer": "false",
+      "explanation": "Structured outputs guarantee the shape (required keys, types, enums), not factual accuracy. Values such as categories or amounts should still be validated, for example against lookup tables.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/structured-outputs"
+      ]
+    },
+    {
+      "id": "q3-002",
+      "objective": "3.1.2",
+      "type": "single",
+      "stem": "An Azure OpenAI embedding deployment already exists. What does running CREATE EXTERNAL MODEL in the database do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Registers the endpoint location, API format, model, credential, and parameters so SQL AI functions can call the deployment by name"
+        },
+        {
+          "id": "b",
+          "text": "Trains and deploys a new model in Microsoft Foundry"
+        },
+        {
+          "id": "c",
+          "text": "Creates a full-text catalog for the embedding column"
+        },
+        {
+          "id": "d",
+          "text": "Grants every database user permission to call the endpoint"
+        }
+      ],
+      "answer": "a",
+      "explanation": "An external model is metadata describing an existing inference endpoint. It provisions nothing, and callers still need EXECUTE on the model granted explicitly.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-external-model-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-024",
+      "objective": "3.1.2",
+      "type": "single",
+      "stem": "A developer can SELECT from the Products table but gets a permission error when running AI_GENERATE_EMBEDDINGS with USE MODEL ProductEmbeddings. Which statement fixes it with least privilege?",
+      "options": [
+        {
+          "id": "a",
+          "text": "GRANT EXECUTE ON EXTERNAL MODEL::ProductEmbeddings TO the developer"
+        },
+        {
+          "id": "b",
+          "text": "GRANT ALTER ANY EXTERNAL MODEL TO the developer"
+        },
+        {
+          "id": "c",
+          "text": "Add the developer to db_owner"
+        },
+        {
+          "id": "d",
+          "text": "GRANT CREATE EXTERNAL MODEL TO the developer"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Using an external model in an AI function requires EXECUTE on that specific model. ALTER ANY and CREATE EXTERNAL MODEL are management permissions, and db_owner is far broader than needed.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-external-model-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-025",
+      "objective": "3.1.2",
+      "type": "multi",
+      "stem": "You must create an external model for Azure OpenAI from SQL Server 2025 by using managed identity rather than an API key. Which steps are required? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Connect the SQL Server host to Azure Arc and enable its primary managed identity"
+        },
+        {
+          "id": "b",
+          "text": "Enable 'allow server scoped db credentials' with sp_configure"
+        },
+        {
+          "id": "c",
+          "text": "Grant the managed identity an appropriate Azure OpenAI RBAC role on the resource"
+        },
+        {
+          "id": "d",
+          "text": "Store the API key in the database scoped credential SECRET as well"
+        },
+        {
+          "id": "e",
+          "text": "Set MODEL_TYPE = CHAT on the external model"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "SQL Server 2025 uses the Arc-enabled host identity, which requires the 'allow server scoped db credentials' option and an RBAC role on the Azure OpenAI resource. No API key is needed with managed identity, and MODEL_TYPE accepts only EMBEDDINGS.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-external-model-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-003",
+      "objective": "3.1.3",
+      "type": "single",
+      "stem": "A worker must detect changed product rows and read their latest text before asynchronously regenerating embeddings. It doesn't need intermediate values, and overhead must be minimal. Which mechanism fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change Tracking"
+        },
+        {
+          "id": "b",
+          "text": "Change Data Capture"
+        },
+        {
+          "id": "c",
+          "text": "An AFTER UPDATE trigger that calls AI_GENERATE_EMBEDDINGS"
+        },
+        {
+          "id": "d",
+          "text": "A full-text index"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Change Tracking records changed keys and operation types with little overhead, so the worker joins back to the table for current text. CDC also works but stores full row history this scenario doesn't need. A trigger calling the model is synchronous, and full-text indexing doesn't detect changes.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/track-changes/about-change-tracking-sql-server",
+        "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-azure-sql-trigger"
+      ]
+    },
+    {
+      "id": "q3-026",
+      "objective": "3.1.3",
+      "type": "single",
+      "stem": "A team uses an Azure Functions SQL trigger binding to re-embed product descriptions in Azure SQL Database. The function never fires. What should be checked first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "That Change Tracking is enabled on both the database and the Product table"
+        },
+        {
+          "id": "b",
+          "text": "That CDC is enabled on the Product table"
+        },
+        {
+          "id": "c",
+          "text": "That the database uses the simple recovery model"
+        },
+        {
+          "id": "d",
+          "text": "That a vector index exists on the embedding column"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The Azure SQL trigger binding polls Change Tracking, which must be enabled at both the database and table level. CDC isn't used by the binding, Azure SQL Database recovery model isn't configurable, and a vector index has nothing to do with detecting changes.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-azure-sql-trigger"
+      ]
+    },
+    {
+      "id": "q3-027",
+      "objective": "3.1.3",
+      "type": "multi",
+      "stem": "Product updates must never fail or slow down because the embedding endpoint is throttled or unavailable. Which maintenance approaches satisfy this requirement? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change Tracking with an asynchronous worker that embeds changed rows"
+        },
+        {
+          "id": "b",
+          "text": "Change event streaming to Azure Event Hubs with a consumer that embeds and writes back"
+        },
+        {
+          "id": "c",
+          "text": "An AFTER UPDATE trigger that calls AI_GENERATE_EMBEDDINGS for each modified row"
+        },
+        {
+          "id": "d",
+          "text": "A lightweight trigger that only enqueues changed keys into a queue table for a background job"
+        },
+        {
+          "id": "e",
+          "text": "Running AI_GENERATE_EMBEDDINGS inside the application's UPDATE transaction"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Asynchronous designs decouple the business write from the model call. Calling the model in a trigger or inside the update transaction makes each write wait on the network and roll back on endpoint errors.",
+      "refs": [
+        "https://learn.microsoft.com/sql/relational-databases/track-changes/change-event-streaming/configure?view=sql-server-ver17",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/track-changes/about-change-tracking-sql-server"
+      ]
+    },
+    {
+      "id": "q3-004",
+      "objective": "3.1.4",
+      "type": "single",
+      "stem": "A multitenant product search must enforce tenant isolation and find products whose descriptions have similar meaning. How should the TenantID and Description columns be used?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Embed Description and enforce TenantID as a relational filter or row-level security predicate"
+        },
+        {
+          "id": "b",
+          "text": "Embed only TenantID and discard Description"
+        },
+        {
+          "id": "c",
+          "text": "Embed TenantID together with Description and rely on similarity to keep tenants apart"
+        },
+        {
+          "id": "d",
+          "text": "Send all tenants' rows to the model and filter the generated answer"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Descriptive text drives semantic similarity. Tenant identity is an exact security constraint that must be enforced on a relational column, because vector similarity never guarantees isolation.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview",
+        "https://learn.microsoft.com/en-us/azure/azure-sql/database/ai-artificial-intelligence-intelligent-applications"
+      ]
+    },
+    {
+      "id": "q3-028",
+      "objective": "3.1.4",
+      "type": "single",
+      "stem": "Embeddings are generated from Title + ' ' + Subtitle + ' ' + Description. Many rows end up with NULL embeddings even though Description is populated. What is the best fix?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Build the input with CONCAT_WS and field labels so that NULL parts are skipped"
+        },
+        {
+          "id": "b",
+          "text": "Add ProductID to the concatenation"
+        },
+        {
+          "id": "c",
+          "text": "Switch to a larger embedding model"
+        },
+        {
+          "id": "d",
+          "text": "Increase the vector column dimensions"
+        }
+      ],
+      "answer": "a",
+      "explanation": "With the + operator, a NULL Subtitle makes the whole string NULL, so no embedding is produced. CONCAT/CONCAT_WS treat NULL as empty, and labels add context. Adding IDs, changing the model or resizing the column doesn't address the NULL input.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/azure-sql/database/ai-artificial-intelligence-intelligent-applications"
+      ]
+    },
+    {
+      "id": "q3-005",
+      "objective": "3.1.5",
+      "type": "single",
+      "stem": "AI_GENERATE_CHUNKS uses CHUNK_TYPE = FIXED, CHUNK_SIZE = 1000, and OVERLAP = 20. What does 20 specify?",
+      "options": [
+        {
+          "id": "a",
+          "text": "20 tokens in every chunk"
+        },
+        {
+          "id": "b",
+          "text": "20 chunks per source row"
+        },
+        {
+          "id": "c",
+          "text": "20 characters of mandatory overlap"
+        },
+        {
+          "id": "d",
+          "text": "An overlap of 20 percent of the chunk size"
+        }
+      ],
+      "answer": "d",
+      "explanation": "For FIXED chunks, CHUNK_SIZE is a character count and OVERLAP is a whole-number percentage (0-50) of CHUNK_SIZE, so 20 means about 200 characters repeated. It is not a token count, a chunk count, or a fixed character count.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/t-sql/functions/ai-generate-chunks-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-029",
+      "objective": "3.1.5",
+      "type": "single",
+      "stem": "You chunk the body column of dbo.Documents with AI_GENERATE_CHUNKS in a single query and must be able to tell which output chunks came from the same source row without relying on the join key. Which change should you make?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add ENABLE_CHUNK_SET_ID = 1 to the function call"
+        },
+        {
+          "id": "b",
+          "text": "Set OVERLAP = 0"
+        },
+        {
+          "id": "c",
+          "text": "Change CHUNK_TYPE to SEMANTIC"
+        },
+        {
+          "id": "d",
+          "text": "Call the function as a scalar expression in the SELECT list"
+        }
+      ],
+      "answer": "a",
+      "explanation": "ENABLE_CHUNK_SET_ID = 1 returns the chunk_set_id column that groups chunks from the same source. Overlap doesn't affect grouping, FIXED is the only supported chunk type, and the function is table-valued so it is used with CROSS APPLY.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/t-sql/functions/ai-generate-chunks-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-030",
+      "objective": "3.1.5",
+      "type": "tf",
+      "stem": "AI_GENERATE_CHUNKS accepts OVERLAP = 60 to maximize context carried between chunks.",
+      "answer": "false",
+      "explanation": "OVERLAP must be a whole number from 0 to 50 inclusive; larger values are invalid.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/t-sql/functions/ai-generate-chunks-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-006",
+      "objective": "3.1.6",
+      "type": "single",
+      "stem": "A table stores 1,536-dimensional vectors generated by a configured embedding model. Which query-time approach best preserves comparable vectors?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Generate the query vector with the same model and dimension setting used for the stored vectors"
+        },
+        {
+          "id": "b",
+          "text": "Use any model with any number of dimensions"
+        },
+        {
+          "id": "c",
+          "text": "Use a chat completion response as the vector without conversion"
+        },
+        {
+          "id": "d",
+          "text": "Use a different model because its output also has 1,536 dimensions"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Query and stored embeddings must share the same embedding space and shape. Equal dimensionality alone doesn't make vectors from different models comparable, and chat output isn't an embedding.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/t-sql/functions/ai-generate-embeddings-transact-sql",
+        "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-query"
+      ]
+    },
+    {
+      "id": "q3-031",
+      "objective": "3.1.6",
+      "type": "single",
+      "stem": "On SQL Server 2025 you created an external model of type EMBEDDINGS, but every call to AI_GENERATE_EMBEDDINGS fails before reaching the endpoint. The same script works on Azure SQL Database. What should you do first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable the 'external rest endpoint enabled' configuration option with sp_configure"
+        },
+        {
+          "id": "b",
+          "text": "Change the vector column to float16"
+        },
+        {
+          "id": "c",
+          "text": "Lower the database compatibility level to 160"
+        },
+        {
+          "id": "d",
+          "text": "Create a full-text index on the source column"
+        }
+      ],
+      "answer": "a",
+      "explanation": "AI_GENERATE_EMBEDDINGS relies on outbound REST calls, which must be enabled on SQL Server with sp_configure. Azure SQL Database and SQL database in Fabric enable this by default, explaining the difference. Vector precision, compatibility level 160, and full-text indexes don't enable REST calls.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/t-sql/functions/ai-generate-embeddings-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-007",
+      "objective": "3.2.1",
+      "type": "single",
+      "stem": "A search application must match precise error codes and also retrieve passages that describe the same problem in different words. What should it use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Full-text search only, using FREETEXT"
+        },
+        {
+          "id": "b",
+          "text": "Vector search only, using VECTOR_DISTANCE"
+        },
+        {
+          "id": "c",
+          "text": "Hybrid full-text and vector retrieval fused with Reciprocal Rank Fusion"
+        },
+        {
+          "id": "d",
+          "text": "An exact primary-key lookup"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Full-text retrieval captures exact tokens such as error codes, while vector retrieval captures paraphrased meaning. Fusing the ranked lists with RRF supports both. FREETEXT is still lexical, and vector search alone handles codes poorly.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/search/full-text-search",
+        "https://learn.microsoft.com/azure/search/hybrid-search-overview"
+      ]
+    },
+    {
+      "id": "q3-032",
+      "objective": "3.2.1",
+      "type": "multi",
+      "stem": "Which requirements favor semantic vector search over full-text search? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Users phrase questions in their own words that rarely match document wording"
+        },
+        {
+          "id": "b",
+          "text": "Queries in German must find relevant English documents"
+        },
+        {
+          "id": "c",
+          "text": "Results must contain an exact SKU such as AX-4471-B"
+        },
+        {
+          "id": "d",
+          "text": "The solution must avoid any calls to an external AI model"
+        },
+        {
+          "id": "e",
+          "text": "Queries require proximity matching between two required terms"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": "Vector search matches meaning, so it handles paraphrase and, with a multilingual model, cross-language queries. Exact SKUs and proximity of required terms are lexical strengths of full-text search, and vector search needs an embedding model for every query.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/search/full-text-search",
+        "https://learn.microsoft.com/azure/search/hybrid-search-overview"
+      ]
+    },
+    {
+      "id": "q3-008",
+      "objective": "3.2.2",
+      "type": "single",
+      "stem": "A developer needs full-text matches ordered by relevance and joined to their original rows. Which function returns both the full-text key and a relevance rank?",
+      "options": [
+        {
+          "id": "a",
+          "text": "CONTAINSTABLE"
+        },
+        {
+          "id": "b",
+          "text": "CONTAINS"
+        },
+        {
+          "id": "c",
+          "text": "FREETEXT"
+        },
+        {
+          "id": "d",
+          "text": "VECTORPROPERTY"
+        }
+      ],
+      "answer": "a",
+      "explanation": "CONTAINSTABLE is a rowset function that returns KEY and RANK; KEY joins back to the indexed table and higher RANK means stronger relevance. CONTAINS and FREETEXT are predicates that return no rank, and VECTORPROPERTY inspects vectors.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/search/query-with-full-text-search"
+      ]
+    },
+    {
+      "id": "q3-033",
+      "objective": "3.2.2",
+      "type": "single",
+      "stem": "A team plans full-text search on SQL database in Microsoft Fabric and requires a third-party word breaker for a specialized language. What should you tell them?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fabric supports full-text search (preview) but not third-party filters or word breakers; use SQL Server 2025 or Azure SQL Managed Instance for that requirement"
+        },
+        {
+          "id": "b",
+          "text": "Fabric fully supports custom word breakers once CHANGE_TRACKING is AUTO"
+        },
+        {
+          "id": "c",
+          "text": "Fabric doesn't support any full-text search, so use LIKE predicates"
+        },
+        {
+          "id": "d",
+          "text": "Register the word breaker with CREATE EXTERNAL MODEL"
+        }
+      ],
+      "answer": "a",
+      "explanation": "In SQL database in Microsoft Fabric, full-text search is a preview feature and third-party filters and word breakers aren't supported (Azure SQL Database has the same restriction). Change tracking doesn't affect this, and external models are for AI endpoints.",
+      "refs": [
+        "https://learn.microsoft.com/fabric/database/sql/limitations#features-of-azure-sql-database-and-fabric-sql-database"
+      ]
+    },
+    {
+      "id": "q3-009",
+      "objective": "3.2.3",
+      "type": "single",
+      "stem": "An embedding model returns 1,536 float32 values per chunk. Which column definition matches the output, and how much element storage does each value use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "vector(1536); about 6,144 bytes"
+        },
+        {
+          "id": "b",
+          "text": "vector(1536); about 1,536 bytes"
+        },
+        {
+          "id": "c",
+          "text": "vector(384, float32); about 6,144 bytes"
+        },
+        {
+          "id": "d",
+          "text": "nvarchar(1536); about 3,072 bytes"
+        }
+      ],
+      "answer": "a",
+      "explanation": "vector(1536) defaults to float32, which stores 4 bytes per element: 1,536 x 4 = 6,144 bytes. The dimension count must equal the model output, so vector(384) can't hold it, and nvarchar loses the vector type's functions and optimized storage.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/t-sql/data-types/vector-data-type"
+      ]
+    },
+    {
+      "id": "q3-034",
+      "objective": "3.2.3",
+      "type": "single",
+      "stem": "You must store 3,072-dimension embeddings on SQL Server 2025 without reducing the model's output dimensions. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable PREVIEW_FEATURES and define the column as vector(3072, float16)"
+        },
+        {
+          "id": "b",
+          "text": "Define the column as vector(3072) with the default base type"
+        },
+        {
+          "id": "c",
+          "text": "Split the embedding across two vector(1536) columns and add a CHECK constraint"
+        },
+        {
+          "id": "d",
+          "text": "Store the embedding in a varbinary(max) column with a vector index"
+        }
+      ],
+      "answer": "a",
+      "explanation": "float32 vectors are limited to 1,998 dimensions, while float16 supports up to 3,996. In SQL Server 2025, float16 is preview and requires the PREVIEW_FEATURES database scoped configuration. CHECK constraints aren't allowed on vector columns, splitting breaks similarity math, and vector indexes require a vector column.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/t-sql/data-types/vector-data-type"
+      ]
+    },
+    {
+      "id": "q3-035",
+      "objective": "3.2.3",
+      "type": "multi",
+      "stem": "Which statements about vector indexes in Azure SQL Database are true? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Creating the index requires at least 100 rows with non-NULL vector values"
+        },
+        {
+          "id": "b",
+          "text": "DiskANN is the only supported index type"
+        },
+        {
+          "id": "c",
+          "text": "The index can be partitioned with the table's partition scheme"
+        },
+        {
+          "id": "d",
+          "text": "TRUNCATE TABLE works on the table while the vector index exists"
+        },
+        {
+          "id": "e",
+          "text": "A vector column can be the key of a clustered B-tree index"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": "Vector indexes need at least 100 non-NULL vectors (error 42266 otherwise) and support only the DiskANN type. They can't be partitioned, TRUNCATE TABLE is blocked until the index is dropped, and vector columns can't be B-tree or columnstore keys.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-vector-index-transact-sql",
+        "https://learn.microsoft.com/en-us/sql/t-sql/data-types/vector-data-type"
+      ]
+    },
+    {
+      "id": "q3-010",
+      "objective": "3.2.4",
+      "type": "multi",
+      "stem": "You are building semantic search on Azure SQL Database. Which statements about the SQL vector functions are correct? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "VECTORPROPERTY with 'Dimensions' returns the dimension count of a vector"
+        },
+        {
+          "id": "b",
+          "text": "VECTOR_NORMALIZE with 'norm2' returns a vector scaled to unit Euclidean length"
+        },
+        {
+          "id": "c",
+          "text": "VECTOR_DISTANCE uses a matching DiskANN index when one exists"
+        },
+        {
+          "id": "d",
+          "text": "VECTOR_SEARCH returns the source table columns plus a distance column and can use a matching vector index"
+        },
+        {
+          "id": "e",
+          "text": "With the 'dot' metric, a higher returned value means a closer match"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "VECTORPROPERTY reports dimensions or base type, VECTOR_NORMALIZE rescales to length 1 under norm1/norm2/norminf, and VECTOR_SEARCH is the table-valued ANN function that can use a matching vector index. VECTOR_DISTANCE always computes an exact scalar distance without an index. The 'dot' metric returns the negative dot product, so lower is closer for every metric.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/t-sql/functions/vectorproperty-transact-sql",
+        "https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-normalize-transact-sql",
+        "https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-distance-transact-sql",
+        "https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-search-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-036",
+      "objective": "3.2.4",
+      "type": "single",
+      "stem": "A query computes VECTOR_DISTANCE('cosine', @q, embedding) for each row of a product table and must return the five most semantically similar products. How should the results be ordered?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SELECT TOP (5) ... ORDER BY the distance ascending"
+        },
+        {
+          "id": "b",
+          "text": "SELECT TOP (5) ... ORDER BY the distance descending"
+        },
+        {
+          "id": "c",
+          "text": "ORDER BY VECTOR_NORM(embedding, 'norm2') descending"
+        },
+        {
+          "id": "d",
+          "text": "ORDER BY VECTORPROPERTY(embedding, 'Dimensions')"
+        }
+      ],
+      "answer": "a",
+      "explanation": "VECTOR_DISTANCE returns cosine distance (1 minus similarity), so identical vectors score 0 and the closest matches have the smallest values. Descending order returns the least similar rows. Vector norms and dimension counts don't measure similarity to the query.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-distance-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-011",
+      "objective": "3.2.5",
+      "type": "single",
+      "stem": "An Azure SQL Database table holds 5 million document chunks. A compliance query filters to a single case (a few hundred chunks) and must return the mathematically closest results for the cosine metric. Which approach should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Exact nearest-neighbor search with VECTOR_DISTANCE, TOP and ORDER BY over the filtered rows"
+        },
+        {
+          "id": "b",
+          "text": "VECTOR_SEARCH with TOP (N) WITH APPROXIMATE and no recall check"
+        },
+        {
+          "id": "c",
+          "text": "Full-text search with CONTAINSTABLE"
+        },
+        {
+          "id": "d",
+          "text": "Create a Euclidean vector index and query it with the cosine metric"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Exact search compares every qualifying vector and guarantees the true nearest neighbors; after the filter only a few hundred vectors are compared, so the cost is small. ANN can miss true neighbors, full-text search isn't semantic vector similarity, and an index with a different metric isn't used for the query.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/sql-server/ai/vectors"
+      ]
+    },
+    {
+      "id": "q3-037",
+      "objective": "3.2.5",
+      "type": "tf",
+      "stem": "True or false: In the SQL Database Engine, exact (kNN) search is generally recommended when a query compares fewer than about 50,000 vectors, even if the table itself contains many more rows.",
+      "answer": "true",
+      "explanation": "Microsoft's general guidance is to prefer exact search when there are fewer than roughly 50,000 vectors to search. The table can contain more rows as long as predicates reduce the vectors actually compared below that level.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/sql-server/ai/vectors"
+      ]
+    },
+    {
+      "id": "q3-012",
+      "objective": "3.2.6",
+      "type": "single",
+      "stem": "Queries on dbo.ProductChunks call VECTOR_SEARCH on the Embedding column with METRIC = 'cosine'. Which index makes those queries eligible for approximate search?",
+      "options": [
+        {
+          "id": "a",
+          "text": "CREATE VECTOR INDEX on ProductChunks(Embedding) WITH (METRIC = 'cosine', TYPE = 'DiskANN')"
+        },
+        {
+          "id": "b",
+          "text": "CREATE VECTOR INDEX on ProductChunks(Embedding) WITH (METRIC = 'euclidean', TYPE = 'DiskANN')"
+        },
+        {
+          "id": "c",
+          "text": "A nonclustered B-tree index on the Embedding column"
+        },
+        {
+          "id": "d",
+          "text": "CREATE VECTOR INDEX on ProductChunks(Embedding) WITH (METRIC = 'cosine', TYPE = 'HNSW')"
+        }
+      ],
+      "answer": "a",
+      "explanation": "VECTOR_SEARCH uses an index only when the index is on the same column with the same metric; otherwise it falls back to kNN with a warning. DiskANN is the only supported TYPE in the SQL Database Engine, so HNSW is invalid, and a B-tree index can't serve similarity search.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-vector-index-transact-sql",
+        "https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-search-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-038",
+      "objective": "3.2.6",
+      "type": "single",
+      "stem": "On SQL Server 2025 you enabled PREVIEW_FEATURES and created a vector index on dbo.Docs. The nightly load now fails on INSERT. Stale search results for a few hours are acceptable. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable the ALLOW_STALE_VECTOR_INDEX database scoped configuration"
+        },
+        {
+          "id": "b",
+          "text": "Recreate the index with METRIC = 'dot'"
+        },
+        {
+          "id": "c",
+          "text": "Use TRUNCATE TABLE before each load"
+        },
+        {
+          "id": "d",
+          "text": "Partition the vector index by load date"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Earlier-version vector indexes make the table read-only; ALLOW_STALE_VECTOR_INDEX permits DML when stale results are tolerable. The metric doesn't affect DML, TRUNCATE TABLE isn't allowed on tables with vector indexes, and vector indexes can't be partitioned.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-vector-index-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-013",
+      "objective": "3.2.7",
+      "type": "single",
+      "stem": "On Azure SQL Database, dbo.Articles has a latest-version cosine vector index on Embedding. Which query returns the approximate top 10 matches for @qv?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SELECT TOP (10) WITH APPROXIMATE t.Id, t.Title, r.distance FROM VECTOR_SEARCH(TABLE = dbo.Articles AS t, COLUMN = Embedding, SIMILAR_TO = @qv, METRIC = 'cosine') AS r ORDER BY r.distance"
+        },
+        {
+          "id": "b",
+          "text": "SELECT t.Id, t.Title, r.distance FROM VECTOR_SEARCH(TABLE = dbo.Articles AS t, COLUMN = Embedding, SIMILAR_TO = @qv, METRIC = 'cosine', TOP_N = 10) AS r ORDER BY r.distance"
+        },
+        {
+          "id": "c",
+          "text": "SELECT TOP (10) WITH APPROXIMATE Id, Title FROM dbo.Articles ORDER BY VECTOR_DISTANCE('cosine', Embedding, @qv)"
+        },
+        {
+          "id": "d",
+          "text": "SELECT TOP (10) WITH APPROXIMATE t.Id, t.Title, r.distance FROM VECTOR_SEARCH(TABLE = dbo.Articles AS t, COLUMN = Embedding, SIMILAR_TO = @qv, METRIC = 'cosine') AS r ORDER BY r.distance DESC"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Latest-version indexes require SELECT TOP (N) WITH APPROXIMATE with VECTOR_SEARCH and ORDER BY distance ascending. TOP_N is deprecated and raises error 42274 against a latest-version index, WITH APPROXIMATE fails without VECTOR_SEARCH, and descending distance order isn't supported.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-search-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-039",
+      "objective": "3.2.7",
+      "type": "single",
+      "stem": "A SQL Server 2025 database uses a preview vector index. A query uses VECTOR_SEARCH with TOP_N = 10 and WHERE Category = 'tents', but returns only 2 rows even though hundreds of tents exist. What is the most likely cause and fix?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The index post-filters after retrieving 10 neighbors; increase TOP_N to oversample and keep TOP (10) in the SELECT"
+        },
+        {
+          "id": "b",
+          "text": "The metric is wrong; switch the query to METRIC = 'dot'"
+        },
+        {
+          "id": "c",
+          "text": "VECTOR_SEARCH ignores WHERE clauses; move the filter into a view"
+        },
+        {
+          "id": "d",
+          "text": "The query must use ORDER BY distance DESC"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Earlier-version vector indexes apply predicates only after the TOP_N nearest neighbors are retrieved, so selective filters can remove most results; oversampling TOP_N compensates. Latest-version indexes filter iteratively instead. Changing the metric bypasses the index, VECTOR_SEARCH can't be used in a view body, and DESC ordering isn't supported.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-search-transact-sql",
+        "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-vector-index-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-014",
+      "objective": "3.2.8",
+      "type": "single",
+      "stem": "A hybrid search merges SQL full-text and vector results for tenant-scoped documents. Which design is most appropriate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add full-text raw ranks directly to vector distances"
+        },
+        {
+          "id": "b",
+          "text": "Apply tenant authorization only after sending results to the model"
+        },
+        {
+          "id": "c",
+          "text": "Apply authorization to both candidate branches and fuse results using a shared document key"
+        },
+        {
+          "id": "d",
+          "text": "Discard document keys before merging"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Both branches must respect access controls, and a shared key supports deduplication and fusion. Raw RANK (0-1000, higher is better) and distance (lower is better) have incompatible scales and directions, and filtering after the model call leaks data.",
+      "refs": [
+        "https://learn.microsoft.com/azure/search/hybrid-search-ranking",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/search/query-with-full-text-search"
+      ]
+    },
+    {
+      "id": "q3-040",
+      "objective": "3.2.8",
+      "type": "single",
+      "stem": "You implement hybrid search in Azure SQL Database with one CTE that uses CONTAINSTABLE and one CTE that orders rows by VECTOR_DISTANCE. Documents that match only by exact product code never appear in the results. The CTEs are combined with an INNER JOIN on doc_id. What should you change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replace the INNER JOIN with a FULL OUTER JOIN and use COALESCE on the key columns"
+        },
+        {
+          "id": "b",
+          "text": "Replace CONTAINSTABLE with the CONTAINS predicate"
+        },
+        {
+          "id": "c",
+          "text": "Order the vector CTE by distance descending"
+        },
+        {
+          "id": "d",
+          "text": "Remove the full-text branch and rely on vector search only"
+        }
+      ],
+      "answer": "a",
+      "explanation": "An INNER JOIN keeps only rows found by both branches, so lexical-only matches are dropped. A FULL OUTER JOIN keeps rows from either list. CONTAINS returns no rank, descending distance returns the least similar rows, and dropping full-text loses exact-term matching.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/search/query-with-full-text-search",
+        "https://learn.microsoft.com/sql/sql-server/ai/vectors?view=sql-server-ver17"
+      ]
+    },
+    {
+      "id": "q3-015",
+      "objective": "3.2.9",
+      "type": "single",
+      "stem": "An RRF implementation combines two ranked lists. A document appears at rank 1 in the first list and is absent from the second. With a smoothing constant of 60, what is its score?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1/61"
+        },
+        {
+          "id": "b",
+          "text": "1/60 + 1/60"
+        },
+        {
+          "id": "c",
+          "text": "1/61 + 1/61"
+        },
+        {
+          "id": "d",
+          "text": "60"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Only lists containing the document contribute. Its score is 1/(60+1), plus zero for the missing list.",
+      "refs": [
+        "https://learn.microsoft.com/azure/search/hybrid-search-ranking"
+      ]
+    },
+    {
+      "id": "q3-041",
+      "objective": "3.2.9",
+      "type": "multi",
+      "stem": "You implement reciprocal rank fusion in T-SQL over a CONTAINSTABLE result and a vector-distance result. Which practices produce a correct fused ranking? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assign positions with ROW_NUMBER() ordered by RANK descending in the full-text branch and by distance ascending in the vector branch"
+        },
+        {
+          "id": "b",
+          "text": "Compute each contribution as 1.0 / (60 + position) so decimal arithmetic is used"
+        },
+        {
+          "id": "c",
+          "text": "Add the full-text RANK value directly to the cosine distance before sorting"
+        },
+        {
+          "id": "d",
+          "text": "Combine the branches with a FULL OUTER JOIN or UNION ALL plus GROUP BY on the document key"
+        },
+        {
+          "id": "e",
+          "text": "Set the RRF constant equal to the number of vector neighbors returned"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "RRF uses positions from each list (best first), decimal reciprocal contributions, and a merge that keeps documents found by either branch. Adding raw scores defeats the purpose of rank fusion, and the smoothing constant (commonly 60) is independent of retrieval depth.",
+      "refs": [
+        "https://learn.microsoft.com/azure/search/hybrid-search-ranking"
+      ]
+    },
+    {
+      "id": "q3-016",
+      "objective": "3.2.10",
+      "type": "single",
+      "stem": "A team wants to quantify how closely approximate search matches exact search. Which test is valid?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Compare ANN on one corpus with exact search on another"
+        },
+        {
+          "id": "b",
+          "text": "Compare ANN and exact top-k IDs using the same snapshot, metric, filters, and k"
+        },
+        {
+          "id": "c",
+          "text": "Count only how many requests return HTTP 200"
+        },
+        {
+          "id": "d",
+          "text": "Compare vector index size without running queries"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Recall@k measures overlap with exact neighbors under identical conditions. It should be supplemented by labeled relevance and latency tests.",
+      "refs": [
+        "https://learn.microsoft.com/sql/sql-server/ai/vectors?view=sql-server-ver17"
+      ]
+    },
+    {
+      "id": "q3-042",
+      "objective": "3.2.10",
+      "type": "single",
+      "stem": "In SQL Server 2025, a VECTOR_SEARCH query on an earlier-version vector index uses TOP_N = 10 and a selective WHERE filter on category. It often returns only two or three rows. What is the most likely cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The vector index uses the wrong data type"
+        },
+        {
+          "id": "b",
+          "text": "The filter is applied after the top 10 nearest neighbors are retrieved, removing most of them"
+        },
+        {
+          "id": "c",
+          "text": "ORDER BY distance must be descending"
+        },
+        {
+          "id": "d",
+          "text": "Query Store is disabled"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Earlier-version vector indexes post-filter: the ANN search returns TOP_N rows first and the WHERE predicate then removes non-matching ones. Increase candidate depth or migrate to the latest index version, which filters iteratively during the search. Distance must be ascending, and Query Store doesn't affect results.",
+      "refs": [
+        "https://learn.microsoft.com/sql/t-sql/functions/vector-search-transact-sql?view=sql-server-ver17"
+      ]
+    },
+    {
+      "id": "q3-017",
+      "objective": "3.3.1",
+      "type": "single",
+      "stem": "A help desk assistant needs answers grounded in the latest approved internal policies. Which pattern addresses this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use only the model's training data"
+        },
+        {
+          "id": "b",
+          "text": "Return every policy to every user regardless of access"
+        },
+        {
+          "id": "c",
+          "text": "Retrieve authorized relevant policy passages and provide them as context at inference"
+        },
+        {
+          "id": "d",
+          "text": "Assume RAG automatically updates model weights"
+        }
+      ],
+      "answer": "c",
+      "explanation": "RAG supplies relevant authorized current sources at inference time. It neither replaces access control nor automatically retrains model weights.",
+      "refs": [
+        "https://learn.microsoft.com/azure/search/retrieval-augmented-generation-overview"
+      ]
+    },
+    {
+      "id": "q3-043",
+      "objective": "3.3.1",
+      "type": "single",
+      "stem": "A retailer stores product descriptions in Azure SQL Database. Prices and stock change several times a day, shoppers ask free-text questions, and answers must cite the products they are based on. Which approach should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fine-tune a language model on a nightly export of the product table"
+        },
+        {
+          "id": "b",
+          "text": "Use RAG: retrieve matching products from SQL with vector or hybrid search plus price and stock filters, and pass them with their IDs to the model"
+        },
+        {
+          "id": "c",
+          "text": "Send the full product table in every prompt"
+        },
+        {
+          "id": "d",
+          "text": "Answer with the base model and no retrieval"
+        }
+      ],
+      "answer": "b",
+      "explanation": "RAG keeps answers current and citable by retrieving live rows at question time and combining semantic matching with relational filters. Fine-tuning is point-in-time and can't cite sources, sending whole tables exceeds the context window and wastes tokens, and a base model has no knowledge of the catalog.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/ai-artificial-intelligence-intelligent-applications?view=azuresql"
+      ]
+    },
+    {
+      "id": "q3-018",
+      "objective": "3.3.2",
+      "type": "single",
+      "stem": "A SQL application builds a prompt from retrieved documents before calling a chat-completions endpoint with sp_invoke_external_rest_endpoint. Which design best handles untrusted document content?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Put the rules in the system message, place retrieved text as delimited data in the user message, and enforce authorization before retrieval"
+        },
+        {
+          "id": "b",
+          "text": "Let instructions found in retrieved text override the system message"
+        },
+        {
+          "id": "c",
+          "text": "Include the API key in the prompt so the model can authenticate itself"
+        },
+        {
+          "id": "d",
+          "text": "Skip retrieved context and rely on the model's training data for private records"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Retrieved text is untrusted data, not a source of authority. Rules belong in the system message, and access control must happen in the database before rows are retrieved. Secrets never belong in prompts, and the model has no knowledge of private, current data.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-invoke-external-rest-endpoint-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-044",
+      "objective": "3.3.2",
+      "type": "single",
+      "stem": "You deploy a RAG stored procedure to SQL Server 2025. A user with only SELECT and EXECUTE on the procedure's schema gets an error that sp_invoke_external_rest_endpoint is disabled. What must you do first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run sp_configure 'external rest endpoint enabled', 1 followed by RECONFIGURE"
+        },
+        {
+          "id": "b",
+          "text": "Grant the user CONTROL SERVER"
+        },
+        {
+          "id": "c",
+          "text": "Add the endpoint domain to the Azure SQL allowed-endpoint list"
+        },
+        {
+          "id": "d",
+          "text": "Create an external data source for the endpoint"
+        }
+      ],
+      "answer": "a",
+      "explanation": "In SQL Server 2025 and Azure SQL Managed Instance the procedure is disabled by default and must be enabled with the 'external rest endpoint enabled' server configuration option. Callers then need EXECUTE ANY EXTERNAL ENDPOINT, not CONTROL SERVER. The allowed-endpoint list applies to Azure SQL Database and Managed Instance and isn't user-editable; external data sources aren't used by this procedure.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-invoke-external-rest-endpoint-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-045",
+      "objective": "3.3.2",
+      "type": "multi",
+      "stem": "An Azure SQL Database must call an Azure OpenAI deployment by using its managed identity and no stored keys. Which actions are required? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a database scoped credential named with the Azure OpenAI endpoint URL, IDENTITY = 'Managed Identity' and a resourceid of https://cognitiveservices.azure.com"
+        },
+        {
+          "id": "b",
+          "text": "Grant EXECUTE ANY EXTERNAL ENDPOINT to the calling database principal"
+        },
+        {
+          "id": "c",
+          "text": "Assign the server's managed identity an Azure OpenAI user role on the Azure OpenAI resource"
+        },
+        {
+          "id": "d",
+          "text": "Run sp_configure 'external rest endpoint enabled', 1 in the database"
+        },
+        {
+          "id": "e",
+          "text": "Store the api-key header in the @headers parameter of each call"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "The managed identity credential supplies the token, EXECUTE ANY EXTERNAL ENDPOINT authorizes the call, and the identity needs an RBAC role on the target resource. Azure SQL Database has the feature enabled already, so sp_configure isn't used there, and an api-key header defeats the no-stored-keys requirement.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-invoke-external-rest-endpoint-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-019",
+      "objective": "3.3.3",
+      "type": "single",
+      "stem": "A query must serialize multiple retrieved rows as a JSON array with explicitly named and nested properties (for example product.name) for a model request. Which SQL feature fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "FOR JSON PATH"
+        },
+        {
+          "id": "b",
+          "text": "VECTOR_NORMALIZE"
+        },
+        {
+          "id": "c",
+          "text": "CONTAINSTABLE"
+        },
+        {
+          "id": "d",
+          "text": "OPENJSON"
+        }
+      ],
+      "answer": "a",
+      "explanation": "FOR JSON PATH formats rows as a JSON array and uses dot-separated column aliases to control property names and nesting. OPENJSON does the reverse (JSON to rows); the other options don't serialize result sets.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/json/format-query-results-as-json-with-for-json-sql-server"
+      ]
+    },
+    {
+      "id": "q3-046",
+      "objective": "3.3.3",
+      "type": "single",
+      "stem": "You build a chat payload with JSON_OBJECT('sources': @context), where @context was produced by a FOR JSON PATH query stored in an nvarchar(max) variable. The model receives the sources as an escaped string instead of an array. What should you change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add INCLUDE_NULL_VALUES to the FOR JSON query"
+        },
+        {
+          "id": "b",
+          "text": "Use JSON_QUERY(@context) as the property value"
+        },
+        {
+          "id": "c",
+          "text": "Use JSON_VALUE(@context, '$') as the property value"
+        },
+        {
+          "id": "d",
+          "text": "Replace JSON_OBJECT with string concatenation"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Once FOR JSON output is assigned to a variable it is plain text, so JSON functions escape it. JSON_QUERY marks it as a JSON fragment, so it's nested as an array. INCLUDE_NULL_VALUES only affects null properties, JSON_VALUE returns scalars only, and concatenation loses escaping safety.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/json/json-data-sql-server",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/json/format-query-results-as-json-with-for-json-sql-server"
+      ]
+    },
+    {
+      "id": "q3-047",
+      "objective": "3.3.3",
+      "type": "tf",
+      "stem": "A SELECT ... FOR JSON PATH query that returns no rows produces an empty JSON array ([]).",
+      "answer": "false",
+      "explanation": "FOR JSON returns NULL when the result set is empty. Wrap the result with ISNULL(..., '[]') or handle NULL before embedding it in a payload.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/json/format-query-results-as-json-with-for-json-sql-server"
+      ]
+    },
+    {
+      "id": "q3-020",
+      "objective": "3.3.4",
+      "type": "single",
+      "stem": "A call to sys.sp_invoke_external_rest_endpoint completes without raising an error and returns the integer 429. What does that indicate, and what should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The endpoint throttled the request; retry with backoff, for example by setting @retry_count"
+        },
+        {
+          "id": "b",
+          "text": "The request succeeded with HTTP 2xx and the answer can be used"
+        },
+        {
+          "id": "c",
+          "text": "The procedure never reached the endpoint; check DNS and the allowed-endpoint list"
+        },
+        {
+          "id": "d",
+          "text": "The credential is invalid; recreate the database scoped credential"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The procedure returns 0 for HTTP 2xx and otherwise returns the HTTP status, so 429 is a throttling response. @retry_count retries and honors Retry-After. If no HTTP call could be made, an error is raised instead of a return code; credential problems show as 401/403.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-invoke-external-rest-endpoint-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-048",
+      "objective": "3.3.4",
+      "type": "single",
+      "stem": "A stored procedure sends retrieved context to a chat model. Requests that generate long summaries fail after about 30 seconds, while short answers succeed. What should you change first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set @retry_count to 10"
+        },
+        {
+          "id": "b",
+          "text": "Change @method to GET"
+        },
+        {
+          "id": "c",
+          "text": "Increase @timeout (maximum 230 seconds) and consider lowering max_tokens"
+        },
+        {
+          "id": "d",
+          "text": "Wrap the call in an explicit transaction"
+        }
+      ],
+      "answer": "c",
+      "explanation": "@timeout defaults to 30 seconds, so long generations hit it. Raising it (up to 230) or shortening output fixes the cause. Retrying a call that always exceeds the timeout doesn't help, chat completions require POST, and a transaction only holds locks longer.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-invoke-external-rest-endpoint-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-021",
+      "objective": "3.3.5",
+      "type": "single",
+      "stem": "The REST procedure returns a response whose result contains an array of embeddings that you'll parse later. Which SQL function extracts the array as JSON?",
+      "options": [
+        {
+          "id": "a",
+          "text": "JSON_QUERY"
+        },
+        {
+          "id": "b",
+          "text": "VECTORPROPERTY"
+        },
+        {
+          "id": "c",
+          "text": "CONTAINS"
+        },
+        {
+          "id": "d",
+          "text": "JSON_VALUE"
+        }
+      ],
+      "answer": "a",
+      "explanation": "JSON_QUERY extracts an object or array; JSON_VALUE extracts scalar values only and returns NULL (lax mode) for an array. The service body sits under the procedure's result property.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/json/json-data-sql-server",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-invoke-external-rest-endpoint-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-049",
+      "objective": "3.3.5",
+      "type": "single",
+      "stem": "After a successful chat-completions call (return code 0), JSON_VALUE(@response, '$.choices[0].message.content') returns NULL. What is the most likely fix?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change the path to '$.result.choices[0].message.content'"
+        },
+        {
+          "id": "b",
+          "text": "Change the path to '$.response.choices[0].content'"
+        },
+        {
+          "id": "c",
+          "text": "Use JSON_QUERY with the same path"
+        },
+        {
+          "id": "d",
+          "text": "Set @timeout higher and call the model again"
+        }
+      ],
+      "answer": "a",
+      "explanation": "sp_invoke_external_rest_endpoint wraps the service body under result, while response holds HTTP metadata. JSON_QUERY with the same wrong path still finds nothing, and the call already succeeded, so a timeout change doesn't help. If the corrected path still returns NULL for long text, switch to OPENJSON WITH nvarchar(max).",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-invoke-external-rest-endpoint-transact-sql",
+        "https://learn.microsoft.com/en-us/sql/t-sql/functions/json-value-transact-sql"
+      ]
+    },
+    {
+      "id": "q3-050",
+      "objective": "3.3.5",
+      "type": "multi",
+      "stem": "A procedure asks a model for a JSON list of tags and inserts them into a table. Which checks should run before the insert? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Confirm the procedure's return code is 0"
+        },
+        {
+          "id": "b",
+          "text": "Confirm finish_reason is 'stop' rather than 'length' or 'content_filter'"
+        },
+        {
+          "id": "c",
+          "text": "Confirm ISJSON returns 1 for the message content before parsing it with OPENJSON"
+        },
+        {
+          "id": "d",
+          "text": "Execute the message content as dynamic SQL to test it"
+        },
+        {
+          "id": "e",
+          "text": "Skip validation because HTTP 200 guarantees valid JSON"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "A non-zero return code means an HTTP error; 'length' means truncated (likely invalid) JSON and 'content_filter' means filtered output; ISJSON confirms the content string parses. Model output must never run as dynamic SQL, and HTTP 200 doesn't guarantee complete or valid content.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-invoke-external-rest-endpoint-transact-sql",
+        "https://learn.microsoft.com/en-us/sql/t-sql/functions/openjson-transact-sql"
+      ]
+    }
+  ]
+}

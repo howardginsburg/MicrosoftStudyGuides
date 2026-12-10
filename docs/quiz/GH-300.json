@@ -38,7 +38,7 @@
     {
       "domain": 2,
       "title": "Use GitHub Copilot features",
-      "count": 24
+      "count": 28
     },
     {
       "domain": 3,
@@ -822,27 +822,27 @@
       "id": "q2-008",
       "objective": "2.2.2",
       "type": "single",
-      "stem": "A developer wants a single explanation of a shell command from Copilot CLI without entering a full interactive session. Which command should they run?",
+      "stem": "A developer has installed Copilot CLI and wants to start an interactive session. Which command should they run?",
       "options": [
         {
           "id": "a",
-          "text": "copilot -i \"explain brew install git\""
-        },
-        {
-          "id": "b",
           "text": "copilot (with no arguments)"
         },
         {
+          "id": "b",
+          "text": "brew install copilot-cli"
+        },
+        {
           "id": "c",
-          "text": "gh copilot session start"
+          "text": "git status"
         },
         {
           "id": "d",
-          "text": "copilot --cloud"
+          "text": "gh --version"
         }
       ],
       "answer": "a",
-      "explanation": "The -i one-shot flag returns a single answer without launching interactive mode, e.g. copilot -i \"explain brew install git\". Running copilot with no arguments starts interactive mode; copilot --cloud opens a cloud-sandboxed session; gh copilot session start is not the documented one-shot pattern.",
+      "explanation": "Running copilot without arguments starts an interactive session. The Homebrew command installs the CLI, while git status and gh --version operate on other tools.",
       "refs": [
         "https://learn.microsoft.com/en-us/training/modules/github-copilot-across-environments/5-git-hub-copilot-for-the-command-line"
       ],
@@ -933,7 +933,7 @@
         },
         {
           "id": "c",
-          "text": "One-shot mode with copilot -i"
+          "text": "An interactive session confined to the local machine"
         },
         {
           "id": "d",
@@ -941,7 +941,7 @@
         }
       ],
       "answer": "b",
-      "explanation": "Cloud sandboxing (copilot --cloud) runs in a fully isolated GitHub-hosted Linux environment; a stopped session snapshots its state so it can be resumed across devices. Local sandboxing uses the current machine's resources, one-shot mode returns a single answer, and @ only attaches file context.",
+      "explanation": "Cloud sandboxing (copilot --cloud) runs in a GitHub-hosted Linux environment; a stopped session snapshots its state so it can be resumed across devices. Local sessions use the current machine, and @ only attaches file context.",
       "refs": [
         "https://learn.microsoft.com/en-us/training/modules/github-copilot-across-environments/5-git-hub-copilot-for-the-command-line"
       ],
@@ -1183,6 +1183,39 @@
       "domain_title": "Use GitHub Copilot features"
     },
     {
+      "id": "q2-028",
+      "objective": "2.3.3",
+      "type": "single",
+      "stem": "A team wants Copilot code review to flag any use of a deprecated logging library, but only in Python files. What should they add?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A path-scoped .instructions.md file with an applyTo glob for **/*.py that states the rule"
+        },
+        {
+          "id": "b",
+          "text": "A Copilot Space that links the Python folders"
+        },
+        {
+          "id": "c",
+          "text": "A content exclusion for the deprecated library's files"
+        },
+        {
+          "id": "d",
+          "text": "A pull request summary template in the repository"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Copilot code review applies custom instructions files, and a path-scoped *.instructions.md file with an applyTo pattern limits the rule to matching changed files. A Space supplies chat context, not review rules; content exclusions hide files from Copilot; PR summaries describe changes rather than enforce standards.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/devops/repos/git/configure-copilot-code-review-instructions"
+      ],
+      "objective_anchor": "obj-2-3-3",
+      "objective_href": "GH-300.html#obj-2-3-3",
+      "domain": 2,
+      "domain_title": "Use GitHub Copilot features"
+    },
+    {
       "id": "q2-019",
       "objective": "2.3.4",
       "type": "single",
@@ -1381,6 +1414,106 @@
       ],
       "objective_anchor": "obj-2-4-3",
       "objective_href": "GH-300.html#obj-2-4-3",
+      "domain": 2,
+      "domain_title": "Use GitHub Copilot features"
+    },
+    {
+      "id": "q2-025",
+      "objective": "2.3.1",
+      "type": "single",
+      "stem": "During a long agent session, the agent needs to investigate a large, unfamiliar part of the codebase before making a small change. Why would it delegate that investigation to a sub-agent?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The sub-agent works in its own context window and returns only its result, keeping the main session's context focused"
+        },
+        {
+          "id": "b",
+          "text": "Sub-agents bypass organization policies and content exclusions"
+        },
+        {
+          "id": "c",
+          "text": "Sub-agents automatically approve their own pull requests"
+        },
+        {
+          "id": "d",
+          "text": "Sub-agents do not consume any premium requests"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Delegating a focused task to a sub-agent keeps its detailed intermediate work in a separate context window; only the result returns to the main session, optimizing context usage. Sub-agents don't bypass policies, can't approve PRs, and aren't documented as free of request costs.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/training/modules/configure-customize-github-copilot-visual-studio-code/"
+      ],
+      "objective_anchor": "obj-2-3-1",
+      "objective_href": "GH-300.html#obj-2-3-1",
+      "domain": 2,
+      "domain_title": "Use GitHub Copilot features"
+    },
+    {
+      "id": "q2-026",
+      "objective": "2.3.4",
+      "type": "single",
+      "stem": "A team wants every developer to run the same well-crafted prompt for generating unit tests and get consistent results each time. What should they use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A prompt file (*.prompt.md) committed to the repository and invoked from chat with /"
+        },
+        {
+          "id": "b",
+          "text": "A content exclusion for the test folder"
+        },
+        {
+          "id": "c",
+          "text": "Thumbs-up feedback on a good response"
+        },
+        {
+          "id": "d",
+          "text": "A premium reasoning model"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Prompt files store reusable prompts that anyone can run on demand from chat, producing consistent responses for repeated tasks. Content exclusions hide files, feedback rates a single response, and model choice doesn't make prompts reusable.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/training/modules/configure-customize-github-copilot-visual-studio-code/",
+        "https://learn.microsoft.com/en-us/visualstudio/ide/copilot-chat-context"
+      ],
+      "objective_anchor": "obj-2-3-4",
+      "objective_href": "GH-300.html#obj-2-3-4",
+      "domain": 2,
+      "domain_title": "Use GitHub Copilot features"
+    },
+    {
+      "id": "q2-027",
+      "objective": "2.4.1",
+      "type": "single",
+      "stem": "Members of an organization can use Copilot in their IDEs, but none of them can add Copilot as a pull request reviewer on github.com. What should an organization admin check first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Whether the Copilot code review feature is enabled in the organization's (or enterprise's) Copilot policies"
+        },
+        {
+          "id": "b",
+          "text": "Whether each developer has thumbs-up feedback enabled"
+        },
+        {
+          "id": "c",
+          "text": "Whether a path-specific instructions file exists"
+        },
+        {
+          "id": "d",
+          "text": "Whether the developers are using a premium model"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Admins manage feature availability per policy, so a feature can work in the IDE yet be unavailable on github.com until its policy is enabled; enterprise policies take precedence over organization settings. Feedback, instructions files, and model choice don't control feature availability.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/training/modules/github-copilot-management-and-customizations/2-explore-github-copilot-plans-associated-management-customization-features"
+      ],
+      "objective_anchor": "obj-2-4-1",
+      "objective_href": "GH-300.html#obj-2-4-1",
       "domain": 2,
       "domain_title": "Use GitHub Copilot features"
     },

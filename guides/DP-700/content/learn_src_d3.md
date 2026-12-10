@@ -113,7 +113,7 @@ Sources:
 - Start in **Refresh history** — a failed refresh shows a red status; drill into the run to see general error info plus the **Tables/activities** list and where the failure occurred.
 - Download the **detailed mashup logs** (zip) for deep troubleshooting or Microsoft support (available minutes after refresh, up to 28 days; Viewer permission; gateway needs diagnostics consent).
 - The **workspace Status column** distinguishes **refresh** failures from **save/validate** failures (hover for details) — a validate failure means the dataflow definition itself is invalid and must be fixed before it can run.
-- **Staging**: Dataflow Gen2 loads entities enabled for loading into a **staging** area (Fabric SQL/Lakehouse compute) — the Tables section of refresh history reflects staged entities; staging behavior affects both cost and troubleshooting. Staging is **required** when a downstream Copy destination is Fabric Warehouse.
+- **Staging**: Dataflow Gen2 staging behavior affects troubleshooting and cost. For a separate pipeline Copy activity targeting a Warehouse, staging depends on source compatibility with the COPY command; it is not universally required.
 - With **CI/CD/Git** dataflows, **Save automatically publishes**; **Discard changes** rolls back. Validation runs on save and reports authoring errors.
 - Per-connector activity statistics (bytes/rows read/written, endpoints contacted) help identify which query or output destination failed.
 
@@ -121,6 +121,7 @@ Sources:
 - https://learn.microsoft.com/fabric/data-factory/dataflows-gen2-monitor
 - https://learn.microsoft.com/fabric/data-factory/dataflow-gen2-cicd-and-git-integration
 - https://learn.microsoft.com/fabric/data-factory/dataflows-gen2-overview
+- https://learn.microsoft.com/fabric/data-factory/connector-data-warehouse-copy-activity
 
 ---
 
@@ -217,17 +218,18 @@ Sources:
 OPTIMIZE table_name
 OPTIMIZE dbo.table_name WHERE date >= '2025-01-01' ZORDER BY (customer_id) VORDER
 ```
-- **V-Order** is a write-time Parquet layout optimization (row-group/encoding/compression) that speeds reads across engines — biggest wins for **Direct Lake** (40–60% cold-cache) and SQL endpoint/Warehouse (~10%); Spark-only reads see no benefit and ~15–33% slower writes. Disabled by default on new workspaces. Control at session, table property (`delta.parquet.vorder.enabled`), or write/OPTIMIZE level (session precedence highest; explicit `VORDER` keyword forces it).
+- **V-Order** is a write-time Parquet layout optimization that can improve read-heavy workloads at a write-time cost. It is disabled by default for new Spark workspaces; evaluate it for Direct Lake rather than enabling it solely for Spark or the SQL analytics endpoint. Control it at session, table property (`delta.parquet.vorder.enabled`), or write/OPTIMIZE level.
 - **Z-Order** clusters related values to improve data skipping for selective filters (combine with V-Order in one OPTIMIZE; Spark applies bin-compaction → Z-Order → V-Order).
-- **Liquid clustering** replaces static partitioning and manual Z-Order with declarative, changeable clustering keys; **incompatible with partitioning and Z-Order**; data is only clustered when **OPTIMIZE** runs (regular writes don't cluster). Use `OPTIMIZE FULL` to force a table-wide re-cluster after changing keys/provider (Runtime 2.0+). Runtime 1.3 caution: full Z-Cube rewrite causes severe write amplification — don't use auto-compaction and avoid OPTIMIZE after every write.
+- **Liquid clustering** replaces static partitioning and manual Z-Order with declarative, changeable clustering keys and is incompatible with partitioning and manual Z-Order. Maintenance organizes the layout; consider runtime-specific write amplification before scheduling frequent clustering. In Runtime 2.0+, use `OPTIMIZE table_name FULL` to re-cluster existing Z-Cubes after changing keys when needed.
 - **VACUUM** removes dereferenced (unreferenced) files to reclaim storage; respect the retention threshold to preserve time-travel. Small-file / stale-statistics accumulation is the core "small-file problem" that maintenance addresses.
+- **Dataflow Gen2 incremental-refresh lakehouse destinations** do not support `OPTIMIZE` or `REORG TABLE`; check destination-specific limitations before scheduling maintenance.
 - **Optimize Write** does pre-write bin-packing (shuffle cost — use selectively); **Auto Compaction** (`spark.databricks.delta.autoCompact.enabled`) is better for frequent small writes. Prefer **table properties** over session configs for consistency:
 ```python
 TBLPROPERTIES ('delta.autoOptimize.optimizeWrite'='true',
                'delta.autoOptimize.autoCompact'='true',
                'delta.parquet.vorder.enabled'='true')
 ```
-- **File-size tuning**: target ~128 MB–1 GB per file (row groups ~1–2M rows). **Adaptive target file size** (`spark.microsoft.delta.targetFileSize.adaptive.enabled`) starts at 128 MB for small tables and scales to 1 GB for tables >10 TB. Medallion guidance: Bronze (optimize-write on, V-Order off), Silver/Gold (auto-compact + aggressive OPTIMIZE + liquid clustering; V-Order on for Gold).
+- **File-size tuning**: adaptive target file size chooses 128 MB–1 GB based on table size. Choose maintenance by the writer and consumers, not the Bronze/Silver/Gold label alone; consider V-Order when Direct Lake is a primary consumer.
 
 Sources:
 - https://learn.microsoft.com/fabric/data-engineering/delta-optimization-and-v-order
@@ -240,10 +242,10 @@ Sources:
 ---
 
 ## o-3-3-2 Optimize a pipeline
-- **Intelligent throughput optimization (ITO)** (JSON `dataIntegrationUnits`) sets the max CPU/memory/network a Copy activity may use — options **Auto, Standard (64), Balanced (128), Maximum (256)** or a custom value **4–256**; higher = more throughput (and more capacity units). Actual used value appears in the Copy output `usedDataIntegrationUnits`.
+- **Intelligent throughput optimization (ITO)** (JSON `dataIntegrationUnits`) offers **Auto, Standard, Balanced, Maximum**, or a custom value **4–256**. The named options are dynamically applied based on source, destination, and data pattern. Actual used value appears in the Copy output `usedDataIntegrationUnits`.
 - **Degree of copy parallelism** (`parallelCopies`) is the max number of threads reading source / writing sink in parallel; it's orthogonal to DIUs (counted across all DIUs). Default **Auto** is usually optimal but can over-parallelize (e.g., 251 sessions) — set an explicit value to cap concurrent source sessions and avoid overloading the source DB.
 - **Partitioned reads** for relational sources: **Physical partitions** or **Dynamic range** (Advanced tab). Dynamic range generates one query per used parallel copy (e.g., `WHERE [key] > x AND [key] <= y`); specify partition column + upper/lower bounds to avoid extra range-scan overhead. Recommended parallelism ≈ (DIU or IR node count) × 2–4.
-- **Fabric Warehouse throttling**: a Warehouse runs max **32 concurrent queries** — too-high parallelism causes throttling. **Staging is required** when the Copy sink is Fabric Warehouse (parallelism/ITO then apply source→staging only).
+- **Fabric Warehouse staging**: use interim staging when the source isn't natively compatible with the COPY command; compatible sources can use direct COPY. Select and tune the copy path based on the source, destination, and observed bottleneck.
 - **Tuning workflow**: pick a representative test dataset (≥10 min copy), establish a baseline with default DIU/parallel copies, then iterate; check `usedDataIntegrationUnits`/`usedParallelCopies` and "Performance tuning tips" in copy monitoring.
 - When writing to file stores, write a **folder of multiple files** (specify folder only) rather than a single merged file for better parallelism (`mergeFile` disables file-level parallelism).
 - Use **retry + failure paths** (o-3-2-1) and orchestrate independent activities in parallel; parameterize connections/paths for reusable, efficient pipelines.
@@ -252,6 +254,7 @@ Sources:
 - https://learn.microsoft.com/fabric/data-factory/copy-activity-performance-and-scalability-guide
 - https://learn.microsoft.com/fabric/data-factory/copy-data-activity
 - https://learn.microsoft.com/fabric/data-factory/copy-performance-sql-databases
+- https://learn.microsoft.com/fabric/data-factory/connector-data-warehouse-copy-activity
 - https://learn.microsoft.com/azure/data-factory/copy-activity-performance-features
 - https://learn.microsoft.com/azure/data-factory/connector-microsoft-fabric-warehouse
 
@@ -261,7 +264,7 @@ Sources:
 - **Statistics** drive plan costing (the optimizer estimates rows/work per operator). Fabric supports **user-defined** statistics (manual CREATE/UPDATE/DROP) and **automatic** statistics (created/refreshed at query time). Auto types: histogram (`_WA_Sys_`, viewable via `DBCC SHOW_STATISTICS`), average-column-length (`ACE-AverageColumnLength_`, for varchar >100), and table cardinality. Update statistics after large DML for stable performance.
 - **Cold start**: the first execution can be slow due to loading data from OneLake, auto-generating statistics, or resuming/adding autoscaled nodes. Judge performance on subsequent runs — check **`data_scanned_remote_storage_mb`** in `queryinsights.exec_requests_history`: nonzero = cold (fetched from OneLake), zero = fully cached (ideal).
 - **Caching** is automatic and always on: in-memory cache backed by an **SSD/disk cache** (data evicted from memory stays on SSD longer). Users can't disable or manually clear it; full transactional consistency after DML; LRU eviction at capacity.
-- **Result set caching** (dedicated SQL pool concept; OFF by default at DB/session): caches query results for exact-match reuse; cached-result queries don't consume concurrency slots. Reused only if the user has access to all referenced tables, the query matches exactly, and no data/schema change occurred. Max 1 TB/DB; evicted every 48 h if unused/invalidated; clear via `DBCC DROPRESULTSETCACHE`. Check `result_cache_hit` in `sys.dm_pdw_exec_requests`.
+- **Result set caching** is enabled by default for Fabric Warehouses and SQL analytics endpoints. Eligible SELECT results are cached opportunistically, with invalidation after data changes. It can be disabled per item or query; `queryinsights.exec_requests_history.result_cache_hit` is 2 for a hit, 1 for cache creation, and 0 when inapplicable. Security features including row-level security or dynamic masking can make a query ineligible.
 - **String columns**: use the smallest `varchar(n)` that fits — large `varchar(max)`/LOBs hurt statistics accuracy and performance; define lengths in `CREATE TABLE` (even in SparkSQL) so Warehouse doesn't default lakehouse strings to `varchar(8000)`.
 - **Rowgroup elimination / data skipping**: Spark <3.5.0 doesn't generate rowgroup stats for timestamp columns, forcing larger scans on timestamp filters — upgrade the Spark runtime (3.5.0+) and recreate/reingest the table to regenerate stats.
 - Monitor via **DMVs** (`sys.dm_exec_requests`, `sys.dm_pdw_exec_requests`) and `queryinsights`. **Data compaction preemption** helps avoid write-write conflicts with the background compaction service.
@@ -270,7 +273,7 @@ Sources:
 - https://learn.microsoft.com/fabric/data-warehouse/statistics
 - https://learn.microsoft.com/fabric/data-warehouse/guidelines-warehouse-performance
 - https://learn.microsoft.com/fabric/data-warehouse/caching
-- https://learn.microsoft.com/azure/synapse-analytics/sql-data-warehouse/performance-tuning-result-set-caching
+- https://learn.microsoft.com/fabric/data-warehouse/result-set-caching
 - https://learn.microsoft.com/fabric/data-warehouse/troubleshoot-fabric-data-warehouse
 
 ---

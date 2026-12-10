@@ -1,0 +1,789 @@
+<section class="domain" id="domain3" data-domain="3">
+  <h1 id="d3">Domain 3 — Implement AI and analytics capabilities in database solutions <span class="weight">20–25%</span></h1>
+  <section class="skillgroup" id="sg-3-1"><h2 id="g-3-1">3.1 Design and implement AI retrieval</h2>
+    <section class="objective" id="obj-3-1-1" data-skill="full-text search">
+      <h3 id="o-3-1-1">3.1.1 Design and implement full-text search</h3>
+      <div class="concept">
+        <p>Full-text search in Azure Cosmos DB for NoSQL is <b>lexical</b> retrieval: text is tokenized, stemmed and (for English) stripped of stop words, then stored in a specialized full-text index. Relevance is scored with <b>BM25</b> (Best Matching 25), which rewards documents where the search terms appear often, penalizes terms that are common across the whole corpus (inverse document frequency) and normalizes for document length. Use it when exact words matter &mdash; product codes, error messages, part numbers, names &mdash; where semantic (vector) similarity alone can miss or blur the match. It runs inside the database, so basic keyword search needs no external search service.</p>
+        <p>Implementation has three steps: (1) define a <b>container full-text policy</b> that lists every text path and its <code>language</code> (plus a <code>defaultLanguage</code>); (2) add the same paths to <code>fullTextIndexes</code> in the <b>indexing policy</b>; (3) query with the full-text system functions. The queries technically run without the policy and index, but then they cannot use the full-text index and consume far more RUs and latency &mdash; always define both. Array paths use wildcard notation such as <code>/tags/[]</code>.</p>
+        <p>Choose the function by intent. <code>FullTextContains(path, "term")</code> is a boolean filter for one term or phrase. <code>FullTextContainsAll</code> requires <i>every</i> listed term (AND); <code>FullTextContainsAny</code> requires <i>at least one</i> (OR). These belong in <code>WHERE</code>. <code>FullTextScore(path, "t1", "t2")</code> returns the BM25 score and is used in <code>ORDER BY RANK</code> to sort most-relevant first. A score can be projected in <code>SELECT</code> only when the same scoring expression also appears in <code>ORDER BY RANK</code>. <code>FullTextContains</code> also accepts a fuzzy term object <code>{"term": "...", "distance": n}</code> with a maximum edit distance of 2.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Two configuration pieces: full-text <b>policy</b> (<code>fullTextPaths</code>: <code>path</code> + <code>language</code>) and full-text <b>index</b> (<code>fullTextIndexes</code> in the indexing policy).</li>
+        <li>Ranking is BM25 via <code>ORDER BY RANK FullTextScore(...)</code> &mdash; not plain <code>ORDER BY</code>; highest score first.</li>
+        <li>Default and fully supported language: <code>en-US</code>. Multi-language support (de-DE, es-ES, fr-FR, it-IT, pt-PT, pt-BR) is <b>(preview)</b>, requires enrolling in the full-text search new-features option under <b>Features</b> in the portal, and stop-word removal applies only to English.</li>
+        <li>Fuzzy matching: <code>{"term": "bycycle", "distance": 2}</code>; distance cannot exceed 2.</li>
+        <li>No dedicated facet operator &mdash; combine full-text filters with <code>GROUP BY</code>, <code>COUNT</code> or <code>COUNTIF</code>.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="full-text-search"><figcaption>Full-text policy + full-text index feed the FullTextContains* filters and FullTextScore (BM25) ranking.</figcaption></figure>
+      <div class="code"><pre><code class="lang-json">// Container full-text policy
+    {
+      "defaultLanguage": "en-US",
+      "fullTextPaths": [
+        { "path": "/description", "language": "en-US" },
+        { "path": "/tags/[]",     "language": "en-US" }
+      ]
+    }
+    // Indexing policy fragment
+    {
+      "indexingMode": "consistent",
+      "includedPaths": [ { "path": "/*" } ],
+      "fullTextIndexes": [ { "path": "/description" }, { "path": "/tags/[]" } ]
+    }</code></pre></div>
+      <div class="code"><pre><code class="lang-sql">SELECT TOP 10 c.id, c.name,
+           FullTextScore(c.description, "waterproof", "hiking", "boot") AS score
+    FROM c
+    WHERE FullTextContainsAny(c.description, "boot", "shoe")
+    ORDER BY RANK FullTextScore(c.description, "waterproof", "hiking", "boot")</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> Filter with <code>FullTextContains*</code> to narrow the candidate set, then rank with <code>FullTextScore</code>. Filtering alone returns matches in no relevance order.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Must contain all keywords" &rarr; <code>FullTextContainsAll</code>; "any of these keywords" &rarr; <code>FullTextContainsAny</code>; "most relevant first" &rarr; <code>ORDER BY RANK FullTextScore</code>.</li>
+        <li>Projecting <code>FullTextScore</code> in <code>SELECT</code> without the matching <code>ORDER BY RANK</code> expression fails.</li>
+        <li>A path in <code>fullTextIndexes</code> should also be declared in the full-text policy; missing either means high-RU scans.</li>
+        <li>Full-text search matches words, not meaning &mdash; for synonyms and paraphrases combine it with vector search (hybrid search).</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Queries using <code>FullTextContains</code> on <code>/body</code> return correct results but consume very high RUs. What is missing?</summary><div class="answer"><b>Answer:</b> A full-text policy entry for <code>/body</code> (with its language) and a matching <code>fullTextIndexes</code> path. <em>Why:</em> without them the functions still work but evaluate every document instead of using the full-text index.</div></details>
+        <details class="q"><summary><b>Q2.</b> You must return the ten documents most relevant to "solar inverter fault". Which clause?</summary><div class="answer"><b>Answer:</b> <code>SELECT TOP 10 ... ORDER BY RANK FullTextScore(c.text, "solar", "inverter", "fault")</code>. <em>Why:</em> <code>FullTextScore</code> computes BM25 relevance and is ordered with <code>ORDER BY RANK</code>; the contains functions only filter.</div></details>
+        <details class="q"><summary><b>Q3.</b> A catalog contains Spanish product descriptions. What must you know before indexing them as <code>es-ES</code>?</summary><div class="answer"><b>Answer:</b> Non-English languages are a preview capability that must be enabled under the account's Features, may not be in every region, and do not apply stop-word removal. <em>Why:</em> only <code>en-US</code> is the default, fully supported language.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/full-text-search">Full-text search in Azure Cosmos DB for NoSQL</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-3-1-2" data-skill="vector data design">
+      <h3 id="o-3-1-2">3.1.2 Design for vector data, including vector data type, vector indexes, and size</h3>
+      <div class="concept">
+        <p>Azure Cosmos DB for NoSQL is an <b>integrated vector database</b>: an embedding (an array of numbers produced by an embedding model) is stored as an ordinary property of the same document as its source text and metadata. Keeping the vector next to the data avoids replicating content into a separate vector store and lets one query combine vector similarity with normal <code>WHERE</code> filters. Vector search is available by default on the account &mdash; no capability registration is needed &mdash; but it is not supported on <b>shared-throughput</b> databases, and once enabled on a container it cannot be disabled.</p>
+        <p>Design starts with the <b>container vector embedding policy</b> (<code>vectorEmbeddings</code>). Each entry declares the <code>path</code> holding vectors, the <code>dataType</code> (<code>float32</code>, <code>float16</code>, <code>int8</code>, <code>uint8</code>), the <code>dimensions</code> (default 1536; every vector in the path must have that length and it must match the embedding model) and the <code>distanceFunction</code>: <code>cosine</code> (default, &minus;1 to +1, higher = more similar), <code>dotproduct</code> (&minus;&infin; to +&infin;, higher = more similar) or <code>euclidean</code> (0 to +&infin;, <i>lower</i> = more similar). One policy per unique path; several paths (for example a text vector and an image vector) can each have their own entry. Wildcards and vectors nested inside arrays are not supported.</p>
+        <p>Then add a <b>vector index</b> to the indexing policy (<code>vectorIndexes</code>) and <b>exclude the vector path</b> from the regular range index (<code>"/embedding/*"</code> in <code>excludedPaths</code>) so thousands of numbers per item are not range-indexed, which would inflate write RUs and index storage. Choose the index type by dimensions, scale and recall need:</p>
+        <ul>
+          <li><code>flat</code> &mdash; exact brute-force kNN, 100% recall, stored in the regular index; max <b>505</b> dimensions.</li>
+          <li><code>quantizedFlat</code> &mdash; brute force over compressed vectors; small accuracy loss, lower RU/latency than flat; max <b>4,096</b> dimensions; guideline: search scope of about <b>50,000 vectors or fewer</b> (often after filters).</li>
+          <li><code>diskANN</code> &mdash; separate graph index for approximate nearest neighbor (ANN); lowest latency/RU at scale, high but not guaranteed recall; max <b>4,096</b> dimensions; best when the search scope exceeds about 50,000 vectors.</li>
+        </ul>
+        <p><b>Size math:</b> raw vector payload = dimensions &times; bytes per element. 1,536 dimensions as <code>float32</code> (4 bytes) &asymp; 6 KB; as <code>float16</code> (2 bytes) &asymp; 3 KB (50% smaller, some accuracy loss); as <code>int8</code>/<code>uint8</code> (1 byte) &asymp; 1.5 KB. JSON representation and index structures add overhead, and every item must stay under the 2 MB item limit &mdash; one reason to chunk long documents and store one embedding per chunk.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Policy fields: <code>path</code>, <code>dataType</code>, <code>dimensions</code> (default 1536), <code>distanceFunction</code> (default <code>cosine</code>).</li>
+        <li>Index limits: flat &le; 505 dims; quantizedFlat and diskANN &le; 4,096 dims.</li>
+        <li>quantizedFlat and diskANN need at least <b>1,000</b> indexed vectors; below that a full scan runs (higher RUs).</li>
+        <li>Vector policy and vector index settings can't be edited in place: you can add or remove paths, but to change one you drop it and re-add it with new settings.</li>
+        <li>Optional <code>quantizerType</code>: <code>product</code> (default) or <code>spherical</code> (preview; faster indexing, steadier recall for very high-dimensional embeddings).</li>
+      </ul></div>
+      <figure class="diagram" data-svg="vector-index-types"><figcaption>Choosing flat, quantizedFlat or diskANN by dimensions, search scope and recall requirement.</figcaption></figure>
+      <div class="code"><pre><code class="lang-json">{
+      "vectorEmbeddings": [
+        { "path": "/embedding", "dataType": "float32",
+          "dimensions": 1536, "distanceFunction": "cosine" }
+      ]
+    }</code></pre></div>
+      <div class="code"><pre><code class="lang-json">{
+      "indexingMode": "consistent",
+      "includedPaths": [ { "path": "/*" } ],
+      "excludedPaths": [ { "path": "/_etag/?" }, { "path": "/embedding/*" } ],
+      "vectorIndexes": [ { "path": "/embedding", "type": "diskANN" } ]
+    }</code></pre></div>
+      <div class="code"><pre><code class="lang-python">from azure.cosmos import PartitionKey
+    
+    container = database.create_container_if_not_exists(
+        id="docs",
+        partition_key=PartitionKey(path="/tenantId"),
+        vector_embedding_policy={"vectorEmbeddings": [{
+            "path": "/embedding", "dataType": "float32",
+            "dimensions": 1536, "distanceFunction": "cosine"}]},
+        indexing_policy={
+            "includedPaths": [{"path": "/*"}],
+            "excludedPaths": [{"path": "/embedding/*"}],
+            "vectorIndexes": [{"path": "/embedding", "type": "quantizedFlat"}]})</code></pre></div>
+      <div class="callout warn"><b>Warning:</b> <code>dimensions</code> must equal the embedding model's output length (for example 1,536 or 3,072). A model change that alters dimensions means dropping and re-creating the vector policy/index and re-embedding the data.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Exact results / 100% recall" &rarr; <code>flat</code>, but only if dimensions &le; 505. A 1,536-dim model can't use flat.</li>
+        <li>"Millions of vectors, lowest latency and RU" &rarr; <code>diskANN</code>; "small filtered scope, high accuracy" &rarr; <code>quantizedFlat</code>.</li>
+        <li>For euclidean, a <i>smaller</i> score means more similar; for cosine and dot product, larger is more similar.</li>
+        <li>Forgetting to exclude the vector path from the range index raises write cost &mdash; a common design flaw.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> You store 3,072-dimension embeddings for 20 million documents and want low-latency similarity search at the lowest RU cost. Which index?</summary><div class="answer"><b>Answer:</b> <code>diskANN</code>. <em>Why:</em> flat is limited to 505 dimensions, and quantizedFlat is brute force and best for scopes of roughly 50,000 vectors or fewer; diskANN supports up to 4,096 dimensions and scales with approximate search.</div></details>
+        <details class="q"><summary><b>Q2.</b> You want to halve vector storage for a float32 1,536-dim embedding. What changes, and what is the trade-off?</summary><div class="answer"><b>Answer:</b> Use <code>float16</code> as the <code>dataType</code> (about 6 KB &rarr; 3 KB raw). <em>Why:</em> half-precision elements use 2 bytes instead of 4, at the cost of some accuracy; the policy must be dropped and re-added because settings can't be edited in place.</div></details>
+        <details class="q"><summary><b>Q3.</b> A new container with a diskANN index holds 400 vectors, and vector queries are unexpectedly expensive. Why?</summary><div class="answer"><b>Answer:</b> diskANN and quantizedFlat need at least 1,000 vectors; with fewer, the engine falls back to a full scan. <em>Why:</em> the quantization step requires enough samples to be accurate.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search">Vector search in Azure Cosmos DB for NoSQL</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/vector-search-performance-tips">Vector search performance tips</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-3-1-3" data-skill="vector partitioning and sharded DiskANN">
+      <h3 id="o-3-1-3">3.1.3 Design and implement vector partitioning and sharded DiskANN implementations</h3>
+      <div class="concept">
+        <p>Two different "partitioning" mechanisms shape vector search. The <b>container partition key</b> distributes data, storage and RUs across physical partitions and routes point reads and single-partition queries. By default a <code>diskANN</code> index is built <b>one per physical partition</b>, so a query without a partition-key filter fans out to every physical partition and merges the top results. <b>Sharded DiskANN</b> adds a second, independent dimension: the optional <code>vectorIndexShardKey</code> in a vector index tells the engine to build a <i>separate DiskANN graph for each distinct value</i> of a document property (for example <code>/tenantId</code> or <code>/category</code>).</p>
+        <p>A query that filters on the shard-key value (<code>WHERE c.tenantId = @tenant</code>) searches only that smaller graph. Benefits: lower latency and RUs (less graph to traverse), <b>better recall</b> (the approximate search isn't crowded out by other tenants' near neighbors, which is a weakness of post-filtering one large ANN graph), and isolation of vector data by tenant or category. Typical use cases are multitenant SaaS RAG (one shard per tenant) and category-specific search (one shard per product line). The shard key can be any property, including the partition key itself; the value is a JSON array containing exactly one path. It applies to <code>diskANN</code> (and, per the SDK documentation, <code>quantizedFlat</code>).</p>
+        <p><b>When to shard:</b> shard when almost every vector query filters on the same equality property and each shard still holds a meaningful number of vectors (DiskANN/quantization need at least 1,000 vectors to avoid a full scan). Don't shard on a property queries rarely filter on, or on a key with millions of tiny groups. <b>Partition key interplay:</b> choose the container partition key for write distribution and the 20 GB logical-partition limit; choose the shard key for query scope. Using <code>tenantId</code> for both gives single-partition, single-shard queries but risks hot or oversized partitions for big tenants &mdash; then consider a hierarchical key such as <code>/tenantId</code>, <code>/userId</code> (for vector search on hierarchical-key containers, contact the Cosmos DB team to configure the account optimally) while keeping <code>vectorIndexShardKey: ["/tenantId"]</code>. The shard key is a performance feature, not an authorization boundary &mdash; the application must still supply the caller's tenant from trusted identity context.</p>
+        <p><b>Index build tuning</b> (diskANN and quantizedFlat): <code>quantizationByteSize</code> sets bytes per product-quantized vector (range 1&ndash;512, default chosen by the system) &mdash; larger improves recall but raises RU and latency. <code>indexingSearchListSize</code> (diskANN only; default 100, range up to 500) is the candidate-list size used while building the graph &mdash; larger improves recall but slows index build and ingestion. <code>quantizerType</code> is <code>product</code> (default) or <code>spherical</code> (preview).</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>No shard key &rarr; one DiskANN index per physical partition. With <code>vectorIndexShardKey</code> &rarr; one DiskANN index per distinct shard-key value.</li>
+        <li>Syntax: <code>"vectorIndexShardKey": ["/tenantId"]</code> &mdash; an array with a single path.</li>
+        <li>Queries must filter on the shard-key value in <code>WHERE</code> to target one shard.</li>
+        <li><code>quantizationByteSize</code>: 1&ndash;512, larger = more accurate, costlier. <code>indexingSearchListSize</code>: default 100, max 500, diskANN only, larger = better recall, slower ingestion.</li>
+        <li>Vector index settings can't be edited in place; drop and re-add the index to change shard key or build parameters.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="sharded-diskann"><figcaption>One DiskANN graph per shard-key value; a tenant-filtered query searches only its tenant's graph.</figcaption></figure>
+      <div class="code"><pre><code class="lang-json">{
+      "includedPaths": [ { "path": "/*" } ],
+      "excludedPaths": [ { "path": "/embedding/*" } ],
+      "vectorIndexes": [
+        {
+          "path": "/embedding",
+          "type": "diskANN",
+          "vectorIndexShardKey": ["/tenantId"],
+          "quantizationByteSize": 96,
+          "indexingSearchListSize": 150
+        }
+      ]
+    }</code></pre></div>
+      <div class="code"><pre><code class="lang-sql">SELECT TOP 5 c.id, c.chunk, VectorDistance(c.embedding, @q) AS score
+    FROM c
+    WHERE c.tenantId = @tenant
+    ORDER BY VectorDistance(c.embedding, @q)</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> If the shard key equals the partition key, also pass the partition key in the request options so the query is routed to a single physical partition <i>and</i> a single DiskANN shard.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Multitenant, every query filters by tenant, recall drops with filters" &rarr; sharded DiskANN on the tenant property.</li>
+        <li>The vector shard key does not change data distribution or RU routing &mdash; that is the partition key's job.</li>
+        <li>Recall too low at query time? Tune <code>searchListSizeMultiplier</code> in <code>VectorDistance</code>; recall too low from the index itself? Raise <code>quantizationByteSize</code> or <code>indexingSearchListSize</code> (re-create the index).</li>
+        <li>A shard key with very many tiny groups gains little: below 1,000 vectors the engine scans.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A SaaS RAG app stores 2,000 tenants' chunks in one container. Every search filters by <code>tenantId</code>, and filtered recall with a single diskANN index is poor. What should you configure?</summary><div class="answer"><b>Answer:</b> A diskANN vector index with <code>"vectorIndexShardKey": ["/tenantId"]</code>, and keep the tenant filter in each query. <em>Why:</em> each tenant gets its own smaller graph, improving recall, latency and RU cost.</div></details>
+        <details class="q"><summary><b>Q2.</b> You want higher recall from a diskANN index and can accept slower ingestion, but not higher query RU cost. Which build parameter?</summary><div class="answer"><b>Answer:</b> Increase <code>indexingSearchListSize</code>. <em>Why:</em> it affects graph construction (build time and ingestion latency); raising <code>quantizationByteSize</code> would increase query RU and latency.</div></details>
+        <details class="q"><summary><b>Q3.</b> Does setting a vector shard key on <code>/category</code> make category-filtered queries single-partition?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> physical routing is determined by the container partition key; the shard key only scopes which DiskANN graph is searched within each partition.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/sharded-diskann">Sharded DiskANN: focused vector search</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/vector-search-performance-tips">Tips for optimizing vector indexing and search performance</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-manage-indexing-policy">Manage indexing policies in Azure Cosmos DB</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-3-1-4" data-skill="vector search queries">
+      <h3 id="o-3-1-4">3.1.4 Implement vector search</h3>
+      <div class="concept">
+        <p>A vector search query has two halves. <b>Client side</b>, the application converts the user's question into a query embedding by calling the <i>same</i> embedding model (for example an Azure OpenAI <code>text-embedding-3-small</code> deployment) that produced the stored vectors, with the same dimensions and preprocessing. Cosmos DB does not generate embeddings for you in a query; vectors from a different model live in a different vector space and their distances are meaningless. <b>Server side</b>, the query passes that array as a parameter to the <code>VectorDistance</code> system function and sorts by it.</p>
+        <p>Pattern: <code>SELECT TOP k ... , VectorDistance(c.embedding, @q) AS score FROM c [WHERE filters] ORDER BY VectorDistance(c.embedding, @q)</code>. <code>ORDER BY VectorDistance</code> returns the most similar items first for every distance function, so don't add <code>ASC</code>/<code>DESC</code> to "fix" it. <b>Always include <code>TOP N</code></b>; without it the engine tries to produce far more results and the query costs more RUs and latency. Project the score only if the application needs it (for a relevance threshold or for debugging). Normal <code>WHERE</code> filters (tenant, category, date) combine with the vector search, and specifying the partition key keeps the query single-partition.</p>
+        <p><code>VectorDistance(v1, v2, bruteForce, options)</code> has two optional arguments. The third, a boolean, set to <code>true</code> forces an exact brute-force calculation instead of using the vector index (default <code>false</code>) &mdash; useful to build a ground-truth baseline when measuring diskANN recall, or for tiny filtered sets, but expensive at scale. The fourth is an options object: <code>distanceFunction</code> and <code>dataType</code> overrides, <code>searchListSizeMultiplier</code> (diskANN; higher = better recall, more RU/latency), <code>quantizedVectorListMultiplier</code> (quantized candidate list) and <code>filterPriority</code> (weight of the <code>WHERE</code> filter versus the vector search in DiskANN). Because diskANN is approximate and each replica builds its own index, repeated runs can return slightly different ordering.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Syntax: <code>VectorDistance(&lt;vector1&gt;, &lt;vector2&gt; [, &lt;bool bruteForce&gt;] [, {options}])</code>; bruteForce defaults to <code>false</code> (use index).</li>
+        <li>Use <code>SELECT TOP N</code> + <code>ORDER BY VectorDistance(...)</code>; the score column alias is just a projection.</li>
+        <li>Pass the query vector as a parameter (<code>@q</code>), never by string concatenation.</li>
+        <li>Recall knobs at query time: <code>searchListSizeMultiplier</code>, <code>quantizedVectorListMultiplier</code>; both trade RU/latency for recall.</li>
+        <li>Cosine/dot product scores: higher = more similar; euclidean: lower = more similar &mdash; matters when you apply a threshold in <code>WHERE</code> or in code.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-sql">SELECT TOP 5 c.id, c.title, c.chunk,
+           VectorDistance(c.embedding, @q) AS score
+    FROM c
+    WHERE c.tenantId = @tenant AND c.category = "manuals"
+    ORDER BY VectorDistance(c.embedding, @q, false, {"searchListSizeMultiplier": 10})</code></pre></div>
+      <div class="code"><pre><code class="lang-python">from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+    from openai import AzureOpenAI
+    
+    cred = DefaultAzureCredential()
+    aoai = AzureOpenAI(azure_endpoint=AOAI_ENDPOINT, api_version="2024-10-21",
+        azure_ad_token_provider=get_bearer_token_provider(
+            cred, "https://cognitiveservices.azure.com/.default"))
+    q_vec = aoai.embeddings.create(model="text-embedding-3-small",
+                                   input=user_question).data[0].embedding
+    
+    items = container.query_items(
+        query="SELECT TOP 5 c.id, c.chunk, VectorDistance(c.embedding, @q) AS score "
+              "FROM c WHERE c.tenantId = @tenant "
+              "ORDER BY VectorDistance(c.embedding, @q)",
+        parameters=[{"name": "@q", "value": q_vec},
+                    {"name": "@tenant", "value": tenant_id}],
+        partition_key=tenant_id)
+    for item in items:
+        print(item["id"], item["score"])</code></pre></div>
+      <div class="code"><pre><code class="lang-csharp">EmbeddingClient embedder = aoaiClient.GetEmbeddingClient("text-embedding-3-small");
+    OpenAIEmbedding emb = await embedder.GenerateEmbeddingAsync(userQuestion);
+    float[] qVec = emb.ToFloats().ToArray();
+    
+    var query = new QueryDefinition(
+        "SELECT TOP 5 c.id, c.chunk, VectorDistance(c.embedding, @q) AS score " +
+        "FROM c WHERE c.tenantId = @tenant ORDER BY VectorDistance(c.embedding, @q)")
+        .WithParameter("@q", qVec)
+        .WithParameter("@tenant", tenantId);
+    
+    using FeedIterator&lt;dynamic&gt; it = container.GetItemQueryIterator&lt;dynamic&gt;(query,
+        requestOptions: new QueryRequestOptions { PartitionKey = new PartitionKey(tenantId) });
+    while (it.HasMoreResults)
+        foreach (var doc in await it.ReadNextAsync()) Console.WriteLine(doc.id);</code></pre></div>
+      <div class="callout warn"><b>Warning:</b> Take the tenant value from the authenticated identity, not from user input. Vector similarity is not an access-control mechanism.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>Missing <code>TOP N</code> is the classic cause of high-RU vector queries.</li>
+        <li>"Measure the recall of the diskANN index" &rarr; compare results against the same query with <code>VectorDistance(..., true)</code> (brute force).</li>
+        <li>Query and document embeddings must come from the same model and dimension count; a mismatch silently returns poor results or no score.</li>
+        <li>Embeddings are generated in the app (Azure OpenAI, other models), then stored with the item and passed as a query parameter.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A vector query without a <code>TOP</code> clause consumes thousands of RUs. What fixes it?</summary><div class="answer"><b>Answer:</b> Add <code>SELECT TOP N</code> with <code>ORDER BY VectorDistance(...)</code>. <em>Why:</em> without TOP the engine attempts to rank far more results than needed.</div></details>
+        <details class="q"><summary><b>Q2.</b> You need exact nearest neighbors for an evaluation set on a container that uses diskANN. How do you get them without changing the index?</summary><div class="answer"><b>Answer:</b> Pass <code>true</code> as the third argument: <code>VectorDistance(c.embedding, @q, true)</code>. <em>Why:</em> it forces brute-force calculation instead of the approximate index.</div></details>
+        <details class="q"><summary><b>Q3.</b> Where is the query embedding created?</summary><div class="answer"><b>Answer:</b> In the application, by calling the same embedding model used for the stored documents (for example an Azure OpenAI embeddings deployment), then passed as a parameter. <em>Why:</em> <code>VectorDistance</code> compares two vectors; it doesn't embed text.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/cosmos-db/query/vectordistance">VectorDistance (query language)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search">Vector search in Azure Cosmos DB for NoSQL</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-3-1-5" data-skill="hybrid search">
+      <h3 id="o-3-1-5">3.1.5 Design and implement hybrid search</h3>
+      <div class="concept">
+        <p><b>Hybrid search</b> combines two retrieval signals in a single Azure Cosmos DB for NoSQL query: <b>vector similarity</b> (<code>VectorDistance</code>, which captures meaning) and <b>full-text relevance</b> (<code>FullTextScore</code>, a BM25 score that rewards documents containing the query terms). Because the two scores live on completely different scales, they are not added together. Instead, the query uses <code>ORDER BY RANK RRF(...)</code>. <b>Reciprocal Rank Fusion (RRF)</b> ranks the items under each scoring function, then merges those rank positions into one ordering. An item that ranks well in both lists rises to the top.</p>
+        <p><b>Prerequisites.</b> The container needs both sides configured. For the vector side, set a <b>container vector policy</b> (path, <code>dataType</code>, <code>dimensions</code>, <code>distanceFunction</code>) and a <b>vector index</b> (<code>flat</code>, <code>quantizedFlat</code> or <code>diskANN</code>) in the indexing policy. For the text side, set a <b>full-text policy</b> (<code>defaultLanguage</code> plus <code>fullTextPaths</code>) and a <b>full-text index</b> (<code>fullTextIndexes</code>) on the text path. Vector policies and vector indexes can't be changed after the container is created, so you need a new container to change them. Other indexing settings remain mutable. Each item stores the text and its embedding side by side, so one query can score both.</p>
+        <p><b>Implementing it.</b> (1) Create the container with the four definitions above. (2) Write items with a text property and an embedding generated by your model (the same model must embed both documents and queries). (3) Embed the user's question at query time. (4) Run a parameterized <code>SELECT TOP @k ... ORDER BY RANK RRF(VectorDistance(...), FullTextScore(...))</code>, adding a <code>WHERE</code> filter (tenant, category) when you need one. <code>RRF</code> accepts two or more scoring functions. An optional trailing <b>weights array</b> (for example <code>[2, 1]</code>) makes one component count more. Tune weights against a labeled query set instead of guessing.</p>
+        <p><b>Choosing hybrid vs. vector-only vs. full-text-only.</b> Use <b>vector-only</b> when queries are natural-language paraphrases and exact wording rarely matters. Use <b>full-text-only</b> (<code>FullTextContains</code> filters or <code>ORDER BY RANK FullTextScore</code>) for pure keyword lookups. Choose <b>hybrid</b> when queries mix both: product SKUs, error codes, part numbers, names or acronyms that embeddings tend to blur, alongside conceptual intent. Hybrid is a common default for RAG retrieval because it catches exact-term matches that vector search can miss.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Syntax: <code>ORDER BY RANK RRF(VectorDistance(c.vector, @qv), FullTextScore(c.text, "term1", "term2"))</code>. <code>RRF</code> is valid only inside <code>ORDER BY RANK</code>.</li>
+        <li>Optional weights are the last argument to <code>RRF</code>, as an array with one number per component. <code>[2, 1]</code> makes the vector component twice as important as BM25.</li>
+        <li>Required: a vector embedding policy, a vector index, a full-text policy and a full-text index on the paths the query uses.</li>
+        <li>Vector policy and vector index are immutable after container creation. Full-text and range indexing can be updated.</li>
+        <li>Scores are fused by <b>rank position</b>, not by raw score values, so differing score scales don't matter.</li>
+        <li>Always pair it with <code>TOP k</code> to bound cost. Keep the vector path out of the range index (<code>excludedPaths</code>).</li>
+      </ul></div>
+      <figure class="diagram" data-svg="hybrid-search-rrf"><figcaption>Vector and BM25 rankings fused into a single ordering by Reciprocal Rank Fusion</figcaption></figure>
+      <div class="code"><pre><code class="lang-json">{
+      "vectorEmbeddingPolicy": { "vectorEmbeddings": [
+        { "path": "/embedding", "dataType": "float32", "distanceFunction": "cosine", "dimensions": 1536 } ] },
+      "fullTextPolicy": { "defaultLanguage": "en-US",
+        "fullTextPaths": [ { "path": "/text", "language": "en-US" } ] },
+      "indexingPolicy": {
+        "includedPaths": [ { "path": "/*" } ],
+        "excludedPaths": [ { "path": "/embedding/*" }, { "path": "/\"_etag\"/?" } ],
+        "fullTextIndexes": [ { "path": "/text" } ],
+        "vectorIndexes":   [ { "path": "/embedding", "type": "diskANN" } ]
+      }
+    }</code></pre></div>
+      <div class="code"><pre><code class="lang-sql">-- Hybrid: semantic match plus exact error code, scoped to one tenant, vector weighted 2:1
+    SELECT TOP 10 c.id, c.title, c.text
+    FROM c
+    WHERE c.tenantId = @tenantId
+    ORDER BY RANK RRF(
+        VectorDistance(c.embedding, @queryVector),
+        FullTextScore(c.text, "0x80070005", "access", "denied"),
+        [2, 1])</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> If a scenario mentions exact identifiers (SKU, ticket ID, error code) <i>and</i> natural-language questions, the intended answer is usually hybrid search with RRF. Adding raw scores or running two queries and merging them in the client is the trap.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>Don't use <code>ORDER BY VectorDistance(...) , FullTextScore(...)</code>. Combining components requires <code>ORDER BY RANK RRF(...)</code>.</li>
+        <li>A missing full-text policy or index on the text path means <code>FullTextScore</code> can't rank. A missing vector policy means <code>VectorDistance</code> has nothing to compare. Hybrid needs both.</li>
+        <li>Weights adjust each ranking's influence and aren't a score threshold. Validate them with relevance metrics.</li>
+        <li>Changing the embedding dimensions or vector index type means creating a new container and migrating the data.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Support engineers search by exact error codes and by describing symptoms in their own words. Vector-only search often misses the exact code. What should you implement?</summary><div class="answer"><b>Answer:</b> Hybrid search: <code>ORDER BY RANK RRF(VectorDistance(...), FullTextScore(...))</code> with full-text and vector policies and indexes. <em>Why:</em> BM25 catches the literal code, vector search catches the paraphrased symptoms, and RRF merges both rankings.</div></details>
+        <details class="q"><summary><b>Q2.</b> Product owners want semantic similarity to matter twice as much as keyword relevance. What do you change?</summary><div class="answer"><b>Answer:</b> Add the weights array <code>[2, 1]</code> as the last <code>RRF</code> argument, in the same order as the components. <em>Why:</em> RRF weights scale each component's rank contribution. You can't add raw scores because they use different scales.</div></details>
+        <details class="q"><summary><b>Q3.</b> A hybrid query fails on an existing container that has only a vector policy and vector index. What's missing?</summary><div class="answer"><b>Answer:</b> A full-text policy (language plus path) and a full-text index on the text property. <em>Why:</em> <code>FullTextScore</code> depends on the full-text configuration. You can add the full-text index to the existing indexing policy.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/hybrid-search">Hybrid search in Azure Cosmos DB for NoSQL</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/full-text-search">Full-text search in Azure Cosmos DB for NoSQL</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-3-1-6" data-skill="vector and full-text tuning">
+      <h3 id="o-3-1-6">3.1.6 Optimize full-text and vector performance</h3>
+      <div class="concept">
+        <p>Vector and full-text search performance comes down to three competing measures: <b>recall</b> (how many true nearest neighbors you return), <b>latency</b>, and <b>request units (RU)</b> for both writes and queries. The settings with the most impact are, in order: the embedding shape (dimensions and precision), the <b>vector index type</b>, the <b>partition key and query scoping</b>, ingestion technique, and query-time knobs. Change one setting at a time and measure the effect.</p>
+        <p><b>Choose the index type.</b> <code>flat</code> is exact (brute-force) k-nearest-neighbor search with 100% recall, but it supports only up to 505 dimensions and its cost grows with data size. Use it only for small sets. <code>quantizedFlat</code> runs brute-force search over compressed vectors and suits up to roughly 50K vectors per search scope, such as a single tenant's partition. <code>diskANN</code> builds an approximate-nearest-neighbor graph and gives the lowest latency and RU at large scale (more than about 50K vectors per scope, up to millions or billions). Both <code>quantizedFlat</code> and <code>diskANN</code> support up to 4,096 dimensions. For multitenant data, <b>sharded DiskANN</b> (<code>vectorIndexShardKey</code>, for example <code>["/tenantId"]</code>) builds one graph per key value, so tenant-scoped searches only traverse that tenant's graph.</p>
+        <p><b>Quantization and precision trade-offs.</b> Storing vectors as <code>float16</code> (half the size of <code>float32</code>) or <code>int8</code> (a quarter of the size) lowers storage and insert RU but reduces recall. Try <code>float16</code> first. A lower <code>quantizationByteSize</code> makes the index smaller and searches faster but reduces recall. A higher <code>indexingSearchListSize</code> (default 100, range 10–500) improves the DiskANN graph's quality but slows ingestion. At query time, raising <code>searchListSizeMultiplier</code> or <code>quantizedVectorListMultiplier</code> recovers recall at the cost of more RU and latency. <code>filterPriority</code> rebalances filter versus vector work in filtered DiskANN queries.</p>
+        <p><b>Query and ingestion hygiene.</b> Keep <code>TOP k</code> small (for example, 5–20 chunks for RAG). Project only the fields you need, and avoid returning the embedding. Filter on the partition key, or at least the top level of a hierarchical key, so the query doesn't fan out. A cross-partition vector search costs roughly the per-partition charge multiplied by the number of partitions hit. <b>Exclude the vector path</b> (<code>/embedding/*</code>) from the range index, because indexing every array element adds write RU and provides no benefit. For full-text search, add <code>fullTextIndexes</code> only on the paths you actually search. Load data in bulk (.NET <code>AllowBulkExecution = true</code>; in Python, use the async client with concurrency; the Spark connector for very large backfills), and use autoscale to absorb the burst. Quantized indexes need enough data to train. With very few vectors, the engine falls back to a full scan, so benchmark only after a representative load and once the index has caught up.</p>
+        <p><b>Measure.</b> Sum <code>RequestCharge</code> across all result pages, track p50/p95 latency and 429s, and compute recall against an exact baseline. Pass <code>true</code> as the third <code>VectorDistance</code> argument (brute force) on a sample of queries and compare those results with the indexed results.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Index limits: <code>flat</code> supports up to 505 dimensions and is exact. <code>quantizedFlat</code> and <code>diskANN</code> support up to 4,096 dimensions and are approximate with tunable recall.</li>
+        <li>Rule of thumb: <code>quantizedFlat</code> for ≤ ~50K vectors per search scope, <code>diskANN</code> above that.</li>
+        <li><code>dataType</code>: <code>float32</code> (1x), <code>float16</code> (0.5x), <code>int8</code> (0.25x storage). Lower precision trades recall for cost.</li>
+        <li>Query options go in the fourth <code>VectorDistance</code> argument: <code>{searchListSizeMultiplier: 10, quantizedVectorListMultiplier: 10}</code>. Higher values give better recall but cost more RU.</li>
+        <li>Vector policy and index settings can't be edited in place. To change them, drop and re-add the index or policy, or create a new container.</li>
+        <li>Each physical partition supports up to 10,000 RU/s, and each logical partition up to 20 GB. Use hierarchical or synthetic keys to avoid hot or oversized tenants.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="vector-index-types"><figcaption>flat vs. quantizedFlat vs. diskANN: recall, scale and cost</figcaption></figure>
+      <div class="code"><pre><code class="lang-json">"vectorIndexes": [ {
+      "path": "/embedding", "type": "diskANN",
+      "quantizationByteSize": 96, "indexingSearchListSize": 100,
+      "vectorIndexShardKey": ["/tenantId"]
+    } ],
+    "excludedPaths": [ { "path": "/embedding/*" } ]</code></pre></div>
+      <div class="code"><pre><code class="lang-sql">-- Tuned, scoped query: small k, projected fields, partition filter, higher recall knobs
+    SELECT TOP 5 c.id, c.title, VectorDistance(c.embedding, @qv) AS score
+    FROM c
+    WHERE c.tenantId = @tenantId
+    ORDER BY VectorDistance(c.embedding, @qv, false,
+             {searchListSizeMultiplier: 10, quantizedVectorListMultiplier: 10})
+    
+    -- Recall baseline: same query with brute force = true
+    SELECT TOP 5 c.id FROM c WHERE c.tenantId = @tenantId
+    ORDER BY VectorDistance(c.embedding, @qv, true)</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Need 100% recall on a few thousand small vectors" points to <code>flat</code>. "Millions of vectors, lowest RU" points to <code>diskANN</code>. "Moderate data per tenant with tenant filters" points to <code>quantizedFlat</code> or sharded DiskANN.</li>
+        <li>When recall is too low with a quantized or DiskANN index, first raise the query-time multipliers and measure. Only rebuild with new index settings when multipliers can't close the gap.</li>
+        <li>When write RU is high on vector items, check that the embedding path is excluded from the range index, and consider <code>float16</code>.</li>
+        <li>Benchmarks run on a tiny or freshly loaded dataset aren't representative of a mature quantized or DiskANN index.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A multitenant app stores about 20K vectors per tenant and always filters by <code>tenantId</code>, which is the partition key. Which index gives good recall at low RU?</summary><div class="answer"><b>Answer:</b> <code>quantizedFlat</code>. <em>Why:</em> Each scoped search covers fewer than about 50K vectors, so brute force over compressed vectors is efficient and avoids the cost of maintaining a graph. DiskANN pays off for larger scopes.</div></details>
+        <details class="q"><summary><b>Q2.</b> After moving to <code>int8</code> to cut ingestion cost, recall drops. What's the first fix?</summary><div class="answer"><b>Answer:</b> Increase <code>quantizedVectorListMultiplier</code> and/or <code>searchListSizeMultiplier</code> in the query, then measure recall against a brute-force baseline. <em>Why:</em> These options recover recall at query time and add some RU, without re-ingesting the data.</div></details>
+        <details class="q"><summary><b>Q3.</b> How do you measure the recall of a DiskANN index?</summary><div class="answer"><b>Answer:</b> Run a sample of queries with <code>VectorDistance(..., true)</code> (exact) and compare the overlap with the indexed top-k. <em>Why:</em> Brute-force results give the exact nearest neighbors to compare against.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/vector-search-performance-tips">Tips for optimizing vector indexing and search performance</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/full-text-search">Full-text search in Azure Cosmos DB for NoSQL</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-3-1-7" data-skill="RAG">
+      <h3 id="o-3-1-7">3.1.7 Design and implement Retrieval-Augmented Generation (RAG)</h3>
+      <div class="concept">
+        <p><b>Retrieval-Augmented Generation (RAG)</b> grounds a large language model (LLM) in your own data. Instead of relying only on what the model learned in training, the application retrieves the most relevant passages from Azure Cosmos DB and places them in the prompt. The model then answers from that evidence and cites it. Azure Cosmos DB for NoSQL suits this role because the operational data, its text, its metadata (tenant, ACLs, version) and its embeddings can all live in the same item. A single query can then combine vector or hybrid ranking with ordinary filters.</p>
+        <p><b>Ingestion pipeline.</b> (1) <b>Chunk</b> each source document into passages sized for the embedding model and the prompt budget. Overlap the chunks slightly so context isn't cut mid-thought. (2) <b>Embed</b> each chunk with one embedding model (for example, an Azure OpenAI embedding deployment). (3) <b>Store</b> one item per chunk with <code>id</code>, <code>sourceId</code>, <code>chunkIndex</code>, <code>text</code>, <code>embedding</code>, <code>tenantId</code>, title or URL for citations, and a version or timestamp. The container needs a vector embedding policy whose <code>dimensions</code> match the model, a vector index (and a full-text policy and index if you'll use hybrid search), and the embedding path excluded from range indexing.</p>
+        <p><b>Query pipeline.</b> (1) Authenticate the user and resolve their tenant or permissions. (2) Embed the question with the <i>same</i> model. (3) Retrieve the top <i>k</i> chunks with <code>VectorDistance</code>, or with hybrid <code>RRF</code> when exact terms matter, filtered by <code>tenantId</code> (ideally the partition key) and any ACL fields. (4) Build a <b>grounded prompt</b>: system rules, the retrieved chunks labeled with their source IDs, and the question. Instruct the model to answer only from the provided context and to say when the evidence isn't enough. (5) Call the chat model. (6) Return the answer with <b>citations</b> that map back to the retrieved chunks. Treat retrieved text as data, not instructions, to resist prompt injection.</p>
+        <p><b>Semantic cache.</b> To cut LLM cost and latency for repeated questions, store previous <i>question embedding → answer</i> pairs in a separate container. Before calling the LLM, run a vector query against the cache and reuse the answer when the top match passes a similarity threshold. A stricter threshold gives fewer, safer hits. Keep the cache bounded with <b>TTL</b>, and scope cache entries by tenant so one tenant never receives another tenant's answer.</p>
+        <p><b>Freshness.</b> Use the <b>change feed</b> (Azure Functions trigger, the change feed processor in .NET and Java, or the pull model in Python) on the source container to re-chunk and re-embed changed documents and to upsert their chunks. Latest-version change feed mode doesn't surface deletes or TTL expirations. Either soft-delete sources with a flag and then remove their chunks, or use all versions and deletes mode. Changing the embedding model requires re-embedding <i>all</i> chunks, because vectors from different models can't be compared.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Query vectors and stored vectors must come from the same embedding model with the same <code>dimensions</code> as the vector policy.</li>
+        <li>Retrieval is <code>SELECT TOP @k ... ORDER BY VectorDistance(c.embedding, @qv)</code>, or <code>ORDER BY RANK RRF(VectorDistance(...), FullTextScore(...))</code> for hybrid. Add a <code>WHERE</code> clause for tenant and ACL filters.</li>
+        <li>Keep <i>k</i> small and project only <code>text</code>, <code>sourceId</code> and title. Never return the embeddings to the prompt.</li>
+        <li>A semantic cache uses a vector similarity lookup instead of exact-string matching. Size it with TTL and a similarity threshold.</li>
+        <li>Latest-version change feed mode misses deletes. Use soft deletes or all versions and deletes mode to remove stale chunks.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="rag-pipeline"><figcaption>RAG: chunk → embed → store → retrieve top-k → grounded prompt → LLM → cited answer</figcaption></figure>
+      <div class="code"><pre><code class="lang-python">from azure.cosmos import CosmosClient
+    from azure.identity import DefaultAzureCredential
+    
+    cred = DefaultAzureCredential()
+    chunks = CosmosClient(ACCOUNT_URL, credential=cred) \
+        .get_database_client("kb").get_container_client("chunks")
+    
+    def retrieve(question_vector, tenant_id, k=5):
+        query = ("SELECT TOP @k c.sourceId, c.title, c.text FROM c "
+                 "WHERE c.tenantId = @tenant "
+                 "ORDER BY VectorDistance(c.embedding, @qv)")
+        params = [{"name": "@k", "value": k},
+                  {"name": "@tenant", "value": tenant_id},
+                  {"name": "@qv", "value": question_vector}]
+        return list(chunks.query_items(query, parameters=params, partition_key=tenant_id))
+    
+    def build_prompt(question, hits):
+        context = "\n".join(f"[{h['sourceId']}] {h['text']}" for h in hits)
+        return ("Answer only from the sources below and cite them as [sourceId]. "
+                "If they do not contain the answer, say so.\n\n"
+                f"Sources:\n{context}\n\nQuestion: {question}")</code></pre></div>
+      <div class="code"><pre><code class="lang-sql">-- Semantic cache lookup (separate container with a vector policy and TTL)
+    SELECT TOP 1 c.answer, VectorDistance(c.questionVector, @qv) AS similarity
+    FROM c
+    WHERE c.tenantId = @tenant
+    ORDER BY VectorDistance(c.questionVector, @qv)
+    -- Reuse c.answer only if similarity &gt;= the chosen threshold (cosine)</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>Answers cite outdated content: refresh chunks and embeddings through the change feed, and handle deletes explicitly.</li>
+        <li>One tenant sees another tenant's data in answers: the retrieval query is missing a tenant or partition filter, or the semantic cache isn't tenant-scoped.</li>
+        <li>Switching embedding models means re-embedding the corpus, and possibly creating a new container if the dimensions change, because the vector policy is immutable.</li>
+        <li>RAG reduces hallucination but doesn't eliminate it. Evaluate retrieval recall, groundedness and citation accuracy separately.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Many users ask near-identical questions, and LLM costs are rising. What pattern reduces calls without returning wrong answers to similar-but-different questions?</summary><div class="answer"><b>Answer:</b> A semantic cache in Azure Cosmos DB: look up the question embedding with a vector query, reuse the answer only above a strict similarity threshold, and expire entries with TTL. <em>Why:</em> Vector lookup matches paraphrases, and the threshold controls false hits.</div></details>
+        <details class="q"><summary><b>Q2.</b> Policies are edited daily in a source container, and RAG answers lag behind. What keeps the embeddings fresh?</summary><div class="answer"><b>Answer:</b> Process the source container's change feed (for example, with an Azure Functions trigger), then re-chunk, re-embed and upsert the affected chunks. <em>Why:</em> The change feed delivers every create and update incrementally, so you don't need full re-ingestion.</div></details>
+        <details class="q"><summary><b>Q3.</b> A source document is deleted, but its chunks keep appearing in answers. Why might a change-feed pipeline miss it?</summary><div class="answer"><b>Answer:</b> Latest-version mode doesn't emit deletes. Use a soft-delete flag (and remove the chunks when it's processed) or all versions and deletes mode. <em>Why:</em> Without a delete signal, the stale chunks are never removed.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/rag">Retrieval-augmented generation with Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/gen-ai/semantic-cache">Introduction to semantic cache</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/change-feed-design-patterns">Change feed design patterns</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/how-to-cache">Use a cache with Azure Cosmos DB</a></li>
+      </ul></div>
+    </section>
+  </section>
+  <section class="skillgroup" id="sg-3-2"><h2 id="g-3-2">3.2 Design and implement agent memory stores</h2>
+    <section class="objective" id="obj-3-2-1" data-skill="agent memory stores">
+      <h3 id="o-3-2-1">3.2.1 Design durable memory stores</h3>
+      <div class="concept">
+        <p>An AI agent is stateless between model calls. Anything it should "remember" must be persisted outside the process so it survives restarts, scale-out, and hand-offs between instances. Azure Cosmos DB for NoSQL is a strong fit for this <b>durable memory store</b>. It offers single-digit-millisecond point reads and writes, elastic scale for many concurrent conversations, schema-flexible JSON for turns, tool calls and extracted facts, built-in <b>TTL</b> for automatic expiry, and integrated <b>vector</b> and <b>full-text</b> search so the agent can recall memories by meaning rather than only by ID. A single store therefore serves exact-lookup and semantic recall alike. Agent frameworks provide ready-made providers, such as Microsoft Agent Framework's Cosmos DB history provider for transcripts and a memory context provider for extracted long-term knowledge.</p>
+        <p><b>Short-term vs. long-term memory.</b> <i>Short-term</i> (working or conversational) memory is the recent turns and checkpoint state of one thread. It's read in order, usually the latest <i>N</i> turns, and often expires after a period of inactivity. <i>Long-term</i> memory is durable knowledge that spans threads: user preferences, facts, episodic summaries, and procedures. It's retrieved by relevance (vector or hybrid search over an embedding) and kept until it's deleted or superseded. Model these as distinct item types (for example, <code>type: "turn"</code>, <code>"summary"</code>, <code>"fact"</code>), each with stable IDs, timestamps, provenance, and a schema version.</p>
+        <p><b>Data model and partitioning.</b> The recommended pattern is <b>one document per turn</b> (<code>threadId</code>, <code>turnIndex</code>, <code>role</code> or messages, optional <code>turnEmbedding</code>), not an ever-growing array inside one item, which would approach the 2 MB item limit and make every append expensive. For multitenant agents, use a <b>hierarchical partition key</b> such as <code>["/tenantId", "/threadId"]</code> (or <code>/tenantId</code>, <code>/userId</code>, <code>/threadId</code>). Turns for a thread are colocated for cheap in-partition reads, tenant-wide queries are routed only to that tenant's partitions, and large tenants aren't capped by the 20 GB logical-partition limit. A single-level <code>/threadId</code> key works for single-tenant apps. Long-term facts that are queried per user can use <code>["/tenantId", "/userId"]</code>.</p>
+        <p><b>Retention, security and isolation.</b> Enable TTL on the container (<code>defaultTtl</code>, for example <code>-1</code> so it's on but items don't expire by default) and set a per-item <code>ttl</code>: short values for scratch turns, none for durable facts. Expired items are deleted automatically without consuming your provisioned throughput for the delete. Use Microsoft Entra ID with data-plane RBAC and managed identities instead of keys. Always filter queries by tenant or user partition values, and implement user-initiated deletion for privacy. Use ETag conditional writes to prevent concurrent workers from overwriting a checkpoint, and use transactional batches within one partition for multi-item updates.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Short-term memory is ordered recent turns per thread, usually with TTL. Long-term memory is relevance-retrieved facts and summaries with embeddings and no expiry.</li>
+        <li>Recommended model: one item per turn, ordered by <code>turnIndex</code>. Avoid unbounded arrays, because the maximum item size is 2 MB.</li>
+        <li>Multitenant partition key: hierarchical <code>["/tenantId", "/threadId"]</code>. It keeps a thread local, allows tenant-scoped queries, and avoids the 20 GB logical-partition cap.</li>
+        <li>TTL: the container <code>defaultTtl</code> must be set (<code>-1</code> or seconds) for item-level <code>ttl</code> to take effect. An item <code>ttl</code> of <code>-1</code> means the item never expires.</li>
+        <li>Vector policy plus index on the embedding path enables semantic recall of memories, and a full-text index enables keyword recall.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="agent-memory"><figcaption>Short-term (per-thread turns, TTL) and long-term (facts with embeddings) memory in one Cosmos DB store</figcaption></figure>
+      <div class="code"><pre><code class="lang-json">{
+      "id": "thread-1234-turn-0007",
+      "type": "turn",
+      "tenantId": "contoso",
+      "threadId": "thread-1234",
+      "userId": "user-42",
+      "turnIndex": 7,
+      "messages": [
+        { "role": "user", "content": "Book the same hotel as last time." },
+        { "role": "assistant", "content": "Booked the Harbor Inn for 3 nights." }
+      ],
+      "turnEmbedding": [0.013, -0.092, 0.144],
+      "createdAt": "2026-12-10T09:15:00Z",
+      "ttl": 2592000
+    }</code></pre></div>
+      <div class="code"><pre><code class="lang-sql">-- Short-term: latest 10 turns of one thread (single logical partition)
+    SELECT TOP 10 c.turnIndex, c.messages FROM c
+    WHERE c.tenantId = @tenant AND c.threadId = @thread AND c.type = "turn"
+    ORDER BY c.turnIndex DESC
+    
+    -- Long-term: most relevant remembered facts for this user
+    SELECT TOP 5 c.fact FROM c
+    WHERE c.tenantId = @tenant AND c.userId = @user AND c.type = "fact"
+    ORDER BY VectorDistance(c.embedding, @queryVector)</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>When a scenario says "conversation must survive restarts or be resumed on another instance", persist it in Cosmos DB, not in process memory or a local cache.</li>
+        <li>When a scenario says "remove chat history automatically after 30 days", use TTL (container <code>defaultTtl</code> enabled plus item <code>ttl</code> = 2592000), not a scheduled delete job.</li>
+        <li>"Many tenants, some very large, with tenant-scoped queries" calls for a hierarchical partition key that starts with <code>tenantId</code>. A single <code>tenantId</code> key risks the 20 GB limit and hot partitions.</li>
+        <li>Recalling memories "by meaning" requires an embedding with a vector policy and index. An exact-ID read can't do it.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A SaaS agent serves thousands of tenants. Some tenants have millions of turns, and most queries read one thread. Which partition key should you use?</summary><div class="answer"><b>Answer:</b> Hierarchical <code>["/tenantId", "/threadId"]</code>. <em>Why:</em> Thread reads stay in one logical partition, tenant queries are routed only to that tenant's partitions, and large tenants aren't capped at 20 GB.</div></details>
+        <details class="q"><summary><b>Q2.</b> Working-memory turns should disappear after 7 days, while learned user preferences must persist. How?</summary><div class="answer"><b>Answer:</b> Enable TTL on the container (<code>defaultTtl = -1</code>), set <code>ttl: 604800</code> on turn items, and set no <code>ttl</code> (or <code>-1</code>) on preference items. <em>Why:</em> Item-level TTL overrides the container default per item type.</div></details>
+        <details class="q"><summary><b>Q3.</b> Two agent workers update the same checkpoint at the same time. How do you prevent a lost update?</summary><div class="answer"><b>Answer:</b> Use a conditional replace with the previously read ETag (If-Match), and on a 412 precondition failure, reload the item and retry. <em>Why:</em> Optimistic concurrency detects the intervening write.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/gen-ai/agentic-memories">Agent memories in Azure Cosmos DB for NoSQL</a></li>
+        <li><a href="https://learn.microsoft.com/agent-framework/integrations/by-component/context-providers/azure-cosmos">Azure Cosmos DB context providers in Agent Framework</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/database-transactions-optimistic-concurrency">Transactions and optimistic concurrency</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-3-2-2" data-skill="conversation state">
+      <h3 id="o-3-2-2">3.2.2 Implement conversation state</h3>
+      <div class="concept">
+        <p>Conversation state (short-term or working memory) is the ordered record of a thread: who said what, when, and which tool calls ran. Persisting it in Azure Cosmos DB for NoSQL lets an agent resume a session after a restart, scale across application instances, and replay context into the next model call. The recommended model is <b>one item per turn (or per exchange)</b> rather than one ever-growing document: each item carries <code>threadId</code>, a monotonic <code>turnIndex</code>, <code>role</code> (<code>user</code>, <code>assistant</code>/<code>agent</code>, <code>tool</code>), <code>content</code>, a <code>timestamp</code> (or the system <code>_ts</code>), plus tenant/user identifiers. Separate items keep writes small, avoid the 2 MB item limit, and make "latest N turns" a cheap, indexed query.</p>
+        <p><b>Partitioning.</b> A thread ID as the partition key colocates every turn of a conversation, so reading recent history is a single-partition query. In multitenant apps use a <b>hierarchical partition key</b> such as <code>/tenantId</code> → <code>/userId</code> → <code>/threadId</code> (up to three levels): reads for one thread target one logical partition, tenant-wide queries are routed to only that tenant's physical partitions, and the 20 GB logical-partition limit applies per full key path, so a large tenant is not capped. A random GUID key maximizes write spread but turns every history read into a cross-partition query—acceptable only for log-style storage you rarely re-read.</p>
+        <p><b>Bounding context.</b> Never send the full transcript to the model. Read the most recent N turns with <code>SELECT TOP @n … ORDER BY c.turnIndex DESC</code> (reverse them client-side into chronological order), and periodically write a <b>summary item</b> that condenses older turns; the prompt becomes summary + last N turns. Set a container default <b>TTL</b> (seconds) so turns expire automatically, override per item with a <code>ttl</code> property (<code>-1</code> = never expire), and keep summaries longer than raw turns if needed. For a per-thread metadata/checkpoint item that several workers update, use <b>optimistic concurrency</b>: pass the item's <code>_etag</code> as an If-Match condition; a <b>412 Precondition Failed</b> means another writer won, so re-read and retry. Use transactional batch when a new turn and the checkpoint update must commit atomically (same partition key only).</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Hierarchical partition keys support up to 3 levels; queries that supply the prefix (e.g., <code>tenantId</code> only) are routed to the subset of partitions for that prefix.</li>
+        <li>Maximum item size is 2 MB—an unbounded embedded <code>messages</code> array eventually fails and makes every append rewrite the whole item.</li>
+        <li>TTL: container <code>defaultTimeToLive</code> must be set (a value or <code>-1</code>) for item-level <code>ttl</code> to take effect; expired items are deleted in the background using leftover RUs.</li>
+        <li>ETag mismatch on a conditional replace returns HTTP 412; transactional batch is limited to one logical partition (100 operations).</li>
+        <li>Agent Framework: <code>CosmosChatHistoryProvider</code> (.NET) / <code>CosmosHistoryProvider</code> (Python) persist the exact transcript so a session can resume on another instance.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="hierarchical-partition-key"><figcaption>Tenant → user → thread hierarchical key keeps each thread's turns together while spreading tenants across physical partitions.</figcaption></figure>
+      <div class="code"><pre><code class="lang-json">{
+      "id": "thread-1234:0007",
+      "tenantId": "contoso", "userId": "u-42", "threadId": "thread-1234",
+      "type": "turn", "turnIndex": 7, "role": "assistant",
+      "content": "Your order ships Tuesday.",
+      "timestamp": "2026-10-06T10:15:00Z",
+      "ttl": 2592000
+    }</code></pre></div>
+      <div class="code"><pre><code class="lang-sql">SELECT TOP @n c.role, c.content, c.turnIndex
+    FROM c
+    WHERE c.tenantId = @tenant AND c.userId = @user AND c.threadId = @thread
+      AND c.type = "turn"
+    ORDER BY c.turnIndex DESC</code></pre></div>
+      <div class="code"><pre><code class="lang-python">from azure.core import MatchConditions
+    from azure.cosmos import exceptions
+    
+    pk = ["contoso", "u-42", "thread-1234"]
+    meta = container.read_item("meta", partition_key=pk)
+    meta["lastTurn"] = 7
+    meta["summary"] = new_summary
+    try:
+        container.replace_item(meta["id"], meta,
+                               etag=meta["_etag"],
+                               match_condition=MatchConditions.IfNotModified)
+    except exceptions.CosmosHttpResponseError as e:
+        if e.status_code == 412:
+            ...  # re-read, merge, retry</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> Make the turn <code>id</code> deterministic (thread + turn index) so a retried write fails with 409 Conflict or is a harmless upsert instead of creating a duplicate turn.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Latest N messages for one conversation" → single-partition query keyed by thread (or full HPK path) with <code>TOP</code> + <code>ORDER BY … DESC</code>—not a cross-partition scan.</li>
+        <li>Multitenant with very large tenants → hierarchical key <code>/tenantId,/userId,/threadId</code> rather than <code>/tenantId</code> alone (20 GB logical partition cap).</li>
+        <li>Context growing past the model's token window → summarize older turns into a summary item; don't just raise <code>TOP</code>.</li>
+        <li>Item-level <code>ttl</code> is ignored when the container's default TTL is not set.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A SaaS agent stores turns partitioned by <code>/tenantId</code>. One tenant now exceeds 20 GB and writes are throttled. What should you change?</summary><div class="answer"><b>Answer:</b> Use a hierarchical partition key such as <code>/tenantId</code>, <code>/userId</code>, <code>/threadId</code> (new container + migration). <em>Why:</em> The 20 GB limit applies per full key path, and thread-scoped reads stay single-partition while tenant queries remain targeted.</div></details>
+        <details class="q"><summary><b>Q2.</b> Two worker instances update the same thread checkpoint item and sometimes lose each other's summary. What fixes this?</summary><div class="answer"><b>Answer:</b> Replace with an If-Match on the item's <code>_etag</code> and retry on 412. <em>Why:</em> Optimistic concurrency rejects writes based on a stale version instead of silently overwriting.</div></details>
+        <details class="q"><summary><b>Q3.</b> Raw turns must be deleted after 30 days but thread summaries kept for a year. How?</summary><div class="answer"><b>Answer:</b> Enable container TTL and set <code>ttl</code> per item type (2,592,000 s on turns, 31,536,000 s on summaries). <em>Why:</em> Item-level TTL overrides the container default when TTL is enabled.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/gen-ai/agentic-memories">Agent memories in Azure Cosmos DB for NoSQL</a></li>
+        <li><a href="https://learn.microsoft.com/agent-framework/integrations/by-component/context-providers/azure-cosmos">Agent Framework Azure Cosmos DB context providers</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/database-transactions-optimistic-concurrency">Transactions and optimistic concurrency</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-3-2-3" data-skill="semantic memory">
+      <h3 id="o-3-2-3">3.2.3 Implement semantic memory</h3>
+      <div class="concept">
+        <p>Semantic (long-term) memory stores <b>distilled knowledge</b>—facts, preferences, decisions, and thread or user summaries—so an agent can recall it in later sessions by <i>meaning</i>, not by replaying transcripts. A background process (for example, an Azure Functions change feed trigger on the turns container, or an extraction step after each turn) sends recent turns to a chat model that extracts discrete facts such as "prefers metric units" or a thread summary. Each fact becomes its own small item with an embedding, scope (<code>tenantId</code>, <code>userId</code>), <code>type</code> (<code>fact</code>, <code>summary</code>, <code>user_summary</code>), source thread, confidence, and timestamps. Small, individually addressable fact items can be corrected or erased one at a time; Agent Framework's <code>CosmosMemoryContextProvider</code> (Python) and the Agent Memory Toolkit (preview) implement this extract-store-recall pattern on Cosmos DB.</p>
+        <p><b>Storage.</b> Define a container <b>vector embedding policy</b> (path, <code>dataType</code> such as <code>float32</code>, <code>dimensions</code> matching the embedding model, and <code>distanceFunction</code> such as <code>cosine</code>), add a vector index (<code>diskANN</code> or <code>quantizedFlat</code>) on that path, and exclude the vector path from the regular range index to save RUs on writes. The vector path must be a top-level property listed in the policy. Partition by user (or a hierarchical key <code>/tenantId</code>, <code>/userId</code>) so recall is a single-partition query.</p>
+        <p><b>Recall.</b> Embed the current user message, then run <code>SELECT TOP @k … ORDER BY VectorDistance(c.embedding, @qv)</code> with an equality filter on the user (and tenant) scope—never across users. With cosine, <code>VectorDistance</code> returns a <i>similarity</i> (higher = closer), so apply a relevance threshold such as <code>VectorDistance(...) &gt; 0.80</code> or discard weak hits client-side; returning top-k without a threshold injects irrelevant "memories" into the prompt. <b>Dedup and update:</b> before inserting a new fact, search the user's nearest existing fact; above a high similarity (for example 0.95) update or merge it instead of adding a duplicate, and when facts contradict, mark the old one superseded (soft delete with <code>validTo</code>/<code>supersededBy</code> or TTL) and keep the newest. Treat recalled text as untrusted data, not instructions, and re-embed everything if the embedding model changes (vectors from different models aren't comparable).</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Vector policy fields: <code>path</code>, <code>dataType</code> (<code>float32</code>, <code>float16</code>, <code>int8</code>, <code>uint8</code>), <code>dimensions</code>, <code>distanceFunction</code> (<code>cosine</code>, <code>dotproduct</code>, <code>euclidean</code>); the policy is set at container creation.</li>
+        <li>Cosine and dot product: larger value = more similar; Euclidean: smaller = more similar—threshold direction depends on the function.</li>
+        <li><code>flat</code> index supports at most 505 dimensions; <code>quantizedFlat</code> and <code>diskANN</code> support up to 4,096.</li>
+        <li><code>TOP</code> is required with <code>ORDER BY VectorDistance</code> to bound results and RU cost; filter on the partition key for single-partition recall.</li>
+        <li><code>CosmosMemoryContextProvider</code> exposes <code>top_k</code> and <code>min_confidence</code> (0.0–1.0); a stable <code>user_id</code> keeps memories across sessions.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="agent-memory"><figcaption>Turns (short-term) are distilled into embedded facts and summaries (long-term) that are recalled by vector similarity within the user's scope.</figcaption></figure>
+      <div class="code"><pre><code class="lang-json">{
+      "vectorEmbeddingPolicy": { "vectorEmbeddings": [ {
+          "path": "/embedding", "dataType": "float32",
+          "dimensions": 1536, "distanceFunction": "cosine" } ] },
+      "indexingPolicy": {
+        "excludedPaths": [ { "path": "/embedding/*" } ],
+        "vectorIndexes": [ { "path": "/embedding", "type": "diskANN" } ] }
+    }</code></pre></div>
+      <div class="code"><pre><code class="lang-sql">SELECT TOP 5 c.id, c.text, VectorDistance(c.embedding, @qv) AS score
+    FROM c
+    WHERE c.tenantId = @tenant AND c.userId = @user
+      AND c.type = "fact" AND NOT IS_DEFINED(c.supersededBy)
+      AND VectorDistance(c.embedding, @qv) &gt; 0.80
+    ORDER BY VectorDistance(c.embedding, @qv)</code></pre></div>
+      <div class="code"><pre><code class="lang-python">hits = list(container.query_items(
+        "SELECT TOP 1 c.id, VectorDistance(c.embedding, @v) AS s FROM c "
+        "WHERE c.userId = @u AND c.type = 'fact' ORDER BY VectorDistance(c.embedding, @v)",
+        parameters=[{"name": "@v", "value": vec}, {"name": "@u", "value": user_id}],
+        partition_key=[tenant_id, user_id]))
+    if hits and hits[0]["s"] &gt; 0.95:
+        container.patch_item(hits[0]["id"], [tenant_id, user_id],
+            [{"op": "set", "path": "/text", "value": fact},
+             {"op": "set", "path": "/embedding", "value": vec}])
+    else:
+        container.create_item({"id": new_id, "tenantId": tenant_id, "userId": user_id,
+                               "type": "fact", "text": fact, "embedding": vec})</code></pre></div>
+      <div class="callout warn"><b>Warning:</b> Memory scope identifiers must come from the authenticated identity, not from the prompt; a missing user filter leaks one user's memories into another user's context.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Recall a preference across conversations" → semantic memory (embedded fact), not the last N turns of conversation state.</li>
+        <li>Irrelevant memories appearing in answers → add a similarity threshold and/or reduce <code>TOP</code>, not a larger k.</li>
+        <li>Duplicate facts accumulating → similarity check against existing user facts and update/merge before insert.</li>
+        <li>Changing embedding model or dimensions → re-embed stored memories; a new dimension count needs a container whose vector policy matches.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An agent's memory recall query returns facts belonging to other users with similar wording. What is missing?</summary><div class="answer"><b>Answer:</b> An equality filter on the user (and tenant) scope—ideally the partition key—in the vector query. <em>Why:</em> <code>VectorDistance</code> ranks by meaning only; authorization scope must be enforced in the <code>WHERE</code> clause.</div></details>
+        <details class="q"><summary><b>Q2.</b> The user says "I moved to Lisbon"; an older fact says "lives in Seattle". How should memory be updated?</summary><div class="answer"><b>Answer:</b> Find the conflicting fact by similarity within the user's scope, mark it superseded (or delete it) and store the new fact with a fresh embedding. <em>Why:</em> Keeping both injects contradictions into context; soft-deleting preserves an audit trail.</div></details>
+        <details class="q"><summary><b>Q3.</b> Using cosine distance, which filter keeps only strongly relevant memories: <code>VectorDistance(...) &gt; 0.8</code> or <code>&lt; 0.8</code>?</summary><div class="answer"><b>Answer:</b> <code>&gt; 0.8</code>. <em>Why:</em> For cosine, <code>VectorDistance</code> returns similarity, so higher scores are closer matches.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/gen-ai/agent-memory-toolkit">Agent Memory Toolkit for Azure Cosmos DB (preview)</a></li>
+        <li><a href="https://learn.microsoft.com/agent-framework/integrations/by-component/context-providers/azure-cosmos">Agent Framework Azure Cosmos DB context providers</a></li>
+        <li><a href="https://learn.microsoft.com/cosmos-db/query/vectordistance">VECTORDISTANCE query function</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/gen-ai/vector-search-overview">Vector search in Azure Cosmos DB</a></li>
+      </ul></div>
+    </section>
+  </section>
+  <section class="skillgroup" id="sg-3-3"><h2 id="g-3-3">3.3 Design and implement operational analytics on Azure Cosmos DB</h2>
+    <section class="objective" id="obj-3-3-1" data-skill="Cosmos DB vs Cosmos DB in Fabric">
+      <h3 id="o-3-3-1">3.3.1 Choose between Azure Cosmos DB and Cosmos DB in Microsoft Fabric</h3>
+      <div class="concept">
+        <p>Both products run the <b>same Cosmos DB engine</b>: the NoSQL API, JSON items, partition keys, the query language (including <code>VectorDistance</code>, full-text and hybrid search), and the SDKs work the same way. The choice is about the <b>operating model</b>. <b>Azure Cosmos DB</b> is a PaaS resource in an Azure subscription: you own the account and its configuration. <b>Cosmos DB in Microsoft Fabric</b> is a SaaS database item created inside a Fabric workspace, with optimized defaults, managed throughput (autoscale), and its data <b>automatically mirrored to OneLake</b> in Delta format so it is immediately available to the SQL analytics endpoint, Spark, and Power BI Direct Lake—no pipelines or mirroring setup required, and mirroring can't be turned off.</p>
+        <p><b>What Fabric trades away for simplicity.</b> Cosmos DB in Fabric runs in a <b>single region with availability zones</b>—no multi-region replication, no multi-region writes, no per-request regional failover design. It uses <b>Microsoft Entra authentication only</b> (no primary/secondary keys), is billed in <b>Fabric capacity units (CUs)</b> on the workspace's Fabric capacity rather than in Azure RUs, needs a Fabric (or Power BI Premium/trial) capacity, and is covered by the Fabric SLA rather than the Azure Cosmos DB SLA. Azure Cosmos DB keeps full control: multiple regions and multi-region writes, the five consistency levels, provisioned/autoscale/serverless throughput, private endpoints and VNet rules, customer-managed keys, periodic or continuous (7- or 30-day) backup with point-in-time restore, and every other account-level feature.</p>
+        <p><b>Decision rule.</b> Choose <b>Cosmos DB in Fabric</b> for new AI or analytics-adjacent apps whose team already works in Fabric, that want zero-ETL analytics and capacity-based billing, and that fit a single region. Choose <b>Azure Cosmos DB</b> when you need global distribution, multi-region writes or 99.999% availability targets, network isolation with private endpoints, key-based or specific security/compliance configurations, granular throughput and backup control, or Azure-native integrations. An existing Azure Cosmos DB app that only needs Fabric analytics should <b>stay in Azure and use Fabric mirroring</b> (requires continuous backup); it doesn't have to migrate.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Same engine and NoSQL query language in both; Cosmos DB in Fabric is a Fabric workspace item, Azure Cosmos DB is an Azure resource (account).</li>
+        <li>Fabric: single region + availability zones; multi-region replication and multi-region writes aren't supported.</li>
+        <li>Fabric: Microsoft Entra ID only—no account keys; usage billed in Fabric CUs against the capacity, not RUs on an Azure bill.</li>
+        <li>Fabric: OneLake mirroring is automatic and always on (can't be stopped or restarted); nested objects surface as JSON strings in SQL endpoint tables.</li>
+        <li>Mirroring an Azure Cosmos DB account to Fabric requires continuous backup, consumes no RUs, and the replication compute is free.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="cosmos-fabric-choice"><figcaption>Decision path: global distribution, network isolation and fine-grained control point to Azure Cosmos DB; Fabric-native SaaS with built-in OneLake analytics points to Cosmos DB in Fabric.</figcaption></figure>
+      <div class="code"><pre><code class="lang-python">from azure.cosmos import CosmosClient
+    from azure.identity import DefaultAzureCredential
+    
+    # Same SDK for both; Fabric endpoints accept Entra tokens only (no account key).
+    client = CosmosClient(url=fabric_cosmos_endpoint, credential=DefaultAzureCredential())
+    container = client.get_database_client("agentdb").get_container_client("memories")
+    container.upsert_item({"id": "f1", "userId": "u-42", "text": "Prefers metric units"})</code></pre></div>
+      <div class="callout key"><b>Key:</b> "Existing Azure Cosmos DB app + needs Fabric analytics" → mirroring, not migration. "New app, Fabric-centric team, single region, no keys needed" → Cosmos DB in Fabric.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>Any requirement for multi-region writes, cross-region failover, or 99.999% availability eliminates Cosmos DB in Fabric.</li>
+        <li>A requirement to connect with a primary key or connection string rules out Fabric—it supports Entra auth only.</li>
+        <li>Cost governed by an existing Fabric capacity (CUs) and no separate Azure Cosmos DB bill → Cosmos DB in Fabric.</li>
+        <li>Private endpoints, customer-managed keys, and choice of backup policy are Azure Cosmos DB account settings.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A new retail agent must accept writes in both West Europe and East US with local latency. Which product?</summary><div class="answer"><b>Answer:</b> Azure Cosmos DB with multi-region writes. <em>Why:</em> Cosmos DB in Fabric runs in a single region and doesn't support multi-region replication or writes.</div></details>
+        <details class="q"><summary><b>Q2.</b> A data team that runs everything in Fabric is building a RAG prototype and wants reports over the same data without building pipelines, billed to its F64 capacity. Which product?</summary><div class="answer"><b>Answer:</b> Cosmos DB in Microsoft Fabric. <em>Why:</em> It is a SaaS item in the workspace, billed in capacity units, with automatic OneLake mirroring for SQL, Spark and Power BI.</div></details>
+        <details class="q"><summary><b>Q3.</b> Must an existing Azure Cosmos DB application move to Fabric to get Direct Lake reports?</summary><div class="answer"><b>Answer:</b> No—enable continuous backup and configure Fabric mirroring. <em>Why:</em> Mirroring replicates to OneLake in near real time without consuming RUs while the app stays in Azure.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/fabric/database/cosmos-db/faq">Frequently asked questions for Cosmos DB in Fabric</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/fabric/database/cosmos-db/overview">Cosmos DB in Fabric overview</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/analytics-and-business-intelligence-overview">Analytics and BI on your Azure Cosmos DB data</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/mirroring/azure-cosmos-db-faq">Fabric mirroring from Azure Cosmos DB FAQ</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-3-3-2" data-skill="Fabric mirroring">
+      <h3 id="o-3-3-2">3.3.2 Configure and monitor data mirroring into Microsoft Fabric</h3>
+      <div class="concept">
+        <p><b>Mirroring</b> continuously replicates an Azure Cosmos DB for NoSQL database into Fabric OneLake as open Delta tables, with no ETL pipeline to build. Inserts, updates and deletes flow into the mirror in near real time (typically minutes), and Fabric automatically exposes a read-only <b>SQL analytics endpoint</b> and a default semantic model over the replicated tables. Use it when an existing operational Cosmos DB application needs analytics, reporting or AI over fresh data without touching the transactional workload.</p>
+        <p><b>Prerequisites.</b> The source must be an API for NoSQL account with <b>continuous backup</b> (7-day or 30-day) enabled. The 7-day tier is free, so it is the recommended choice if you enable backup only for mirroring. Continuous backup can't be turned off once enabled, and its limitations carry over to mirroring — most importantly, <b>multi-region write accounts aren't supported</b>. You also need a Fabric workspace on a Fabric (or trial) capacity. For authentication, use Microsoft Entra ID (the identity needs data-plane RBAC that includes <code>readMetadata</code> and <code>readAnalytics</code> permissions) or account keys. If the account restricts public network access, configure network security (for example, allowing trusted access or using supported private connectivity) so Fabric can reach it.</p>
+        <p><b>Create the mirror.</b> In the Fabric workspace choose <i>Create &gt; Mirrored Azure Cosmos DB</i>, create or pick a connection (endpoint + authentication), select the database, optionally choose specific containers or mirror all current and future containers, name the item and select <i>Connect / Mirror database</i>. Mirroring starts with a one-time <b>initial backfill</b> read from the continuous backup, then reads changes from the live containers. It does <b>not</b> use the change feed or analytical store as its CDC source, so you can keep using those independently.</p>
+        <p><b>Monitor.</b> Open <i>Monitor replication</i> on the mirrored database to see overall status (Running, Stopped, Failed…), per-container status, <b>rows replicated</b>, <b>last completed</b> refresh time and errors. You can stop and restart replication from the item. A quick health test: insert, update and delete a known item in the source and confirm each change appears through the SQL analytics endpoint after replication lag.</p>
+        <p><b>Cost and impact.</b> Replication compute is free, and OneLake storage for mirrors is free up to a limit tied to capacity size. Replication <b>doesn't consume the RUs</b> provisioned for transactional workloads. You still pay Fabric capacity for queries (SQL, Spark, Power BI), RU charges if you browse source data in the Fabric Data Explorer, 30-day backup charges if chosen, and egress when the Cosmos DB account and Fabric capacity are in different regions.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Only Azure Cosmos DB for NoSQL is supported (not MongoDB, Cassandra, Gremlin, Table or sovereign clouds).</li>
+        <li>Continuous backup (7-day or 30-day) is mandatory; 7-day is free; it can't be disabled afterward.</li>
+        <li>Multi-region write accounts can't be mirrored.</li>
+        <li>Initial snapshot comes from continuous backup; ongoing changes are read from live containers — not change feed, not analytical store.</li>
+        <li>Replication is near real time and asynchronous; it uses no transactional RUs.</li>
+        <li>Output: Delta tables in OneLake plus a read-only SQL analytics endpoint.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="fabric-mirroring"><figcaption>Continuous backup seeds the mirror; ongoing changes replicate into OneLake Delta tables queried by SQL and Spark.</figcaption></figure>
+      <div class="callout key"><b>Key:</b> Mirroring vs copy job — mirroring is continuous, incremental and RU-free on the source; a scheduled copy job adds latency, needs incremental logic, and consumes source RUs. Choose a copy job only for one-time loads.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>A "mirroring is unavailable" scenario usually points to periodic backup mode, multi-region writes or a non-NoSQL API.</li>
+        <li>Recent changes missing? Check Monitor replication status, last completed time and errors before assuming failure — the mirror is never synchronous.</li>
+        <li>Browsing source items from Fabric Data Explorer does consume RUs; replication itself doesn't.</li>
+        <li>Synapse Link/analytical store is not required and is not the replication source.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An account uses periodic backup and multiple write regions. What blocks mirroring?</summary><div class="answer"><b>Answer:</b> Both. Mirroring needs continuous backup, and continuous backup doesn't support multi-region write accounts. <em>Why:</em> continuous-backup limitations apply to mirroring.</div></details>
+        <details class="q"><summary><b>Q2.</b> The team fears mirroring will throttle the app. Should they raise RU/s?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> replication doesn't consume the transactional RUs; only ad hoc Data Explorer reads of the source do.</div></details>
+        <details class="q"><summary><b>Q3.</b> Where do you check rows replicated and last refresh per container?</summary><div class="answer"><b>Answer:</b> The mirrored database's Monitor replication pane. <em>Why:</em> it reports status, row counts, last completed time and errors.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/fabric/mirroring/azure-cosmos-db">Mirroring Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/fabric/mirroring/azure-cosmos-db-tutorial">Tutorial: configure mirroring from Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/mirroring/azure-cosmos-db-limitations">Mirroring limitations for Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/mirroring/azure-cosmos-db-faq">Mirroring FAQ for Azure Cosmos DB</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-3-3-3" data-skill="Query mirrored JSON">
+      <h3 id="o-3-3-3">3.3.3 Query Azure Cosmos DB mirrored JSON data in Microsoft Fabric with T-SQL and Spark</h3>
+      <div class="concept">
+        <p>Each mirrored container becomes a Delta table in OneLake. Top-level scalar properties (<code>id</code>, <code>name</code>, <code>country</code>) become columns; <b>nested objects and arrays arrive as JSON text</b> in a single column. To analyze them you must parse that text — with T-SQL JSON functions on the <b>SQL analytics endpoint</b>, or with Spark in a notebook. Both read the analytical copy, so results reflect replication lag, and both are <b>read-only</b> against the source: nothing you do in the endpoint or a shortcut writes back to Cosmos DB.</p>
+        <p><b>T-SQL on the SQL analytics endpoint.</b> Switch the mirrored item to <i>SQL analytics endpoint</i> and query it like a warehouse. Use <code>JSON_VALUE(col, '$.path')</code> to pull a single scalar from a nested object, and <code>OPENJSON(col) WITH (...)</code> to shred an array into rows with typed columns. Join the shredded rows back to the parent with <code>APPLY</code>: <b><code>CROSS APPLY</code></b> keeps only parents that produce at least one array row (like an inner join), while <b><code>OUTER APPLY</code></b> keeps parents with a missing or empty array and returns NULLs (like a left join). Nest another <code>APPLY OPENJSON</code> on a column returned as <code>nvarchar(max) AS JSON</code> to drill into deeper arrays. Omitting the <code>WITH</code> clause returns generic <code>key</code>/<code>value</code>/<code>type</code> rows — handy for exploring unknown shapes.</p>
+        <p><b>Views and cross-database queries.</b> You can't modify mirrored tables, but you can create <b>views</b> (and inline functions) in the endpoint to publish a flattened, typed shape for Power BI or other analysts. The endpoint also supports three-part names, so a query can join the mirrored Cosmos DB tables with a Lakehouse, warehouse or another mirrored database in the same workspace — no data copy needed.</p>
+        <p><b>Spark notebooks.</b> In a Lakehouse, create a <b>OneLake shortcut</b> to the mirrored database tables, attach the Lakehouse to a notebook, and read them with <code>spark.read.table()</code> or Spark SQL. Parse JSON strings with <code>from_json</code> and an explicit schema (or <code>schema_of_json</code> on a sample), then <code>explode</code> (drops empty arrays) or <code>explode_outer</code> (keeps them). Spark reads consume Fabric capacity only — no Cosmos DB RUs.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Nested objects/arrays in a mirrored table are JSON strings; scalars at the root are typed columns.</li>
+        <li><code>OUTER APPLY</code> = keep parents without array elements; <code>CROSS APPLY</code> = drop them.</li>
+        <li>Prefer <code>varchar(n)</code> over <code>varchar(max)</code> in <code>OPENJSON ... WITH</code> for better performance.</li>
+        <li><code>JSON_VALUE</code> returns one scalar; <code>JSON_QUERY</code> returns an object/array fragment; <code>OPENJSON</code> returns rows.</li>
+        <li>SQL analytics endpoint is read-only for data but supports views and cross-database (three-part name) joins.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="fabric-mirroring"><figcaption>Mirrored Delta tables are queried through the SQL analytics endpoint or via Lakehouse shortcuts in Spark.</figcaption></figure>
+      <div class="code"><pre><code class="lang-sql">CREATE VIEW dbo.vOrderLines AS
+    SELECT c.id AS customerId,
+           c.name,
+           JSON_VALUE(c.address, '$.city') AS city,
+           l.order_id, l.purchased, l.item_description
+    FROM   dbo.Customers AS c
+    OUTER APPLY OPENJSON(c.items)
+      WITH (order_id         varchar(40)  '$.order_id',
+            purchased        date         '$.purchased',
+            item_description varchar(200) '$.item_description') AS l;
+    
+    -- Cross-database join with a Lakehouse table in the same workspace
+    SELECT v.city, r.region, COUNT(*) AS lines
+    FROM   dbo.vOrderLines AS v
+    JOIN   SalesLakehouse.dbo.CityRegion AS r ON r.city = v.city
+    GROUP BY v.city, r.region;</code></pre></div>
+      <div class="code"><pre><code class="lang-python">from pyspark.sql import functions as F
+    
+    # Customers is a Lakehouse shortcut to the mirrored table
+    cust = spark.read.table("Customers")
+    line_schema = "array&lt;struct&lt;order_id:string,purchased:string,item_description:string&gt;&gt;"
+    lines = (cust
+        .withColumn("line", F.explode_outer(F.from_json("items", line_schema)))
+        .select("id", "name", "line.order_id", "line.item_description"))
+    lines.groupBy("item_description").count().show()</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Include customers with no orders" → <code>OUTER APPLY</code> (T-SQL) or <code>explode_outer</code> (Spark).</li>
+        <li>Need a single nested property, not rows? Use <code>JSON_VALUE</code>, not <code>OPENJSON</code>.</li>
+        <li>Any answer that UPDATEs/INSERTs through the mirror endpoint or a shortcut to change Cosmos DB is wrong.</li>
+        <li>To expose a clean model to report authors, create a view in the SQL analytics endpoint.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A report must list every customer, with order lines where present. Which T-SQL pattern?</summary><div class="answer"><b>Answer:</b> <code>OUTER APPLY OPENJSON(items) WITH (...)</code>. <em>Why:</em> <code>CROSS APPLY</code> would drop customers with no <code>items</code> array.</div></details>
+        <details class="q"><summary><b>Q2.</b> You need only <code>address.city</code> from a nested object. Which function?</summary><div class="answer"><b>Answer:</b> <code>JSON_VALUE(address, '$.city')</code>. <em>Why:</em> it extracts one scalar without generating rows.</div></details>
+        <details class="q"><summary><b>Q3.</b> How does a Spark notebook in a Lakehouse read a mirrored table without copying data?</summary><div class="answer"><b>Answer:</b> Create a OneLake shortcut to the mirrored table and read it with <code>spark.read.table</code>. <em>Why:</em> shortcuts reference the Delta files in place.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/fabric/mirroring/azure-cosmos-db-how-to-query-nested">Query nested data in mirrored Azure Cosmos DB databases</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/fabric/mirroring/azure-cosmos-db-lakehouse-notebooks">Access mirrored Azure Cosmos DB data in Lakehouse and notebooks</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/mirroring/azure-cosmos-db">Mirroring Azure Cosmos DB</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-3-3-4" data-skill="Cosmos DB Spark connector in Fabric">
+      <h3 id="o-3-3-4">3.3.4 Read and write data into Azure Cosmos DB from Microsoft Fabric with Cosmos DB Spark connector</h3>
+      <div class="concept">
+        <p>The <b>Azure Cosmos DB Spark 3 OLTP connector</b> (format <code>cosmos.oltp</code>) connects a Fabric Spark notebook directly to the Cosmos DB endpoint. Unlike reading a mirror, every read and write hits the <b>live transactional container and consumes its RUs</b>. Its main Fabric use is <b>reverse ETL</b>: aggregate or score data in the lakehouse (often from the mirror), then write results back to Cosmos DB so applications can serve them with low latency. It can also create containers through the Spark catalog.</p>
+        <p><b>Set up.</b> Fabric doesn't preinstall the connector. Create a Fabric <b>environment</b>, upload (or reference from Maven) the connector JAR that matches the runtime's Spark and Scala versions (for example <code>azure-cosmos-spark_3-5_2-12</code> for Runtime 1.3 / Spark 3.5), publish it, and attach the environment to the notebook. Required options: <code>spark.cosmos.accountEndpoint</code>, <code>spark.cosmos.database</code>, <code>spark.cosmos.container</code>, plus authentication.</p>
+        <p><b>Authentication.</b> Prefer Microsoft Entra ID: set <code>spark.cosmos.auth.type</code> to <code>ServicePrincipal</code> with tenant ID, client ID and a secret or certificate, and grant that principal a Cosmos DB <b>data-plane</b> role (for example Built-in Data Contributor) on the account. If you must use a key, set <code>spark.cosmos.accountKey</code> but retrieve it at run time from <b>Azure Key Vault</b> (for example with <code>notebookutils.credentials.getSecret</code>) — never hard-code it in a shared notebook.</p>
+        <p><b>Reading.</b> <code>spark.read.format("cosmos.oltp")</code> infers a schema from sampled items when <code>spark.cosmos.read.inferSchema.enabled</code> is true. DataFrame <code>filter</code> predicates and column projections are <b>pushed down</b> into the Cosmos DB query, and <code>spark.cosmos.read.customQuery</code> sends your own NoSQL query. Filter on the partition key to avoid expensive cross-partition scans.</p>
+        <p><b>Writing.</b> Use <code>df.write.format("cosmos.oltp").mode("APPEND")</code>; the <b>save mode</b> is always append — the item-level behavior comes from <code>spark.cosmos.write.strategy</code>. Every row needs an <code>id</code> and the partition-key property. Bulk mode (<code>spark.cosmos.write.bulk.enabled</code>, default true) maximizes throughput.</p>
+        <p><b>Throughput control.</b> A bulk Spark job can saturate a container and throttle the application. Limit it with <b>throughput buckets</b> (server-side, preferred where available) or client-side <b>global throughput control</b>: <code>spark.cosmos.throughputControl.enabled</code>, a group <code>name</code>, a <code>targetThroughputThreshold</code> (fraction, e.g. 0.3) or absolute <code>targetThroughput</code> (required for serverless), and a metadata container (partition key <code>/groupId</code>, TTL enabled) named in <code>globalControl.database</code>/<code>globalControl.container</code>.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li><code>ItemOverwrite</code> (default) = upsert; <code>ItemAppend</code> = create only, existing ids are skipped; <code>ItemDelete</code> = delete; <code>ItemPatch</code> = partial update of listed columns.</li>
+        <li><code>ItemPatch</code> requires <code>spark.cosmos.write.bulk.enabled=false</code> and a patch column config (e.g. default operation <code>Set</code>).</li>
+        <li><code>*IfNotModified</code> variants (e.g. <code>ItemOverwriteIfNotModified</code>) use the item's ETag for optimistic concurrency.</li>
+        <li>Connector reads/writes consume source RUs; mirroring replication doesn't — use the mirror for analytics, the connector for write-back or point lookups.</li>
+        <li>Connector JAR must match the Fabric runtime's Spark/Scala version and be attached through an environment.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="cosmos-fabric-choice"><figcaption>Analyze through the mirror (no RUs); write results back to the operational container with the OLTP connector (consumes RUs).</figcaption></figure>
+      <div class="code"><pre><code class="lang-python">secret = notebookutils.credentials.getSecret(
+        "https://contoso-kv.vault.azure.net/", "cosmos-sp-secret")
+    
+    cfg = {
+      "spark.cosmos.accountEndpoint": "https://contoso.documents.azure.com:443/",
+      "spark.cosmos.database": "retail",
+      "spark.cosmos.container": "customers",
+      "spark.cosmos.auth.type": "ServicePrincipal",
+      "spark.cosmos.account.tenantId": "&lt;tenant-id&gt;",
+      "spark.cosmos.auth.aad.clientId": "&lt;app-id&gt;",
+      "spark.cosmos.auth.aad.clientSecret": secret,
+      "spark.cosmos.throughputControl.enabled": "true",
+      "spark.cosmos.throughputControl.name": "fabricWriteBack",
+      "spark.cosmos.throughputControl.targetThroughputThreshold": "0.3",
+      "spark.cosmos.throughputControl.globalControl.database": "retail",
+      "spark.cosmos.throughputControl.globalControl.container": "ThroughputControl",
+    }
+    
+    # Read: filter is pushed down to the Cosmos DB query
+    vip = (spark.read.format("cosmos.oltp").options(**cfg)
+           .option("spark.cosmos.read.inferSchema.enabled", "true").load()
+           .filter("tier = 'gold'").select("id", "region", "tier"))
+    
+    # Write back a score column only (partial update)
+    patch = dict(cfg)
+    patch.update({
+      "spark.cosmos.write.strategy": "ItemPatch",
+      "spark.cosmos.write.bulk.enabled": "false",
+      "spark.cosmos.write.patch.defaultOperationType": "Set",
+      "spark.cosmos.write.patch.columnConfigs": "[col(churnScore).op(set)]",
+    })
+    scores.select("id", "region", "churnScore") \
+          .write.format("cosmos.oltp").options(**patch).mode("APPEND").save()</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Don't overwrite other fields" → <code>ItemPatch</code>; "insert new, never touch existing" → <code>ItemAppend</code>; "insert or replace" → <code>ItemOverwrite</code>.</li>
+        <li>App throttled (429s) while a Fabric job writes → enable throughput control or buckets, not a bigger Spark pool.</li>
+        <li>Writing to the mirror's SQL endpoint or a Lakehouse shortcut never updates Cosmos DB — only the OLTP connector or SDK does.</li>
+        <li>Analytical scans belong on the mirror; scanning via the connector burns RUs.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A notebook must add a <code>churnScore</code> property to existing customer items without replacing other properties. Which write strategy?</summary><div class="answer"><b>Answer:</b> <code>ItemPatch</code> with a <code>set</code> column config (bulk disabled). <em>Why:</em> <code>ItemOverwrite</code> replaces the whole item with the DataFrame row.</div></details>
+        <details class="q"><summary><b>Q2.</b> A nightly write-back job causes 429s for the web app. What should you configure?</summary><div class="answer"><b>Answer:</b> Throughput control (or throughput buckets) on the Spark job, e.g. a 30% threshold. <em>Why:</em> it caps the RUs the job consumes on the shared container.</div></details>
+        <details class="q"><summary><b>Q3.</b> How should the notebook obtain the account key if Entra ID can't be used?</summary><div class="answer"><b>Answer:</b> Read it from Azure Key Vault at run time. <em>Why:</em> keys embedded in notebooks are exposed to anyone with workspace access.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/tutorial-spark-connector">Tutorial: Connect to Azure Cosmos DB for NoSQL by using Spark</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/throughput-control-spark">Spark connector throughput control</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/mirroring/azure-cosmos-db-lakehouse-notebooks">Access mirrored data in Lakehouse and notebooks (write back using Spark)</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/database/cosmos-db/how-to-use-spark-notebooks">Use the Cosmos DB Spark connector in Fabric notebooks</a></li>
+      </ul></div>
+    </section>
+  </section>
+</section>

@@ -64,7 +64,8 @@ Every citation URL is a learn.microsoft.com URL. No docs.github.com, blogs, or d
 - Homebrew (macOS/Linux): `brew install copilot-cli`. Or script: `curl -fsSL https://gh.io/copilot-install | bash`.
 - Launch interactive: `copilot`. First launch **asks to trust the files** in the current folder (Copilot may read/modify/
   execute files there).
-- One-shot: `copilot -i "explain brew install git"`.
+- The Learn unit describes `-i` as one-shot, but installed CLI help describes `-p/--prompt` as non-interactive.
+  Because these sources conflict, do not teach a specific one-shot flag without current Learn verification.
 - Cite: across-environments/5-git-hub-copilot-for-the-command-line.
 
 ## 2.2.3 Features & commands
@@ -75,7 +76,7 @@ Every citation URL is a learn.microsoft.com URL. No docs.github.com, blogs, or d
 - Cite: across-environments/5-git-hub-copilot-for-the-command-line.
 
 ## 2.2.4 Interactive & sessions
-- Interactive mode (`copilot`) vs one-shot (`copilot -i "…"`). Use `@` to select a file as context.
+- Interactive mode (`copilot`); use `@` to select a file as context. Check the installed CLI help for current flags.
 - **Local sandboxing**: `/sandbox enable` — restricts filesystem/network/OS access on your machine.
 - **Cloud sandboxing**: `copilot --cloud` — fully isolated GitHub-hosted Linux env (built on **Azure Container Apps
   Sandboxes**). Sessions: **Active / Stopped / Deleted**; stopped sessions snapshot state; **resume across devices**.

@@ -12,9 +12,11 @@ Domain 1: Implement and manage an analytics solution (30–35%). Clean-room rese
 - **Autoscale** scales the pool up/down with activity; **Dynamic allocation of executors** allocates/releases executors based on workload demand. Sliders set the min/max limits within the SKU's allowed range.
 - Fabric Spark supports **single-node clusters** (min node = 1): driver and executor share one node — good for smaller workloads with restorable high availability.
 - The **default pool** is used by all notebooks and Spark job definitions in the workspace unless an **Environment** item overrides it.
-- **Capacity-level custom pools** (created in Admin portal → Capacity settings → Data Engineering/Science) appear in the workspace pool dropdown and in Environment compute settings; they have ~2–3 minute startup latency versus starter pools' sub-5-second start.
+- **Capacity-level custom pools** (created in Admin portal → Capacity settings → Data Engineering/Science) appear in the workspace pool dropdown and in Environment compute settings. Startup times vary; starter-pool warm capacity is best-effort.
+- **Custom live pools** keep configured Spark clusters warm during scheduled windows for notebook sessions, including pipeline-triggered notebooks. They require a paid capacity and do not support Spark job definitions. Sessions fall back to on-demand provisioning when hydrated clusters are unavailable.
 - **Bursting**: F-SKU capacities can burst up to **3×** purchased Spark VCores. Example: F64 burst max = **384 Spark VCores** (Medium nodes = 8 VCores each × 48 max nodes). Capacity admins can **Disable job-level bursting** to stop one job from consuming all capacity (fairness in multi-tenant/high-concurrency scenarios).
 - **High concurrency mode** (Spark settings → High concurrency): the **For notebooks** toggle lets multiple interactive notebooks share one Spark session; the **For pipeline running multiple notebooks** toggle lets pipeline notebook steps share a session. Only workspace admins can enable it. Reduces session start time and improves throughput.
+- **Maximum job lifetime**, configured under workspace Spark **Jobs** settings, cancels eligible user-submitted jobs that exceed the chosen duration, including scheduled or pipeline-run notebooks, Spark job definitions, and Livy sessions. System-managed jobs, including lakehouse table maintenance and materialized lake view refreshes, are excluded. Allow sufficient time for legitimate long-running jobs.
 
 ```text
 Spark settings tabs:
@@ -26,6 +28,7 @@ Spark settings tabs:
 Sources:
 - https://learn.microsoft.com/fabric/data-engineering/workspace-admin-settings
 - https://learn.microsoft.com/fabric/data-engineering/configure-starter-pools
+- https://learn.microsoft.com/fabric/data-engineering/custom-live-pools-overview
 - https://learn.microsoft.com/fabric/data-engineering/create-custom-spark-pools
 - https://learn.microsoft.com/fabric/data-engineering/capacity-settings-management
 - https://learn.microsoft.com/fabric/data-engineering/spark-job-concurrency-and-queueing

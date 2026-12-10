@@ -1,0 +1,1490 @@
+<section class="domain" id="domain1" data-domain="1">
+  <h1 id="d1">Domain 1 — Design and develop database solutions <span class="weight">40–45%</span></h1>
+  <section class="skillgroup" id="sg-1-1">
+    <h2 id="g-1-1">1.1 Evaluate resource models and SDK solutions</h2>
+    <section class="objective" id="obj-1-1-1" data-skill="consistency levels">
+      <h3 id="o-1-1-1">1.1.1 Evaluate consistency levels</h3>
+      <div class="concept">
+        <p>Azure Cosmos DB replicates every partition to a four-replica set in each region and lets you trade read freshness against latency, availability, and RU cost by choosing one of five consistency levels. From strongest to weakest: <b>Strong</b> (linearizable &mdash; a read always returns the latest committed write), <b>Bounded staleness</b> (reads lag writes by at most <i>K</i> versions or <i>T</i> seconds, whichever is reached first, and are ordered), <b>Session</b> (within one session: read-your-writes, monotonic reads and writes, write-follows-reads), <b>Consistent prefix</b> (readers never see writes out of order or partial transactional batches, but may see old data), and <b>Eventual</b> (no ordering guarantee; replicas converge once writes stop).</p>
+        <p>The <b>default consistency level is set on the account</b> and applies to every database and container. New accounts default to <b>Session</b>, which is the most widely used level. A client can <b>relax</b> the level for its own reads &mdash; on the <code>CosmosClient</code> options or per request &mdash; but it can only pick a level <i>weaker</i> than the account default, never stronger. Write durability is always governed by the account setting.</p>
+        <p>Session consistency is driven by a <b>session token</b>. After every write the SDK receives an updated token, caches it, and sends it with subsequent reads so the replica can serve data at least as new as that token. A single <code>CosmosClient</code> instance handles this automatically. If a user's requests can land on different app instances (for example, a load-balanced web tier), read the token from the write response and pass it explicitly to the next read; otherwise the user may not see their own write.</p>
+        <p>Stronger levels cost more. Strong and bounded staleness read from two replicas (local minority quorum), so reads cost roughly <b>twice the RUs</b> of session, consistent prefix, or eventual, which read from a single replica. Write RU charges are identical at every level, but Strong must commit writes in every region (global majority), which raises write latency as regions are farther apart. Accounts with <b>multi-region writes cannot use Strong</b>, and bounded staleness on a multi-write account is an anti-pattern.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Five levels: Strong &gt; Bounded staleness &gt; Session (default) &gt; Consistent prefix &gt; Eventual.</li>
+        <li>Per-client or per-request overrides can only <b>weaken</b> consistency relative to the account default.</li>
+        <li>Strong and bounded staleness reads consume ~2x the RUs of the three weaker levels; write RU cost does not change by level.</li>
+        <li>Strong is not available with multi-region writes; Strong RPO is 0 in a single-write multi-region account.</li>
+        <li>Bounded staleness minimums: single region 10 versions / 5 seconds; multi-region 100,000 versions / 300 seconds.</li>
+        <li>Session guarantees are scoped to the session token; share the token to extend read-your-writes across clients.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="consistency-levels"><figcaption>The consistency spectrum: stronger guarantees mean higher read latency and RU cost; weaker levels give lower latency and higher availability.</figcaption></figure>
+      <div class="code"><pre><code class="lang-csharp">// Relax reads for this client (account default is Session)
+    CosmosClient client = new(endpoint, credential, new CosmosClientOptions
+    {
+        ConsistencyLevel = ConsistencyLevel.Eventual
+    });
+    Container container = client.GetContainer("retail", "orders");
+    
+    // Capture the session token after a write ...
+    ItemResponse&lt;Order&gt; write = await container.UpsertItemAsync(order, new PartitionKey(order.CustomerId));
+    string token = write.Headers.Session;
+    
+    // ... and pass it on a read handled by another app instance
+    ItemResponse&lt;Order&gt; read = await container.ReadItemAsync&lt;Order&gt;(
+        order.Id, new PartitionKey(order.CustomerId),
+        new ItemRequestOptions { SessionToken = token, ConsistencyLevel = ConsistencyLevel.Session });</code></pre></div>
+      <div class="code"><pre><code class="lang-python">from azure.cosmos import CosmosClient
+    
+    # consistency_level can only be equal to or weaker than the account default
+    client = CosmosClient(url, credential=cred, consistency_level="Eventual")</code></pre></div>
+      <div class="callout key"><b>Choosing by scenario:</b> financial ledger or inventory that must never read stale data in a single-write account &rarr; Strong. Global app that needs near-strong reads in remote regions with a known lag budget &rarr; Bounded staleness. User profile, shopping cart, or chat where users must see their own edits &rarr; Session. Social feed or activity stream where order matters but freshness does not &rarr; Consistent prefix. Like counts, telemetry, or reviews where only eventual convergence matters and cost/latency must be lowest &rarr; Eventual.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Make one query stronger than the account default" is impossible &mdash; change the account default instead.</li>
+        <li>If a scenario says "multi-region writes" and "strong consistency", the answer is that the combination isn't supported.</li>
+        <li>Read-your-writes failing across a web farm is a session-token propagation problem, not a reason to switch to Strong.</li>
+        <li>Halving read RU cost: move from Strong/bounded staleness to Session or weaker.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> The account default is Session. A reporting job wants the cheapest possible reads and tolerates out-of-order results. What should it do?</summary><div class="answer"><b>Answer:</b> Set <code>ConsistencyLevel.Eventual</code> on that job's client or requests. <em>Why:</em> relaxing to a weaker level per client/request is allowed and keeps single-replica reads.</div></details>
+        <details class="q"><summary><b>Q2.</b> An account uses bounded staleness with three regions. Reads cost about twice what the team expected. Why?</summary><div class="answer"><b>Answer:</b> Bounded staleness (like Strong) reads from two replicas. <em>Why:</em> local minority quorum reads cost ~2x the RUs of session, consistent prefix, or eventual reads.</div></details>
+        <details class="q"><summary><b>Q3.</b> A team plans multi-region writes and wants zero-lag reads everywhere. Can it set Strong?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> Strong consistency isn't supported for accounts with multiple write regions; choose a weaker level such as Session.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels">Consistency levels in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/request-units">Request Units in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/global-distribution">Global data distribution with Azure Cosmos DB - under the hood</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-1-2" data-skill="request units">
+      <h3 id="o-1-1-2">1.1.2 Evaluate Request Unit (RU) consumption requirements</h3>
+      <div class="concept">
+        <p>A <b>Request Unit (RU)</b> is the normalized currency for the CPU, memory, and IOPS an operation consumes. Every operation &mdash; point read, write, query, stored procedure &mdash; returns a deterministic RU charge: the same query over the same data always costs the same. The baseline is a <b>point read of a ~1 KB item by id and partition key = 1 RU</b>. Throughput is provisioned (or billed, in serverless) as RUs, and capacity is expressed as <b>RU/s</b>.</p>
+        <p>What drives the charge:</p>
+        <ul>
+          <li><b>Item size</b> &mdash; larger items cost more to read and write (a 100 KB point read is about 10 RUs).</li>
+          <li><b>Indexing</b> &mdash; by default every property is indexed; more indexed properties and more properties per item raise write cost. Excluding unused paths lowers write RUs.</li>
+          <li><b>Consistency</b> &mdash; Strong and bounded staleness double the RU cost of any read (point read or query).</li>
+          <li><b>Type of read</b> &mdash; point read &lt; single-partition filtered query &lt; query without an equality/range filter &lt; unfiltered or cross-partition scan. A query that filters on <code>id</code> and partition key is still a query, not a point read.</li>
+          <li><b>Query complexity</b> &mdash; number of results and predicates, UDFs, size of source data and result set, and projections. Stored procedures and triggers are charged by the work they do.</li>
+        </ul>
+        <p><b>Estimating RU/s:</b> measure each representative operation's charge (SDK, portal Data Explorer, emulator, or capacity planner), multiply by its peak operations per second, and sum. Example: 500 point reads/s &times; 1 RU + 100 writes/s &times; 6 RU + 20 queries/s &times; 15 RU = 500 + 600 + 300 = <b>1,400 RU/s</b> before headroom. Provisioned RU/s apply in <i>each</i> region of the account, so N regions bill for R &times; N RU/s; multi-region writes add further cost.</p>
+        <p>When requests in a second exceed the provisioned RU/s (for the container or a single physical partition), the service returns <b>HTTP 429 &ldquo;Request rate too large&rdquo;</b> with an <code>x-ms-retry-after-ms</code> header. The SDKs retry 429s automatically, honoring that delay; in .NET the defaults are 9 retries and a 30-second cumulative wait (<code>MaxRetryAttemptsOnRateLimitedRequests</code>, <code>MaxRetryWaitTimeOnRateLimitedRequests</code>). A low rate of 429s (1&ndash;5% of requests) with successful retries is normal; sustained high rates mean you need more RU/s, cheaper operations, or a better partition key to spread hot partitions.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>1 KB point read &asymp; 1 RU; 1 KB write &asymp; 5 RUs with modest indexing; RU charges are deterministic.</li>
+        <li>Read the charge from <code>RequestCharge</code> on .NET responses (and <code>FeedResponse</code> pages) or the <code>x-ms-request-charge</code> header in Python.</li>
+        <li>Strong / bounded staleness reads cost ~2x; write cost is the same at every consistency level.</li>
+        <li>429 responses carry <code>x-ms-retry-after-ms</code>; SDKs retry automatically before surfacing the error.</li>
+        <li>Throughput is split evenly across physical partitions, so a hot partition can throttle while total usage looks low.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="request-units"><figcaption>Reads, writes, and queries all consume Request Units drawn from the RU/s budget provisioned on a container or database.</figcaption></figure>
+      <div class="code"><pre><code class="lang-csharp">ItemResponse&lt;Product&gt; read = await container.ReadItemAsync&lt;Product&gt;("p-100", new PartitionKey("bikes"));
+    Console.WriteLine($"Point read: {read.RequestCharge} RU");
+    
+    double total = 0;
+    FeedIterator&lt;Product&gt; it = container.GetItemQueryIterator&lt;Product&gt;(
+        "SELECT * FROM c WHERE c.category = 'bikes' AND c.price &gt; 500");
+    while (it.HasMoreResults)
+    {
+        FeedResponse&lt;Product&gt; page = await it.ReadNextAsync();
+        total += page.RequestCharge;   // charge is per page
+    }
+    Console.WriteLine($"Query: {total} RU");</code></pre></div>
+      <div class="code"><pre><code class="lang-python">item = container.read_item(item="p-100", partition_key="bikes")
+    charge = container.client_connection.last_response_headers["x-ms-request-charge"]
+    print(f"Point read: {charge} RU")</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>Cheapest way to fetch one known item is <code>ReadItemAsync</code>/<code>read_item</code> with id + partition key, not a <code>SELECT ... WHERE c.id = ...</code> query.</li>
+        <li>To cut write RUs, trim the indexing policy (exclude unqueried paths) rather than add throughput.</li>
+        <li>For a paged query, the total charge is the sum of every page's <code>RequestCharge</code>.</li>
+        <li>Frequent 429s on one logical key while metrics show low average use point to a hot partition, not under-provisioning.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A workload performs 300 point reads/s (1 RU), 50 writes/s (8 RU), and 10 queries/s (25 RU) at session consistency. Estimate RU/s.</summary><div class="answer"><b>Answer:</b> 300 + 400 + 250 = 950 RU/s, plus headroom for peaks. <em>Why:</em> sum each operation's measured charge &times; its rate.</div></details>
+        <details class="q"><summary><b>Q2.</b> The same workload moves to Strong consistency. Which part of the estimate changes?</summary><div class="answer"><b>Answer:</b> The read and query portions roughly double; writes stay at 400 RU/s. <em>Why:</em> Strong uses two-replica reads; write cost is unaffected by level.</div></details>
+        <details class="q"><summary><b>Q3.</b> Inserts of large items with ~200 properties cost 40 RUs each, and only 5 properties are ever queried. What reduces the charge?</summary><div class="answer"><b>Answer:</b> Change the indexing policy to include only the queried paths. <em>Why:</em> write RU cost grows with the number of indexed properties.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/request-units">Request Units in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/optimize-cost-reads-writes">Optimize request cost in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/troubleshoot-request-rate-too-large">Diagnose and troubleshoot "Request rate too large" (429) exceptions</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/performance-tips-python-sdk">Performance tips for Azure Cosmos DB Python SDK</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-1-3" data-skill="throughput">
+      <h3 id="o-1-1-3">1.1.3 Evaluating and configuring appropriate throughput</h3>
+      <div class="concept">
+        <p>Azure Cosmos DB offers three capacity models, and the choice is made per workload shape:</p>
+        <ul>
+          <li><b>Manual (standard) provisioned throughput</b> &mdash; you set a fixed RU/s and pay for it every hour whether used or not. Best for steady, predictable traffic with high utilization. Minimum 400 RU/s on a container.</li>
+          <li><b>Autoscale provisioned throughput</b> &mdash; you set a <b>maximum RU/s (Tmax)</b>; the service scales instantly between <b>10% and 100% of Tmax</b> with no warm-up. You are billed each hour for the <b>highest RU/s the resource scaled to in that hour</b> (never below 10% of Tmax), and the per-RU rate is higher than manual. Minimum Tmax is 1,000 RU/s (so it ranges 100&ndash;1,000 RU/s). Best for variable or spiky traffic, new apps with unknown load, and dev/test that idles.</li>
+          <li><b>Serverless</b> &mdash; an <i>account type</i> chosen at creation; you pay only for RUs consumed plus storage. Serverless accounts are <b>single-region only</b>, can't set or read throughput, can't create shared-throughput databases, and offer no guaranteed throughput or latency. A serverless container peaks at about 5,000 RU/s per physical partition. Best for intermittent, low-traffic, or bursty dev/test workloads with long idle periods.</li>
+        </ul>
+        <p><b>Container vs database (shared) throughput.</b> RU/s set on a container are reserved exclusively for it &mdash; this is the recommended default for production. RU/s set on a database are shared by its containers with no per-container guarantee, so one noisy container can throttle the others. Shared throughput suits many small, similarly loaded containers (for example, one per tenant) or dev/test. A manual shared database starts at 400 RU/s for up to 25 containers (each container beyond 25 adds 100 RU/s to the minimum); autoscale starts at Tmax 1,000 RU/s for 25 containers. A container in a shared database can also get dedicated RU/s, but only when it is created.</p>
+        <p><b>Minimums grow with the resource.</b> The minimum manual RU/s for a container is the maximum of 400, 1 RU/s per GB stored, and the highest RU/s ever provisioned &divide; 100. For autoscale Tmax it is the maximum of 1,000, 10 RU/s per GB, and highest ever &divide; 10. Scaling up beyond what current partitions support completes asynchronously (minutes to hours) because partitions must split.</p>
+        <p><b>Changing throughput.</b> Use the portal (<i>Scale</i> / <i>Scale &amp; Settings</i>), the SDK (<code>ReplaceThroughputAsync</code>), Azure CLI, PowerShell, or ARM/Bicep. You can migrate a container or database between manual and autoscale at any time; serverless and provisioned are account-level choices.</p>
+        <p><b>Absorbing spikes.</b> <b>Burst capacity</b> (enabled at the account level, provisioned throughput only) lets each physical partition bank up to 5 minutes of idle capacity and spend it at up to 3,000 RU/s; it doesn't help partitions already provisioned at 3,000 RU/s or more. <b>Priority-based execution</b> (enabled at the account level) lets requests be tagged <i>High</i> or <i>Low</i>; when the container is over its RU/s, low-priority requests are throttled first on a best-effort basis &mdash; useful for keeping user-facing calls fast while batch jobs share the container. Untagged requests default to High unless you change the account default.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Autoscale range: 0.1 &times; Tmax to Tmax; billed hourly on the highest RU/s reached; minimum Tmax 1,000 RU/s.</li>
+        <li>Manual minimum: 400 RU/s per container, or 400 RU/s per shared database for the first 25 containers.</li>
+        <li>Maximum 25 containers per shared-throughput database; 10,000 RU/s and 20 GB per logical partition regardless of model.</li>
+        <li>Serverless: single region, no throughput settings, no shared databases, ~5,000 RU/s per partition, no throughput SLA.</li>
+        <li>Provisioned RU/s apply in every region of the account (cost &times; number of regions).</li>
+        <li>Burst capacity: 5 minutes of idle RU per partition, consumed at up to 3,000 RU/s; not for serverless.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="throughput-modes"><figcaption>Manual, autoscale, and serverless capacity models compared by how RU/s are reserved and billed.</figcaption></figure>
+      <div class="code"><pre><code class="lang-csharp">// Create a container with autoscale (scales 400–4,000 RU/s)
+    Container c = await db.CreateContainerIfNotExistsAsync(
+        new ContainerProperties("orders", "/customerId"),
+        ThroughputProperties.CreateAutoscaleThroughput(4000));
+    
+    // Raise the autoscale maximum later
+    await c.ReplaceThroughputAsync(ThroughputProperties.CreateAutoscaleThroughput(10000));
+    
+    // Inspect current and minimum throughput
+    ThroughputResponse t = await c.ReadThroughputAsync(new RequestOptions());
+    Console.WriteLine($"Max: {t.Resource.AutoscaleMaxThroughput}, min allowed: {t.MinThroughput}");
+    
+    // Mark a background request as low priority
+    await c.UpsertItemAsync(doc, new PartitionKey(doc.CustomerId),
+        new ItemRequestOptions { PriorityLevel = PriorityLevel.Low });</code></pre></div>
+      <div class="code"><pre><code class="lang-python">from azure.cosmos import PartitionKey, ThroughputProperties
+    
+    container = db.create_container_if_not_exists(
+        id="orders", partition_key=PartitionKey(path="/customerId"),
+        offer_throughput=ThroughputProperties(auto_scale_max_throughput=4000))
+    
+    container.read_item("o-1", partition_key="c-42", priority="Low")</code></pre></div>
+      <div class="code"><pre><code class="lang-bash"># Switch a container from manual to autoscale, then set its maximum
+    az cosmosdb sql container throughput migrate -g rg1 -a acct1 -d retail -n orders -t autoscale
+    az cosmosdb sql container throughput update -g rg1 -a acct1 -d retail -n orders --max-throughput 6000
+    
+    # Manual throughput on a shared database
+    az cosmosdb sql database throughput update -g rg1 -a acct1 -n tenants --throughput 1200</code></pre></div>
+      <div class="callout tip"><b>Choosing quickly:</b> steady and busy &rarr; manual; variable, unpredictable, or peaks well above average &rarr; autoscale (generally cheaper when the workload runs near its maximum for fewer than about two-thirds of hours); occasional traffic, single region, cost-sensitive &rarr; serverless; many small uniform containers &rarr; shared database throughput.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>Serverless can't add regions or guarantee throughput &mdash; any scenario needing multi-region or SLA-backed RU/s rules it out.</li>
+        <li>Autoscale with Tmax 20,000 never drops below 2,000 RU/s and is billed for the hourly peak, not the average.</li>
+        <li>Shared database throughput gives no per-container guarantee; isolate a hot container with dedicated throughput.</li>
+        <li>You can't lower RU/s below the computed minimum (storage and historical peak raise it).</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A retail API idles at ~500 RU/s but spikes to 8,000 RU/s for a few hours on sale days. Which model?</summary><div class="answer"><b>Answer:</b> Autoscale with Tmax 8,000 RU/s. <em>Why:</em> it scales 800&ndash;8,000 RU/s instantly and bills each hour on its peak, avoiding paying for 8,000 RU/s all month.</div></details>
+        <details class="q"><summary><b>Q2.</b> A dev team wants the lowest cost for a prototype used a few hours a week in one region. Which model?</summary><div class="answer"><b>Answer:</b> A serverless account. <em>Why:</em> charges only for consumed RUs and storage; single-region and no throughput guarantee are acceptable here.</div></details>
+        <details class="q"><summary><b>Q3.</b> A nightly import and a user-facing API share one container; the API sees 429s during the import. What helps without adding RU/s?</summary><div class="answer"><b>Answer:</b> Enable priority-based execution and send the import's requests as Low priority. <em>Why:</em> low-priority requests are throttled first when the container exceeds its RU/s.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/set-throughput">Introduction to provisioned throughput in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/how-to-provision-autoscale-throughput">Provision autoscale throughput for Azure Cosmos DB for NoSQL</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/autoscale-faq">Frequently asked questions about autoscale throughput</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/serverless">Azure Cosmos DB serverless account type</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/concepts-limits">Azure Cosmos DB service quotas and default limits</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/burst-capacity">Burst capacity in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/priority-based-execution">Priority-based execution in Azure Cosmos DB</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-1-4" data-skill="Account and container settings">
+      <h3 id="o-1-1-4">1.1.4 Configure account-level and container-level settings</h3>
+      <div class="concept"><p>Azure Cosmos DB settings live at two scopes. The <b>account</b> owns everything about where and how data is replicated and reached: the list of Azure regions, the <b>default consistency level</b>, whether <b>multi-region writes</b> are enabled, the <b>backup policy</b> (periodic or continuous), <b>networking</b> (public access, IP firewall, virtual network rules, private endpoints), keys and local-auth settings, and account <b>capabilities</b> such as NoSQL vector search (<code>EnableNoSQLVectorSearch</code>), full-text search (<code>EnableNoSQLFullTextSearch</code>) and serverless. Burst capacity is an account property (<code>enableBurstCapacity</code>) that lets idle provisioned throughput absorb short spikes.</p><p>The <b>container</b> owns how items are stored and queried: the <b>partition key</b> path(s), the <b>indexing policy</b> (included/excluded paths, composite, spatial, vector and full-text indexes), the <b>default TTL</b>, the <b>unique key policy</b>, the <b>conflict resolution policy</b> for multi-region-write accounts, vector and full-text policies, and (optionally) dedicated <b>throughput</b>. Throughput can instead be shared at the database level.</p><p>Know which settings are mutable. The partition key, unique key policy and conflict resolution policy are fixed when the container is created; changing them means creating a new container and migrating data (for example with container copy jobs or the change feed). Indexing policy, default TTL, throughput, consistency, regions and networking can be changed later; an indexing policy change triggers an online index transformation.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Default consistency is set on the account; a client or request can only <em>relax</em> (weaken) it, never strengthen it.</li>
+        <li>Default TTL values: property absent/<code>null</code> = expiry off; <code>-1</code> = on, items never expire unless they set their own <code>ttl</code>; <code>n</code> &gt; 0 = items expire <code>n</code> seconds after last modification.</li>
+        <li>Unique keys are scoped to a logical partition and can be defined only at container creation.</li>
+        <li>Conflict resolution policy: Last Writer Wins on <code>_ts</code> (default) or a custom path, or custom via a merge stored procedure; only meaningful with multi-region writes.</li>
+        <li>Burst capacity lets each physical partition accumulate up to 5 minutes of idle capacity, consumed at up to 3,000 RU/s; not available for serverless.</li>
+        <li>Vector and full-text container policies require the matching account capability to be enabled first.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="cosmos-hierarchy"><figcaption>Account → database → container → item: settings attach to the account or the container scope.</figcaption></figure>
+      <div class="code"><pre><code class="lang-bash"># Account-level: enable vector search and burst capacity
+    az cosmosdb update -g rg-ai -n cosmos-ai \
+      --capabilities EnableNoSQLVectorSearch \
+      --enable-burst-capacity true \
+      --default-consistency-level Session</code></pre></div>
+      <div class="code"><pre><code class="lang-json">{
+      "id": "orders",
+      "partitionKey": { "paths": ["/customerId"], "kind": "Hash" },
+      "defaultTtl": -1,
+      "uniqueKeyPolicy": { "uniqueKeys": [ { "paths": ["/orderNumber"] } ] },
+      "conflictResolutionPolicy": { "mode": "LastWriterWins", "conflictResolutionPath": "/_ts" },
+      "indexingPolicy": {
+        "indexingMode": "consistent",
+        "includedPaths": [ { "path": "/*" } ],
+        "excludedPaths": [ { "path": "/payload/*" }, { "path": "/\"_etag\"/?" } ]
+      }
+    }</code></pre></div>
+      <div class="callout warn"><b>Warn:</b> Enabling multi-region writes is an account change, but the conflict resolution policy is per container and set at creation. Decide on custom resolution before you create the container.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Change the partition key / unique key of an existing container" → the answer is always a new container plus data migration.</li>
+        <li>Setting <code>defaultTtl</code> to <code>-1</code> does not delete anything by itself; it only enables per-item <code>ttl</code>.</li>
+        <li>Networking (private endpoints, firewall) and backup mode are account settings, not database or container settings.</li>
+        <li>Changing the indexing policy is allowed online; queries may return incomplete results while the transformation runs if indexes are being removed.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> You want items to expire only when individual documents carry a <code>ttl</code> value. What container setting do you use?</summary><div class="answer"><b>Answer:</b> Set the container default TTL to <code>-1</code>. <em>Why:</em> <code>-1</code> turns TTL on without a default expiry; items with their own <code>ttl</code> expire, others live forever.</div></details>
+        <details class="q"><summary><b>Q2.</b> A team must enforce that <code>/email</code> is unique per tenant in an existing container. What do they do?</summary><div class="answer"><b>Answer:</b> Create a new container partitioned on tenant with a unique key on <code>/email</code>, then migrate the data. <em>Why:</em> unique key policies can only be set at creation and are scoped to a logical partition.</div></details>
+        <details class="q"><summary><b>Q3.</b> Where do you enable full-text search before adding a full-text index?</summary><div class="answer"><b>Answer:</b> On the account, by enabling the NoSQL full-text search capability. <em>Why:</em> capabilities are account-level; the full-text policy and index are then defined on the container.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/resource-model">Databases, containers, and items in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/unique-keys">Unique key constraints in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/burst-capacity">Burst capacity in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/change-partition-key">Changing the partition key in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels">Consistency levels in Azure Cosmos DB</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-1-5" data-skill="Create databases and containers">
+      <h3 id="o-1-1-5">1.1.5 Create and manage database and containers</h3>
+      <div class="concept"><p>An account holds databases, a database holds containers, and a container holds items. Creating a container means choosing an <b>ID</b>, a <b>partition key path</b>, a <b>throughput model</b> (dedicated container RU/s, shared database RU/s, autoscale, or serverless at the account level) and any policies that must exist from day one: indexing, unique keys, default TTL, conflict resolution, vector embedding and full-text policies.</p><p>There are two ways to create resources, and the choice is driven by authentication. The <b>control plane</b> (Azure Resource Manager: portal, Azure CLI, PowerShell, Bicep/ARM, Terraform, management SDK) is governed by Azure RBAC roles such as <i>DocumentDB Account Contributor</i> or <i>Cosmos DB Operator</i>. The <b>data plane</b> (the Cosmos DB SDKs talking to the account endpoint) can also create databases and containers, but only when the client authenticates with an <b>account key</b>. Cosmos DB data-plane RBAC (Microsoft Entra ID tokens) covers metadata reads, item CRUD, queries, change feed, stored procedures and conflicts — it does <b>not</b> allow creating, replacing or deleting databases or containers. An app that uses <code>DefaultAzureCredential</code> therefore needs its databases and containers deployed beforehand through Bicep/CLI.</p><p>The SDK "if not exists" methods are idempotent: they create the resource when missing and return the existing one otherwise. They do <b>not</b> compare or update an existing container's settings, so a mismatch in partition key or policy goes unnoticed unless you inspect the returned properties.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>C#: <code>CreateDatabaseIfNotExistsAsync</code>, <code>CreateContainerIfNotExistsAsync</code> with <code>ContainerProperties</code>; Python: <code>create_database_if_not_exists</code>, <code>create_container_if_not_exists</code> with <code>PartitionKey(path=...)</code>.</li>
+        <li>Throughput passed when creating a <i>database</i> is shared across its containers; throughput passed when creating a <i>container</i> is dedicated to it.</li>
+        <li>Built-in data-plane roles: Cosmos DB Built-in Data Reader and Cosmos DB Built-in Data Contributor, assigned with <code>az cosmosdb sql role assignment create</code> at scope <code>/</code>, <code>/dbs/&lt;db&gt;</code> or <code>/dbs/&lt;db&gt;/colls/&lt;container&gt;</code>.</li>
+        <li>Entra-authenticated SDK calls to create a container fail with 403; deploy it via the control plane instead.</li>
+        <li>Use <code>ReplaceContainerAsync</code> / <code>replace_container</code> to change mutable settings (indexing policy, default TTL); <code>ReplaceThroughputAsync</code> to change RU/s.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-csharp">Database db = await client.CreateDatabaseIfNotExistsAsync("retail");
+    
+    ContainerProperties props = new("orders", partitionKeyPath: "/customerId")
+    {
+        DefaultTimeToLive = -1,
+        UniqueKeyPolicy = new UniqueKeyPolicy
+        {
+            UniqueKeys = { new UniqueKey { Paths = { "/orderNumber" } } }
+        }
+    };
+    
+    // Dedicated autoscale throughput, max 4000 RU/s
+    ContainerResponse resp = await db.CreateContainerIfNotExistsAsync(
+        props, ThroughputProperties.CreateAutoscaleThroughput(4000));
+    
+    if (resp.Resource.PartitionKeyPath != "/customerId")
+        throw new InvalidOperationException("Existing container has a different partition key.");</code></pre></div>
+      <div class="code"><pre><code class="lang-python">from azure.cosmos import CosmosClient, PartitionKey
+    
+    db = client.create_database_if_not_exists(id="retail")
+    container = db.create_container_if_not_exists(
+        id="orders",
+        partition_key=PartitionKey(path="/customerId"),
+        default_ttl=-1,
+        offer_throughput=400,
+    )</code></pre></div>
+      <div class="code"><pre><code class="lang-bash"># Control plane: works with Azure RBAC, no account keys needed
+    az cosmosdb sql database create -g rg-ai -a cosmos-ai -n retail
+    az cosmosdb sql container create -g rg-ai -a cosmos-ai -d retail -n orders \
+      --partition-key-path /customerId --max-throughput 4000 --ttl -1</code></pre></div>
+      <div class="callout key"><b>Key:</b> Production pattern — create databases and containers in infrastructure-as-code (Bicep/CLI), then grant the app's managed identity a data-plane role. The app only reads and writes items.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"App uses managed identity and <code>CreateContainerIfNotExistsAsync</code> returns 403" → data-plane RBAC cannot create containers; provision through ARM/Bicep/CLI.</li>
+        <li>Azure RBAC roles like Contributor manage resources but do not by themselves grant item read/write with Entra tokens; data access needs a Cosmos DB data-plane role assignment.</li>
+        <li>Calling "create if not exists" with a different partition key does not change the existing container.</li>
+        <li>Serverless accounts reject throughput values on create.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An app authenticates with <code>DefaultAzureCredential</code> and has the Built-in Data Contributor role. Its startup code creates the container and fails with 403. Fix?</summary><div class="answer"><b>Answer:</b> Create the database and container through Bicep or the Azure CLI and remove the create call (or just get the container reference). <em>Why:</em> data-plane RBAC doesn't include database/container management operations.</div></details>
+        <details class="q"><summary><b>Q2.</b> Ten small containers each need little traffic and should share cost. Where do you set throughput?</summary><div class="answer"><b>Answer:</b> On the database when you create it (shared throughput), then create the containers without their own RU/s. <em>Why:</em> database-level throughput is shared by its containers.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/resource-model">Databases, containers, and items in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/how-to-connect-role-based-access-control">Connect to Azure Cosmos DB for NoSQL using role-based access control and Microsoft Entra ID</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/how-to-define-unique-keys">Define unique keys for an Azure Cosmos DB container</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-1-6" data-skill="SDK client initialization">
+      <h3 id="o-1-1-6">1.1.6 Initialize SDK clients and connections</h3>
+      <div class="concept"><p>The <code>CosmosClient</code> is thread-safe and expensive to build: it discovers account regions, caches partition and container metadata, and maintains connection pools. Create <b>one client per account for the lifetime of the application</b> (a singleton, for example registered with dependency injection in ASP.NET Core) and reuse it, plus the <code>Database</code>/<code>Container</code> handles, for every request. Creating a client per request causes port exhaustion, extra metadata reads, and higher latency.</p><p><b>Connectivity mode.</b> <i>Gateway</i> mode sends every request over HTTPS (port 443) to a gateway that routes it; it is supported by all SDKs and is the only mode in the Python and JavaScript SDKs. <i>Direct</i> mode (.NET and Java) opens TCP connections straight to the backend replicas, giving lower latency and higher throughput; it is the default in .NET v3. Direct mode needs outbound access to ports 10000–20000 (the full 0–65535 range when using private endpoints). Pick Gateway when firewalls only allow 443 or the environment limits socket connections (for example Azure Functions on Consumption).</p><p><b>Regions.</b> Set <code>ApplicationPreferredRegions</code> (or <code>ApplicationRegion</code>) in .NET, or <code>preferred_locations</code> in Python, ordered by proximity. The SDK reads from the first available region in the list and fails over automatically during an outage. For multi-region-write accounts the same preference drives where writes go.</p><p><b>Authentication.</b> Prefer Microsoft Entra ID with <code>DefaultAzureCredential</code> (managed identity in Azure, developer sign-in locally) plus a Cosmos DB data-plane role. Account keys grant full access to everything in the account and should live in Key Vault if used at all; you can disable key auth on the account (<code>disableLocalAuth</code>). For local development use the <b>Azure Cosmos DB emulator</b> at <code>https://localhost:8081/</code> with its well-known emulator key.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>One <code>CosmosClient</code> per account per app process; it is safe to share across threads.</li>
+        <li>Direct mode: .NET and Java only; Python/JavaScript always use Gateway.</li>
+        <li>Rate-limited (429) requests are retried automatically; in .NET <code>MaxRetryAttemptsOnRateLimitedRequests</code> defaults to 9 and <code>MaxRetryWaitTimeOnRateLimitedRequests</code> to 30 seconds.</li>
+        <li><code>CosmosClientOptions.Serializer</code> / <code>SerializerOptions</code> customize JSON (for example camelCase naming); <code>AllowBulkExecution</code> enables bulk mode.</li>
+        <li><code>CosmosClient.CreateAndInitializeAsync</code> pre-warms connections to listed containers to reduce first-request latency.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="connectivity-modes"><figcaption>Gateway mode routes HTTPS calls through the gateway; Direct mode connects over TCP to replicas.</figcaption></figure>
+      <div class="code"><pre><code class="lang-csharp">// Program.cs (ASP.NET Core): register a singleton client
+    builder.Services.AddSingleton(_ =&gt; new CosmosClient(
+        accountEndpoint: builder.Configuration["Cosmos:Endpoint"],
+        tokenCredential: new DefaultAzureCredential(),
+        clientOptions: new CosmosClientOptions
+        {
+            ConnectionMode = ConnectionMode.Direct,
+            ApplicationPreferredRegions = new List&lt;string&gt; { Regions.WestEurope, Regions.NorthEurope },
+            MaxRetryAttemptsOnRateLimitedRequests = 9,
+            MaxRetryWaitTimeOnRateLimitedRequests = TimeSpan.FromSeconds(30),
+            SerializerOptions = new CosmosSerializationOptions
+            {
+                PropertyNamingPolicy = CosmosPropertyNamingPolicy.CamelCase
+            }
+        }));</code></pre></div>
+      <div class="code"><pre><code class="lang-python">import os
+    from azure.identity import DefaultAzureCredential
+    from azure.cosmos import CosmosClient
+    
+    # Module-level singleton, reused by every request
+    client = CosmosClient(
+        url=os.environ["COSMOS_ENDPOINT"],
+        credential=DefaultAzureCredential(),
+        preferred_locations=["West Europe", "North Europe"],
+    )
+    container = client.get_database_client("retail").get_container_client("orders")</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> <code>get_database_client</code> / <code>GetContainer</code> only build a reference locally and make no network call, so they are cheap and do not need management permissions.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"High latency and socket/port exhaustion under load" → the app is creating a new client per request; make it a singleton.</li>
+        <li>"503 errors only in Direct mode behind a corporate firewall" → open ports 10000–20000 or switch to Gateway.</li>
+        <li>"Reads should be served from the nearest replica" → set preferred regions; the account's region list alone doesn't steer the client.</li>
+        <li>Keyless auth with <code>DefaultAzureCredential</code> cannot create databases/containers; that's a data-plane RBAC limitation, not a client option.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A .NET app in a locked-down subnet can reach the account only on TCP 443. Which client option do you set?</summary><div class="answer"><b>Answer:</b> <code>ConnectionMode = ConnectionMode.Gateway</code>. <em>Why:</em> Direct mode needs ports 10000–20000; Gateway uses HTTPS on 443.</div></details>
+        <details class="q"><summary><b>Q2.</b> An app in Japan East reads from an account replicated to East US and Japan East but sees ~150 ms reads. What's missing?</summary><div class="answer"><b>Answer:</b> Preferred regions listing Japan East first (<code>ApplicationPreferredRegions</code> / <code>preferred_locations</code>). <em>Why:</em> without a preference the SDK uses the account's write region for reads.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/sdk-connection-modes">Azure Cosmos DB SQL SDK connectivity modes</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/conceptual-resilient-sdk-applications">Design resilient applications with Azure Cosmos DB SDKs</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/tutorial-global-distribution">Tutorial: Set up global distribution using Azure Cosmos DB for NoSQL</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/performance-tips-python-sdk">Performance tips for Azure Cosmos DB Python SDK</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/best-practice-dotnet">Best practices for Azure Cosmos DB .NET SDK</a></li>
+      </ul></div>
+    </section>
+  </section>
+  <section class="skillgroup" id="sg-1-2"><h2 id="g-1-2">1.2 Implement database operations</h2>
+    <section class="objective" id="obj-1-2-1" data-skill="queries and paging">
+      <h3 id="o-1-2-1">1.2.1 Implement queries, parameterized queries, paging, and continuation tokens</h3>
+      <div class="concept">
+        <p>The NoSQL query language reads JSON items from <b>one container</b>. <code>FROM c</code> names an alias for each item; <code>SELECT</code> projects properties (or <code>SELECT VALUE</code> returns bare values); <code>WHERE</code> filters; <code>ORDER BY</code> sorts (needs a matching range or composite index). <code>JOIN</code> is a <b>self-join within a single item</b> — it unrolls an array inside the item, it never joins two items or two containers. <code>ARRAY_CONTAINS(c.tags, "x")</code> tests an array for a value without unrolling it.</p>
+        <p><b>Parameterize</b> every user-supplied value. In C#, build a <code>QueryDefinition</code> and chain <code>.WithParameter("@name", value)</code>; in Python, pass <code>parameters=[{"name": "@name", "value": value}]</code> to <code>query_items</code>. Parameters prevent injection and let the service reuse the query plan.</p>
+        <p>Queries are <b>paged</b>. In C#, <code>GetItemQueryIterator&lt;T&gt;</code> returns a <code>FeedIterator</code>; loop <code>while (iterator.HasMoreResults)</code> and call <code>ReadNextAsync()</code>. <code>QueryRequestOptions.MaxItemCount</code> caps items per page (-1 = no cap). A page can hold fewer items — or none — because of RU throttling, the 4 MB response limit, or the 5-second per-execution limit, so a short or empty page never means "done". Each <code>FeedResponse</code> exposes <code>ContinuationToken</code> and <code>RequestCharge</code>; pass the token back into <code>GetItemQueryIterator</code> to resume (for example, the "next page" of a web UI). Python: <code>query_items(...).by_page(continuation_token)</code> and read <code>pager.continuation_token</code>.</p>
+        <p>Setting <code>QueryRequestOptions.PartitionKey</code> (Python <code>partition_key=</code>) or filtering on the partition key in <code>WHERE</code> makes the query <b>single-partition</b>. Without it, the query fans out to every physical partition (cross-partition), costing more RU and latency.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li><code>JOIN</code> = intra-item array unroll; there are no cross-item or cross-container joins.</li>
+        <li><code>OFFSET n LIMIT m</code> still reads and charges for the skipped <code>n</code> items — RU grows with offset depth. Use continuation tokens for deep paging.</li>
+        <li>Loop on <code>HasMoreResults</code> (C#) or until the continuation token is <code>null</code> — never stop on an empty page.</li>
+        <li>Per-page limits: 4 MB response, 5 s execution; the token lets the query continue indefinitely across pages.</li>
+        <li>Continuation tokens are opaque strings; store them as-is and reuse with the same query text and parameters.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="point-vs-query"><figcaption>Single-partition queries target one partition; cross-partition queries fan out to all of them.</figcaption></figure>
+      <div class="code"><pre><code class="lang-sql">SELECT c.id, c.customerId, t AS tag
+    FROM c
+    JOIN t IN c.tags
+    WHERE c.customerId = @customerId
+      AND ARRAY_CONTAINS(c.categories, @category)
+    ORDER BY c.orderDate DESC</code></pre></div>
+      <div class="code"><pre><code class="lang-csharp">var query = new QueryDefinition(
+            "SELECT * FROM c WHERE c.customerId = @cid AND c.status = @status")
+        .WithParameter("@cid", customerId)
+        .WithParameter("@status", "open");
+    
+    var options = new QueryRequestOptions {
+        PartitionKey = new PartitionKey(customerId), // single-partition
+        MaxItemCount = 50
+    };
+    
+    using FeedIterator&lt;Order&gt; it = container.GetItemQueryIterator&lt;Order&gt;(
+        query, continuationToken: savedToken, requestOptions: options);
+    
+    if (it.HasMoreResults)
+    {
+        FeedResponse&lt;Order&gt; page = await it.ReadNextAsync();
+        Console.WriteLine($"{page.Count} items, {page.RequestCharge} RU");
+        savedToken = page.ContinuationToken; // null when finished
+    }</code></pre></div>
+      <div class="code"><pre><code class="lang-python">items = container.query_items(
+        query="SELECT * FROM c WHERE c.customerId = @cid AND c.status = @status",
+        parameters=[{"name": "@cid", "value": cid}, {"name": "@status", "value": "open"}],
+        partition_key=cid,
+        max_item_count=50,
+    )
+    pager = items.by_page(saved_token)   # None for the first page
+    page = list(next(pager))
+    saved_token = pager.continuation_token</code></pre></div>
+      <div class="callout warn"><b>Warning:</b> Building SQL with string concatenation of user input invites injection and prevents plan reuse — always use parameters.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Deep paging is expensive and slow" → replace <code>OFFSET/LIMIT</code> with continuation tokens.</li>
+        <li>"Query costs high RU and touches all partitions" → add the partition key filter or <code>QueryRequestOptions.PartitionKey</code>.</li>
+        <li><code>MaxItemCount</code> is an upper bound per page, not a guarantee and not a total-result limit.</li>
+        <li>Need items whose array contains a value, without duplicating rows → <code>ARRAY_CONTAINS</code>, not <code>JOIN</code>.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A web app shows page 200 of results using <code>OFFSET 4000 LIMIT 20</code> and RU charge keeps climbing. What should you change?</summary><div class="answer"><b>Answer:</b> Return the continuation token to the client and resume with it. <em>Why:</em> OFFSET still processes skipped items; a token resumes exactly where the previous page ended.</div></details>
+        <details class="q"><summary><b>Q2.</b> A query loop exits when <code>page.Count == 0</code>, and some results are missing. Why?</summary><div class="answer"><b>Answer:</b> Empty pages can occur before completion; loop on <code>HasMoreResults</code>. <em>Why:</em> pages are cut short by RU, size, or time limits.</div></details>
+        <details class="q"><summary><b>Q3.</b> Each order item has a <code>lines</code> array. How do you return one row per line in SQL?</summary><div class="answer"><b>Answer:</b> <code>SELECT c.id, l.sku FROM c JOIN l IN c.lines</code>. <em>Why:</em> JOIN unrolls arrays within the same item.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/cosmos-db/query/pagination">Pagination in Cosmos DB queries</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/query/parameterized-queries">Parameterized queries</a></li>
+        <li><a href="https://learn.microsoft.com/training/modules/query-azure-cosmos-db-nosql/">Query data in Azure Cosmos DB for NoSQL (training)</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/concepts-limits#per-request-limits">Per-request limits</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-2-2" data-skill="point reads">
+      <h3 id="o-1-2-2">1.2.2 Implement point read operations</h3>
+      <div class="concept">
+        <p>A <b>point read</b> is a key/value lookup that fetches one item directly by its <code>id</code> <b>and</b> its full partition key value. It skips the query engine entirely, so it is the lowest-latency and cheapest way to read data: roughly <b>1 RU for a 1 KB item</b>, scaling with item size. An equivalent query (<code>SELECT * FROM c WHERE c.id = @id</code>) always costs more, even when it is single-partition.</p>
+        <p>An <code>id</code> is unique only <b>within a logical partition</b>, so the partition key is required — the same id can exist under two different partition key values. If you only know the id, you must fall back to a (cross-partition) query, which is a modeling smell for hot lookups.</p>
+        <p>In C#, call <code>container.ReadItemAsync&lt;T&gt;(id, new PartitionKey(value))</code>; the <code>ItemResponse&lt;T&gt;</code> returns the item in <code>Resource</code>, plus <code>RequestCharge</code> and <code>ETag</code> (useful for later optimistic concurrency). <code>ReadItemStreamAsync</code> returns the raw stream without deserializing — good for pass-through APIs. In Python, call <code>container.read_item(item=id, partition_key=value)</code>.</p>
+        <p>For a <b>hierarchical partition key</b>, build the value with every level in order: <code>new PartitionKeyBuilder().Add(tenant).Add(user).Add(session).Build()</code> in C#, or a list <code>[tenant, user, session]</code> in Python. A prefix is not enough for a point read.</p>
+        <p>To fetch many known items, use <code>ReadManyItemsAsync&lt;T&gt;</code> with a list of <code>(id, PartitionKey)</code> tuples; it performs better than a query with a large <code>IN</code> list.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Point read = id + complete partition key; ~1 RU per 1 KB item — the cheapest read.</li>
+        <li>Missing item: C# throws <code>CosmosException</code> with <code>StatusCode == HttpStatusCode.NotFound</code> (404); Python raises <code>CosmosResourceNotFoundError</code>. Stream APIs return a <code>ResponseMessage</code> with a 404 status instead of throwing.</li>
+        <li>Hierarchical keys need all levels via <code>PartitionKeyBuilder</code> (C#) or a list (Python).</li>
+        <li><code>ReadManyItemsAsync</code> batches many id/partition-key pairs and beats a query with <code>IN</code>.</li>
+        <li>Response exposes <code>RequestCharge</code> and <code>ETag</code>.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="request-units"><figcaption>A 1 KB point read is the RU baseline; queries and writes cost more.</figcaption></figure>
+      <div class="code"><pre><code class="lang-csharp">try
+    {
+        ItemResponse&lt;Product&gt; r = await container.ReadItemAsync&lt;Product&gt;(
+            id: "p-100", partitionKey: new PartitionKey("gear-surf"));
+        Console.WriteLine($"{r.Resource.name} cost {r.RequestCharge} RU, etag {r.ETag}");
+    }
+    catch (CosmosException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+    {
+        // item does not exist in that logical partition
+    }
+    
+    // Hierarchical partition key: TenantId &gt; UserId &gt; SessionId
+    PartitionKey hpk = new PartitionKeyBuilder()
+        .Add("contoso").Add("user-7").Add("sess-42").Build();
+    var s = await container.ReadItemAsync&lt;Session&gt;("evt-1", hpk);
+    
+    // Many known items
+    var keys = new List&lt;(string, PartitionKey)&gt; {
+        ("p-100", new PartitionKey("gear-surf")),
+        ("p-200", new PartitionKey("gear-climb")) };
+    FeedResponse&lt;Product&gt; many = await container.ReadManyItemsAsync&lt;Product&gt;(keys);</code></pre></div>
+      <div class="code"><pre><code class="lang-python">from azure.cosmos.exceptions import CosmosResourceNotFoundError
+    
+    try:
+        item = container.read_item(item="p-100", partition_key="gear-surf")
+    except CosmosResourceNotFoundError:
+        item = None
+    
+    # Hierarchical partition key: pass every level in order
+    evt = container.read_item(item="evt-1", partition_key=["contoso", "user-7", "sess-42"])</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"You know the id and partition key — minimize RU and latency" → point read, never a query.</li>
+        <li>"Only the id is known" → a point read is impossible; redesign so the partition key is derivable (or use id as the partition key).</li>
+        <li>Handle 404 explicitly; it is an expected outcome, not a transient error to retry.</li>
+        <li>Retrieving dozens of independent items → <code>ReadManyItemsAsync</code> rather than <code>WHERE c.id IN (...)</code>.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A container is partitioned on <code>/tenantId</code> &gt; <code>/userId</code>. What must you pass to read one item?</summary><div class="answer"><b>Answer:</b> The id plus a partition key built with both levels in order (PartitionKeyBuilder or a list). <em>Why:</em> a point read needs the complete key.</div></details>
+        <details class="q"><summary><b>Q2.</b> Code runs <code>SELECT * FROM c WHERE c.id=@id AND c.pk=@pk</code> thousands of times per second. How do you cut RU?</summary><div class="answer"><b>Answer:</b> Replace it with <code>ReadItemAsync</code>/<code>read_item</code>. <em>Why:</em> point reads bypass the query engine and cost ~1 RU per KB.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/how-to-dotnet-read-item">Read an item using .NET</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/optimize-cost-reads-writes#read-data-point-reads-and-queries">Optimize request cost: point reads and queries</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/hierarchical-partition-keys#use-the-sdks-to-work-with-containers-that-have-hierarchical-partition-keys">Hierarchical partition keys with the SDKs</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-2-3" data-skill="item writes and patch">
+      <h3 id="o-1-2-3">1.2.3 Implement create, replace, update, patch and delete operations</h3>
+      <div class="concept">
+        <p>Every write targets one item identified by <code>id</code> plus partition key, and each write is atomic for that item. Choose the operation by the outcome you want when the item does or does not already exist:</p>
+        <ul>
+          <li><b>Create</b> — <code>CreateItemAsync</code> / <code>create_item</code>: insert only. If the id already exists in that logical partition, it fails with <b>409 Conflict</b>.</li>
+          <li><b>Replace</b> — <code>ReplaceItemAsync(item, id, pk)</code> / <code>replace_item</code>: overwrites the <b>whole</b> document; properties you omit are gone. Fails with <b>404</b> if the item does not exist.</li>
+          <li><b>Upsert</b> — <code>UpsertItemAsync</code> / <code>upsert_item</code>: create if missing, replace if present. Convenient for idempotent "last writer wins" sync, but hides whether a duplicate was created.</li>
+          <li><b>Patch</b> — <code>PatchItemAsync</code> / <code>patch_item</code>: sends only the changes (partial document update). Saves client CPU, network, and read-modify-write round trips, and merges cleanly on different paths in multi-region-write accounts.</li>
+          <li><b>Delete</b> — <code>DeleteItemAsync&lt;T&gt;(id, pk)</code> / <code>delete_item</code>: removes one item (404 if missing). <b>Delete by partition key</b> (preview) removes every item in a logical partition as an asynchronous background job: <code>DeleteAllItemsByPartitionKeyStreamAsync</code> / <code>delete_all_items_by_partition_key</code>.</li>
+        </ul>
+        <p><b>Patch operations</b> (up to <b>10 per request</b>): <code>Add</code> adds or overwrites a property and inserts into arrays (use <code>/-</code> to append); <code>Set</code> is like Add but overwrites at an array index; <code>Replace</code> is strict — it fails if the path doesn't exist; <code>Remove</code> deletes a path (error if missing); <code>Increment</code> adds a positive or negative number and creates the field if absent; <code>Move</code> relocates a value from <code>from</code> to <code>path</code>.</p>
+        <p>A <b>conditional patch</b> adds a SQL-like filter predicate (for example <code>FROM c WHERE c.status = 'open'</code>); if the item doesn't match, the patch fails with <b>412 Precondition Failed</b> and nothing changes. Patches also run inside transactional batches (same partition key) and bulk mode.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Create → 409 on duplicate id + partition key; Replace/Patch/Delete → 404 when missing.</li>
+        <li>Replace sends and overwrites the full document; Patch sends only changed paths.</li>
+        <li>Patch: max 10 operations per call; Replace op is strict, Set/Add create missing properties.</li>
+        <li>Conditional patch failure returns 412; the item is untouched.</li>
+        <li>Increment is not idempotent — a retried increment double-counts unless guarded (filter predicate or ETag).</li>
+        <li>Delete by partition key is (preview) and runs asynchronously in the background.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-csharp">// Create (409 if it already exists)
+    await container.CreateItemAsync(order, new PartitionKey(order.customerId));
+    
+    // Replace = whole document
+    order.status = "shipped";
+    await container.ReplaceItemAsync(order, order.id, new PartitionKey(order.customerId));
+    
+    // Upsert = create or replace
+    await container.UpsertItemAsync(order, new PartitionKey(order.customerId));
+    
+    // Patch with a condition
+    var ops = new List&lt;PatchOperation&gt; {
+        PatchOperation.Set("/status", "shipped"),
+        PatchOperation.Increment("/version", 1),
+        PatchOperation.Add("/tags/-", "priority"),
+        PatchOperation.Remove("/draftNotes"),
+        PatchOperation.Move("/tmpAddr", "/shipping/address")
+    };
+    await container.PatchItemAsync&lt;Order&gt;(order.id, new PartitionKey(order.customerId), ops,
+        new PatchItemRequestOptions { FilterPredicate = "FROM c WHERE c.status = 'packed'" });
+    
+    // Delete one item
+    await container.DeleteItemAsync&lt;Order&gt;(order.id, new PartitionKey(order.customerId));</code></pre></div>
+      <div class="code"><pre><code class="lang-python">container.create_item(body=order)
+    container.replace_item(item=order["id"], body=order)
+    container.upsert_item(body=order)
+    
+    container.patch_item(
+        item=order["id"], partition_key=order["customerId"],
+        patch_operations=[
+            {"op": "set", "path": "/status", "value": "shipped"},
+            {"op": "incr", "path": "/version", "value": 1},
+        ],
+        filter_predicate="FROM c WHERE c.status = 'packed'",
+    )
+    container.delete_item(item=order["id"], partition_key=order["customerId"])</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> Replace is the right choice when a schema-wide rewrite is intended; Patch is right when you change a few fields and must not clobber concurrent edits to other fields.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Insert must fail if the item exists" → Create (409), not Upsert.</li>
+        <li>"Update one field without read-modify-write" → Patch with Set/Increment.</li>
+        <li>"Update only if a property still has a value" → conditional patch filter predicate (412 on mismatch).</li>
+        <li>"Path must already exist or fail" → Patch <b>Replace</b>, not Set or Add.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A replace call sends an object missing the <code>address</code> property. What happens to <code>address</code> in the stored item?</summary><div class="answer"><b>Answer:</b> It is removed. <em>Why:</em> Replace overwrites the entire document.</div></details>
+        <details class="q"><summary><b>Q2.</b> Stock must decrement only while <code>c.stock &gt; 0</code>, without reading the item first. What do you use?</summary><div class="answer"><b>Answer:</b> Patch with <code>Increment("/stock", -1)</code> and filter predicate <code>FROM c WHERE c.stock &gt; 0</code>. <em>Why:</em> the condition is evaluated server-side; a mismatch returns 412.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/partial-document-update">Partial document update (Patch)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-dotnet-create-item">Create an item using .NET</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-2-4" data-skill="bulk and transactional batch">
+      <h3 id="o-1-2-4">1.2.4 Implement bulk, batch, and transactional operations</h3>
+      <div class="concept">
+        <p>Cosmos DB offers three ways to perform many writes at once, and each solves a different problem. <b>Bulk execution</b> maximizes throughput for large volumes of <em>independent</em> operations: in the .NET SDK you set <code>AllowBulkExecution = true</code> on <code>CosmosClientOptions</code>, then start many point operations as concurrent tasks (for example, one <code>CreateItemAsync</code> per item) and await them together. The SDK groups the pending operations by physical partition and dispatches them in optimized backend requests. Each operation still succeeds or fails on its own &mdash; there is no rollback, so you inspect each task's result and retry failures (429s included) individually.</p>
+        <p>A <b>transactional batch</b> provides ACID semantics. You create it for one container and one <em>logical</em> partition key value (<code>container.CreateTransactionalBatch(pk)</code>), chain operations such as <code>CreateItem</code>, <code>ReplaceItem</code>, <code>UpsertItem</code>, <code>PatchItem</code>, <code>ReadItem</code>, and <code>DeleteItem</code>, then call <code>ExecuteAsync()</code>. The operations are serialized into a single request and executed in one transactional scope: either every operation commits or none does. Batch failures do not throw an exception; check <code>response.IsSuccessStatusCode</code>. When a batch fails, the operation that caused it reports its own status (for example 409 Conflict for a duplicate create) and the remaining operations report 424 Failed Dependency.</p>
+        <p>In Python, a transactional batch is a list of tuples <code>(operation, args, kwargs)</code> passed to <code>container.execute_item_batch(batch_operations=..., partition_key=...)</code>; the optional kwargs accept <code>if_match_etag</code>, <code>if_none_match_etag</code>, or <code>filter_predicate</code> (conditional patch). The .NET-style <code>AllowBulkExecution</code> switch is a .NET/Java feature; in Python you achieve high-volume ingestion by issuing concurrent requests (for example with the async client).</p>
+        <p><b>Choosing:</b> use bulk to ingest or update many unrelated items quickly (data loads, migrations, nightly refresh); use transactional batch when a small set of related items in the same logical partition must change together (an order header plus its lines, or a counter plus an audit record). <b>Stored procedures</b> are the older server-side alternative: they also run as a transaction scoped to one logical partition and can include read-then-decide logic in JavaScript, but they are bounded by the 5-second execution limit and require server-side code deployment. Prefer transactional batch for client-side logic in C# or Python.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Transactional batch: one container, one logical partition key value, max <b>100 operations</b>, max <b>2 MB</b> total payload, all-or-nothing.</li>
+        <li>Check <code>TransactionalBatchResponse.IsSuccessStatusCode</code>; failing op returns its own code, others return <b>424</b>.</li>
+        <li>Bulk (.NET): <code>AllowBulkExecution = true</code> + many concurrent tasks; operations may span partition keys and fail independently.</li>
+        <li>Bulk optimizes throughput, not latency; it consumes provisioned RU/s aggressively, so expect and handle 429 throttling.</li>
+        <li>Stored procedures are also transactional only within a single logical partition, with a 5-second execution limit.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="transactional-batch"><figcaption>A transactional batch commits every operation for one logical partition together, or rolls them all back.</figcaption></figure>
+      <div class="code"><pre><code class="lang-csharp">// Bulk: independent operations, many partition keys
+    var client = new CosmosClient(endpoint, credential,
+        new CosmosClientOptions { AllowBulkExecution = true });
+    Container c = client.GetContainer("shop", "orders");
+    var tasks = items.Select(i =&gt; c.CreateItemAsync(i, new PartitionKey(i.CustomerId)));
+    await Task.WhenAll(tasks);
+    
+    // Transactional batch: same logical partition, all-or-nothing
+    TransactionalBatchResponse resp = await c
+        .CreateTransactionalBatch(new PartitionKey("cust-42"))
+        .CreateItem(orderHeader)
+        .CreateItem(orderLine1)
+        .PatchItem("cust-42-profile", new[] { PatchOperation.Increment("/orderCount", 1) })
+        .ExecuteAsync();
+    if (!resp.IsSuccessStatusCode)
+    {
+        // nothing was committed; inspect resp[i].StatusCode for the cause
+    }</code></pre></div>
+      <div class="code"><pre><code class="lang-python">ops = [
+        ("create", (order_header,)),
+        ("create", (order_line,)),
+        ("patch", ("cust-42-profile", [{"op": "incr", "path": "/orderCount", "value": 1}])),
+    ]
+    results = container.execute_item_batch(batch_operations=ops, partition_key="cust-42")</code></pre></div>
+      <div class="callout warn"><b>Warn:</b> Bulk mode is not a transaction. If 3 of 10,000 bulk inserts fail, the other 9,997 remain committed.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Atomic" or "all succeed or none" plus same partition key &rarr; transactional batch; "millions of items, fastest ingestion" &rarr; bulk.</li>
+        <li>A requirement for atomic changes across different partition keys cannot be met by batch or stored procedures; redesign the partition key or use a compensating workflow.</li>
+        <li>101 operations or more than 2 MB in one batch fails &mdash; split into multiple batches (each atomic on its own).</li>
+        <li>A failed batch returns a response instead of throwing; code that only catches exceptions misses the failure.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> You must load 5 million product items with varied partition keys as fast as possible from a .NET app. What do you configure?</summary><div class="answer"><b>Answer:</b> Set <code>AllowBulkExecution = true</code> and issue the creates as concurrent tasks. <em>Why:</em> Bulk groups independent operations for throughput; a transactional batch is limited to one partition key and 100 operations.</div></details>
+        <details class="q"><summary><b>Q2.</b> A batch with a create for an existing id fails. What status codes do the operations report?</summary><div class="answer"><b>Answer:</b> The create reports 409 Conflict; all other operations report 424 Failed Dependency, and nothing is committed. <em>Why:</em> Batch is all-or-nothing and identifies the failing operation.</div></details>
+        <details class="q"><summary><b>Q3.</b> Can a transactional batch update items in two logical partitions atomically?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> A batch is created for exactly one partition key value in one container.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/transactional-batch">Transactional batch operations in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/concepts-limits">Azure Cosmos DB service quotas and default limits</a></li>
+        <li><a href="https://learn.microsoft.com/python/api/overview/azure/cosmos-readme?view=azure-python">Azure Cosmos DB client library for Python</a></li>
+        <li><a href="https://learn.microsoft.com/training/modules/implement-azure-cosmos-db-nosql-operations/">Implement Azure Cosmos DB operations with the SDK</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-2-5" data-skill="time to live">
+      <h3 id="o-1-2-5">1.2.5 Configure Time to Live (TTL)</h3>
+      <div class="concept">
+        <p>Time to live lets Cosmos DB delete items automatically after a retention period, with no delete call from your application. It is ideal for session state, chat history, caches, IoT readings, and other short-lived data, and it keeps container size (and storage cost) bounded. TTL values are in <b>seconds</b> and are measured from the item's <b>last modified time</b> (the system <code>_ts</code> property), not from creation: every write restarts the countdown.</p>
+        <p>TTL is configured at two levels. The container property <code>DefaultTimeToLive</code> (<code>default_ttl</code> in Python) controls whether TTL is active: <b>missing/null</b> means TTL is off and item <code>ttl</code> values are ignored; <b>-1</b> means TTL is on but items do not expire unless they carry their own <code>ttl</code>; a <b>positive n</b> means items expire n seconds after their last write by default. Each item can then set a <code>ttl</code> property to override the default: a positive value sets its own retention, and <b>-1</b> means "never expire" even when the container has a default. To inherit the default, omit the property entirely &mdash; <code>"ttl": null</code> on an item is not supported.</p>
+        <p>Expiration is immediate from a read perspective: an expired item stops appearing in queries and reads right away. Physical deletion runs as a background task. On provisioned throughput it consumes <b>leftover RUs</b> not used by your requests, so a container saturated by user traffic deletes expired items later; on serverless accounts the deletes are billed like normal delete operations. Choosing TTL over a scheduled delete job saves client code and RU spikes, and lets retention vary per item.</p>
+        <p>TTL interacts with the change feed. The default <b>latest version</b> mode does not emit deletes at all, so downstream consumers never see TTL expirations. If consumers must react to expirations, either use <b>all versions and deletes</b> mode, which records deletes including TTL expirations, or implement a <b>soft delete</b>: update the item with a flag such as <code>isDeleted: true</code> and a short <code>ttl</code>, so the update flows through the change feed before the item expires.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Container <code>DefaultTimeToLive</code>: null/absent = off; <b>-1</b> = on, no default expiry; <b>n</b> = expire n seconds after last modification.</li>
+        <li>Item <code>ttl</code> only works when the container TTL is not null; item <b>-1</b> = never expires; omit the property to use the default.</li>
+        <li>Countdown is relative to <code>_ts</code> (last write); any update resets it.</li>
+        <li>Max TTL is 2,147,483,647 seconds (about 68 years).</li>
+        <li>Deletes use leftover RU/s on provisioned throughput (delayed if none is free); serverless bills them as deletes.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="ttl"><figcaption>Container default TTL and per-item ttl overrides determine when each item expires after its last write.</figcaption></figure>
+      <div class="code"><pre><code class="lang-csharp">var props = new ContainerProperties("sessions", "/userId")
+    {
+        DefaultTimeToLive = 3600   // 1 hour; use -1 for "on, no default"
+    };
+    await database.CreateContainerIfNotExistsAsync(props);
+    
+    // Item-level override: keep this item for 7 days
+    await container.CreateItemAsync(new { id = "s1", userId = "u1", ttl = 604800 },
+        new PartitionKey("u1"));</code></pre></div>
+      <div class="code"><pre><code class="lang-python">container = database.create_container_if_not_exists(
+        id="sessions", partition_key=PartitionKey(path="/userId"), default_ttl=-1)
+    container.upsert_item({"id": "s2", "userId": "u1", "ttl": 900})   # expires 15 min after last write
+    container.upsert_item({"id": "pin", "userId": "u1", "ttl": -1})   # never expires</code></pre></div>
+      <div class="code"><pre><code class="lang-json">{ "id": "chat-77", "userId": "u1", "isDeleted": true, "ttl": 10 }</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>Item <code>ttl</code> set but nothing ever expires &rarr; the container TTL is null; set it to <b>-1</b> to honor only item values.</li>
+        <li>"Retain 30 days since the last update" &rarr; TTL 2,592,000 seconds; TTL is never based on creation time.</li>
+        <li>Change feed consumers in latest-version mode do not see TTL deletes; use soft delete or all versions and deletes mode.</li>
+        <li>Expired items disappear from results even before background deletion finishes.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Most items should never expire, but a few temporary items must expire after one hour. How do you configure TTL?</summary><div class="answer"><b>Answer:</b> Container <code>DefaultTimeToLive = -1</code>; temporary items get <code>ttl: 3600</code>. <em>Why:</em> -1 enables TTL without a default expiry, so only items carrying a ttl expire.</div></details>
+        <details class="q"><summary><b>Q2.</b> An item with <code>ttl: 3600</code> is updated after 50 minutes. When does it expire?</summary><div class="answer"><b>Answer:</b> One hour after the update. <em>Why:</em> TTL is measured from the last modified time (<code>_ts</code>).</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/time-to-live">Time to live in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/training/modules/implement-azure-cosmos-db-nosql-operations/">Implement Azure Cosmos DB operations with the SDK</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-2-6" data-skill="concurrency control">
+      <h3 id="o-1-2-6">1.2.6 Implement concurrency control mechanisms</h3>
+      <div class="concept">
+        <p>Cosmos DB never holds client-side locks. When two writers update the same item, the partition engine serializes them, but a writer that based its change on an <em>older read</em> would silently overwrite the newer value (a "lost update"). <b>Optimistic concurrency control (OCC)</b> prevents this. Every item carries a system <code>_etag</code> that changes on every write. A read-modify-write sends the ETag it read as an <code>If-Match</code> precondition; if the stored ETag still matches, the write succeeds and returns a new ETag; if another writer changed the item first, the service rejects the request with <b>HTTP 412 Precondition Failed</b>. The client then re-reads the item, reapplies its change to the current state, and retries (usually in a bounded loop).</p>
+        <p>In .NET, set <code>ItemRequestOptions.IfMatchEtag</code> on <code>ReplaceItemAsync</code>, <code>UpsertItemAsync</code>, <code>PatchItemAsync</code>, or <code>DeleteItemAsync</code> and catch <code>CosmosException</code> with <code>StatusCode == HttpStatusCode.PreconditionFailed</code>. In Python, pass <code>etag=...</code> with <code>match_condition=MatchConditions.IfNotModified</code> (from <code>azure.core</code>) and catch <code>CosmosAccessConditionFailedError</code>. Without an If-Match condition, replace and upsert are effectively last-writer-wins. <code>If-None-Match</code> is the inverse check, useful for avoiding a re-download of an unchanged item.</p>
+        <p>Alternatives to a full read-modify-write: <b>patch</b> operations such as <code>Increment</code> are applied server-side against the current version, so concurrent counter increments do not lose updates even without an ETag. A <b>conditional patch</b> adds a filter predicate (for example <code>FROM c WHERE c.stock &gt;= 1</code>) and fails with 412 when the predicate is false. Inside stored procedures and transactional batches, ETag checks can also be applied, and any conflict rolls back the whole transaction.</p>
+        <p>Two related concepts round out the picture. <b>Session consistency</b> (the default) gives a client read-your-writes within its session token, so a writer immediately sees its own update; it does not stop other clients from writing concurrently. With <b>multi-region writes</b>, two regions can accept conflicting writes to the same item; these are resolved by the container's <b>conflict resolution policy</b>: <b>last writer wins</b> (default, highest <code>_ts</code> or a custom numeric path) or <b>custom</b> (a merge stored procedure, or no procedure so conflicts land in the conflicts feed for the application to resolve). The policy is set when the container is created.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li><code>_etag</code> changes on every write; If-Match with a stale ETag &rarr; <b>412 Precondition Failed</b>.</li>
+        <li>.NET: <code>new ItemRequestOptions { IfMatchEtag = etag }</code>; Python: <code>etag=</code> + <code>match_condition=MatchConditions.IfNotModified</code>.</li>
+        <li>Writes without If-Match overwrite blindly (last writer wins inside a region).</li>
+        <li>Conditional patch uses a SQL-style filter predicate; false predicate &rarr; 412.</li>
+        <li>Multi-region write conflicts: LWW on <code>_ts</code> (default) or a custom numeric path; or custom merge stored procedure / conflicts feed. Policy fixed at container creation.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-csharp">for (int attempt = 0; attempt &lt; 5; attempt++)
+    {
+        ItemResponse&lt;Account&gt; read = await container.ReadItemAsync&lt;Account&gt;(id, new PartitionKey(pk));
+        Account acct = read.Resource;
+        acct.Balance -= 25;
+        try
+        {
+            await container.ReplaceItemAsync(acct, id, new PartitionKey(pk),
+                new ItemRequestOptions { IfMatchEtag = read.ETag });
+            break;
+        }
+        catch (CosmosException ex) when (ex.StatusCode == HttpStatusCode.PreconditionFailed)
+        {
+            // another writer won; loop to re-read and reapply
+        }
+    }</code></pre></div>
+      <div class="code"><pre><code class="lang-python">from azure.core import MatchConditions
+    from azure.cosmos.exceptions import CosmosAccessConditionFailedError
+    
+    item = container.read_item(item="a1", partition_key="u1")
+    item["balance"] -= 25
+    try:
+        container.replace_item(item=item["id"], body=item,
+                               etag=item["_etag"], match_condition=MatchConditions.IfNotModified)
+    except CosmosAccessConditionFailedError:
+        pass  # 412: re-read and retry
+    
+    # Conditional patch: only decrement stock if any remains
+    container.patch_item(item="p1", partition_key="toys",
+                         patch_operations=[{"op": "incr", "path": "/stock", "value": -1}],
+                         filter_predicate="from c where c.stock &gt;= 1")</code></pre></div>
+      <div class="code"><pre><code class="lang-json">{
+      "conflictResolutionPolicy": {
+        "mode": "LastWriterWins",
+        "conflictResolutionPath": "/updatedAt"
+      }
+    }</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Prevent overwriting changes made since the item was read" &rarr; ETag + If-Match, handle 412 by re-reading.</li>
+        <li>412 is not transient in the SDK sense: the SDK does not retry it for you; your code must re-read and reapply.</li>
+        <li>Stronger consistency levels do not replace OCC; consistency governs what reads return, not whether stale-based writes are rejected.</li>
+        <li>Custom conflict resolution with no merge procedure &rarr; conflicts appear in the conflicts feed for the app to process.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Two support agents edit the same ticket; the second save must not erase the first agent's change. What do you implement?</summary><div class="answer"><b>Answer:</b> Replace with <code>IfMatchEtag</code> set to the ETag from the read; on 412, re-read and merge or notify. <em>Why:</em> OCC detects that the item changed since it was read.</div></details>
+        <details class="q"><summary><b>Q2.</b> Many clients increment a view counter concurrently. What avoids lost updates with the fewest round trips?</summary><div class="answer"><b>Answer:</b> A patch <code>Increment</code> operation. <em>Why:</em> It is applied server-side to the current version, so no read or ETag retry loop is needed.</div></details>
+        <details class="q"><summary><b>Q3.</b> A multi-region-write account must keep the version with the highest business <code>version</code> number. How?</summary><div class="answer"><b>Answer:</b> Create the container with a last-writer-wins policy whose <code>conflictResolutionPath</code> is <code>/version</code>. <em>Why:</em> LWW can use a custom numeric property instead of <code>_ts</code>.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/database-transactions-optimistic-concurrency">Transactions and optimistic concurrency control</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/faq">Frequently asked questions about Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/conceptual-resilient-sdk-applications">Design resilient applications with Azure Cosmos DB SDKs</a></li>
+      </ul></div>
+    </section>
+  </section>
+  <section class="skillgroup" id="sg-1-3"><h2 id="g-1-3">1.3 Design and implement data models and partitioning strategies</h2>
+    <section class="objective" id="obj-1-3-1" data-skill="Access-pattern data modeling">
+      <h3 id="o-1-3-1">1.3.1 Design data models for access patterns and operational requirements</h3>
+      <div class="concept">
+        <p>Azure Cosmos DB for NoSQL has no joins across items, no foreign keys, and charges request units (RU) per operation. A good model therefore starts from the <b>workload</b>, not from an entity-relationship diagram. List every operation the application performs and rank it by frequency and latency target: point reads (by <code>id</code> + partition key), queries and their filters, inserts, updates, deletes, which items must change atomically together, data growth, retention (TTL), and tenant isolation. Then shape items so the hottest reads are a single point read or a single-partition query, and the hottest writes touch as few items as possible.</p>
+        <p>Because containers are schema-agnostic, several entity types can live in the <b>same container</b> when they share a partition key and are read together. For example, a customer profile, its addresses, and its orders can all use <code>/customerId</code>; a <code>type</code> (discriminator) property such as <code>"customer"</code> or <code>"order"</code> lets queries select one shape and lets SDK code deserialize into the right class. Co-locating them gives one-partition queries ("customer plus last 10 orders") and allows transactional batches across those items, since transactions are scoped to one logical partition.</p>
+        <p><b>Denormalization</b> (copying data into the items that read it) trades extra storage and write work for cheaper, faster reads. It is right when reads vastly outnumber writes to the copied fields. Keep the item size in mind: the maximum item size is <b>2 MB</b> (UTF-8 JSON), and larger items cost more RU to read and write, so keep frequently updated items small. Finally, plan for change: add a <b>schema version</b> property (for example <code>"schemaVersion": 2</code>) so readers can handle old and new shapes side by side and a background job (or change feed processor) can migrate items lazily.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Maximum item size: <b>2 MB</b>; maximum <code>id</code> length 1,023 bytes. Item size directly drives RU cost.</li>
+        <li>A point read of a 1 KB item costs about 1 RU — the cheapest operation; design the hottest lookups as point reads.</li>
+        <li>Multiple entity types per container: share the partition key and add a <code>type</code> discriminator property.</li>
+        <li>Transactions (transactional batch, stored procedures) only span items in the <b>same logical partition</b>.</li>
+        <li>Use a version property (<code>schemaVersion</code>) to evolve item shape without downtime; there is no server-enforced schema.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-json">{
+      "id": "order-7781",
+      "customerId": "c-1042",
+      "type": "order",
+      "schemaVersion": 2,
+      "orderDate": "2026-11-02T10:15:00Z",
+      "status": "shipped",
+      "customerName": "Avery Lee",
+      "lines": [
+        { "sku": "KB-01", "qty": 1, "price": 49.0 },
+        { "sku": "MS-22", "qty": 2, "price": 19.5 }
+      ]
+    }</code></pre></div>
+      <div class="code"><pre><code class="lang-sql">SELECT c.id, c.orderDate, c.status
+    FROM c
+    WHERE c.customerId = "c-1042" AND c.type = "order"
+    ORDER BY c.orderDate DESC
+    OFFSET 0 LIMIT 10</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> If a scenario says "the dashboard loads a customer and their recent orders in one request", the answer is usually co-locating both types under the same partition key with a type discriminator, not two containers.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Normalize like SQL and join at read time" is a trap — cross-item joins do not exist; the NoSQL <code>JOIN</code> keyword only unwinds arrays inside one item.</li>
+        <li>Denormalize fields that are read often and change rarely; avoid copying fields that change constantly.</li>
+        <li>An item that keeps growing (logs, comments, events) will eventually hit 2 MB and gets more expensive to update with every write.</li>
+        <li>Mixed shapes in one container are fine; just make every query filter on <code>type</code>.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A product page reads a product and its five spec sheets on every view; spec sheets change monthly. How should you model them?</summary><div class="answer"><b>Answer:</b> Embed the spec sheets in the product item. <em>Why:</em> They are bounded, read together on the hottest path, and rarely change, so one point read serves the page.</div></details>
+        <details class="q"><summary><b>Q2.</b> You must store customers and orders and update an order and the customer's loyalty balance atomically. What design enables this?</summary><div class="answer"><b>Answer:</b> Store both types in one container partitioned by <code>/customerId</code> with a <code>type</code> property and use a transactional batch. <em>Why:</em> Transactions are limited to one logical partition, so both items must share the partition key value.</div></details>
+        <details class="q"><summary><b>Q3.</b> Item shape will change next quarter and old items cannot be rewritten at once. What should you add now?</summary><div class="answer"><b>Answer:</b> A schema version property on every item. <em>Why:</em> Readers can branch on the version and migrate items incrementally.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/modeling-data">Data modeling in Azure Cosmos DB for NoSQL</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/concepts-limits">Azure Cosmos DB service quotas</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-3-2" data-skill="Partition key selection">
+      <h3 id="o-1-3-2">1.3.2 Design and select partition keys based on cardinality, access patterns, and write distribution requirements</h3>
+      <div class="concept">
+        <p>Every item's partition key value is hashed to place it in a <b>logical partition</b> (all items sharing one key value). Logical partitions are mapped onto <b>physical partitions</b>, which own a slice of storage and of the container's provisioned throughput. The partition key path (for example <code>/customerId</code>) is set when the container is created and <b>cannot be changed</b>; changing it means creating a new container and copying the data (for example with the container copy job or a change feed–based migration).</p>
+        <p>Evaluate candidates against four tests. <b>Cardinality:</b> many distinct values (thousands to millions) so the system can spread logical partitions widely. <b>Storage distribution:</b> no single value should approach the <b>20 GB</b> logical partition limit. <b>Request distribution:</b> reads and especially writes should spread across many values at any moment — a key with high cardinality can still be hot if most traffic hits one value (a celebrity tenant, or today's date). <b>Query alignment:</b> the key should appear in the filter of the most frequent queries so they route to one partition, and items that must change together in a transaction should share it.</p>
+        <p>Typical good keys are <code>/customerId</code>, <code>/userId</code>, <code>/tenantId</code> (if tenants are similar in size), or <code>/deviceId</code>. Poor keys include low-cardinality values (<code>/status</code>, <code>/country</code>, <code>/type</code>) and monotonically increasing time values for write-heavy workloads (all inserts land on the current value). <code>/id</code> gives perfect write spread and cheap point reads, but every query on another property fans out — fine for key-value lookups, poor for query-heavy apps. When no single property satisfies all tests, use a synthetic key or hierarchical partition keys (covered in later objectives).</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Partition key is <b>immutable</b> after container creation; the key path is defined once per container.</li>
+        <li>Logical partition limit: <b>20 GB</b> of storage (hierarchical keys lift this for the top-level value).</li>
+        <li>A physical partition serves up to <b>10,000 RU/s</b> and stores up to 50 GB; a single logical partition therefore can't exceed 10,000 RU/s.</li>
+        <li>Partition key values should be strings (or numbers within IEEE 754 double precision); the value can be up to 2,048 bytes.</li>
+        <li>Queries that include an equality filter on the full partition key are single-partition; others are cross-partition.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="partition-key-quality"><figcaption>Good keys combine high cardinality, even storage and request spread, and presence in common query filters.</figcaption></figure>
+      <div class="code"><pre><code class="lang-csharp">ContainerProperties props = new ContainerProperties(
+        id: "orders",
+        partitionKeyPath: "/customerId");
+    Container orders = await database.CreateContainerIfNotExistsAsync(props, throughput: 4000);
+    
+    // Point read: id + partition key value (about 1 RU for a 1 KB item)
+    ItemResponse&lt;Order&gt; r = await orders.ReadItemAsync&lt;Order&gt;(
+        "order-7781", new PartitionKey("c-1042"));</code></pre></div>
+      <div class="callout warn"><b>Warning:</b> A date or timestamp key on an insert-heavy workload funnels all current writes into one logical partition, capping ingestion at a single physical partition's 10,000 RU/s regardless of total provisioned RU/s.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"High cardinality" alone is not sufficient — check that requests are also evenly spread.</li>
+        <li>If the scenario's most frequent query filters on a property, that property is a strong key candidate.</li>
+        <li>"Change the partition key on the existing container" is never valid; the answer is a new container plus data migration.</li>
+        <li>Boolean, status, or region keys are classic wrong answers because of low cardinality.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An IoT app ingests readings from 200,000 devices; dashboards query one device's readings. Choose between <code>/deviceId</code> and <code>/readingDate</code>.</summary><div class="answer"><b>Answer:</b> <code>/deviceId</code>. <em>Why:</em> It has high cardinality, spreads concurrent writes, and matches the query filter; a date key concentrates all of today's writes in one partition.</div></details>
+        <details class="q"><summary><b>Q2.</b> One tenant may store 60 GB while others store a few MB. Is <code>/tenantId</code> alone safe?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> That tenant would exceed the 20 GB logical partition limit; use hierarchical keys (for example tenantId then userId) or a synthetic key.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/partitioning">Partitioning and horizontal scaling in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/design-partitioning-iot">Choose a partition key for IoT workloads</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/concepts-limits">Azure Cosmos DB service quotas</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-3-3" data-skill="Embed vs reference">
+      <h3 id="o-1-3-3">1.3.3 Determine when to embed or reference related data</h3>
+      <div class="concept">
+        <p><b>Embedding</b> (denormalizing) places related data inside the parent item, for example a person's addresses and contact details in the person document. One point read returns the whole aggregate, and the parent and children update atomically because they are one item. Embedded models typically give better <b>read</b> performance. <b>Referencing</b> (normalizing) stores related entities as separate items that hold the other item's <code>id</code> (and partition key value). Writes are cheaper and localized, but reading the full picture needs extra round trips. Normalized models typically give better <b>write</b> performance. Azure Cosmos DB enforces no foreign keys, so references are "weak": the application (or triggers/stored procedures) must ensure the target exists.</p>
+        <p><b>Embed</b> when the relationship is contained (the child has no life of its own), <b>one-to-few</b>, the data is <b>bounded</b>, <b>changes infrequently</b>, and is <b>read together</b> with the parent. <b>Reference</b> when the relationship is <b>one-to-many</b> with unbounded growth (comments on a post, readings from a device), <b>many-to-many</b> (students and courses), or when the related data <b>changes frequently</b> and is shared by many parents (a stock price referenced by thousands of portfolios). For many-to-many, store the relationship on the side that is queried, or keep arrays of ids on one or both sides.</p>
+        <p>Most real models are <b>hybrid</b>: reference the related entity but copy the few fields displayed with it (an author's <code>name</code> and <code>thumbnailUrl</code> inside each book). That copy must be kept in sync. The standard pattern is the <b>change feed</b>: an Azure Function or change feed processor listens to the authors container and, when a name changes, updates every book item that embeds it. This keeps reads cheap while making updates eventually consistent.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Embed: contained, 1:few, bounded, rarely changing, read together.</li>
+        <li>Reference: 1:many unbounded, many:many, frequently changing, independently updated or shared data.</li>
+        <li>Unbounded embedded arrays risk the <b>2 MB</b> item limit and raise RU for every update.</li>
+        <li>No referential integrity is enforced; references are application-managed.</li>
+        <li>Propagate denormalized copies with the <b>change feed</b> (Azure Functions trigger or change feed processor).</li>
+      </ul></div>
+      <figure class="diagram" data-svg="embed-vs-reference"><figcaption>Embed bounded, read-together data; reference unbounded or independently changing data.</figcaption></figure>
+      <div class="code"><pre><code class="lang-json">{
+      "id": "book-88",
+      "type": "book",
+      "title": "Patterns for Distributed Data",
+      "authors": [
+        { "id": "author-12", "name": "Sam Ortiz", "thumbnailUrl": "/img/a12.png" }
+      ]
+    }
+    {
+      "id": "comment-50921",
+      "type": "comment",
+      "postId": "post-310",
+      "author": "user-77",
+      "text": "Helpful walkthrough."
+    }</code></pre></div>
+      <div class="code"><pre><code class="lang-python"># Change feed handler: propagate an author's new name to every book that copies it
+    def on_author_changed(author, books):
+        query = "SELECT * FROM b WHERE b.type = 'book' AND ARRAY_CONTAINS(b.authors, {'id': @aid}, true)"
+        for book in books.query_items(query, parameters=[{"name": "@aid", "value": author["id"]}],
+                                      enable_cross_partition_query=True):
+            for a in book["authors"]:
+                if a["id"] == author["id"]:
+                    a["name"] = author["name"]
+            books.replace_item(book["id"], book)</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>Keywords "unbounded", "grows indefinitely", or "millions of" point to referencing.</li>
+        <li>"Changes many times per day and is shared by many items" points to referencing, not embedding.</li>
+        <li>"Keep a duplicated field current with minimal app changes" points to the change feed.</li>
+        <li>Referenced children (comments) should be partitioned by the parent id (<code>/postId</code>) so loading one post's comments is single-partition.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Should millions of independently written comments be embedded in their blog post?</summary><div class="answer"><b>Answer:</b> No — store each comment as its own item with <code>postId</code> as the partition key. <em>Why:</em> The array is unbounded, would hit 2 MB, and every comment would rewrite the post.</div></details>
+        <details class="q"><summary><b>Q2.</b> Book listings show the author name; authors rarely rename. How do you avoid a second read per book yet keep names correct?</summary><div class="answer"><b>Answer:</b> Denormalize the author name into books and propagate changes with the change feed. <em>Why:</em> Reads stay single-item; the rare update fans out asynchronously.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/modeling-data">Data modeling in Azure Cosmos DB for NoSQL</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/concepts-limits">Azure Cosmos DB service quotas</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-3-4" data-skill="Partition key impact">
+      <h3 id="o-1-3-4">1.3.4 Evaluate the impact of partition key selection on scalability and performance</h3>
+      <div class="concept">
+        <p>Provisioned throughput on a container is divided <b>evenly across its physical partitions</b>. With 30,000 RU/s and three physical partitions, each partition gets 10,000 RU/s. A logical partition lives on exactly one physical partition, so a hot key value can consume its partition's share and receive <b>429 (Request rate too large)</b> responses while the container's total RU/s is far from used. Raising RU/s spreads more capacity across all partitions but barely helps the hot one, so the real fix is a better key (higher cardinality, synthetic suffix, or hierarchical key).</p>
+        <p>The partition key also decides query cost. A query with an equality filter on the partition key is routed to one physical partition. A query without it is <b>cross-partition</b>: the SDK fans the query out to every physical partition, and each one charges at least a small RU cost and adds latency. On a small container the difference is minor; as data grows and the container splits into dozens of physical partitions, a frequent fan-out query becomes expensive. Point reads (id + partition key) are always the cheapest path.</p>
+        <p>Scaling is automatic: when a physical partition approaches its storage limit (50 GB) or provisioned RU/s needs more than 10,000 RU/s per partition, Cosmos DB <b>splits</b> it and redistributes logical partitions, with no downtime. Splits cannot divide a single logical partition, so one key value is capped at <b>20 GB</b> and 10,000 RU/s forever. The key also bounds <b>transactions</b>: transactional batch and stored procedures work only inside one logical partition.</p>
+        <p>To diagnose, open <b>Insights</b> (or Azure Monitor metrics) and check <b>Normalized RU Consumption</b> split by <b>PartitionKeyRangeId</b> (physical partition). It shows the highest RU utilization percentage per partition per second. One partition near 100% while others are low indicates skew; all partitions near 100% with sustained 429s means the container needs more throughput. Diagnostic logs (<code>CDBPartitionKeyRUConsumption</code>) identify the specific hot logical key.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Throughput is split evenly across physical partitions; each supports up to <b>10,000 RU/s</b>.</li>
+        <li>Hot partition symptom: 429s and one PartitionKeyRangeId near 100% Normalized RU Consumption while overall usage is low.</li>
+        <li>Cross-partition queries fan out to all physical partitions; cost grows with partition count.</li>
+        <li>Physical partition splits are automatic (storage &gt; 50 GB or throughput growth); a logical partition never splits (20 GB cap).</li>
+        <li>Transaction scope = one logical partition.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="logical-physical-partitions"><figcaption>Logical partitions map to physical partitions; throughput is divided evenly among physical partitions.</figcaption></figure>
+      <div class="code"><pre><code class="lang-kql">CDBPartitionKeyRUConsumption
+    | where TimeGenerated &gt;= ago(1h)
+    | where CollectionName == "orders"
+    | summarize TotalRU = sum(todouble(RequestCharge)) by PartitionKey, PartitionKeyRangeId
+    | order by TotalRU desc
+    | take 10</code></pre></div>
+      <div class="callout key"><b>Key:</b> Spare total RU/s plus 429s points to skew (hot partition), not under-provisioning. Fix the key distribution rather than simply adding RU/s.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>Normalized RU Consumption at 100% occasionally is normal; sustained 100% on one partition with 429s is the problem signal.</li>
+        <li>Adding throughput to fix a single hot key is the tempting wrong answer.</li>
+        <li>A frequent query that lacks the partition key in its filter is a scalability problem even if it is cheap today.</li>
+        <li>Need atomic writes across items? They must share the same partition key value.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A container has 40,000 RU/s and four physical partitions. Total usage averages 30%, yet one tenant gets frequent 429s. Why?</summary><div class="answer"><b>Answer:</b> The tenant's key is hot and saturates its physical partition's 10,000 RU/s share. <em>Why:</em> Throughput is split per physical partition; other partitions' idle capacity can't be borrowed.</div></details>
+        <details class="q"><summary><b>Q2.</b> Which metric confirms partition skew?</summary><div class="answer"><b>Answer:</b> Normalized RU Consumption split by PartitionKeyRangeId. <em>Why:</em> It shows max utilization per physical partition, exposing one partition at 100% while others are idle.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/partitioning">Partitioning and horizontal scaling in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/scaling-provisioned-throughput-best-practices">Best practices for scaling provisioned throughput</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-3-5" data-skill="hierarchical partition keys">
+      <h3 id="o-1-3-5">1.3.5 Implement hierarchical partition keys (HPKs) and multi-tenant partitioning strategies</h3>
+      <div class="concept">
+        <p>A <b>hierarchical partition key</b> (subpartitioning, partition key kind <code>MultiHash</code>, version 2) defines up to <b>three</b> key paths, for example <code>/tenantId</code> &gt; <code>/userId</code> &gt; <code>/sessionId</code>. The <b>logical partition</b> is the full combination of all levels, so the 20 GB logical-partition limit applies to <code>contoso + alice + s1</code>, not to <code>contoso</code>. A large tenant can therefore hold 20 GB &times; (number of distinct lower-level values) and, once its data spans several physical partitions, consume more than the 10,000 RU/s a single physical partition can serve.</p>
+        <p>Items that share the first-level value are kept together as long as possible, which is what makes <b>prefix queries</b> efficient. A query that filters on the full key path is a single-partition query; a query that filters on a leading prefix (<code>tenantId</code>, or <code>tenantId</code> + <code>userId</code>) is a <b>targeted cross-partition</b> query routed only to the physical partitions that hold that prefix; a query that filters only on a middle or last level (for example only <code>userId</code>) <b>fans out</b> to every physical partition. Put the prefix values in the <code>WHERE</code> clause so the query engine can route it.</p>
+        <p>HPKs are chosen at container creation and can't be added to or changed on an existing container (create a new container and move data with a container copy job). They are supported for the API for NoSQL through the .NET v3, Java v4, Python, and JavaScript SDKs. Point reads, writes, transactional batches, and stored procedures still need the <b>full</b> key value. To guarantee that no prefix ever hits the 20 GB cap, end the path with a unique value such as <code>/id</code> &mdash; at the cost of losing multi-item transactions, because every logical partition then holds one item.</p>
+        <p><b>Multitenancy models.</b> Partition-key-per-tenant (one shared container, tenant ID as the key or HPK first level) is the cheapest and densest; tenants share RU/s (noisy-neighbor risk), isolation is logical only, and account-level features such as regions, point-in-time restore, and customer-managed keys can't vary per tenant. Database-account-per-tenant gives the strongest isolation: dedicated RU/s, per-tenant regions, per-tenant customer-managed keys, RBAC boundaries, and simple offboarding by deleting the account; fleet pools can share RU/s across such accounts. Container-per-tenant or database-per-tenant gives performance isolation but runs into per-account container limits and metadata-operation limits and still shares one encryption key, so it is generally not recommended. A common hybrid: small tenants share a partitioned container, and the few large or premium tenants get their own accounts.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Maximum 3 levels; partition key definition uses <code>kind: MultiHash</code> and <code>version: 2</code>.</li>
+        <li>Logical partition = full key path; each full combination is still limited to 20 GB, each physical partition to 50 GB and 10,000 RU/s.</li>
+        <li>Full key or leading prefix in the filter &rarr; routed; only a middle/last level &rarr; fan-out to all partitions.</li>
+        <li>Defined only at container creation; not changeable later. Low cardinality at the first level concentrates ingestion on one physical partition until it splits.</li>
+        <li>Users/permissions resource tokens can't target a partial prefix; delete-by-partition-key (preview) can't delete by a partial prefix either.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="hierarchical-partition-key"><figcaption>Hierarchical key: tenant prefix spans several physical partitions; each full tenant/user/session combination is one logical partition.</figcaption></figure>
+      <div class="code"><pre><code class="lang-csharp">// .NET SDK v3: create an HPK container, write and point-read with the full key
+    var props = new ContainerProperties(
+        id: "sessions",
+        partitionKeyPaths: new List&lt;string&gt; { "/tenantId", "/userId", "/sessionId" });
+    Container container = await database.CreateContainerIfNotExistsAsync(props, throughput: 4000);
+    
+    PartitionKey fullKey = new PartitionKeyBuilder()
+        .Add("contoso").Add("user-42").Add("sess-7")
+        .Build();
+    await container.UpsertItemAsync(session, fullKey);
+    ItemResponse&lt;Session&gt; read = await container.ReadItemAsync&lt;Session&gt;("evt-1", fullKey);</code></pre></div>
+      <div class="code"><pre><code class="lang-python"># Python SDK: same container definition
+    container = database.create_container_if_not_exists(
+        id="sessions",
+        partition_key=PartitionKey(path=["/tenantId", "/userId", "/sessionId"], kind="MultiHash"))
+    container.read_item(item="evt-1", partition_key=["contoso", "user-42", "sess-7"])</code></pre></div>
+      <div class="code"><pre><code class="lang-sql">-- Targeted to the partitions that hold tenant "contoso" (prefix in WHERE)
+    SELECT * FROM c WHERE c.tenantId = "contoso" AND c.userId = "user-42"
+    -- Fan-out: filters only on the second level
+    SELECT * FROM c WHERE c.userId = "user-42"</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> If one tenant&#39;s data will exceed 20 GB but queries are almost always scoped to a tenant, HPK with <code>/tenantId</code> first is the textbook answer. If a tenant needs its own regions, customer-managed key, or guaranteed RU/s, the answer is an account per tenant.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>A string-concatenated key like <code>"contoso_alice"</code> is a synthetic key, not an HPK &mdash; it gives no prefix routing.</li>
+        <li>&quot;Add a hierarchical key to the existing container&quot; is always wrong; the fix is a new container plus migration.</li>
+        <li>HPK spreads a big tenant&#39;s storage and throughput; it does not isolate tenants from each other&#39;s RU/s consumption.</li>
+        <li>Few first-level values (e.g. five tenants) limit ingestion parallelism even with HPK; consider a synthetic key or <code>/id</code> for write-heavy workloads.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A SaaS container uses <code>/tenantId</code> &gt; <code>/userId</code>. A report filters only on <code>userId</code>. How is it executed?</summary><div class="answer"><b>Answer:</b> As a fan-out query to all physical partitions. <em>Why:</em> Routing works only for the full key or a leading prefix; the middle level alone can&#39;t be routed.</div></details>
+        <details class="q"><summary><b>Q2.</b> An enterprise tenant requires its own customer-managed key and its own region set. Which model fits?</summary><div class="answer"><b>Answer:</b> Database account per tenant. <em>Why:</em> Customer-managed keys and regions are account-level settings, so partition-key, container, and database isolation all share them.</div></details>
+        <details class="q"><summary><b>Q3.</b> Can a single tenant exceed 20 GB in a container partitioned by <code>/tenantId</code> &gt; <code>/userId</code>?</summary><div class="answer"><b>Answer:</b> Yes, as long as each tenant + user combination stays under 20 GB. <em>Why:</em> The limit applies to the full hierarchical key, not to the prefix.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/hierarchical-partition-keys">Hierarchical partition keys in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/hierarchical-partition-keys-faq">Hierarchical partition keys FAQ</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/hierarchical-partition-keys-unlimited-scale">Unlimited logical partition storage with hierarchical partition keys</a></li>
+        <li><a href="https://learn.microsoft.com/azure/architecture/guide/multitenant/service/cosmos-db">Multitenancy and Azure Cosmos DB</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-3-6" data-skill="synthetic partition keys">
+      <h3 id="o-1-3-6">1.3.6 Implement synthetic partition keys</h3>
+      <div class="concept">
+        <p>A <b>synthetic partition key</b> is a property the application computes and stores on every item (for example <code>"pk": "abc-123-2026"</code>) and that the container uses as its single partition key path (<code>/pk</code>). Use one when no natural property has enough distinct values or spreads requests evenly. Azure Cosmos DB treats the value as an opaque string: the database does not know how it was built, so the client must compute it identically on every write and every read.</p>
+        <p><b>Three techniques.</b> (1) <b>Concatenation</b> combines properties, such as <code>deviceId</code> + <code>date</code> or <code>tenantId_userId</code>, to raise cardinality while keeping a value the reader can rebuild. (2) A <b>random suffix</b> appends a random number from a fixed range (<code>2026-12-10.1</code> &hellip; <code>2026-12-10.400</code>) so the writes for one hot value spread across many logical and physical partitions; the cost is that a reader doesn&#39;t know the suffix, so it must query every suffix (fan-out or <code>IN</code> over all buckets), raising read RU and latency. (3) A <b>precalculated (deterministic) suffix</b> derives the suffix from a property you look up by, for example a stable hash of the vehicle VIN modulo 400; writes still spread evenly, and a reader who knows the VIN and date can rebuild the exact key for a point read.</p>
+        <p><b>Synthetic key vs HPK.</b> Choose a hierarchical key when you want natural prefix queries (all data for a tenant routed to its partitions) and a big tenant to scale past 20 GB. Choose a synthetic key when the goal is to spread a <b>write-hot</b> value (a date, a single large tenant ingesting telemetry) or when the first level of a hierarchy would have low cardinality; HPK keeps a first-level value together, so it can&#39;t break up a hot ingestion key the way a suffix can. A concatenated <code>tenantId_userId</code> gives no prefix routing &mdash; a query for a whole tenant fans out. Also remember that every suffix bucket is a separate logical partition, so transactional batches and stored procedures can&#39;t span buckets.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>The container still has one partition key path; the synthetic property must be present on every item and is immutable once written (change it by delete + re-insert).</li>
+        <li>Random suffix = best write spread, worst targeted reads (must read all N buckets).</li>
+        <li>Calculated suffix = good write spread and point reads, but only for the property the hash is based on.</li>
+        <li>The bucket count is fixed at design time; changing it changes every computed key, so pick it with headroom.</li>
+        <li>Use a stable hash (for example a fixed algorithm over UTF-8 bytes); .NET <code>string.GetHashCode()</code> and Python <code>hash()</code> are randomized per process.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="synthetic-partition-key"><figcaption>Synthetic keys: concatenation raises cardinality; a suffix splits one hot value into N logical partitions.</figcaption></figure>
+      <div class="code"><pre><code class="lang-csharp">// Deterministic suffix: spread one day's telemetry across 400 buckets,
+    // yet rebuild the key for a given VIN at read time.
+    static string BuildKey(string vin, DateOnly day)
+    {
+        byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(vin));
+        int bucket = (int)(BitConverter.ToUInt32(hash, 0) % 400) + 1;
+        return $"{day:yyyy-MM-dd}.{bucket}";
+    }
+    
+    reading.Pk = BuildKey(reading.Vin, today);
+    await container.CreateItemAsync(reading, new PartitionKey(reading.Pk));
+    var item = await container.ReadItemAsync&lt;Reading&gt;(id, new PartitionKey(BuildKey(vin, today)));</code></pre></div>
+      <div class="code"><pre><code class="lang-python">import random
+    # Random suffix: maximum write spread; readers must query all 10 buckets
+    item["pk"] = f"{item['date']}.{random.randint(1, 10)}"
+    container.create_item(item)</code></pre></div>
+      <div class="callout key"><b>Key:</b> Questions that say &quot;writes for the current day all land on one partition&quot; or &quot;one key receives most of the inserts&quot; point to a suffix. Questions that add &quot;and the app must still look up an item by X&quot; point to a suffix <em>calculated from X</em>.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>A random suffix makes point reads impossible without knowing the suffix; don&#39;t pick it when a scenario requires efficient single-item lookups.</li>
+        <li>Synthetic keys don&#39;t create prefix routing &mdash; that is the HPK advantage.</li>
+        <li>More buckets spread writes further but multiply the cost of any &quot;read all buckets&quot; query.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> IoT writes are keyed by date and throttle on the current day. Readers query by device ID and date. Which key?</summary><div class="answer"><b>Answer:</b> Date plus a suffix calculated from a hash of the device ID. <em>Why:</em> Writes spread across buckets, and readers can recompute the exact key from the device ID and date.</div></details>
+        <details class="q"><summary><b>Q2.</b> What does a random suffix of 1&ndash;50 cost a query for one day&#39;s data?</summary><div class="answer"><b>Answer:</b> It must read up to 50 logical partitions instead of one. <em>Why:</em> The suffix used at write time is unknown, so every bucket has to be queried.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/synthetic-partition-keys">Create a synthetic partition key</a></li>
+        <li><a href="https://learn.microsoft.com/azure/architecture/guide/multitenant/service/cosmos-db">Multitenancy and Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/hierarchical-partition-keys">Hierarchical partition keys</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-3-7" data-skill="partitioning anti-patterns">
+      <h3 id="o-1-3-7">1.3.7 Identify partitioning anti-patterns and partitioning issues during solution reviews</h3>
+      <div class="concept">
+        <p>A good partition key has <b>high cardinality</b>, spreads <b>request volume</b> and <b>storage</b> evenly, and appears in the filters of the most frequent queries. Provisioned RU/s is divided evenly across physical partitions (each serves at most 10,000 RU/s and 50 GB), and every logical partition lives on exactly one physical partition, so any key that concentrates traffic or data on a few values wastes the RU/s on the rest of the container.</p>
+        <p><b>Anti-patterns to flag in a review.</b> <b>Low-cardinality keys</b> such as <code>/status</code>, <code>/type</code>, <code>/country</code>, or a boolean: only a handful of logical partitions, so they can never use more than a few physical partitions and one value can hit the 20 GB limit. <b>Date/time keys</b> on write-heavy data (<code>/date</code>, <code>/hour</code>): all of today&#39;s inserts target one value, creating a moving hot partition. <b>Skewed keys</b> with many values but uneven activity, such as <code>/tenantId</code> where one tenant has 100,000 users and the rest have ten. <b>Keys missing from the main queries</b>: partitioning by <code>/id</code> while the hot query filters by <code>customerId</code> makes every call a cross-partition fan-out whose RU cost grows with the number of physical partitions. <b>Unbounded logical partitions</b>: a key whose items accumulate forever (all events for a device or tenant) eventually hits 20 GB and writes fail. A <b>constant</b> key (the same value on every item) combines all of these problems.</p>
+        <p><b>Symptoms and how to confirm them.</b> The classic signal is <b>429 (request rate too large) responses while total consumed RU/s is well below provisioned RU/s</b>. In Insights &gt; Throughput, <b>Normalized RU Consumption (%) by PartitionKeyRangeID</b> shows one range near 100% while others sit low; each PartitionKeyRangeId is one physical partition. Diagnostic logs (<code>CDBPartitionKeyRUConsumption</code>) identify the logical keys consuming the most RU per second, and Insights &gt; Storage plus partition-key statistics show uneven storage. High RU per query and high retrieved-document counts point to fan-out queries. A 403 with substatus 1014 means a logical partition reached 20 GB.</p>
+        <p><b>Remediations.</b> The partition key is immutable, so the real fix is a new container with a better key (hierarchical, synthetic with suffix, or <code>/id</code>) and a data migration with a container copy job or change feed. Short-term relief: raise RU/s (expensive, because the increase is spread across all partitions), redistribute throughput across physical partitions (preview), or isolate a very large tenant in its own container or account. A small, steady rate of 429s (about 1&ndash;5%) with acceptable latency is normal and not by itself a partitioning problem.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Hot partition signature: 429s + low overall utilization + one PartitionKeyRangeId at high normalized RU.</li>
+        <li>Normalized RU Consumption reports the maximum across partition key ranges, so 100% alone doesn&#39;t prove throttling.</li>
+        <li>Logical partition limit 20 GB (403/1014 when reached); physical partition 50 GB and 10,000 RU/s.</li>
+        <li>Partition keys can&#39;t be changed in place; repartitioning means a new container plus migration.</li>
+        <li>Diagnostic logs incur Log Analytics ingestion charges; enable them for the investigation window.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="partition-key-quality"><figcaption>Partition key quality: cardinality, even request and storage spread, and presence in query filters.</figcaption></figure>
+      <div class="code"><pre><code class="lang-kql">// Top logical partition keys by RU consumed per second (resource-specific logs)
+    CDBPartitionKeyRUConsumption
+    | where TimeGenerated &gt;= ago(24h)
+    | where DatabaseName == "appdb" and CollectionName == "orders"
+    | where isnotempty(PartitionKey)
+    | summarize RU = sum(RequestCharge) by PartitionKey, PartitionKeyRangeId, bin(TimeGenerated, 1s)
+    | top 20 by RU desc</code></pre></div>
+      <div class="callout warn"><b>Warning:</b> Raising RU/s to &quot;fix&quot; a hot partition multiplies cost: a container with 10 physical partitions needs 10&times; the RU/s increase to give the hot one a single extra share.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>&quot;429s but only 30% of provisioned RU/s used&quot; = hot partition, not under-provisioning.</li>
+        <li>High cardinality is necessary but not sufficient; check whether activity is skewed across those values.</li>
+        <li><code>/id</code> is an excellent key for point-read and write-heavy workloads, but an anti-pattern if the main queries filter by another property.</li>
+        <li>Date keys are fine for read-mostly archives; they are an anti-pattern only for heavy current-period writes.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An orders container uses <code>/status</code> (5 values). What two problems should a reviewer raise?</summary><div class="answer"><b>Answer:</b> Request concentration on a few physical partitions (hot partitions and wasted RU/s) and the risk of a status value exceeding 20 GB. <em>Why:</em> Five logical partitions can&#39;t scale out storage or throughput.</div></details>
+        <details class="q"><summary><b>Q2.</b> Which metric view confirms a hot partition?</summary><div class="answer"><b>Answer:</b> Normalized RU Consumption (%) by PartitionKeyRangeID. <em>Why:</em> It shows one physical partition consistently saturated while others are underused.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/troubleshoot-request-rate-too-large">Diagnose and troubleshoot request rate too large (429) exceptions</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/monitor-normalized-request-units">Monitor normalized request units</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/use-metrics">Monitor and debug with insights</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/how-to-redistribute-throughput-across-partitions">Redistribute throughput across partitions (preview)</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-3-8" data-skill="workload cost estimation">
+      <h3 id="o-1-3-8">1.3.8 Estimate workload cost requirements</h3>
+      <div class="concept">
+        <p>Azure Cosmos DB cost has two main parts: <b>throughput</b> (provisioned RU/s billed per hour, or consumed RUs in serverless) and <b>storage</b> (GB of data plus index, billed per region). Add-ons include backup beyond the free tier, the analytical store, dedicated gateway, and network egress. A sound estimate starts with a workload table: for each operation type, <b>RU per operation &times; operations per second</b> at peak, summed. A 1 KB point read costs 1 RU; writes cost several times more and rise with item size and the number of indexed paths; queries depend on the data scanned. Measure real charges from the response <code>RequestCharge</code> (or <code>x-ms-request-charge</code> header) for representative items rather than guessing.</p>
+        <p><b>Tools.</b> The <b>capacity planner / Cost Estimator</b> takes API, number of regions, multi-region writes, storage in the transactional and analytical stores, item size, and read/write/query rates, and returns RU/s and a projected monthly cost; its advanced mode (after sign-in) also lets you tune indexing policy and consistency. It can compare serverless with provisioned and single-region with multi-region. Use the Azure pricing calculator for regional prices and reservations, and revisit the estimate after load testing.</p>
+        <p><b>Choosing the capacity model.</b> <b>Manual (standard)</b> provisioned throughput bills the set RU/s every hour and is cheapest for steady, predictable load. <b>Autoscale</b> bills each hour for the highest RU/s it scaled to (between 10% of max and max), at 1.5&times; the standard per-RU/s rate in single-write-region accounts; it wins when traffic is variable, roughly when the workload runs near peak for fewer than about two-thirds of the hours. <b>Serverless</b> bills only the RUs consumed plus storage; it suits dev/test and intermittent traffic with a low average-to-peak ratio, but it is single-region and has no throughput guarantee, so it is a poor fit for sustained high load.</p>
+        <p><b>Multi-region and discounts.</b> Provisioned RU/s and storage are billed <b>in every region</b> the account replicates to, so three regions roughly triple the throughput and storage bill. Enabling <b>multi-region writes</b> raises availability to 99.999% for reads and writes but bills RU/s at a higher multi-region-write rate in each region. <b>Reserved capacity</b> (1- or 3-year commitment, bought in units of 100 RU/s) discounts provisioned throughput, including autoscale and multi-region usage, but not serverless or storage. The <b>free tier</b> (one account per subscription) covers the first 1,000 RU/s and 25 GB. Periodic backup includes two copies at no extra charge; extra copies, geo-redundant backup storage, and continuous backup with 30-day retention add cost. The analytical store is charged for its storage and its read/write operations.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>RU/s estimate = &Sigma;(operations/sec &times; RU per operation), sized for peak, not average.</li>
+        <li>Manual: minimum 400 RU/s per container, set in 100 RU/s increments, billed hourly whether used or not.</li>
+        <li>Autoscale: scales between 10% and 100% of max RU/s; billed hourly on the highest RU/s reached, at 1.5&times; the manual rate (single write region).</li>
+        <li>Each replicated region bills its own RU/s and storage; multi-region writes cost more per RU/s.</li>
+        <li>Reserved capacity applies to provisioned throughput only; serverless can&#39;t use it and is limited to one region.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="request-units"><figcaption>Request units: every operation has an RU charge; throughput is the RU budget per second.</figcaption></figure>
+      <div class="code"><pre><code class="lang-csharp">// Measure real RU cost per operation to feed the estimate
+    ItemResponse&lt;Order&gt; write = await container.CreateItemAsync(order, new PartitionKey(order.CustomerId));
+    Console.WriteLine($"Create: {write.RequestCharge} RU");
+    
+    FeedIterator&lt;Order&gt; it = container.GetItemQueryIterator&lt;Order&gt;(
+        "SELECT * FROM c WHERE c.customerId = 'c-42'");
+    double queryRu = 0;
+    while (it.HasMoreResults) { queryRu += (await it.ReadNextAsync()).RequestCharge; }
+    Console.WriteLine($"Query: {queryRu} RU");</code></pre></div>
+      <div class="code"><pre><code class="lang-python"># Back-of-envelope estimate (single write region)
+    ops = {"point_read": (1, 800), "create": (6, 200), "query": (12, 50)}  # (RU per op, ops per sec)
+    ru_s = sum(ru * rate for ru, rate in ops.values())    # 800 + 1200 + 600 = 2600 RU/s
+    regions = 2
+    manual_units = regions * ru_s / 100                   # billed 100 RU/s units per hour, every region
+    autoscale_units = regions * 1.5 * ru_s / 100          # if autoscale reaches the same peak all hour
+    print(ru_s, manual_units, autoscale_units)</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> Autoscale costs 1.5&times; per RU/s but only for the RU/s actually reached each hour. If peak load lasts a few hours a day, autoscale is cheaper; if the container runs near max all day, manual is cheaper (and Azure Advisor may recommend the switch).</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>Adding a read region doesn&#39;t &quot;share&quot; RU/s &mdash; each region is billed for the full provisioned RU/s.</li>
+        <li>Serverless is the cheapest answer only for intermittent or dev/test workloads; it can&#39;t be multi-region.</li>
+        <li>Indexing every path raises write RU and storage; trimming the indexing policy is a cost lever.</li>
+        <li>Reservations are bought per 100 RU/s for 1 or 3 years and don&#39;t cover storage.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A container needs 10,000 RU/s in one write region and two extra read regions. How many RU/s are billed per hour (manual)?</summary><div class="answer"><b>Answer:</b> 30,000 RU/s. <em>Why:</em> Provisioned throughput is billed in each of the three regions.</div></details>
+        <details class="q"><summary><b>Q2.</b> Traffic peaks at 20,000 RU/s for two hours a day and is near 2,000 RU/s otherwise. Manual or autoscale?</summary><div class="answer"><b>Answer:</b> Autoscale with max 20,000 RU/s. <em>Why:</em> It bills 1.5&times; but only for the RU/s reached each hour, so most hours bill near 2,000 RU/s instead of 20,000.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/estimate-ru-with-capacity-planner">Estimate RU/s using the capacity planner</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/plan-manage-costs">Plan and manage costs for Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/reserved-capacity">Reserved capacity</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/monitor-normalized-request-units">Monitor normalized request units</a></li>
+      </ul></div>
+    </section>
+  </section>
+  <section class="skillgroup" id="sg-1-4"><h2 id="g-1-4">1.4 Implement change feed</h2>
+    <section class="objective" id="obj-1-4-1" data-skill="change feed operations">
+      <h3 id="o-1-4-1">1.4.1 Implement change feed operations</h3>
+      <div class="concept">
+        <p>The <b>change feed</b> is a persistent, ordered record of changes made to items in an Azure Cosmos DB for NoSQL container. It is enabled by default on every container and costs nothing to keep on; you only pay request units (RUs) when you read it. In the default <b>latest version</b> mode it surfaces <b>inserts and updates</b> as the current state of each changed item; deletes are not recorded (use a soft-delete flag plus TTL if you need to react to removals, or the all versions and deletes mode covered in 1.4.4). If an item changes several times between reads, you may only see its most recent version.</p>
+        <p>Ordering is guaranteed <b>within a logical partition key value</b>: changes to items that share a partition key arrive in the order they were written. There is <b>no global ordering</b> across partition keys. Delivery is <b>at least once</b>, so the same change can be handed to your code again after a failure or restart; handlers must be idempotent (for example, upsert by <code>id</code> instead of insert, or record the item's <code>_etag</code>/<code>_lsn</code> already processed). Latest version mode has no fixed retention period, so a consumer can catch up from any earlier point in the container's lifetime.</p>
+        <p>You can consume the feed four ways: the <b>Azure Functions Azure Cosmos DB trigger</b> (serverless, built on the processor, lowest code), the <b>change feed processor</b> library (.NET and Java; push model with leases), the <b>pull model</b> (.NET, Java, Python, JavaScript; you request pages and manage continuation), and the <b>Spark connector</b> (batch or streaming analytics). Every consumer picks a <b>start position</b>: <b>now</b> (default; only changes after the consumer first starts), <b>beginning</b> of the container's lifetime (migrations, rebuilding a view), a <b>point in time</b> (precision is roughly five seconds), or a saved <b>continuation/lease</b> checkpoint. Start options only apply the first time; once a processor's leases exist, it resumes from them.</p>
+        <p>Common patterns: <b>materialized views</b> (project orders by customer into a second container partitioned on <code>/customerId</code> so reads are single-partition), <b>denormalization sync</b> (when a product name changes, update every embedded copy), <b>event sourcing / event-driven integration</b> (forward changes to Event Hubs, Service Bus, or a search/vector index), real-time notifications, and zero-downtime <b>migrations</b> (read from the beginning, then keep tailing). Change feed reads consume RUs on the monitored container, and the writes your handler makes consume RUs on the destination, so size both.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Latest version mode: inserts and updates only; deletes and intermediate versions are not captured.</li>
+        <li>Ordering is per partition key value; no ordering guarantee across partition keys.</li>
+        <li>Delivery is at least once; design idempotent handlers and checkpoint after the durable write.</li>
+        <li>Start positions: now (default), beginning, point in time (~5-second precision), or continuation; start settings are ignored once leases exist.</li>
+        <li>Processor and Functions trigger need a lease container; the pull model does not.</li>
+        <li>You cannot filter the feed by operation type; filter in your handler (for example, on a marker property).</li>
+      </ul></div>
+      <figure class="diagram" data-svg="change-feed-patterns"><figcaption>Change feed fan-out: one container's changes drive materialized views, denormalization sync, and downstream events.</figcaption></figure>
+      <div class="code"><pre><code class="lang-csharp">// Materialized view: copy each order into a container partitioned by /customerId
+    Container source = client.GetContainer("shop", "orders");
+    Container leases = client.GetContainer("shop", "leases");
+    Container view   = client.GetContainer("shop", "ordersByCustomer");
+    
+    ChangeFeedProcessor processor = source
+        .GetChangeFeedProcessorBuilder&lt;Order&gt;("ordersByCustomerView", async (changes, ct) =&gt;
+        {
+            foreach (Order o in changes)
+                await view.UpsertItemAsync(o, new PartitionKey(o.CustomerId), cancellationToken: ct); // idempotent
+        })
+        .WithInstanceName(Environment.MachineName)
+        .WithLeaseContainer(leases)
+        .WithStartTime(DateTime.MinValue.ToUniversalTime()) // read from the beginning on first run
+        .Build();
+    
+    await processor.StartAsync();</code></pre></div>
+      <div class="code"><pre><code class="lang-python"># Pull model in Python: read everything once, then keep the continuation token
+    pages = container.query_items_change_feed(start_time="Beginning")  # or "Now" or a UTC datetime
+    for item in pages:
+        index_document(item)
+    token = container.client_connection.last_response_headers["etag"]  # save as continuation</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> "Rebuild a projection from all existing data" means start from the beginning; "only react to new orders" means the default (now).</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>A scenario that needs to react to hard deletes cannot be solved with latest version mode alone: use soft delete + TTL, or all versions and deletes mode.</li>
+        <li>"Events for one customer must be processed in order" is satisfied when customer is the partition key; ordering across customers is never guaranteed.</li>
+        <li>Changing <code>WithStartTime</code> after the processor has already run does nothing; delete the leases or use a new processor name to restart.</li>
+        <li>Lowest-code serverless reaction to changes = Azure Functions Cosmos DB trigger.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> You must build a new container that holds orders partitioned by customer, including every order written in the last two years, and keep it current. Which start position do you configure?</summary><div class="answer"><b>Answer:</b> Start from the beginning of the container's lifetime. <em>Why:</em> The default (now) only sees changes after the consumer starts, so historical orders would be missed; latest version mode keeps history with no retention limit.</div></details>
+        <details class="q"><summary><b>Q2.</b> A handler sometimes receives the same item twice after a host restart. Is this a bug?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> Change feed delivery is at least once. Make the handler idempotent (for example, upsert by id) and checkpoint only after the downstream write succeeds.</div></details>
+        <details class="q"><summary><b>Q3.</b> A product's price is updated three times within one second. How many versions will a latest version mode consumer see?</summary><div class="answer"><b>Answer:</b> Possibly only the last one. <em>Why:</em> Latest version mode returns the current state of changed items; intermediate versions are not guaranteed.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/change-feed">Change feed in Azure Cosmos DB</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/change-feed-modes">Change feed modes</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/change-feed-processor">Change feed processor</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-4-2" data-skill="processor vs pull model">
+      <h3 id="o-1-4-2">1.4.2 Differentiate between change feed processor and pull mode models</h3>
+      <div class="concept">
+        <p>Both models read the same change feed and both keep a <b>bookmark</b> of how far you have processed. The difference is who does the coordination work. The two bookmarks are not interchangeable: you cannot convert a pull-model continuation token into a processor lease or the reverse.</p>
+        <p><b>Change feed processor (push).</b> Part of the .NET v3 and Java v4 SDKs (not Python or Node.js). You build it from the monitored container with a <b>processor name</b> and a handler delegate, give it a <b>lease container</b> and an <b>instance name</b> (host), and call <code>StartAsync</code>. The library polls for changes on an interval (<code>WithPollInterval</code>), pushes batches to your handler, <b>checkpoints automatically</b> by updating leases after the handler returns, and <b>load-balances</b> leases (one per partition key range) across every running instance that shares the processor name and lease container. Add instances to scale out; if one dies its leases are picked up by the others. It is the simplest option in most cases, and Azure Functions' Cosmos DB trigger is built on it.</p>
+        <p><b>Pull model.</b> Available in .NET, Java, Python, and JavaScript. In .NET you call <code>GetChangeFeedIterator&lt;T&gt;(ChangeFeedStartFrom..., ChangeFeedMode...)</code> and loop on <code>ReadNextAsync</code>. You decide when to ask for more, so you control pace. You store the <b>continuation token</b> yourself (memory, blob, or a database). When there are no new changes the response is <b>HTTP 304 Not Modified</b>; you wait and retry (the iterator's <code>HasMoreResults</code> stays true because the feed never ends). To parallelize you call <code>GetFeedRangesAsync()</code> and hand each <b>FeedRange</b> to a different worker; you can also scope a read to one logical partition with <code>FeedRange.FromPartitionKey</code>. Python uses <code>container.query_items_change_feed(...)</code> with <code>start_time</code>, <code>feed_range</code>, <code>partition_key</code>, or <code>continuation</code>, and <code>container.read_feed_ranges()</code> for parallelism.</p>
+        <p><b>Choosing.</b> Pick the processor (or Functions trigger) for continuous, fault-tolerant, scale-out processing in .NET/Java with no bookkeeping. Pick the pull model to read changes for a <b>single partition key</b>, to <b>throttle</b> how fast changes arrive, for a <b>one-time read</b> such as a migration or backfill, or when the app is <b>Python or Node.js</b> and you are not using Functions.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Processor bookmark = lease documents in a Cosmos DB container; pull bookmark = continuation token you persist.</li>
+        <li>Processor polls automatically (<code>WithPollInterval</code>); pull model polls manually and gets 304 Not Modified when caught up.</li>
+        <li>Processor parallelizes automatically across instances; pull model parallelizes by assigning <code>FeedRange</code> values to workers.</li>
+        <li>Processor SDKs: .NET and Java only; pull model: .NET, Java, Python, JavaScript.</li>
+        <li>Only the pull model can scope reading to one partition key value.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="change-feed"><figcaption>Processor instances share leases from a lease container; pull-model workers each read a FeedRange and keep their own continuation token.</figcaption></figure>
+      <div class="code"><pre><code class="lang-csharp">// Pull model: one worker per FeedRange, continuation persisted by the app
+    IReadOnlyList&lt;FeedRange&gt; ranges = await container.GetFeedRangesAsync();
+    FeedIterator&lt;Order&gt; it = container.GetChangeFeedIterator&lt;Order&gt;(
+        ChangeFeedStartFrom.Beginning(ranges[0]), ChangeFeedMode.LatestVersion);
+    
+    while (it.HasMoreResults)
+    {
+        FeedResponse&lt;Order&gt; page = await it.ReadNextAsync();
+        if (page.StatusCode == HttpStatusCode.NotModified)
+        {
+            await SaveTokenAsync(page.ContinuationToken);   // caught up: persist and back off
+            await Task.Delay(TimeSpan.FromSeconds(5));
+            continue;
+        }
+        foreach (Order o in page) await HandleAsync(o);
+    }
+    // Resume later: ChangeFeedStartFrom.ContinuationToken(savedToken)</code></pre></div>
+      <div class="code"><pre><code class="lang-python"># Python has no change feed processor: use the pull model per feed range
+    for fr in container.read_feed_ranges():
+        for item in container.query_items_change_feed(feed_range=fr, start_time="Beginning"):
+            handle(item)
+    
+    # Changes for a single logical partition
+    for item in container.query_items_change_feed(partition_key="customer-42", start_time="Now"):
+        handle(item)</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Python app must process the change feed" (and not via Functions) means the pull model; the processor library does not exist for Python.</li>
+        <li>"Scale out by adding instances with no code to split work" means the processor; "assign FeedRanges to workers" means the pull model.</li>
+        <li>A pull loop that stops when <code>HasMoreResults</code> is false never stops; detect 304 Not Modified instead.</li>
+        <li>Processor checkpoints after the delegate completes; an exception in the delegate means the batch is retried.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A nightly job must read only the changes for one tenant whose ID is the partition key, at a controlled pace. Which model?</summary><div class="answer"><b>Answer:</b> Pull model with <code>FeedRange.FromPartitionKey</code> (or <code>partition_key</code> in Python). <em>Why:</em> Only the pull model can scope to a single partition key and lets the caller control pace.</div></details>
+        <details class="q"><summary><b>Q2.</b> A .NET service must process all changes continuously across four VMs and survive a VM failure without custom coordination code. Which model?</summary><div class="answer"><b>Answer:</b> Change feed processor. <em>Why:</em> It balances leases across instances sharing the processor name and lease container and reassigns leases when an instance stops.</div></details>
+        <details class="q"><summary><b>Q3.</b> Your pull loop reads a page whose status is 304. What does it mean?</summary><div class="answer"><b>Answer:</b> There are no new changes yet. <em>Why:</em> Save the continuation token, wait, and read again; the feed does not end.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/change-feed-pull-model">Change feed pull model</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/change-feed-processor">Change feed processor</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/change-feed-modes">Change feed modes (SDK support)</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-4-3" data-skill="lease containers">
+      <h3 id="o-1-4-3">1.4.3 Configure lease containers</h3>
+      <div class="concept">
+        <p>The change feed processor and the Azure Functions Cosmos DB trigger store their state in a <b>lease container</b>, a separate Azure Cosmos DB container that acts as the checkpoint store. Each lease document represents one partition key range of the monitored container and records which <b>instance</b> owns it and the <b>continuation</b> reached. Instances read and update these leases to divide the work, take over leases from instances that stop, and resume after restarts. The pull model does not use a lease container.</p>
+        <p><b>Create it correctly.</b> The lease container must be partitioned on <code>/id</code>. It can live in the same database, a different database, or even a different account than the monitored container. It needs only modest throughput because it stores a handful of small documents, but every checkpoint and ownership renewal is a write, so give it enough RU/s (or put it in shared database throughput or a serverless account) to avoid throttling, which shows up as slow or stalled processing. The identity the processor runs under needs read and write access to it.</p>
+        <p><b>Sharing one lease container.</b> Leases are keyed by the <b>processor name</b> passed to <code>GetChangeFeedProcessorBuilder</code> in .NET (the <b>lease prefix</b> in Java and in the Functions trigger). Instances with the <b>same name</b> plus the same lease container form one <b>deployment unit</b>: they split the leases, so each change is handled once by the group. Each instance must have a unique <code>WithInstanceName</code>. Consumers with <b>different names</b> are independent: each gets its own leases and its own copy of every change. That is how one lease container serves several unrelated consumers (for example, a search indexer and a cache invalidator), or you can give each consumer its own lease container.</p>
+        <p><b>Monitor lag.</b> The <b>change feed estimator</b> reads the same lease container to report how many changes are still pending. In .NET, build it with <code>GetChangeFeedEstimatorBuilder(processorName, delegate, interval)</code> (push, default interval 5 seconds) or use <code>GetChangeFeedEstimator(processorName, leaseContainer)</code> and <code>GetCurrentStateIterator()</code> for per-lease detail. It must use the <b>same processor name and lease container</b> as the processor it measures. The value is an estimate, not an exact count.</p>
+        <p><b>Azure Functions trigger.</b> Configure lease settings on the trigger: <code>LeaseContainerName</code> (default <code>leases</code>), <code>LeaseDatabaseName</code>, <code>LeaseConnection</code>, <code>CreateLeaseContainerIfNotExists</code> (default false; set true to auto-create, optionally with <code>LeasesContainerThroughput</code>), and <code>LeaseContainerPrefix</code>, which you must set to a different value on each function that shares the same lease container.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Lease container partition key: <code>/id</code>.</li>
+        <li>Same processor name/prefix + same lease container = one scaled-out consumer; different names = independent consumers.</li>
+        <li>Every instance in a deployment unit needs a unique instance name.</li>
+        <li>Estimator must share the processor name and lease container; push interval defaults to 5 seconds.</li>
+        <li>Functions: <code>CreateLeaseContainerIfNotExists</code> defaults to false; use <code>LeaseContainerPrefix</code> when multiple functions share one lease container.</li>
+        <li>Deleting leases (or using a new processor name) resets progress; start-time options then apply again.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="change-feed"><figcaption>Lease documents map partition key ranges of the monitored container to processor instances.</figcaption></figure>
+      <div class="code"><pre><code class="lang-csharp">Container leases = client.GetContainer("shop", "leases"); // partition key must be /id
+    
+    // Two independent consumers sharing one lease container
+    ChangeFeedProcessor indexer = orders
+        .GetChangeFeedProcessorBuilder&lt;Order&gt;("searchIndexer", IndexAsync)
+        .WithInstanceName($"idx-{Environment.MachineName}")
+        .WithLeaseContainer(leases).Build();
+    
+    ChangeFeedProcessor cacheSync = orders
+        .GetChangeFeedProcessorBuilder&lt;Order&gt;("cacheSync", SyncCacheAsync)
+        .WithInstanceName($"cache-{Environment.MachineName}")
+        .WithLeaseContainer(leases).Build();
+    
+    // Lag monitor for the indexer: same name + same lease container
+    ChangeFeedProcessor estimator = orders
+        .GetChangeFeedEstimatorBuilder("searchIndexer",
+            (long pending, CancellationToken ct) =&gt; { Report(pending); return Task.CompletedTask; },
+            TimeSpan.FromSeconds(10))
+        .WithLeaseContainer(leases).Build();</code></pre></div>
+      <div class="code"><pre><code class="lang-csharp">// Azure Functions (isolated worker) trigger sharing a lease container
+    [Function("ProjectOrders")]
+    public void Run([CosmosDBTrigger(
+        databaseName: "shop", containerName: "orders",
+        Connection = "CosmosConn",
+        LeaseContainerName = "leases",
+        LeaseContainerPrefix = "projectOrders-",
+        CreateLeaseContainerIfNotExists = true)] IReadOnlyList&lt;Order&gt; changes) { /* ... */ }</code></pre></div>
+      <div class="callout warn"><b>Warning:</b> Two Functions apps (or processors) pointing at the same lease container with the same prefix/name will split changes between them, not each receive all changes.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Each consumer must receive every change" = different processor names (or prefixes, or lease containers).</li>
+        <li>"Scale out one consumer" = same name and lease container, unique instance names.</li>
+        <li>Lease container created with a partition key other than <code>/id</code> is a configuration error.</li>
+        <li>Rising estimator value means the processor is falling behind: add instances (up to the number of leases) or fix throttling.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Two Azure Functions use the same monitored container and lease container. Each function sees only about half of the changes. What fix?</summary><div class="answer"><b>Answer:</b> Set a different <code>LeaseContainerPrefix</code> on each function (or use separate lease containers). <em>Why:</em> With the same prefix they act as one deployment unit and split the leases.</div></details>
+        <details class="q"><summary><b>Q2.</b> Which partition key do you assign when you create a lease container manually?</summary><div class="answer"><b>Answer:</b> <code>/id</code>. <em>Why:</em> The processor requires the lease container to be partitioned on id.</div></details>
+        <details class="q"><summary><b>Q3.</b> Operations wants an alert when the indexer falls more than 10,000 changes behind. What do you build?</summary><div class="answer"><b>Answer:</b> A change feed estimator using the indexer's processor name and lease container. <em>Why:</em> It reads lease state and reports the estimated pending changes.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/change-feed-processor">Change feed processor</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/how-to-use-change-feed-estimator">Use the change feed estimator</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/change-feed-functions">Change feed with Azure Functions</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-4-4" data-skill="change feed modes">
+      <h3 id="o-1-4-4">1.4.4 Implement change feed processing using latest mode or all versions and delete</h3>
+      <div class="concept">
+        <p>The change feed is an ordered, persistent log of item changes per logical partition. Azure Cosmos DB exposes it in two <b>modes</b>. A single consuming application reads in exactly one mode, but different applications can read the same container in different modes at the same time.</p>
+        <p><b>Latest version mode</b> is the default and needs no configuration. It records creates and updates and returns only the <em>most recent</em> version of each changed item: if an item is created and updated twice between reads, you see one record. Deletes are not captured, and a deleted item disappears from the feed. There is no fixed retention window, so you can start from the beginning of the container, from a point in time (roughly 5-second precision), from now, or from a saved checkpoint. It works with every API except Table and PostgreSQL.</p>
+        <p><b>All versions and deletes mode</b> records every create, replace, and delete in modification order, including intermediate versions and deletes caused by TTL expiration. Each record wraps the item in <code>current</code> plus a <code>metadata</code> block (<code>operationType</code>, <code>lsn</code>, <code>crts</code>, <code>previousImageLSN</code>, and for deletes <code>timeToLiveExpired</code>, <code>id</code>, and the partition key). Previous item images are not returned. It is NoSQL-only, requires <b>continuous backup</b>, and changes are readable only within the continuous backup retention window (7 or 30 days); reading older changes fails. You can start only from <em>now</em> or from a lease/continuation token, never from the beginning or a past timestamp. Enable the feature on the account's <b>Features</b> page (takes up to ~30 minutes; not supported at account creation) or via the <code>enableAllVersionsAndDeletesChangeFeed</code> account property.</p>
+        <p><b>Choosing:</b> use latest version for replication/migration, materialized views, and reprocessing from the start when deletes do not matter. Use all versions and deletes for auditing, delete-triggered alerts, real-time sync without soft deletes, or logic that must see every intermediate change. If you must stay on latest version but need deletes, implement a <b>soft delete</b>: set a flag such as <code>deleted: true</code> (an update the feed captures), then set a per-item <code>ttl</code> so the item is purged later; consumers must process the flag before the TTL expires.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>SDK enum: <code>ChangeFeedMode.LatestVersion</code> (default) and <code>ChangeFeedMode.AllVersionsAndDeletes</code> (.NET); Python passes <code>mode="AllVersionsAndDeletes"</code>.</li>
+        <li>All versions and deletes: pull model in .NET, Java, Python, Node.js, and Spark; change feed processor only in .NET and Java; Azure Functions trigger only for .NET isolated worker.</li>
+        <li>Latest version: pull model in all four SDKs; change feed processor only in .NET and Java; Functions trigger in all languages.</li>
+        <li>All versions and deletes requests always use Gateway mode, regardless of the client's connection mode.</li>
+        <li>Not supported on accounts that have ever merged partitions or have partition merge enabled.</li>
+        <li>Neither mode lets you filter by operation type at the source; filter in your handler (on <code>metadata.operationType</code> or a soft marker).</li>
+      </ul></div>
+      <figure class="diagram" data-svg="change-feed-modes"><figcaption>Latest version returns only the newest image of each item; all versions and deletes returns every create, replace, and delete with metadata.</figcaption></figure>
+      <div class="code"><pre><code class="lang-csharp">// Pull model, all versions and deletes (.NET SDK 3.60.0+)
+    FeedIterator&lt;ChangeFeedItem&lt;Order&gt;&gt; it = container.GetChangeFeedIterator&lt;ChangeFeedItem&lt;Order&gt;&gt;(
+        ChangeFeedStartFrom.Now(),                 // beginning/point-in-time not allowed in this mode
+        ChangeFeedMode.AllVersionsAndDeletes);
+    
+    while (it.HasMoreResults)
+    {
+        FeedResponse&lt;ChangeFeedItem&lt;Order&gt;&gt; page = await it.ReadNextAsync();
+        if (page.StatusCode == HttpStatusCode.NotModified) { await Task.Delay(5000); continue; }
+        foreach (var change in page)
+        {
+            if (change.Metadata.OperationType == ChangeFeedOperationType.Delete)
+                Console.WriteLine($"Deleted (TTL={change.Metadata.IsTimeToLiveExpired})");
+            else
+                Console.WriteLine($"{change.Metadata.OperationType}: {change.Current.id}");
+        }
+        // persist page.ContinuationToken to resume later
+    }</code></pre></div>
+      <div class="code"><pre><code class="lang-python"># Latest version (default) from the beginning, then soft delete with TTL
+    for item in container.query_items_change_feed(start_time="Beginning"):
+        if item.get("deleted"):
+            remove_from_search_index(item["id"])
+        else:
+            upsert_search_index(item)
+    
+    # Soft delete instead of delete_item (container must have TTL enabled, e.g. default -1)
+    order["deleted"] = True
+    order["ttl"] = 3600
+    container.upsert_item(order)</code></pre></div>
+      <div class="callout warn"><b>Warning:</b> In all versions and deletes mode a delete record has no <code>current</code> body, only metadata with the id and partition key. Design handlers to work from those keys.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Must capture deletes / TTL expirations / every intermediate update" → all versions and deletes + continuous backup.</li>
+        <li>"Reprocess the whole container from the start" → latest version mode (all versions and deletes cannot start from the beginning).</li>
+        <li>Python consumers cannot use the change feed processor in either mode; use the pull model or an Azure Functions trigger (latest version).</li>
+        <li>Soft-delete pattern only works if consumers read the flag before TTL purges the item.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An audit service must record every delete, including TTL expirations, in a NoSQL container. The account uses periodic backup. What must you change first?</summary><div class="answer"><b>Answer:</b> Migrate the account to continuous backup, then enable the all versions and deletes change feed feature. <em>Why:</em> latest version mode never emits deletes, and all versions and deletes depends on continuous backup.</div></details>
+        <details class="q"><summary><b>Q2.</b> A new consumer in all versions and deletes mode must backfill changes from container creation 60 days ago. Will that work?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> this mode starts only from now or a checkpoint and returns changes only within the continuous backup retention window; use latest version mode (from beginning) for the historical backfill.</div></details>
+        <details class="q"><summary><b>Q3.</b> A Python worker needs latest version processing with automatic lease-based load balancing. What should you use?</summary><div class="answer"><b>Answer:</b> An Azure Functions Cosmos DB trigger (Python). <em>Why:</em> the change feed processor library is available only in .NET and Java; the trigger provides lease-based scaling for Python.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/change-feed-modes">Change feed modes in Azure Cosmos DB</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-4-5" data-skill="container copy jobs">
+      <h3 id="o-1-4-5">1.4.5 Implement copy container jobs</h3>
+      <div class="concept">
+        <p><b>Container copy jobs (preview)</b> copy every item from a source container to a destination container using server-side compute that the platform allocates for the destination account. You do not write or host any copy code. Many container settings are immutable after creation, so copying into a new, correctly configured container is the standard way to <b>change the partition key</b> (including adopting hierarchical partition keys), change unique keys, switch between database-level and container-level throughput, or effectively rename a container or database. Jobs are managed with the Azure portal or the <code>az cosmosdb copy</code> commands (Azure CLI <code>cosmosdb-preview</code> extension) and work within one API type: NoSQL to NoSQL, MongoDB to MongoDB, Cassandra to Cassandra. They do not convert between APIs.</p>
+        <p><b>Offline copy</b> uses latest version change feed internally. You must stop all writes to the source before starting; updates and deletes made during the job may be missed, producing missing or duplicate items. Use it when a maintenance window is acceptable.</p>
+        <p><b>Online copy</b> (NoSQL) uses all versions and deletes change feed to copy existing data and then keep replicating creates, updates, and deletes while the application keeps running. Prerequisites on the source account: <b>continuous backup</b>, the <b>all versions and deletes</b> change feed mode, and the <code>EnableOnlineContainerCopy</code> capability (wait about 30 minutes after adding it before creating a job). While it is enabled, replace and delete operations on the source cost an extra 50–100% RU; creates are unaffected.</p>
+        <p><b>Workflow:</b> (1) create the destination container with the desired partition key, throughput, unique keys, indexing, and container-level TTL; (2) offline only: pause clients; (3) create the job; (4) monitor with <code>az cosmosdb copy show</code>/<code>list</code> or the portal; (5) online only: when the job has caught up, stop source writes and call <b>complete</b> to finish; (6) validate and repoint clients (cutover).</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Throughput drives speed: set the destination to at least <b>2×</b> the source throughput; default compute is two 4-vCPU/16-GB instances per account.</li>
+        <li>Multiple jobs in an account run <b>consecutively</b>, not in parallel; there is no SLA for completion time (best effort).</li>
+        <li>Item-level <code>ttl</code> values are copied (remaining time preserved); container-level TTL is <b>not</b> copied, so configure it on the destination.</li>
+        <li>Accounts with partition merge enabled are not supported.</li>
+        <li>Compute instances are released after about 15 minutes of inactivity.</li>
+        <li>Job management: create, show progress, list, pause, resume, and cancel; online jobs also require an explicit <b>complete</b> call after source writes stop.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="container-copy"><figcaption>A copy job moves data from a source container to a new destination container with different settings, then clients cut over.</figcaption></figure>
+      <div class="code"><pre><code class="lang-powershell"># Requires: az extension add --name cosmosdb-preview
+    az cosmosdb copy create `
+      --resource-group $rg --job-name "orders-repk" `
+      --src-account $srcAccount --dest-account $destAccount `
+      --src-nosql database=sales container=orders `
+      --dest-nosql database=sales container=orders-by-customer
+    
+    # Monitor progress, list all jobs, pause/resume
+    az cosmosdb copy show   --resource-group $rg --account-name $srcAccount --job-name "orders-repk"
+    az cosmosdb copy list   --resource-group $rg --account-name $srcAccount
+    az cosmosdb copy resume --resource-group $rg --account-name $srcAccount --job-name "orders-repk"</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> Before changing a partition key, confirm that each <code>id</code> stays unique within the new logical partitions; uniqueness is enforced per id + partition key value.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Change partition key with no downtime" → online copy (continuous backup + all versions and deletes + capability). "Downtime is acceptable" → offline copy after stopping writes.</li>
+        <li>Copy jobs do not create the destination container for you with new settings; create it first.</li>
+        <li>Forgetting to recreate container-level TTL, indexing policy, or stored procedures on the destination is a classic cutover bug.</li>
+        <li>Online jobs do not finish by themselves; the completion step ends replication.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> You must move a 2-TB NoSQL container to a hierarchical partition key while the application keeps serving writes. The account uses periodic backup. What do you do first?</summary><div class="answer"><b>Answer:</b> Switch the source account to continuous backup, enable all versions and deletes change feed, add <code>EnableOnlineContainerCopy</code>, then create an online copy job into a new container. <em>Why:</em> online copy depends on all versions and deletes, which depends on continuous backup.</div></details>
+        <details class="q"><summary><b>Q2.</b> An offline copy finished, but some items deleted during the job still exist on the destination. Why?</summary><div class="answer"><b>Answer:</b> Writes were not stopped before the job started. <em>Why:</em> offline copy uses latest version change feed, which never captures deletes.</div></details>
+        <details class="q"><summary><b>Q3.</b> A copy job is very slow. Which change most directly speeds it up?</summary><div class="answer"><b>Answer:</b> Raise destination (and if needed source) throughput, targeting at least twice the source RU/s. <em>Why:</em> job rate is bounded by source and destination throughput and the allocated compute.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/container-copy">Copy jobs in Azure Cosmos DB (preview)</a></li>
+        <li><a href="https://learn.microsoft.com/azure/cosmos-db/how-to-container-copy?pivots=api-nosql">Create and manage container copy jobs</a></li>
+      </ul></div>
+    </section>
+  </section>
+  <section class="skillgroup" id="sg-1-5"><h2 id="g-1-5">1.5 Design and implement Azure Cosmos DB solutions by using AI-assisted tools</h2>
+    <section class="objective" id="obj-1-5-1" data-skill="agent kit best practices">
+      <h3 id="o-1-5-1">1.5.1 Implement Agent Kit to follow Azure Cosmos DB development recommended solutions</h3>
+      <div class="concept">
+        <p>The <b>Azure Cosmos DB Agent Kit</b> is an open-source collection of <b>Agent Skills</b> (published in the <code>AzureCosmosDB/cosmosdb-agent-kit</code> GitHub repository) that gives AI coding assistants such as GitHub Copilot, Claude Code, Cursor, Gemini CLI, and Codex task-specific Azure Cosmos DB guidance. Its main skill, <code>cosmosdb-best-practices</code>, encodes rules for the decisions that most affect performance, scalability, and cost: partition key selection and hot-partition prevention, data modeling (embed vs reference, item size), query optimization, indexing strategy, SDK usage patterns, security and access, throughput and scaling, global distribution, monitoring and diagnostics, vector and full-text search, and design patterns. Assistants load the skill <em>on demand</em> when a task matches, instead of injecting every rule into every prompt.</p>
+        <p><b>Install:</b> the cross-host method is the skills CLI (<code>npx skills add AzureCosmosDB/cosmosdb-agent-kit</code>, requires Node.js/npm), which prompts for the target assistant and a project-level or user-level scope. Hosts also have native paths, for example a GitHub Copilot CLI plugin marketplace, a Claude Code plugin, a Gemini CLI extension, or Agent Package Manager (<code>apm install</code>). Pick one method per host to avoid duplicate installs. No Azure subscription is needed to install or to review code.</p>
+        <p><b>Verify and use:</b> reload or start a new session, confirm <code>cosmosdb-best-practices</code> appears in the host's skills or plugins view (or skill-loading logs), then ask the assistant to apply it to a sanitized sample. Supply real context: document shape, candidate partition key, read/write patterns and rates, query filters, data growth, SDK and language. Ask it to state missing information before recommending. A reply that merely mentions Cosmos DB does not prove the skill loaded.</p>
+        <p><b>Review the output:</b> the kit is guidance, not authority over your workload. Check each recommendation against documentation, run functional tests, and measure RU charge and latency before claiming an improvement. Installing skills, or connecting the separate Microsoft Learn MCP server (which only searches docs), does <b>not</b> authenticate to Azure or grant data-plane access; database tools need their own credentials and RBAC.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Format: Agent Skills; skill name to look for after install: <code>cosmosdb-best-practices</code>.</li>
+        <li>Prerequisites: a compatible assistant; Node.js with npm/npx for the skills CLI; access to GitHub/package registry.</li>
+        <li>Skills = guidance loaded on demand; MCP servers = tools/actions (Learn MCP = doc search, no database access).</li>
+        <li>Never paste credentials or production data into setup or review prompts.</li>
+        <li>Typical rules it enforces in code: one long-lived <code>CosmosClient</code>, point reads over queries for id + partition key, avoid cross-partition fan-out, choose high-cardinality keys, exclude unused paths from indexing.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="agent-kit"><figcaption>The assistant loads Agent Kit skills on demand to review models, queries, and SDK code; humans validate and measure results.</figcaption></figure>
+      <div class="code"><pre><code class="lang-bash"># Install for one or more assistants (interactive host + scope selection)
+    npx skills add AzureCosmosDB/cosmosdb-agent-kit
+    
+    # GitHub Copilot CLI (inside a session)
+    # /plugin marketplace add AzureCosmosDB/cosmosdb-agent-kit
+    # /plugin install cosmosdb@cosmosdb-agent-kit</code></pre></div>
+      <div class="code"><pre><code class="lang-csharp">// Pattern a best-practices review typically flags and the fix it suggests
+    // BAD: new client per request -&gt; socket/connection churn, cold metadata cache
+    // using var client = new CosmosClient(endpoint, new DefaultAzureCredential());
+    
+    // GOOD: single client for app lifetime, Entra ID auth, point read by id + partition key
+    builder.Services.AddSingleton(_ =&gt; new CosmosClient(endpoint, new DefaultAzureCredential()));
+    ItemResponse&lt;Order&gt; r = await container.ReadItemAsync&lt;Order&gt;(id, new PartitionKey(customerId));
+    Console.WriteLine($"RU: {r.RequestCharge}");  // measure before claiming an improvement</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>"Assistant should follow Cosmos DB recommended practices for partitioning/SDK/queries" → install the Agent Kit skill, not an MCP server.</li>
+        <li>"Assistant must query live data" → requires a separately configured, authenticated tool; the kit alone cannot.</li>
+        <li>Skill installed but not used → check host, scope (project vs user), workspace, trust settings, and reload.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> After running the skills CLI, Copilot answers Cosmos DB questions generically. What do you check first?</summary><div class="answer"><b>Answer:</b> That <code>cosmosdb-best-practices</code> is discovered for that host and scope (reload the session, open the project it was installed into). <em>Why:</em> a mention of Cosmos DB does not prove the skill loaded; discovery depends on host, scope, and trust.</div></details>
+        <details class="q"><summary><b>Q2.</b> Does installing Agent Kit let the assistant read your production container?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> skills only provide guidance; data access needs separately configured tools with their own authentication and RBAC.</div></details>
+        <details class="q"><summary><b>Q3.</b> The kit recommends changing a partition key. What evidence do you gather before adopting it?</summary><div class="answer"><b>Answer:</b> Test with representative data and compare RU charge, latency, and partition distribution. <em>Why:</em> recommendations are suggestions, not measured improvements.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/agent-kit">Azure Cosmos DB Agent Kit for AI coding assistants</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/agent-kit/overview">Agent Kit overview</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/agent-kit/setup">Set up the Agent Kit</a></li>
+      </ul></div>
+    </section>
+    <section class="objective" id="obj-1-5-2" data-skill="agent kit ai apps">
+      <h3 id="o-1-5-2">1.5.2 Implement Agent Kit to accelerate AI application development</h3>
+      <div class="concept">
+        <p>With the Agent Kit installed, a coding assistant can scaffold the Azure Cosmos DB parts of an AI application much faster: containers and vector policies for <b>vector search</b>, retrieval code for <b>retrieval-augmented generation (RAG)</b>, <b>full-text and hybrid search</b>, and storage for <b>agent memory</b> such as chat history, session state, and semantic cache. The kit's guidance also covers related design patterns (agentic workflows, change feed, materialized views), indexing for vector workloads, throughput and autoscale, consistency, and security patterns, so scaffolds start closer to recommended practice.</p>
+        <p><b>Prompt with context, not just intent.</b> Results depend on what you supply: document shape and size, the embedding model's dimensions and distance function, metadata filters (for example tenant or user id), expected item counts and write rates, partition key candidates, SDK language and package version, and authentication approach. Ask the assistant to name assumptions, request missing information, and explain trade-offs (for example partitioning chat history by <code>/userId</code> or hierarchical <code>/tenantId</code>, <code>/sessionId</code> keys). Use sanitized samples; never include keys, connection strings, or sensitive document values.</p>
+        <p><b>Validate everything it generates.</b> Check the scaffold against the rules you would apply by hand: one reused <code>CosmosClient</code> with Microsoft Entra ID auth; a container <b>vector embedding policy</b> whose path, data type, dimensions, and distance function match the embedding model; a <b>vector index</b> (for example <code>diskANN</code>) on that path with the vector path excluded from the regular range index; <code>VectorDistance</code> queries that combine <code>TOP</code>, <code>ORDER BY VectorDistance(...)</code>, and a partition-scoped filter for tenant isolation; parameterized queries. Then build, run tests, and measure retrieval relevance, isolation, RU charge, and latency on representative data. The kit speeds up design and coding; it does not deploy the solution, execute queries, or prove improvements.</p>
+      </div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Kit coverage relevant to AI apps: vector search, full-text and hybrid search, vector indexing, agentic and change feed design patterns.</li>
+        <li>Vector policies and vector indexes are defined when the container is created; mismatched dimensions or distance function break or degrade retrieval.</li>
+        <li>Authorization and tenant isolation are enforced by your code and RBAC, not by the assistant.</li>
+        <li>Ask the assistant to separate recommendations supported by supplied diagnostics from hypotheses, and to describe before/after RU and latency comparisons.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="agent-kit"><figcaption>Prompt with workload context, let the assistant scaffold vector/RAG/memory patterns using Agent Kit skills, then validate and measure.</figcaption></figure>
+      <div class="code"><pre><code class="lang-json">{
+      "vectorEmbeddingPolicy": { "vectorEmbeddings": [
+        { "path": "/embedding", "dataType": "float32", "distanceFunction": "cosine", "dimensions": 1536 } ] },
+      "indexingPolicy": {
+        "excludedPaths": [ { "path": "/embedding/*" } ],
+        "vectorIndexes": [ { "path": "/embedding", "type": "diskANN" } ] }
+    }</code></pre></div>
+      <div class="code"><pre><code class="lang-python"># Retrieval step to check: parameterized, tenant-scoped, top-k by vector distance
+    query = (
+        "SELECT TOP @k c.id, c.text, VectorDistance(c.embedding, @q) AS score "
+        "FROM c WHERE c.tenantId = @tenant ORDER BY VectorDistance(c.embedding, @q)"
+    )
+    results = container.query_items(
+        query,
+        parameters=[{"name": "@k", "value": 5}, {"name": "@q", "value": query_vector},
+                    {"name": "@tenant", "value": tenant_id}],
+        partition_key=tenant_id,
+    )</code></pre></div>
+      <div class="callout tip"><b>Tip:</b> A useful scaffolding prompt: "Use the Azure Cosmos DB Agent Kit to design a container for RAG chunks and chat history for a multi-tenant app in Python. Embeddings are 1536-dimension cosine. State assumptions and ask for missing workload details before writing code."</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+        <li>Generated code that creates a new client per request, string-concatenates query values, or omits the tenant filter fails review even if it runs.</li>
+        <li>Embedding dimensions in the policy must equal the model's output dimensions.</li>
+        <li>"Prove the scaffold is production-ready" → tests for relevance, isolation, RU, and latency, not the assistant's assurance.</li>
+      </ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An assistant scaffolds a multi-tenant RAG retriever. Which check best protects tenant isolation?</summary><div class="answer"><b>Answer:</b> Verify every vector query is parameterized and filtered (ideally partition-scoped) by the caller's tenant id, and test cross-tenant access. <em>Why:</em> the assistant does not enforce authorization; your code and RBAC must.</div></details>
+        <details class="q"><summary><b>Q2.</b> Generated vector queries return poor matches. The policy declares 768 dimensions; the model emits 1536. What is wrong?</summary><div class="answer"><b>Answer:</b> The vector embedding policy does not match the model; recreate the container with the correct dimensions. <em>Why:</em> policy dimensions and distance function must match the embeddings.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/agent-kit/usage">Use the Azure Cosmos DB Agent Kit</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/agent-kit/overview">Agent Kit overview</a></li>
+      </ul></div>
+    </section>
+  </section>
+</section>

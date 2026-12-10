@@ -195,7 +195,7 @@ createOrReplace
 
 1. <https://learn.microsoft.com/en-us/power-bi/enterprise/service-admin-rls>  *(RLS)*
 2. <https://learn.microsoft.com/en-us/analysis-services/tabular-models/object-level-security>  *(OLS/CLS via TMSL)*
-3. <https://learn.microsoft.com/en-us/power-bi/enterprise/service-admin-object-level-security>  *(OLS Power BI-focused page, referenced in permission-model)*
+3. <https://learn.microsoft.com/fabric/security/service-admin-object-level-security>  *(OLS Power BI-focused page, referenced in permission-model)*
 4. <https://learn.microsoft.com/en-us/fabric/onelake/security/data-access-control-model>  *(OneLake data access roles)*
 5. <https://learn.microsoft.com/en-us/fabric/security/permission-model>  *(security layer overview)*
 
@@ -553,7 +553,7 @@ createOrReplace
 | 2 | https://learn.microsoft.com/en-us/fabric/security/permission-model |
 | 3 | https://learn.microsoft.com/en-us/power-bi/enterprise/service-admin-rls |
 | 4 | https://learn.microsoft.com/en-us/analysis-services/tabular-models/object-level-security |
-| 5 | https://learn.microsoft.com/en-us/power-bi/enterprise/service-admin-object-level-security |
+| 5 | https://learn.microsoft.com/fabric/security/service-admin-object-level-security |
 | 6 | https://learn.microsoft.com/en-us/fabric/onelake/security/data-access-control-model |
 | 7 | https://learn.microsoft.com/en-us/fabric/governance/information-protection |
 | 8 | https://learn.microsoft.com/en-us/power-bi/enterprise/service-security-sensitivity-label-overview |

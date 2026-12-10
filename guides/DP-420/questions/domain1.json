@@ -1,718 +1,2201 @@
 {
   "domain": 1,
-  "domain_title": "Design and implement data models",
+  "domain_title": "Design and develop database solutions",
   "questions": [
     {
       "id": "q1-001",
       "objective": "1.1.1",
       "type": "single",
-      "stem": "A container holds both <code>book</code> and <code>review</code> items. How does application code tell one entity type from another when reading them?",
+      "stem": "An account uses session consistency. A user's write is handled by one web server instance and the follow-up read by another instance with its own CosmosClient. The user sometimes doesn't see the write. What should you do?",
       "options": [
-        {"id": "a", "text": "By the item's partition key path"},
-        {"id": "b", "text": "By a discriminator property such as <code>type</code> that each item carries"},
-        {"id": "c", "text": "By the container's unique key policy"},
-        {"id": "d", "text": "By storing each type in a separate database"}
+        {
+          "id": "a",
+          "text": "Return the session token from the write response and pass it on the subsequent read request"
+        },
+        {
+          "id": "b",
+          "text": "Override the read request to use Strong consistency"
+        },
+        {
+          "id": "c",
+          "text": "Disable indexing on the container"
+        },
+        {
+          "id": "d",
+          "text": "Switch the account default to Consistent prefix"
+        }
       ],
-      "answer": "b",
-      "explanation": "Cosmos DB containers are schema-agnostic, so applications rely on a discriminator property (commonly <code>type</code>) to branch logic and filter queries. The partition key and unique key policy are separate concepts and are not used to identify entity shape.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/modeling-data", "https://learn.microsoft.com/en-us/azure/cosmos-db/resource-model"]
+      "answer": "a",
+      "explanation": "Session guarantees such as read-your-writes are scoped to a session token. Propagating the token lets another client read at least that version. A request cannot be made stronger than the account default, and consistent prefix is weaker and doesn't give read-your-writes.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+      ]
     },
     {
       "id": "q1-002",
-      "objective": "1.1.2",
+      "objective": "1.1.1",
       "type": "single",
-      "stem": "An order always displays a handful of line items together with the order, and the list never grows large. What is the best modeling choice?",
+      "stem": "A globally distributed inventory app has one write region and two read regions. Reads in remote regions may lag, but by no more than 5 minutes, and reads must be ordered. Read cost is secondary. Which default consistency level should you choose?",
       "options": [
-        {"id": "a", "text": "Store each line item in its own container"},
-        {"id": "b", "text": "Reference the line items from a second container synced by the change feed"},
-        {"id": "c", "text": "Embed the line items inside the order document"},
-        {"id": "d", "text": "Store the line items in a separate database"}
+        {
+          "id": "a",
+          "text": "Bounded staleness"
+        },
+        {
+          "id": "b",
+          "text": "Strong"
+        },
+        {
+          "id": "c",
+          "text": "Session"
+        },
+        {
+          "id": "d",
+          "text": "Eventual"
+        }
       ],
-      "answer": "c",
-      "explanation": "Bounded, one-to-few data that is always read together should be embedded so a single point read returns everything. Referencing or splitting into separate containers would add extra reads for no benefit here.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/modeling-data", "https://learn.microsoft.com/en-us/azure/cosmos-db/concepts-limits"]
+      "answer": "a",
+      "explanation": "Bounded staleness caps the lag by versions or time and preserves order, fitting a known lag budget in a single-write multi-region account. Strong adds global-majority write latency that isn't needed; Session and Eventual give no cross-session staleness bound.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+      ]
     },
     {
       "id": "q1-003",
-      "objective": "1.1.2",
+      "objective": "1.1.1",
       "type": "multi",
-      "stem": "Which conditions favor <b>embedding</b> related data in a single item? (Select all that apply.)",
+      "stem": "Which statements about Azure Cosmos DB consistency are true? (Select all that apply.)",
       "options": [
-        {"id": "a", "text": "The data is read together in the same operation"},
-        {"id": "b", "text": "The relationship is one-to-few and bounded"},
-        {"id": "c", "text": "The child collection grows without limit"},
-        {"id": "d", "text": "The related data changes together"},
-        {"id": "e", "text": "The child list is very large and written independently"}
+        {
+          "id": "a",
+          "text": "Reads at Strong or Bounded staleness consume roughly twice the RUs of Session reads"
+        },
+        {
+          "id": "b",
+          "text": "A request can override the account default to a stronger level"
+        },
+        {
+          "id": "c",
+          "text": "Strong consistency can't be used with multi-region writes"
+        },
+        {
+          "id": "d",
+          "text": "Write RU charges are higher at Strong consistency"
+        },
+        {
+          "id": "e",
+          "text": "New accounts default to Session consistency"
+        }
       ],
-      "answer": ["a", "b", "d"],
-      "explanation": "Embed for contained one-to-few relationships, data that changes together, and data read together. Unbounded growth or very large, independently written child lists should be referenced because an item has a hard 2 MB limit.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/modeling-data", "https://learn.microsoft.com/en-us/azure/cosmos-db/concepts-limits"]
+      "answer": [
+        "a",
+        "c",
+        "e"
+      ],
+      "explanation": "Strong and bounded staleness read from two replicas, doubling read RU cost; multi-write accounts can't use Strong; Session is the default. Overrides can only weaken consistency, and write RU charges are the same at every level.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels",
+        "https://learn.microsoft.com/azure/cosmos-db/request-units"
+      ]
     },
     {
       "id": "q1-004",
-      "objective": "1.1.3",
+      "objective": "1.1.2",
       "type": "single",
-      "stem": "A book listing shows the author's name on every card, and author names almost never change. What denormalization improves read performance while staying correct?",
+      "stem": "You are sizing provisioned throughput for a new container. Peak load is 400 point reads per second of 1 KB items and 100 inserts per second that each cost 7 RUs, at session consistency. What is the minimum RU/s estimate before headroom?",
       "options": [
-        {"id": "a", "text": "Reference the author and join at read time"},
-        {"id": "b", "text": "Enforce a foreign key from book to author"},
-        {"id": "c", "text": "Copy <code>authorName</code> into each book and update the copies via the change feed on the rare rename"},
-        {"id": "d", "text": "Store author names in a separate database and query both"}
+        {
+          "id": "a",
+          "text": "1,100 RU/s"
+        },
+        {
+          "id": "b",
+          "text": "500 RU/s"
+        },
+        {
+          "id": "c",
+          "text": "700 RU/s"
+        },
+        {
+          "id": "d",
+          "text": "2,200 RU/s"
+        }
       ],
-      "answer": "c",
-      "explanation": "Duplicating a few stable, read-together fields (like <code>authorName</code>) removes a second lookup; the change feed keeps the copies in sync when the source of truth changes. Cosmos DB has no joins or foreign keys.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/modeling-data", "https://learn.microsoft.com/en-us/azure/cosmos-db/change-feed"]
+      "answer": "a",
+      "explanation": "Multiply each operation's charge by its rate and sum: 400 x 1 + 100 x 7 = 1,100 RU/s. 500 ignores the write cost, 700 omits the reads, and 2,200 would apply only if reads cost 2 RUs each and the total were doubled, which isn't the case at session consistency.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/request-units"
+      ]
     },
     {
       "id": "q1-005",
-      "objective": "1.1.4",
+      "objective": "1.1.2",
       "type": "single",
-      "stem": "Each publisher has thousands of books, and book records change often. Should a book embed its publisher or reference it?",
+      "stem": "An app retrieves a single order whose id and partition key value are known. It currently runs SELECT * FROM c WHERE c.id = @id with the partition key set. You need to minimize RU consumption. What should you do?",
       "options": [
-        {"id": "a", "text": "Reference the publisher by storing a <code>publisherId</code>"},
-        {"id": "b", "text": "Embed the full publisher document in every book"},
-        {"id": "c", "text": "Duplicate every publisher field into each book"},
-        {"id": "d", "text": "Add a unique key on the publisher name"}
+        {
+          "id": "a",
+          "text": "Use a point read such as ReadItemAsync with the id and partition key"
+        },
+        {
+          "id": "b",
+          "text": "Add a composite index on id and partition key"
+        },
+        {
+          "id": "c",
+          "text": "Raise the account consistency level to Strong"
+        },
+        {
+          "id": "d",
+          "text": "Run the query as a cross-partition query"
+        }
       ],
       "answer": "a",
-      "explanation": "One-to-many-unbounded, frequently changing data should be referenced. Embedding or duplicating the publisher would bloat items and force volatile data to be kept in sync across thousands of books.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/modeling-data"]
+      "explanation": "Point reads are the cheapest read type (about 1 RU for 1 KB); a query filtering on id is still a query and carries query overhead. Composite indexes don't apply here, Strong doubles read cost, and cross-partition queries cost more.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/optimize-cost-reads-writes"
+      ]
     },
     {
       "id": "q1-006",
-      "objective": "1.1.4",
-      "type": "multi",
-      "stem": "Which situations call for <b>referencing</b> (normalization) between documents rather than embedding? (Select all that apply.)",
-      "options": [
-        {"id": "a", "text": "A one-to-many relationship that is unbounded"},
-        {"id": "b", "text": "A many-to-many relationship"},
-        {"id": "c", "text": "Small, stable data that is always read together"},
-        {"id": "d", "text": "Related data that changes frequently or is large"}
-      ],
-      "answer": ["a", "b", "d"],
-      "explanation": "Reference for unbounded one-to-many, many-to-many, and frequently changing or large related data. Small, stable, read-together data is the classic case for embedding instead.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/modeling-data"]
+      "objective": "1.1.2",
+      "type": "tf",
+      "stem": "When a request exceeds the provisioned throughput, Azure Cosmos DB returns HTTP 429 with an x-ms-retry-after-ms header, and the SDKs retry the request automatically before surfacing the error to the application.",
+      "answer": "true",
+      "explanation": "Rate-limited requests get 429 RequestRateTooLarge with a retry-after value; the SDKs honor it and retry (in .NET, up to 9 times and 30 seconds by default) before throwing.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/performance-tips-python-sdk",
+        "https://learn.microsoft.com/azure/cosmos-db/troubleshoot-request-rate-too-large"
+      ]
     },
     {
       "id": "q1-007",
-      "objective": "1.1.4",
+      "objective": "1.1.3",
       "type": "single",
-      "stem": "In a referenced design, who ensures that a stored <code>publisherId</code> actually points to a publisher that exists?",
+      "stem": "A container's traffic ranges from about 300 RU/s overnight to 6,000 RU/s during business-hour peaks. You need throughput that adjusts automatically and minimizes cost while serving the peaks without throttling. What should you configure?",
       "options": [
-        {"id": "a", "text": "Cosmos DB foreign-key constraints"},
-        {"id": "b", "text": "The container's unique key policy"},
-        {"id": "c", "text": "Automatic cascading deletes"},
-        {"id": "d", "text": "The application, optionally aided by triggers or change-feed processing"}
+        {
+          "id": "a",
+          "text": "Autoscale throughput with a maximum of 6,000 RU/s"
+        },
+        {
+          "id": "b",
+          "text": "Manual throughput fixed at 6,000 RU/s"
+        },
+        {
+          "id": "c",
+          "text": "Manual throughput fixed at 3,000 RU/s"
+        },
+        {
+          "id": "d",
+          "text": "Autoscale throughput with a maximum of 1,000 RU/s"
+        }
       ],
-      "answer": "d",
-      "explanation": "Cosmos DB enforces no foreign keys or referential integrity, so maintaining valid references is the application's responsibility (optionally with triggers or the change feed). There are no cascading deletes.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/modeling-data"]
+      "answer": "a",
+      "explanation": "Autoscale with Tmax 6,000 scales between 600 and 6,000 RU/s and bills each hour on the highest RU/s reached, so quiet hours cost less than a fixed 6,000. A fixed 3,000 throttles at peak, and a Tmax of 1,000 can't serve the peak.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/set-throughput",
+        "https://learn.microsoft.com/azure/cosmos-db/how-to-provision-autoscale-throughput"
+      ]
     },
     {
       "id": "q1-008",
-      "objective": "1.1.5",
-      "type": "single",
-      "stem": "A developer wants to change an item's partition key value after it was inserted. What must they do?",
+      "objective": "1.1.3",
+      "type": "multi",
+      "stem": "You are evaluating a serverless Azure Cosmos DB for NoSQL account. Which statements are true? (Select all that apply.)",
       "options": [
-        {"id": "a", "text": "Update the item's partition key property in place"},
-        {"id": "b", "text": "Use a patch operation to replace the partition key path"},
-        {"id": "c", "text": "Delete the item and recreate it with the new partition key value"},
-        {"id": "d", "text": "Alter the container's partition key definition"}
+        {
+          "id": "a",
+          "text": "The account can run in only a single Azure region"
+        },
+        {
+          "id": "b",
+          "text": "You can create a database with shared throughput across its containers"
+        },
+        {
+          "id": "c",
+          "text": "You are billed for the RUs consumed and the storage used"
+        },
+        {
+          "id": "d",
+          "text": "You can call ReplaceThroughputAsync to raise a container's RU/s"
+        },
+        {
+          "id": "e",
+          "text": "Throughput and latency are not guaranteed"
+        }
       ],
-      "answer": "c",
-      "explanation": "The partition key value is immutable once an item exists, so the only way to \"change\" it is to delete and recreate the item. The container's partition key path also cannot be altered after creation.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/unique-keys", "https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning-overview"]
+      "answer": [
+        "a",
+        "c",
+        "e"
+      ],
+      "explanation": "Serverless accounts are single-region, consumption-billed, and offer no predictable throughput or latency guarantees. Shared-throughput databases and reading or updating container throughput aren't supported and return errors.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/serverless"
+      ]
     },
     {
       "id": "q1-009",
-      "objective": "1.1.5",
-      "type": "multi",
-      "stem": "Which statements about <code>id</code> and unique keys in Cosmos DB are true? (Select all that apply.)",
+      "objective": "1.1.3",
+      "type": "single",
+      "stem": "A container with 400 RU/s manual throughput receives short traffic spikes that last a few seconds after minutes of near-idle use, causing occasional 429s. You want to absorb the spikes without raising provisioned RU/s. What should you enable?",
       "options": [
-        {"id": "a", "text": "Unique keys are enforced within a single logical partition, not globally"},
-        {"id": "b", "text": "Unique keys can be added or changed at any time after the container exists"},
-        {"id": "c", "text": "Unique keys are defined only at container creation"},
-        {"id": "d", "text": "<code>id</code> is case-sensitive and unique within a logical partition"}
+        {
+          "id": "a",
+          "text": "Burst capacity on the account"
+        },
+        {
+          "id": "b",
+          "text": "Strong consistency on the account"
+        },
+        {
+          "id": "c",
+          "text": "A serverless container in the same account"
+        },
+        {
+          "id": "d",
+          "text": "An additional read region"
+        }
       ],
-      "answer": ["a", "c", "d"],
-      "explanation": "Uniqueness (both <code>id</code> and unique keys) is scoped to a logical partition, and unique-key policies are immutable, set only at container creation. So the same value can repeat under a different partition key value.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/unique-keys", "https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning-overview"]
+      "answer": "a",
+      "explanation": "Burst capacity lets each physical partition accumulate up to 5 minutes of idle capacity and consume it at up to 3,000 RU/s during spikes, for provisioned throughput. Strong consistency raises read cost, a provisioned account can't contain serverless containers, and RU/s apply per region so adding a region doesn't add capacity in the write region.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/burst-capacity"
+      ]
     },
     {
       "id": "q1-010",
-      "objective": "1.1.6",
+      "objective": "1.1.4",
       "type": "single",
-      "stem": "Before choosing embed vs. reference and a partition key, what should you enumerate first?",
+      "stem": "An architect is listing which Azure Cosmos DB settings belong to the account rather than to an individual container. Which setting is configured at the account level?",
       "options": [
-        {"id": "a", "text": "A fully normalized entity-relationship diagram"},
-        {"id": "b", "text": "The application's read and write access patterns"},
-        {"id": "c", "text": "The container's indexing policy"},
-        {"id": "d", "text": "The account's default consistency level"}
+        {
+          "id": "a",
+          "text": "Default consistency level"
+        },
+        {
+          "id": "b",
+          "text": "Partition key path"
+        },
+        {
+          "id": "c",
+          "text": "Default time to live (TTL)"
+        },
+        {
+          "id": "d",
+          "text": "Unique key policy"
+        }
       ],
-      "answer": "b",
-      "explanation": "Cosmos DB modeling is access-pattern driven: list the queries and mutations (frequency, latency, volume) first, then shape items and pick a partition key to serve the top ones as cheap single-partition operations. You do not start from a normalized ER diagram.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/modeling-data", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-model-partition-example"]
+      "answer": "a",
+      "explanation": "Default consistency is an account setting that clients can only relax. Partition key, default TTL and unique key policy are all container settings.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels",
+        "https://learn.microsoft.com/azure/cosmos-db/resource-model"
+      ]
     },
     {
       "id": "q1-011",
-      "objective": "1.1.7",
-      "type": "single",
-      "stem": "You want most items to live forever, but a few to self-expire using their own <code>ttl</code>. What container <code>DefaultTimeToLive</code> value do you set?",
+      "objective": "1.1.4",
+      "type": "multi",
+      "stem": "Which container settings can be specified only when the container is created and cannot be changed afterward? (Select all that apply.)",
       "options": [
-        {"id": "a", "text": "<code>null</code>"},
-        {"id": "b", "text": "<code>0</code>"},
-        {"id": "c", "text": "<code>-1</code>"},
-        {"id": "d", "text": "A large positive number of seconds"}
+        {
+          "id": "a",
+          "text": "Partition key path"
+        },
+        {
+          "id": "b",
+          "text": "Indexing policy"
+        },
+        {
+          "id": "c",
+          "text": "Unique key policy"
+        },
+        {
+          "id": "d",
+          "text": "Default TTL"
+        },
+        {
+          "id": "e",
+          "text": "Provisioned throughput"
+        }
       ],
-      "answer": "c",
-      "explanation": "<code>-1</code> enables TTL with no blanket expiry, so only items that set their own <code>ttl</code> expire. <code>null</code> disables TTL entirely (item <code>ttl</code> is ignored), and a positive value would expire everything by default.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/time-to-live", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-time-to-live"]
+      "answer": [
+        "a",
+        "c"
+      ],
+      "explanation": "The partition key and unique key policy are fixed at creation; changing either requires a new container and data migration. Indexing policy, default TTL and throughput can be updated on an existing container.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/unique-keys",
+        "https://learn.microsoft.com/azure/cosmos-db/change-partition-key"
+      ]
     },
     {
       "id": "q1-012",
-      "objective": "1.1.9",
-      "type": "tf",
-      "stem": "Document <b>schema</b> versioning (tracking an item's shape with a <code>schemaVersion</code> property) is the same thing as document <b>versioning</b> (keeping a history of an entity's data).",
-      "answer": "false",
-      "explanation": "They are different concerns: schema versioning tracks how to interpret an item's shape as it evolves, while document versioning preserves a history of an entity's data by storing prior states as separate items.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/modeling-data"]
+      "objective": "1.1.4",
+      "type": "single",
+      "stem": "You need items in a container to expire only when the item itself contains a ttl property. Items without ttl must never expire. How should you set the container's default TTL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "-1"
+        },
+        {
+          "id": "b",
+          "text": "0"
+        },
+        {
+          "id": "c",
+          "text": "Leave it unset (null)"
+        },
+        {
+          "id": "d",
+          "text": "86400"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A default TTL of -1 enables TTL with no default expiry, so only items with their own ttl expire. Unset/null disables TTL entirely so item ttl values are ignored; a positive value would expire every item; 0 is not a valid default.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/resource-model"
+      ]
     },
     {
       "id": "q1-013",
-      "objective": "1.2.1",
+      "objective": "1.1.5",
       "type": "single",
-      "stem": "A single partition key value is projected to store 35 GB. What limit does this violate, and what should change?",
+      "stem": "A deployment script calls CreateContainerIfNotExistsAsync with partition key /tenantId, but the container already exists with partition key /userId. What happens?",
       "options": [
-        {"id": "a", "text": "The 2 MB item limit; split the item into smaller documents"},
-        {"id": "b", "text": "The 20 GB logical-partition limit; choose a higher-cardinality, synthetic, or hierarchical key"},
-        {"id": "c", "text": "The 50 GB physical-partition limit; add more RU/s"},
-        {"id": "d", "text": "The 10,000 RU/s limit; enable autoscale"}
+        {
+          "id": "a",
+          "text": "The existing container is returned unchanged with partition key /userId"
+        },
+        {
+          "id": "b",
+          "text": "The container's partition key is changed to /tenantId"
+        },
+        {
+          "id": "c",
+          "text": "The container is dropped and recreated with /tenantId"
+        },
+        {
+          "id": "d",
+          "text": "A second container with the same ID is created"
+        }
       ],
-      "answer": "b",
-      "explanation": "A logical partition (all items sharing one key value) cannot exceed 20 GB, so 35 GB requires a key that keeps any single value below the ceiling — for example a synthetic or hierarchical key.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning-overview"]
+      "answer": "a",
+      "explanation": "The if-not-exists methods are idempotent and don't reconcile settings; they return the existing container. The partition key can't be changed in place; re-keying requires a new container and migration, so the script should check the returned properties.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/change-partition-key",
+        "https://learn.microsoft.com/azure/cosmos-db/resource-model"
+      ]
     },
     {
       "id": "q1-014",
-      "objective": "1.2.2",
+      "objective": "1.1.5",
       "type": "single",
-      "scenario_id": "s-social",
-      "stem": "Which partition key makes loading one user's recent posts a cheap single-partition read while still spreading load evenly across the user base?",
+      "stem": "A Python app authenticates to Azure Cosmos DB with DefaultAzureCredential and is assigned the Cosmos DB Built-in Data Contributor role at scope '/'. Calls to create_container_if_not_exists fail with 403 Forbidden. What should you do while keeping keyless authentication?",
       "options": [
-        {"id": "a", "text": "<code>/postId</code>, a random GUID assigned per post"},
-        {"id": "b", "text": "<code>/createdDate</code>, today's date"},
-        {"id": "c", "text": "<code>/userId</code>"},
-        {"id": "d", "text": "<code>/status</code>"}
+        {
+          "id": "a",
+          "text": "Create the container through the control plane (Bicep or az cosmosdb sql container create) and have the app only get the container client"
+        },
+        {
+          "id": "b",
+          "text": "Assign the Built-in Data Contributor role at the container scope instead of '/'"
+        },
+        {
+          "id": "c",
+          "text": "Switch the client to Gateway connection mode"
+        },
+        {
+          "id": "d",
+          "text": "Assign the Cosmos DB Built-in Data Reader role in addition"
+        }
       ],
-      "answer": "c",
-      "explanation": "<code>/userId</code> has high cardinality, spreads load across many users, and appears as the equality filter for the hottest query, so a user's posts land in one logical partition. A random GUID forces fan-out, a date creates a write hotspot, and status is low-cardinality.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning-overview", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-model-partition-example"]
+      "answer": "a",
+      "explanation": "Data-plane RBAC grants item, query, change feed and metadata operations but not database or container management. Provision containers via Azure Resource Manager. A narrower scope or extra reader role doesn't add management permissions, and connection mode is unrelated to authorization.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/how-to-connect-role-based-access-control"
+      ]
     },
     {
       "id": "q1-015",
-      "objective": "1.2.2",
-      "type": "multi",
-      "stem": "Which of the following are partition key <b>anti-patterns</b>? (Select all that apply.)",
+      "objective": "1.1.6",
+      "type": "single",
+      "stem": "An ASP.NET Core API creates a new CosmosClient inside each controller action. Under load it shows rising latency and socket exhaustion. What should you change?",
       "options": [
-        {"id": "a", "text": "A low-cardinality field such as <code>/status</code>"},
-        {"id": "b", "text": "<code>/customerId</code> when it is high-cardinality and the common query filter"},
-        {"id": "c", "text": "A monotonically increasing value such as today's <code>/eventDate</code>"},
-        {"id": "d", "text": "A random GUID that never appears in any query filter"}
+        {
+          "id": "a",
+          "text": "Register a single CosmosClient as a singleton and reuse it for the application lifetime"
+        },
+        {
+          "id": "b",
+          "text": "Dispose each CosmosClient immediately after the first item read"
+        },
+        {
+          "id": "c",
+          "text": "Create one CosmosClient per container per request"
+        },
+        {
+          "id": "d",
+          "text": "Increase MaxRetryAttemptsOnRateLimitedRequests"
+        }
       ],
-      "answer": ["a", "c", "d"],
-      "explanation": "Low-cardinality keys create hot partitions, a monotonically increasing key concentrates current writes on one partition, and a GUID never used in filters forces every query to fan out. A high-cardinality key aligned to the common filter (customerId) is the good choice.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning-overview", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-model-partition-example"]
+      "answer": "a",
+      "explanation": "CosmosClient is thread-safe and caches connections and metadata; one instance per account per app process avoids repeated initialization and connection churn. Disposing faster or creating more clients keeps the churn, and retry settings address 429s, not connection overhead.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/best-practice-dotnet"
+      ]
     },
     {
       "id": "q1-016",
-      "objective": "1.2.3",
+      "objective": "1.1.6",
       "type": "single",
-      "stem": "A funds transfer must debit one account and credit another atomically. What partition-key constraint does this impose?",
+      "stem": "A .NET application uses the default connection mode and receives 503 Service Unavailable errors when deployed behind a firewall that allows outbound TCP 443 only. You can't change the firewall. What should you do?",
       "options": [
-        {"id": "a", "text": "Both account items must share the same partition key value"},
-        {"id": "b", "text": "The two accounts must be in different logical partitions"},
-        {"id": "c", "text": "A cross-partition transaction must be enabled on the account"},
-        {"id": "d", "text": "Multi-region writes must be turned on"}
+        {
+          "id": "a",
+          "text": "Set CosmosClientOptions.ConnectionMode to Gateway"
+        },
+        {
+          "id": "b",
+          "text": "Add more regions to ApplicationPreferredRegions"
+        },
+        {
+          "id": "c",
+          "text": "Switch from Entra ID authentication to account keys"
+        },
+        {
+          "id": "d",
+          "text": "Enable AllowBulkExecution"
+        }
       ],
       "answer": "a",
-      "explanation": "Transactional batches and server-side scripts operate within a single logical partition only, so items that must change atomically must share the same partition key value. There are no cross-partition transactions.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/transactional-batch", "https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning-overview"]
+      "explanation": "Direct mode (the .NET v3 default) needs outbound ports 10000-20000; Gateway mode sends all traffic over HTTPS on 443. Preferred regions, auth method and bulk mode don't change the ports used.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/sdk-connection-modes"
+      ]
     },
     {
       "id": "q1-017",
-      "objective": "1.2.4",
-      "type": "single",
-      "stem": "A container is partitioned by <code>/customerId</code>. Which query is cheaper in RUs?",
-      "options": [
-        {"id": "a", "text": "<code>SELECT * FROM c WHERE c.status = \"open\"</code>"},
-        {"id": "b", "text": "<code>SELECT * FROM c WHERE c.customerId = \"C-1001\" AND c.status = \"open\"</code>"},
-        {"id": "c", "text": "Both cost the same"},
-        {"id": "d", "text": "Neither can use the index"}
-      ],
-      "answer": "b",
-      "explanation": "Including the partition key in the filter makes the query single-partition, which is the cheapest read. Filtering by status alone omits the partition key and fans out to every physical partition, raising RU cost and latency.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/query-metrics-performance", "https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning-overview"]
+      "objective": "1.1.6",
+      "type": "tf",
+      "stem": "The Azure Cosmos DB Python SDK can be configured to use Direct connectivity mode to reduce latency.",
+      "answer": "false",
+      "explanation": "Direct mode is available only in the .NET and Java SDKs. The Python SDK always uses Gateway mode; reduce latency by collocating the app with the account and setting preferred_locations.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/sdk-connection-modes",
+        "https://learn.microsoft.com/azure/cosmos-db/performance-tips-python-sdk"
+      ]
     },
     {
       "id": "q1-018",
-      "objective": "1.2.6",
+      "objective": "1.2.1",
       "type": "single",
-      "stem": "A container provisioned at 40,000 RU/s throttles requests to one popular product while overall usage is low. What is the most likely diagnosis?",
+      "stem": "A C# app reads query results with a FeedIterator. One ReadNextAsync call returns zero items, but HasMoreResults is still true. What should the app do?",
       "options": [
-        {"id": "a", "text": "The account has run out of storage"},
-        {"id": "b", "text": "A hot partition — that key value receives disproportionate requests and exceeds its per-partition RU slice"},
-        {"id": "c", "text": "The consistency level is set too weak"},
-        {"id": "d", "text": "The index on the product name is missing"}
+        {
+          "id": "a",
+          "text": "Keep calling ReadNextAsync (or resume with the continuation token) until HasMoreResults is false"
+        },
+        {
+          "id": "b",
+          "text": "Stop reading because an empty page means the query is complete"
+        },
+        {
+          "id": "c",
+          "text": "Rerun the query with MaxItemCount set to -1 to force a single page"
+        },
+        {
+          "id": "d",
+          "text": "Replace the continuation token with the id of the last item read"
+        }
       ],
-      "answer": "b",
-      "explanation": "Provisioned RU/s is divided evenly across physical partitions, so concentrating requests on one key value can trigger 429s even while total RU/s has headroom. The remedy is to repartition (for example a synthetic or hierarchical key) to spread the load.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning-overview", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/troubleshoot-request-rate-too-large"]
+      "answer": "a",
+      "explanation": "Pages can be empty or short because of RU throttling, response-size, or execution-time limits. Completion is signaled by HasMoreResults=false / a null continuation token. MaxItemCount=-1 removes the item cap but does not guarantee one page, and continuation tokens are opaque — never synthesize them.",
+      "refs": [
+        "https://learn.microsoft.com/cosmos-db/query/pagination"
+      ]
     },
     {
       "id": "q1-019",
-      "objective": "1.2.7",
+      "objective": "1.2.1",
       "type": "single",
-      "stem": "Devices all report under a handful of tenant IDs, causing hot partitions. Which synthetic partition key improves distribution while keeping tenant+device queries targeted?",
+      "stem": "A product-search page uses SELECT * FROM c ORDER BY c.name OFFSET @skip LIMIT 25. Users who page deep into results see slow responses and high RU charges. What should you implement?",
       "options": [
-        {"id": "a", "text": "Partition by <code>/tenantId</code> alone"},
-        {"id": "b", "text": "Concatenate <code>tenantId</code> and <code>deviceId</code> (e.g., <code>tenantId-deviceId</code>) and store it as the partition key"},
-        {"id": "c", "text": "Partition by a random GUID"},
-        {"id": "d", "text": "Partition by the ingestion timestamp"}
+        {
+          "id": "a",
+          "text": "Return the query's continuation token to the client and use it to fetch the next page"
+        },
+        {
+          "id": "b",
+          "text": "Increase MaxItemCount to 1000"
+        },
+        {
+          "id": "c",
+          "text": "Switch to SELECT VALUE to shrink the payload"
+        },
+        {
+          "id": "d",
+          "text": "Add a TOP 25 clause alongside OFFSET"
+        }
       ],
-      "answer": "b",
-      "explanation": "Concatenating tenant and device into one stored property raises cardinality and spreads writes, and queries that supply both components stay targeted. The synthetic value must be a real, stored property to partition on it.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/synthetic-partition-keys", "https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning-overview"]
+      "answer": "a",
+      "explanation": "OFFSET still reads and charges for every skipped item, so cost grows with page depth. A continuation token resumes exactly where the previous page ended. A bigger MaxItemCount or SELECT VALUE does not avoid the skipped work.",
+      "refs": [
+        "https://learn.microsoft.com/cosmos-db/query/pagination",
+        "https://learn.microsoft.com/training/modules/query-azure-cosmos-db-nosql/"
+      ]
     },
     {
       "id": "q1-020",
-      "objective": "1.2.8",
-      "type": "single",
-      "stem": "A multi-tenant app has a few huge tenants that break the 20 GB limit, but most queries filter by tenant and then by user. Which partitioning solves both problems?",
+      "objective": "1.2.1",
+      "type": "multi",
+      "stem": "You must query orders for one customer by status, where status comes from user input, while minimizing RU and preventing injection. Which actions should you take? (Select all that apply.)",
       "options": [
-        {"id": "a", "text": "A synthetic key with a random suffix on <code>tenantId</code>"},
-        {"id": "b", "text": "A hierarchical partition key <code>/tenantId</code> then <code>/userId</code>"},
-        {"id": "c", "text": "Partition by <code>/userId</code> only"},
-        {"id": "d", "text": "A single container partitioned by <code>/country</code>"}
+        {
+          "id": "a",
+          "text": "Use QueryDefinition.WithParameter (C#) or the parameters list (Python) for the status value"
+        },
+        {
+          "id": "b",
+          "text": "Set QueryRequestOptions.PartitionKey to the customer's partition key value"
+        },
+        {
+          "id": "c",
+          "text": "Concatenate the status string into the query text and escape quotes"
+        },
+        {
+          "id": "d",
+          "text": "Use JOIN to join the orders container to the customers container"
+        },
+        {
+          "id": "e",
+          "text": "Add OFFSET 0 LIMIT 1000 to make the query single-partition"
+        }
       ],
-      "answer": "b",
-      "explanation": "A hierarchical (subpartitioned) key lets a first-level value exceed 20 GB, while queries supplying the leading prefix (tenant, or tenant+user) still route to a small subset of partitions. A random suffix would scatter a tenant's data across buckets.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/hierarchical-partition-keys", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-model-partition-example"]
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": "Parameters prevent injection and allow plan reuse; specifying the partition key scopes the query to one partition. JOIN only unrolls arrays inside one item, and OFFSET/LIMIT does not change partition targeting.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/query/parameterized-queries"
+      ]
     },
     {
       "id": "q1-021",
-      "objective": "1.2.9",
+      "objective": "1.2.2",
       "type": "single",
-      "stem": "Orders are queried by <code>customerId</code> and, separately, by <code>productId</code>, both needing single-partition speed. How do you serve both efficiently?",
+      "stem": "A service looks up a user profile on every request. It always knows the profile's id and its full partition key value, and you must minimize RU consumption and latency. Which operation should it use?",
       "options": [
-        {"id": "a", "text": "Keep one container by <code>/customerId</code> and rely on cross-partition queries for product lookups"},
-        {"id": "b", "text": "Add a unique key on <code>productId</code>"},
-        {"id": "c", "text": "Enable multi-region writes so both queries are fast"},
-        {"id": "d", "text": "Keep the primary container by <code>/customerId</code> and maintain a second container by <code>/productId</code>, synced via the change feed"}
+        {
+          "id": "a",
+          "text": "A point read with ReadItemAsync (C#) or read_item (Python)"
+        },
+        {
+          "id": "b",
+          "text": "A parameterized query filtering on c.id and the partition key"
+        },
+        {
+          "id": "c",
+          "text": "A cross-partition query filtering on c.id only"
+        },
+        {
+          "id": "d",
+          "text": "The change feed processor"
+        }
       ],
-      "answer": "d",
-      "explanation": "A container has exactly one partition key definition, so a differently-partitioned second copy (kept in sync with the change feed) serves the other access path with cheap single-partition reads.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/modeling-data", "https://learn.microsoft.com/en-us/azure/cosmos-db/change-feed"]
+      "answer": "a",
+      "explanation": "A point read with id plus full partition key bypasses the query engine and costs about 1 RU for a 1 KB item. Even a single-partition query costs more; filtering on id alone fans out across partitions; the change feed is for processing changes, not lookups.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/how-to-dotnet-read-item",
+        "https://learn.microsoft.com/azure/cosmos-db/optimize-cost-reads-writes#read-data-point-reads-and-queries"
+      ]
     },
     {
       "id": "q1-022",
-      "objective": "1.3.1",
+      "objective": "1.2.2",
       "type": "single",
-      "stem": "Roughly how many RUs does a 1-KB point read consume, and what increases that number?",
+      "stem": "A container uses the hierarchical partition key /tenantId > /userId > /sessionId. In C#, how should you construct the partition key argument for ReadItemAsync?",
       "options": [
-        {"id": "a", "text": "About 1 RU; larger items, more indexed paths, complex queries, and stronger consistency increase it"},
-        {"id": "b", "text": "About 10 RU regardless of item size or consistency"},
-        {"id": "c", "text": "About 1 RU, and nothing increases it"},
-        {"id": "d", "text": "0 RU, because point reads are free"}
+        {
+          "id": "a",
+          "text": "new PartitionKeyBuilder().Add(tenantId).Add(userId).Add(sessionId).Build()"
+        },
+        {
+          "id": "b",
+          "text": "new PartitionKey(tenantId)"
+        },
+        {
+          "id": "c",
+          "text": "new PartitionKey($\"{tenantId}/{userId}/{sessionId}\")"
+        },
+        {
+          "id": "d",
+          "text": "PartitionKey.None"
+        }
       ],
       "answer": "a",
-      "explanation": "A 1-KB point read is the anchor cost of about 1 RU. RU cost rises with item size, the number of indexed properties, query complexity, and stronger (strong/bounded) consistency, which roughly doubles read cost.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/request-units", "https://learn.microsoft.com/en-us/azure/cosmos-db/estimate-ru-with-capacity-planner"]
+      "explanation": "Point reads on a hierarchical-key container need every level in order, built with PartitionKeyBuilder. A prefix alone or a concatenated string does not identify the logical partition, and PartitionKey.None targets items without a partition key value.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/hierarchical-partition-keys#use-the-sdks-to-work-with-containers-that-have-hierarchical-partition-keys"
+      ]
     },
     {
       "id": "q1-023",
-      "objective": "1.3.2",
-      "type": "single",
-      "stem": "A dev/test workload has bursty, unpredictable traffic in a single region and you don't want to manage RU/s. Which capacity mode fits best?",
-      "options": [
-        {"id": "a", "text": "Provisioned manual throughput"},
-        {"id": "b", "text": "Provisioned autoscale"},
-        {"id": "c", "text": "Serverless"},
-        {"id": "d", "text": "Database-level shared throughput"}
-      ],
-      "answer": "c",
-      "explanation": "Serverless bills per consumed RU with nothing to provision, which suits spiky, intermittent, single-region workloads like dev/test. Provisioned modes require reserving RU/s and target sustained traffic.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/throughput-serverless", "https://learn.microsoft.com/en-us/azure/cosmos-db/provision-throughput-autoscale"]
+      "objective": "1.2.2",
+      "type": "tf",
+      "stem": "In the .NET SDK, ReadItemAsync throws a CosmosException with StatusCode NotFound when the requested id does not exist in the specified logical partition.",
+      "answer": "true",
+      "explanation": "Typed ReadItemAsync surfaces a 404 as a CosmosException (StatusCode == HttpStatusCode.NotFound); handle it as an expected outcome. ReadItemStreamAsync instead returns a ResponseMessage carrying the 404 status.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/how-to-dotnet-read-item"
+      ]
     },
     {
       "id": "q1-024",
-      "objective": "1.3.2",
-      "type": "multi",
-      "stem": "Which statements about Cosmos DB capacity models are true? (Select all that apply.)",
+      "objective": "1.2.3",
+      "type": "single",
+      "stem": "An order-processing service must change an order's status field and leave every other property untouched, without first reading the document. Which operation should you use?",
       "options": [
-        {"id": "a", "text": "Serverless is available in a single region only"},
-        {"id": "b", "text": "Free tier waives the first 1000 RU/s and 25 GB per account"},
-        {"id": "c", "text": "A provisioned container has a minimum of 400 RU/s"},
-        {"id": "d", "text": "Serverless supports multi-region writes"}
+        {
+          "id": "a",
+          "text": "PatchItemAsync with PatchOperation.Set(\"/status\", value)"
+        },
+        {
+          "id": "b",
+          "text": "ReplaceItemAsync with an object containing only id, partition key, and status"
+        },
+        {
+          "id": "c",
+          "text": "CreateItemAsync with the same id"
+        },
+        {
+          "id": "d",
+          "text": "DeleteItemAsync followed by CreateItemAsync"
+        }
       ],
-      "answer": ["a", "b", "c"],
-      "explanation": "Serverless is single-region and pay-per-use, free tier gives the first 1000 RU/s + 25 GB per account, and provisioned containers have a 400 RU/s minimum. Global distribution and multi-region writes require provisioned throughput.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/throughput-serverless", "https://learn.microsoft.com/en-us/azure/cosmos-db/free-tier"]
+      "answer": "a",
+      "explanation": "Patch (partial document update) sends only the changed path. Replace overwrites the full document, so omitted properties would be lost; Create fails with 409 on an existing id; delete-then-create is non-atomic and loses data.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/partial-document-update"
+      ]
     },
     {
       "id": "q1-025",
-      "objective": "1.3.3",
+      "objective": "1.2.3",
       "type": "single",
-      "stem": "You have 20 rarely-used containers and want to minimize cost without a strict per-container SLA. Which throughput model fits?",
+      "stem": "A ticketing app must decrement remainingSeats by 1 only when remainingSeats is greater than 0, in a single server-side operation. What should you implement?",
       "options": [
-        {"id": "a", "text": "Dedicated container-level throughput on each container"},
-        {"id": "b", "text": "Database-level (shared) provisioned throughput"},
-        {"id": "c", "text": "Serverless on each container"},
-        {"id": "d", "text": "A high autoscale maximum on every container"}
+        {
+          "id": "a",
+          "text": "A patch with an Increment operation of -1 and a filter predicate FROM c WHERE c.remainingSeats > 0"
+        },
+        {
+          "id": "b",
+          "text": "An upsert of the full item with the decremented value"
+        },
+        {
+          "id": "c",
+          "text": "A patch with a Replace operation and no condition"
+        },
+        {
+          "id": "d",
+          "text": "A query that returns the item followed by a Replace"
+        }
       ],
-      "answer": "b",
-      "explanation": "Database-level shared throughput spreads one RU/s pool across up to 25 containers economically, at the cost of no per-container guarantee (noisy-neighbor risk). Dedicated throughput is the choice when predictable performance is required.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/set-throughput", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/distribute-throughput-across-partitions"]
+      "answer": "a",
+      "explanation": "A conditional patch evaluates the predicate on the server and fails with 412 Precondition Failed if it doesn't match, so the decrement can never go below zero. Upsert and unconditional patch apply blindly; read-then-replace needs an extra round trip and ETag handling to be safe.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/partial-document-update"
+      ]
     },
     {
       "id": "q1-026",
-      "objective": "1.3.5",
-      "type": "single",
-      "stem": "A container provisioned at 10,000 RU/s is replicated to three regions. Roughly what is the throughput cost relative to a single region?",
+      "objective": "1.2.3",
+      "type": "multi",
+      "stem": "Which statements about item write operations in Azure Cosmos DB for NoSQL are correct? (Select all that apply.)",
       "options": [
-        {"id": "a", "text": "The same as one region"},
-        {"id": "b", "text": "About 2×"},
-        {"id": "c", "text": "About 3× (each region provisions 10,000 RU/s)"},
-        {"id": "d", "text": "About one-third"}
+        {
+          "id": "a",
+          "text": "CreateItemAsync returns 409 Conflict if an item with the same id already exists in that logical partition"
+        },
+        {
+          "id": "b",
+          "text": "The patch Replace operation fails if the target path does not exist"
+        },
+        {
+          "id": "c",
+          "text": "UpsertItemAsync fails with 404 when the item does not exist"
+        },
+        {
+          "id": "d",
+          "text": "A single patch request can contain an unlimited number of operations"
+        },
+        {
+          "id": "e",
+          "text": "The patch Increment operation creates the field if it does not exist"
+        }
       ],
-      "answer": "c",
-      "explanation": "Throughput is provisioned per region, so provisioned cost is roughly RU/s × number of regions. Enabling multi-region writes would add still more cost.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/optimize-cost-regions", "https://learn.microsoft.com/en-us/azure/cosmos-db/distribute-data-globally"]
+      "answer": [
+        "a",
+        "b",
+        "e"
+      ],
+      "explanation": "Create rejects duplicates with 409; patch Replace is strict; Increment creates a missing field with the given value. Upsert creates the item when it is missing, and a single patch is limited to 10 operations.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/partial-document-update",
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-dotnet-create-item"
+      ]
     },
     {
       "id": "q1-027",
-      "objective": "1.3.6",
+      "objective": "1.2.4",
       "type": "single",
-      "stem": "In the Azure portal, where do you change a container's RU/s and pick manual vs. autoscale?",
+      "stem": "An app must insert an order header and its order lines so that either all items are saved or none are. Which requirement must hold to use a transactional batch?",
       "options": [
-        {"id": "a", "text": "The Keys blade"},
-        {"id": "b", "text": "The Firewall and virtual networks blade"},
-        {"id": "c", "text": "Data Explorer under the container's Scale & Settings (or the Scale blade)"},
-        {"id": "d", "text": "The Replicate data globally blade"}
+        {
+          "id": "a",
+          "text": "All items share the same logical partition key value in the same container"
+        },
+        {
+          "id": "b",
+          "text": "Each item uses a different partition key value"
+        },
+        {
+          "id": "c",
+          "text": "The client has AllowBulkExecution set to true"
+        },
+        {
+          "id": "d",
+          "text": "The container uses strong consistency"
+        }
       ],
-      "answer": "c",
-      "explanation": "Throughput mode (Manual or Autoscale) and RU/s are configured in Data Explorer under Scale & Settings (or the Scale blade); you can switch between modes later (with a cooldown).",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/set-throughput", "https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-provision-container-throughput"]
+      "answer": "a",
+      "explanation": "A transactional batch is scoped to one logical partition in one container. Different partition keys are not allowed; bulk mode is non-transactional; the consistency level does not enable atomicity.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/transactional-batch"
+      ]
     },
     {
       "id": "q1-028",
-      "objective": "1.4.1",
+      "objective": "1.2.4",
       "type": "single",
-      "stem": "A corporate firewall allows only outbound port 443. Which SDK connection mode must the application use?",
+      "stem": "A .NET job must load 20 million telemetry items spread across thousands of partition key values as quickly as possible. Partial failures can be retried individually. What should you implement?",
       "options": [
-        {"id": "a", "text": "Direct mode"},
-        {"id": "b", "text": "Gateway mode"},
-        {"id": "c", "text": "Either mode works equally well"},
-        {"id": "d", "text": "Direct mode over TCP ports 10000–20000"}
+        {
+          "id": "a",
+          "text": "Enable AllowBulkExecution in CosmosClientOptions and run the create operations as concurrent tasks"
+        },
+        {
+          "id": "b",
+          "text": "Group the items into transactional batches of 100"
+        },
+        {
+          "id": "c",
+          "text": "Call a stored procedure that inserts all items"
+        },
+        {
+          "id": "d",
+          "text": "Insert items sequentially with UpsertItemAsync and await each call"
+        }
       ],
-      "answer": "b",
-      "explanation": "Gateway mode routes all requests over HTTPS on port 443, making it firewall-friendly. Direct mode needs a range of TCP ports that the firewall blocks, so it is unavailable here.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/sdk-connection-modes"]
+      "answer": "a",
+      "explanation": "Bulk execution groups independent operations across partitions for maximum throughput. Transactional batches require a single partition key per batch; stored procedures are partition-scoped and time-limited; sequential awaits are slow.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/transactional-batch",
+        "https://learn.microsoft.com/training/modules/implement-azure-cosmos-db-nosql-operations/"
+      ]
     },
     {
       "id": "q1-029",
-      "objective": "1.4.3",
-      "type": "single",
-      "stem": "What is the recommended, key-free way to authenticate a <code>CosmosClient</code> to the data plane?",
+      "objective": "1.2.4",
+      "type": "multi",
+      "stem": "Which statements about transactional batch in Azure Cosmos DB for NoSQL are true? (Select all that apply.)",
       "options": [
-        {"id": "a", "text": "Embed the account primary key in configuration"},
-        {"id": "b", "text": "Use a connection string that includes the account key"},
-        {"id": "c", "text": "Use a Microsoft Entra ID credential (e.g., <code>DefaultAzureCredential</code>) with Cosmos DB data-plane RBAC"},
-        {"id": "d", "text": "Generate a shared access signature per request"}
+        {
+          "id": "a",
+          "text": "A batch can contain at most 100 operations"
+        },
+        {
+          "id": "b",
+          "text": "A failed batch throws an exception, so IsSuccessStatusCode never needs checking"
+        },
+        {
+          "id": "c",
+          "text": "When one operation fails, the other operations report status 424 Failed Dependency"
+        },
+        {
+          "id": "d",
+          "text": "A batch can span multiple containers in the same database"
+        },
+        {
+          "id": "e",
+          "text": "In Python, a batch is executed with container.execute_item_batch"
+        }
       ],
-      "answer": "c",
-      "explanation": "A Microsoft Entra ID <code>TokenCredential</code> avoids storing account keys and enables least-privilege, RBAC-based data-plane access — the preferred approach over keys or connection strings.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-dotnet-get-started", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/security/how-to-grant-data-plane-role-based-access"]
+      "answer": [
+        "a",
+        "c",
+        "e"
+      ],
+      "explanation": "Batches are limited to 100 operations and 2 MB, report 424 for operations that did not fail themselves, and use execute_item_batch in Python. Failures are returned in the response rather than thrown, and a batch targets one container.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/transactional-batch",
+        "https://learn.microsoft.com/azure/cosmos-db/concepts-limits",
+        "https://learn.microsoft.com/python/api/overview/azure/cosmos-readme?view=azure-python"
+      ]
     },
     {
       "id": "q1-030",
-      "objective": "1.4.4",
+      "objective": "1.2.5",
       "type": "single",
-      "stem": "A team wants to run integration tests with no Azure resources or cost. What tool enables this, and what is a key limitation?",
+      "stem": "A container has TTL enabled. An item with ttl 3600 is updated 30 minutes after it was created. When does the item expire?",
       "options": [
-        {"id": "a", "text": "The Azure Cosmos DB emulator at <code>https://localhost:8081/</code>, which is single-region with no global distribution and uses a fixed local key/endpoint"},
-        {"id": "b", "text": "A free-tier account, which is limited to one region"},
-        {"id": "c", "text": "A serverless account, which cannot be used in CI"},
-        {"id": "d", "text": "A production account restricted to RBAC only"}
+        {
+          "id": "a",
+          "text": "One hour after the update"
+        },
+        {
+          "id": "b",
+          "text": "One hour after its original creation"
+        },
+        {
+          "id": "c",
+          "text": "Immediately, because updates clear the ttl"
+        },
+        {
+          "id": "d",
+          "text": "30 minutes after the update"
+        }
       ],
       "answer": "a",
-      "explanation": "The emulator reproduces the NoSQL API locally for free at a fixed endpoint and well-known key, so tests run offline. Its main limitation is single-region operation with no global distribution or multi-write; never use its well-known key in production.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-develop-emulator", "https://learn.microsoft.com/en-us/azure/cosmos-db/emulator"]
+      "explanation": "TTL is measured in seconds from the last modified time (_ts). The update resets the countdown, so the item expires 3,600 seconds after the update, not relative to creation.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/time-to-live"
+      ]
     },
     {
       "id": "q1-031",
-      "objective": "1.4.5",
-      "type": "multi",
-      "stem": "Which HTTP status codes from Cosmos DB are transient and retriable? (Select all that apply.)",
+      "objective": "1.2.5",
+      "type": "single",
+      "stem": "Developers add \"ttl\": 600 to cache items in a container, but the items never expire. The container's DefaultTimeToLive is not set. What should you change so that only items with a ttl expire?",
       "options": [
-        {"id": "a", "text": "429 (request rate too large)"},
-        {"id": "b", "text": "404 (not found)"},
-        {"id": "c", "text": "503 (service unavailable)"},
-        {"id": "d", "text": "408 (timeout)"},
-        {"id": "e", "text": "409 (conflict)"}
+        {
+          "id": "a",
+          "text": "Set DefaultTimeToLive on the container to -1"
+        },
+        {
+          "id": "b",
+          "text": "Set DefaultTimeToLive on the container to 0"
+        },
+        {
+          "id": "c",
+          "text": "Set ttl on each item to null"
+        },
+        {
+          "id": "d",
+          "text": "Enable the change feed all versions and deletes mode"
+        }
       ],
-      "answer": ["a", "c", "d"],
-      "explanation": "429, 449, 503, and 408 are transient/retriable and largely handled by the SDK. 404 and 409 are non-retriable client errors (not found and conflict).",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/troubleshoot-dotnet-sdk", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/conceptual-resilient-sdk-applications"]
+      "answer": "a",
+      "explanation": "Item ttl values are ignored when the container TTL is null. Setting it to -1 turns TTL on with no default expiry, so only items carrying a ttl expire. A null item ttl is not supported, and change feed mode does not affect expiration.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/time-to-live"
+      ]
     },
     {
       "id": "q1-032",
-      "objective": "1.4.6",
-      "type": "single",
-      "stem": "An app creates a new <code>CosmosClient</code> on every request and suffers latency spikes and socket exhaustion. What is the fix?",
-      "options": [
-        {"id": "a", "text": "Create a client per request but dispose it promptly"},
-        {"id": "b", "text": "Use a single, long-lived <code>CosmosClient</code> (a DI singleton) reused for all requests"},
-        {"id": "c", "text": "Switch the client to Gateway mode"},
-        {"id": "d", "text": "Lower <code>MaxItemCount</code> on all queries"}
-      ],
-      "answer": "b",
-      "explanation": "<code>CosmosClient</code> is thread-safe and caches connections and routing metadata, so one long-lived instance should be reused. Creating one per request causes socket/SNAT exhaustion and cold caches on every call.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/best-practice-dotnet", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-dotnet-get-started"]
+      "objective": "1.2.5",
+      "type": "tf",
+      "stem": "True or false: On a provisioned throughput container, deletion of expired items uses request units left over after user requests, so deletion can be delayed when the container is fully utilized.",
+      "answer": "true",
+      "explanation": "Background TTL deletes consume leftover RUs; if none are available the physical delete is delayed, although expired items already stop appearing in query results.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/time-to-live"
+      ]
     },
     {
       "id": "q1-033",
-      "objective": "1.5.1",
+      "objective": "1.2.6",
       "type": "single",
-      "stem": "In the Cosmos DB NoSQL query language, what does <code>JOIN t IN c.tags</code> actually do?",
+      "stem": "Two app instances read the same item, modify it, and save it. You must ensure the second save fails if the first instance already changed the item. What should the save include?",
       "options": [
-        {"id": "a", "text": "Joins each item to a matching item in another container"},
-        {"id": "b", "text": "Unwinds the <code>tags</code> array within each item (an intra-item self-join)"},
-        {"id": "c", "text": "Performs a cross-partition join across documents"},
-        {"id": "d", "text": "Joins the container to another database"}
+        {
+          "id": "a",
+          "text": "An If-Match condition with the _etag value returned by the earlier read"
+        },
+        {
+          "id": "b",
+          "text": "A higher ttl value on the item"
+        },
+        {
+          "id": "c",
+          "text": "Strong consistency on the read request"
+        },
+        {
+          "id": "d",
+          "text": "An If-None-Match condition with the value *"
+        }
       ],
-      "answer": "b",
-      "explanation": "JOIN in Cosmos DB is a self-join within a single item that unwinds (flattens) an array. There are no cross-document or cross-container joins.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/query/working-with-json", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/query/order-by"]
+      "answer": "a",
+      "explanation": "Optimistic concurrency sends the previously read ETag with If-Match; if the item changed, the write fails with 412. TTL is unrelated, consistency level does not reject stale-based writes, and If-None-Match * only succeeds when the item does not exist.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/database-transactions-optimistic-concurrency"
+      ]
     },
     {
       "id": "q1-034",
-      "objective": "1.5.3",
-      "type": "multi",
-      "stem": "Which built-in functions help you query schema-flexible arrays and property types? (Select all that apply.)",
+      "objective": "1.2.6",
+      "type": "single",
+      "stem": "A .NET ReplaceItemAsync call with ItemRequestOptions.IfMatchEtag throws a CosmosException with status code 412. What should the application do?",
       "options": [
-        {"id": "a", "text": "<code>ARRAY_CONTAINS</code>"},
-        {"id": "b", "text": "<code>IS_DEFINED</code>"},
-        {"id": "c", "text": "<code>IS_STRING</code>"},
-        {"id": "d", "text": "<code>CROSS_JOIN</code>"}
+        {
+          "id": "a",
+          "text": "Re-read the item, reapply the change to the current version, and retry with the new ETag"
+        },
+        {
+          "id": "b",
+          "text": "Wait for the retry-after interval and resend the same request"
+        },
+        {
+          "id": "c",
+          "text": "Increase the container's provisioned RU/s"
+        },
+        {
+          "id": "d",
+          "text": "Retry the same request without IfMatchEtag so it succeeds"
+        }
       ],
-      "answer": ["a", "b", "c"],
-      "explanation": "<code>ARRAY_CONTAINS</code> is an array function and <code>IS_DEFINED</code>/<code>IS_STRING</code> are type-checking functions for schema-flexible data. <code>CROSS_JOIN</code> is not a Cosmos DB function.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/query/array-functions", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/query/type-checking-functions"]
+      "answer": "a",
+      "explanation": "412 Precondition Failed means the item changed since it was read. The correct handling is to re-read and reconcile. Retry-after and RU/s apply to 429 throttling, and dropping If-Match would overwrite the other writer's change.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/faq",
+        "https://learn.microsoft.com/azure/cosmos-db/database-transactions-optimistic-concurrency"
+      ]
     },
     {
       "id": "q1-035",
-      "objective": "1.5.2",
-      "type": "single",
-      "stem": "You need items that have any tag with <code>weight &gt; 10</code>, without exploding the array through a JOIN cross-product. Which construct is best?",
+      "objective": "1.2.6",
+      "type": "multi",
+      "stem": "Which statements about concurrency in Azure Cosmos DB for NoSQL are true? (Select all that apply.)",
       "options": [
-        {"id": "a", "text": "A <code>GROUP BY</code> over the tags"},
-        {"id": "b", "text": "A correlated subquery with <code>EXISTS</code> over <code>c.tags</code>"},
-        {"id": "c", "text": "A <code>DISTINCT</code> projection"},
-        {"id": "d", "text": "An <code>ORDER BY</code> on tag weight"}
+        {
+          "id": "a",
+          "text": "The _etag value of an item changes every time the item is updated"
+        },
+        {
+          "id": "b",
+          "text": "In Python, optimistic concurrency uses the etag argument with match_condition=MatchConditions.IfNotModified"
+        },
+        {
+          "id": "c",
+          "text": "Session consistency prevents other clients from overwriting an item you have read"
+        },
+        {
+          "id": "d",
+          "text": "Last writer wins is the default conflict resolution mode for multi-region writes"
+        },
+        {
+          "id": "e",
+          "text": "The SDK automatically retries 412 responses until the write succeeds"
+        }
       ],
-      "answer": "b",
-      "explanation": "A correlated subquery with <code>EXISTS</code> evaluates the array condition once per item without producing the full JOIN cross-product, lowering RU cost on large arrays.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/query/subquery"]
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "ETags change on every write, Python uses etag plus match_condition, and last writer wins is the default conflict policy. Session consistency only guarantees read-your-writes for your session, and 412 is not retried by the SDK.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/database-transactions-optimistic-concurrency",
+        "https://learn.microsoft.com/azure/cosmos-db/conceptual-resilient-sdk-applications"
+      ]
     },
     {
       "id": "q1-036",
-      "objective": "1.5.4",
+      "objective": "1.3.1",
       "type": "single",
-      "stem": "A case-insensitive search using <code>WHERE LOWER(c.name) = @n</code> is expensive. What design keeps it index-served?",
+      "stem": "Before designing documents for a new order application on Azure Cosmos DB for NoSQL, what should the team inventory first?",
       "options": [
-        {"id": "a", "text": "Add a composite index on <code>name</code>"},
-        {"id": "b", "text": "Store a precomputed lowercase property (e.g., <code>nameLower</code>) and filter on it directly"},
-        {"id": "c", "text": "Use <code>UPPER</code> instead of <code>LOWER</code>"},
-        {"id": "d", "text": "Increase the container's provisioned RU/s"}
+        {
+          "id": "a",
+          "text": "Read and write patterns, transaction boundaries, growth, and retention"
+        },
+        {
+          "id": "b",
+          "text": "Only the source system's table names and foreign keys"
+        },
+        {
+          "id": "c",
+          "text": "Only the number of user-interface pages"
+        },
+        {
+          "id": "d",
+          "text": "The indexing policy of a similar container"
+        }
       ],
-      "answer": "b",
-      "explanation": "Wrapping the filtered property in a function like <code>LOWER()</code> defeats the index and forces a scan. Storing a normalized lowercase copy and filtering on it keeps the query index-served.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/query/string-functions", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/query/date-time-functions"]
+      "answer": "a",
+      "explanation": "Access patterns and operational requirements drive item shape, partitioning, and TTL decisions. Mirroring relational tables ignores that cross-item joins don't exist, and UI page counts or another container's indexing say nothing about the workload.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/modeling-data"
+      ]
     },
     {
       "id": "q1-037",
-      "objective": "1.5.5",
+      "objective": "1.3.1",
       "type": "single",
-      "stem": "Why should user-supplied filter values be passed via <code>QueryDefinition.WithParameter</code> rather than string-concatenated into the query text?",
+      "stem": "An app shows a customer's profile with their 20 most recent orders in one call, and must update an order and the customer's reward points atomically. How should you model the data?",
       "options": [
-        {"id": "a", "text": "It reduces network latency between the app and the service"},
-        {"id": "b", "text": "It is the only way to run a query with a <code>WHERE</code> clause"},
-        {"id": "c", "text": "It prevents query injection and enables query-plan reuse"},
-        {"id": "d", "text": "It automatically strengthens the read consistency level"}
+        {
+          "id": "a",
+          "text": "Store customers and orders in one container partitioned by /customerId with a type property, and use a transactional batch"
+        },
+        {
+          "id": "b",
+          "text": "Store customers and orders in separate containers and use a cross-container join"
+        },
+        {
+          "id": "c",
+          "text": "Embed every order ever placed inside the customer item"
+        },
+        {
+          "id": "d",
+          "text": "Partition by /type so all orders sit in one logical partition"
+        }
       ],
-      "answer": "c",
-      "explanation": "Parameterized queries bind values safely instead of interpolating raw input, preventing injection and allowing query-plan reuse. It has no effect on consistency.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/query/parameterized-queries", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-dotnet-query-items"]
+      "answer": "a",
+      "explanation": "Sharing the partition key co-locates both entity types so one single-partition query serves the page, and transactional batch works because both items are in the same logical partition. Cross-container joins don't exist; embedding all orders is unbounded and risks the 2 MB limit; /type creates a tiny number of huge, hot partitions.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/modeling-data",
+        "https://learn.microsoft.com/azure/cosmos-db/partitioning"
+      ]
     },
     {
       "id": "q1-038",
-      "objective": "1.6.1",
-      "type": "single",
-      "stem": "You already have an item's <code>id</code> and its partition key. Should you use <code>ReadItemAsync</code> or a <code>SELECT * FROM c WHERE c.id = @id</code> query?",
-      "options": [
-        {"id": "a", "text": "The query, because it can use the index"},
-        {"id": "b", "text": "<code>ReadItemAsync</code> (a point read), because it is ~1 RU and lowest latency"},
-        {"id": "c", "text": "Either — they cost the same"},
-        {"id": "d", "text": "A stored procedure, to reduce RU cost"}
-      ],
-      "answer": "b",
-      "explanation": "A point read by <code>id</code> + partition key bypasses the query engine and is the cheapest, lowest-latency operation (~1 RU for ~1 KB). Even a single-item query invokes the engine and costs more.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/point-operations-vs-queries", "https://learn.microsoft.com/en-us/azure/cosmos-db/optimize-cost-reads-writes"]
+      "objective": "1.3.1",
+      "type": "tf",
+      "stem": "Azure Cosmos DB for NoSQL rejects an item larger than 2 MB, so items whose arrays grow without limit are a modeling risk.",
+      "answer": "true",
+      "explanation": "The maximum item size is 2 MB. Unbounded arrays eventually exceed it and make each update more expensive well before that point.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/concepts-limits"
+      ]
     },
     {
       "id": "q1-039",
-      "objective": "1.6.2",
-      "type": "multi",
-      "stem": "Which statements about the SDK point-operation methods are correct? (Select all that apply.)",
+      "objective": "1.3.2",
+      "type": "single",
+      "stem": "A candidate partition key has millions of distinct values, but about 90% of writes use a single value. What is the principal concern?",
       "options": [
-        {"id": "a", "text": "<code>CreateItemAsync</code> fails with 409 if the <code>id</code> already exists in the partition"},
-        {"id": "b", "text": "<code>ReplaceItemAsync</code> requires the <code>id</code> to already exist"},
-        {"id": "c", "text": "<code>UpsertItemAsync</code> creates the item if absent or replaces it if present"},
-        {"id": "d", "text": "<code>CreateItemAsync</code> overwrites an existing item with the same <code>id</code>"}
+        {
+          "id": "a",
+          "text": "A hot logical partition despite high cardinality"
+        },
+        {
+          "id": "b",
+          "text": "The key automatically guarantees uniform traffic"
+        },
+        {
+          "id": "c",
+          "text": "Point reads will no longer need an id"
+        },
+        {
+          "id": "d",
+          "text": "The container can't use autoscale throughput"
+        }
       ],
-      "answer": ["a", "b", "c"],
-      "explanation": "<code>Create</code> inserts and returns 409 on a conflicting id, <code>Replace</code> overwrites an existing item, and <code>Upsert</code> does whichever applies. <code>Create</code> never overwrites an existing item.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-dotnet-create-item", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-dotnet-read-item"]
+      "answer": "a",
+      "explanation": "Request distribution matters as much as cardinality. One dominant value concentrates writes on one logical partition, which is limited by a single physical partition's throughput. Cardinality doesn't guarantee even traffic, point reads still need id plus key, and autoscale is unaffected.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/partitioning"
+      ]
     },
     {
       "id": "q1-040",
-      "objective": "1.6.3",
+      "objective": "1.3.2",
       "type": "single",
-      "stem": "You need to flip a single field on a large document without transferring the whole item back and forth. Which operation is ideal?",
+      "stem": "A telemetry app writes 50,000 readings per second from 300,000 devices. The most frequent query returns one device's readings for the last hour. Which partition key should you choose?",
       "options": [
-        {"id": "a", "text": "<code>ReplaceItemAsync</code> after reading the full item"},
-        {"id": "b", "text": "<code>UpsertItemAsync</code> with the full item"},
-        {"id": "c", "text": "A patch (partial document update) with a <code>Set</code> operation"},
-        {"id": "d", "text": "A stored procedure that reads then rewrites the item"}
+        {
+          "id": "a",
+          "text": "/deviceId"
+        },
+        {
+          "id": "b",
+          "text": "/readingDate"
+        },
+        {
+          "id": "c",
+          "text": "/region"
+        },
+        {
+          "id": "d",
+          "text": "/sensorType"
+        }
       ],
-      "answer": "c",
-      "explanation": "A patch sends only the changed path to the server, avoiding a full read-modify-write and reducing RU and bandwidth. It also avoids the round-trip race that a read-then-replace introduces.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/partial-document-update", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-dotnet-patch-item"]
+      "answer": "a",
+      "explanation": "/deviceId has high cardinality, spreads concurrent writes, and matches the main query filter. A date key sends all current writes to one partition; region and sensor type have low cardinality and create hot partitions.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/design-partitioning-iot",
+        "https://learn.microsoft.com/azure/cosmos-db/partitioning"
+      ]
     },
     {
       "id": "q1-041",
-      "objective": "1.6.4",
-      "type": "single",
-      "scenario_id": "s-retail",
-      "stem": "The service must update an order and its inventory record atomically, and both items share a partition key value. Which SDK feature guarantees all-or-nothing?",
+      "objective": "1.3.2",
+      "type": "multi",
+      "stem": "Which statements about partition keys in Azure Cosmos DB for NoSQL are correct? (Select all that apply.)",
       "options": [
-        {"id": "a", "text": "Bulk execution with <code>AllowBulkExecution = true</code>"},
-        {"id": "b", "text": "A <code>TransactionalBatch</code> executed on that partition key"},
-        {"id": "c", "text": "Two separate <code>UpsertItemAsync</code> calls"},
-        {"id": "d", "text": "Propagating a change-feed event to the inventory record"}
+        {
+          "id": "a",
+          "text": "A single logical partition can store at most 20 GB"
+        },
+        {
+          "id": "b",
+          "text": "You can change the partition key path of an existing container in place"
+        },
+        {
+          "id": "c",
+          "text": "A single physical partition supports up to 10,000 RU/s"
+        },
+        {
+          "id": "d",
+          "text": "Low-cardinality properties such as status make good partition keys"
+        },
+        {
+          "id": "e",
+          "text": "Queries with an equality filter on the partition key are routed to a single partition"
+        }
       ],
-      "answer": "b",
-      "explanation": "A transactional batch groups the operations into one all-or-nothing transaction within a single logical partition, so the shared partition key value makes it possible. Bulk is high-throughput but not atomic, and separate calls are not transactional.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/transactional-batch"]
+      "answer": [
+        "a",
+        "c",
+        "e"
+      ],
+      "explanation": "Logical partitions are capped at 20 GB, physical partitions at 10,000 RU/s, and key-filtered queries are single-partition. The partition key can't be changed in place (create a new container and migrate), and low-cardinality keys create hot partitions.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/partitioning",
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/concepts-limits"
+      ]
     },
     {
       "id": "q1-042",
-      "objective": "1.6.4",
-      "type": "multi",
-      "stem": "Which constraints apply to a Cosmos DB <code>TransactionalBatch</code>? (Select all that apply.)",
+      "objective": "1.3.3",
+      "type": "single",
+      "stem": "A blog post can accumulate an unbounded number of independently written comments. How should the comments be modeled in Azure Cosmos DB for NoSQL?",
       "options": [
-        {"id": "a", "text": "All operations must target the same partition key value"},
-        {"id": "b", "text": "It is bounded to 100 operations"},
-        {"id": "c", "text": "It is bounded to a 2 MB payload"},
-        {"id": "d", "text": "It can span multiple logical partitions"}
+        {
+          "id": "a",
+          "text": "As separate items that reference the post, partitioned by postId"
+        },
+        {
+          "id": "b",
+          "text": "As an ever-growing array inside the post item"
+        },
+        {
+          "id": "c",
+          "text": "As the post item's partition key value"
+        },
+        {
+          "id": "d",
+          "text": "As a single comments item shared by all posts"
+        }
       ],
-      "answer": ["a", "b", "c"],
-      "explanation": "A transactional batch is atomic within a single logical partition and is limited to 100 operations or 2 MB. There is no cross-partition transactional batch.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/transactional-batch"]
+      "answer": "a",
+      "explanation": "Separate items avoid unbounded growth toward the 2 MB item limit and stop each new comment from rewriting the post; partitioning by postId keeps one post's comments in one partition. An embedded array is unbounded, and a single shared item would be enormous and contended.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/modeling-data"
+      ]
     },
     {
       "id": "q1-043",
-      "objective": "1.6.5",
+      "objective": "1.3.3",
       "type": "single",
-      "stem": "You need to import millions of documents as fast as possible, and atomicity across them is not required. Which SDK feature fits?",
+      "stem": "Each book item copies its author's display name to avoid a second read. Authors occasionally change their names. What is the recommended way to keep the copies current?",
       "options": [
-        {"id": "a", "text": "<code>TransactionalBatch</code>"},
-        {"id": "b", "text": "Bulk execution (<code>AllowBulkExecution = true</code>) with many concurrent operations"},
-        {"id": "c", "text": "One-by-one <code>CreateItemAsync</code> calls awaited sequentially"},
-        {"id": "d", "text": "A stored procedure loop over all items"}
+        {
+          "id": "a",
+          "text": "Process the authors container's change feed and update the affected book items"
+        },
+        {
+          "id": "b",
+          "text": "Define a foreign key constraint between books and authors"
+        },
+        {
+          "id": "c",
+          "text": "Use a cross-container JOIN at query time"
+        },
+        {
+          "id": "d",
+          "text": "Switch the account to strong consistency"
+        }
       ],
-      "answer": "b",
-      "explanation": "Bulk execution maximizes write throughput by grouping concurrent operations per physical partition; it is not transactional. Temporarily raising RU/s during the load helps avoid 429s.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/tutorial-dotnet-bulk-import", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-dotnet-bulk-import"]
+      "answer": "a",
+      "explanation": "The change feed (via Azure Functions or the change feed processor) delivers each author change so a handler can update the denormalized copies. Cosmos DB has no foreign keys and no cross-item joins, and consistency levels don't synchronize duplicated data.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/modeling-data"
+      ]
     },
     {
       "id": "q1-044",
-      "objective": "1.6.6",
-      "type": "single",
-      "stem": "Two clients read the same item and both try to update it. How do you prevent the second write from silently overwriting the first, without locking?",
+      "objective": "1.3.3",
+      "type": "multi",
+      "stem": "Which conditions favor embedding related data in the parent item? (Select all that apply.)",
       "options": [
-        {"id": "a", "text": "Acquire a pessimistic lock on the item before updating"},
-        {"id": "b", "text": "Switch the account to Strong consistency"},
-        {"id": "c", "text": "Pass the read <code>_etag</code> in <code>IfMatchEtag</code>; the stale writer gets HTTP 412 and must re-read and retry"},
-        {"id": "d", "text": "Add a unique key on the item's version field"}
+        {
+          "id": "a",
+          "text": "The relationship is one-to-few"
+        },
+        {
+          "id": "b",
+          "text": "The related data is almost always read together with the parent"
+        },
+        {
+          "id": "c",
+          "text": "The related data changes many times per minute and is shared by thousands of parents"
+        },
+        {
+          "id": "d",
+          "text": "The related data is bounded in size"
+        },
+        {
+          "id": "e",
+          "text": "The relationship is many-to-many"
+        }
       ],
-      "answer": "c",
-      "explanation": "ETag-based optimistic concurrency compares the item's <code>_etag</code>; if it changed, the write fails with HTTP 412 (Precondition Failed), so the caller re-reads and retries. This is lock-free and prevents lost updates.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/database-transactions-optimistic-concurrency", "https://learn.microsoft.com/en-us/azure/cosmos-db/optimistic-concurrency-control"]
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Embed when data is one-to-few, read together, bounded, and rarely changing. Frequently changing shared data and many-to-many relationships favor referencing.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/modeling-data"
+      ]
     },
     {
       "id": "q1-045",
-      "objective": "1.6.7",
-      "type": "tf",
-      "stem": "A per-request <code>ConsistencyLevel</code> override can set an individual read to a <b>stronger</b> level than the account's default consistency.",
-      "answer": "false",
-      "explanation": "A per-request override can only relax (weaken) the account default, never strengthen it. Weakening to session or eventual reduces RU cost and latency for reads that tolerate slightly stale data.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-manage-consistency"]
+      "objective": "1.3.4",
+      "type": "single",
+      "stem": "A container has spare aggregate RU/s, but requests for one tenant receive many 429 responses. What is the most likely cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The tenant's partition key value is hot and saturates its physical partition"
+        },
+        {
+          "id": "b",
+          "text": "Every physical partition always has identical demand"
+        },
+        {
+          "id": "c",
+          "text": "The account has no default consistency level"
+        },
+        {
+          "id": "d",
+          "text": "The container's indexing mode is consistent"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Throughput is divided evenly across physical partitions, so one hot logical key can exhaust its partition's share while others sit idle. Demand isn't uniform by design, every account has a default consistency level, and consistent indexing doesn't cause tenant-specific throttling.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/partitioning"
+      ]
     },
     {
       "id": "q1-046",
-      "objective": "1.6.11",
-      "type": "multi",
-      "stem": "Which statements about HTTP 429 responses from Cosmos DB are true? (Select all that apply.)",
+      "objective": "1.3.4",
+      "type": "single",
+      "stem": "You suspect partition skew in a container. Which metric view best confirms it?",
       "options": [
-        {"id": "a", "text": "It means the operation exceeded the provisioned RU/s (\"request rate too large\")"},
-        {"id": "b", "text": "The response includes an <code>x-ms-retry-after-ms</code> hint"},
-        {"id": "c", "text": "Fixes include increasing RU/s (or autoscale) and reducing hot-partition skew"},
-        {"id": "d", "text": "It indicates a code bug and is never retriable"}
+        {
+          "id": "a",
+          "text": "Normalized RU Consumption split by PartitionKeyRangeId"
+        },
+        {
+          "id": "b",
+          "text": "Total data storage for the account"
+        },
+        {
+          "id": "c",
+          "text": "Number of regions in the account"
+        },
+        {
+          "id": "d",
+          "text": "Average server-side latency for metadata requests"
+        }
       ],
-      "answer": ["a", "b", "c"],
-      "explanation": "429 is RU throttling, not a bug; it carries a retry-after hint the SDK honors, and the real fix is adding RU/s or spreading load off a hot partition. It is retriable.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/troubleshoot-request-rate-too-large", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/conceptual-resilient-sdk-applications"]
+      "answer": "a",
+      "explanation": "Normalized RU Consumption by PartitionKeyRangeId shows the utilization of each physical partition; one near 100% while others are low indicates skew. Account storage, region count, and metadata latency don't reveal per-partition imbalance.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/scaling-provisioned-throughput-best-practices"
+      ]
     },
     {
       "id": "q1-047",
-      "objective": "1.7.1",
-      "type": "single",
-      "stem": "When you execute a stored procedure, what must you always provide, and why?",
-      "options": [
-        {"id": "a", "text": "An index policy, so the procedure can query efficiently"},
-        {"id": "b", "text": "A partition key value, because the procedure runs against a single logical partition"},
-        {"id": "c", "text": "A continuation token to resume prior execution"},
-        {"id": "d", "text": "An <code>_etag</code> for concurrency control"}
-      ],
-      "answer": "b",
-      "explanation": "Stored procedures execute against a single logical partition, so the runtime requires a partition key value at execution to scope the operation. All of the procedure's work runs in one implicit, partition-scoped transaction.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-write-stored-procedures-triggers-udfs", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/stored-procedures-triggers-udfs"]
+      "objective": "1.3.4",
+      "type": "tf",
+      "stem": "Increasing a container's provisioned RU/s is the most effective fix when a single logical partition key value receives most of the traffic.",
+      "answer": "false",
+      "explanation": "Extra RU/s is spread across all physical partitions, and one logical partition can never exceed a single physical partition's 10,000 RU/s. Redesign the key (higher cardinality, synthetic, or hierarchical) to spread the load.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/partitioning"
+      ]
     },
     {
       "id": "q1-048",
-      "objective": "1.7.4",
+      "objective": "1.3.5",
       "type": "single",
-      "stem": "How is a user-defined function (UDF) invoked, and why is filtering a <code>WHERE</code> clause on a UDF a performance concern?",
+      "stem": "A multitenant container is partitioned by /tenantId. One tenant is approaching 20 GB and most queries filter by tenant and then by user. What should you do?",
       "options": [
-        {"id": "a", "text": "It is called inside a query with the <code>udf.</code> prefix; filtering on it cannot use the index, so the query scans"},
-        {"id": "b", "text": "It is called as an SDK point operation and is fully index-served"},
-        {"id": "c", "text": "It runs automatically on every write and blocks the operation"},
-        {"id": "d", "text": "It is invoked from a stored procedure and reads data directly"}
+        {
+          "id": "a",
+          "text": "Create a new container with a hierarchical partition key /tenantId > /userId and migrate the data with a container copy job"
+        },
+        {
+          "id": "b",
+          "text": "Add /userId as a second level to the existing container's partition key"
+        },
+        {
+          "id": "c",
+          "text": "Increase the container's provisioned RU/s so the logical partition can grow"
+        },
+        {
+          "id": "d",
+          "text": "Change the partition key to /status so data is grouped by lifecycle"
+        }
       ],
       "answer": "a",
-      "explanation": "A UDF is a scalar JavaScript function callable only from within a query via the <code>udf.</code> prefix; it has no data access and is not index-backed, so filtering on it forces a scan. Prefer UDFs in projections rather than filters when performance matters.",
-      "refs": ["https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-write-stored-procedures-triggers-udfs", "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/query/udfs"]
+      "explanation": "With a hierarchical key, the 20 GB limit applies to each full tenant+user combination, so a tenant can grow beyond 20 GB while tenant-prefix queries stay targeted. Partition keys can't be changed on an existing container, more RU/s doesn't raise the 20 GB logical-partition limit, and a status key has very low cardinality.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/hierarchical-partition-keys",
+        "https://learn.microsoft.com/azure/cosmos-db/hierarchical-partition-keys-faq"
+      ]
+    },
+    {
+      "id": "q1-049",
+      "objective": "1.3.5",
+      "type": "single",
+      "stem": "A B2B SaaS provider hosts thousands of small tenants in one container keyed by tenant. A new enterprise customer requires its own customer-managed encryption key, data in specific regions, and guaranteed throughput. Which isolation model should you use for that customer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A dedicated Azure Cosmos DB account for the customer"
+        },
+        {
+          "id": "b",
+          "text": "A dedicated container with its own RU/s in the shared account"
+        },
+        {
+          "id": "c",
+          "text": "A dedicated database with shared database throughput in the shared account"
+        },
+        {
+          "id": "d",
+          "text": "A hierarchical partition key with the customer's tenant ID as the first level"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Customer-managed keys and region configuration are account-level settings, so only an account per tenant can vary them per customer; it also provides dedicated RU/s. Container or database isolation gives performance isolation but shares the account's key and regions, and HPK only changes data distribution.",
+      "refs": [
+        "https://learn.microsoft.com/azure/architecture/guide/multitenant/service/cosmos-db"
+      ]
+    },
+    {
+      "id": "q1-050",
+      "objective": "1.3.5",
+      "type": "multi",
+      "stem": "A container uses the hierarchical partition key /tenantId > /userId > /sessionId. Which queries are routed to a subset of physical partitions rather than fanned out to all of them? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE c.tenantId = 'contoso'"
+        },
+        {
+          "id": "b",
+          "text": "WHERE c.tenantId = 'contoso' AND c.userId = 'u1'"
+        },
+        {
+          "id": "c",
+          "text": "WHERE c.userId = 'u1'"
+        },
+        {
+          "id": "d",
+          "text": "WHERE c.userId = 'u1' AND c.sessionId = 's1'"
+        },
+        {
+          "id": "e",
+          "text": "WHERE c.sessionId = 's1'"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": "Queries that filter on the full key or on a leading prefix (tenant, or tenant + user) are routed to the partitions holding that prefix. Filters that skip the first level are cross-partition fan-out queries even if they include lower levels.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/hierarchical-partition-keys"
+      ]
+    },
+    {
+      "id": "q1-051",
+      "objective": "1.3.6",
+      "type": "single",
+      "stem": "A telemetry container uses the reading date as its partition key, and all inserts for the current day are throttled while other partitions are idle. The app must still read an individual reading by vehicle VIN and date with a point read. Which partition key strategy should you implement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Date concatenated with a suffix computed from a stable hash of the VIN modulo a fixed bucket count"
+        },
+        {
+          "id": "b",
+          "text": "Date concatenated with a random suffix between 1 and 400"
+        },
+        {
+          "id": "c",
+          "text": "A hierarchical partition key with /date as the first level and /vin as the second level"
+        },
+        {
+          "id": "d",
+          "text": "Keep /date and increase the container's provisioned RU/s"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A calculated suffix spreads the hot day's writes across many logical partitions and lets the reader recompute the key from the VIN for a point read. A random suffix also spreads writes but the reader can't know the suffix. An HPK with date first keeps the hot date together, and more RU/s doesn't fix a single hot partition.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/synthetic-partition-keys"
+      ]
+    },
+    {
+      "id": "q1-052",
+      "objective": "1.3.6",
+      "type": "single",
+      "stem": "A container is partitioned by a synthetic key /pk built as tenantId + '_' + userId. A developer expects a query filtering on c.tenantId to be routed only to that tenant's partitions. What actually happens?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The query fans out across physical partitions, because the database can't derive a prefix from a concatenated string key"
+        },
+        {
+          "id": "b",
+          "text": "The query is routed to the tenant's partitions, because the tenant ID is the first part of the key string"
+        },
+        {
+          "id": "c",
+          "text": "The query fails, because queries must filter on the partition key property"
+        },
+        {
+          "id": "d",
+          "text": "The query is served from a single logical partition"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A synthetic key is an opaque single value; Azure Cosmos DB can't route on a leading substring, so a tenant-wide query is cross-partition. Prefix routing requires a hierarchical partition key. Queries without the partition key are allowed; they just cost more.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/synthetic-partition-keys",
+        "https://learn.microsoft.com/azure/cosmos-db/hierarchical-partition-keys"
+      ]
+    },
+    {
+      "id": "q1-053",
+      "objective": "1.3.7",
+      "type": "single",
+      "stem": "A container provisioned with 50,000 RU/s returns frequent 429 responses, yet total consumed RU/s averages about 15,000 RU/s. What should you check first to confirm the cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Normalized RU Consumption (%) by PartitionKeyRangeID, to see whether one physical partition is saturated while others are underused"
+        },
+        {
+          "id": "b",
+          "text": "The account's consistency level, to see whether Strong consistency is doubling write costs"
+        },
+        {
+          "id": "c",
+          "text": "The total storage of the container, to see whether it exceeds 50 GB"
+        },
+        {
+          "id": "d",
+          "text": "The SDK version, to see whether retries are disabled"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Throttling with low overall utilization is the signature of a hot partition: RU/s is split evenly across physical partitions and one of them is saturated. The per-PartitionKeyRangeID view shows that skew. Consistency, total storage, and SDK retry settings don't explain 429s at 30% utilization.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/troubleshoot-request-rate-too-large",
+        "https://learn.microsoft.com/azure/cosmos-db/monitor-normalized-request-units"
+      ]
+    },
+    {
+      "id": "q1-054",
+      "objective": "1.3.7",
+      "type": "multi",
+      "stem": "You review a write-heavy e-commerce design. Which partition key choices are anti-patterns that are likely to cause hot partitions or oversized logical partitions? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "/orderStatus, with values such as Pending, Shipped, and Delivered"
+        },
+        {
+          "id": "b",
+          "text": "/orderDate, where most writes are for the current day"
+        },
+        {
+          "id": "c",
+          "text": "/customerId, where customers are numerous and activity is fairly even, and most queries filter by customer"
+        },
+        {
+          "id": "d",
+          "text": "/country, for a business that sells mostly in one country"
+        },
+        {
+          "id": "e",
+          "text": "/id, for a workload dominated by point reads and inserts"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Status and country have low cardinality (and country is skewed), and a date key focuses all current writes on one value. A high-cardinality, evenly used customer key that matches the queries is a good choice, and /id suits point-read and insert-heavy workloads.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/troubleshoot-request-rate-too-large",
+        "https://learn.microsoft.com/azure/cosmos-db/partitioning"
+      ]
+    },
+    {
+      "id": "q1-055",
+      "objective": "1.3.8",
+      "type": "multi",
+      "stem": "You are preparing a monthly cost estimate for a new Azure Cosmos DB for NoSQL workload in the capacity planner. Which inputs directly affect the estimate? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Read, write, and query rates and the average item size"
+        },
+        {
+          "id": "b",
+          "text": "The number of regions and whether multi-region writes are enabled"
+        },
+        {
+          "id": "c",
+          "text": "Total data stored in the transactional store and, if used, the analytical store"
+        },
+        {
+          "id": "d",
+          "text": "The version of the .NET SDK the application uses"
+        },
+        {
+          "id": "e",
+          "text": "The programming language used by the client application"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "RU/s depends on operation rates and item size; regions and multi-region writes multiply throughput and storage charges; storage in both stores is billed. SDK version and client language don't change the RU or storage charges.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/estimate-ru-with-capacity-planner"
+      ]
+    },
+    {
+      "id": "q1-056",
+      "objective": "1.3.8",
+      "type": "single",
+      "stem": "A production container in a single-write-region account runs close to 15,000 RU/s 24 hours a day, every day. It currently uses autoscale with a maximum of 15,000 RU/s. What change reduces cost without reducing capacity?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Switch to manual (standard) provisioned throughput of 15,000 RU/s"
+        },
+        {
+          "id": "b",
+          "text": "Migrate to a serverless account"
+        },
+        {
+          "id": "c",
+          "text": "Raise the autoscale maximum to 20,000 RU/s"
+        },
+        {
+          "id": "d",
+          "text": "Add a second read region"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Autoscale bills the highest RU/s reached each hour at 1.5 times the standard rate, so a workload that sits at max all day is cheaper on manual throughput. Serverless suits intermittent traffic, a higher max adds cost, and every added region is billed for its own RU/s.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/monitor-normalized-request-units",
+        "https://learn.microsoft.com/azure/cosmos-db/reserved-capacity"
+      ]
+    },
+    {
+      "id": "q1-057",
+      "objective": "1.3.8",
+      "type": "tf",
+      "stem": "An account with provisioned throughput of 20,000 RU/s on a container replicates to three regions. You are billed for 20,000 RU/s in total, shared across the three regions.",
+      "answer": "false",
+      "explanation": "Provisioned throughput is billed in every region associated with the account, so three regions bill 3 x 20,000 RU/s. Storage is also billed per region.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/reserved-capacity",
+        "https://learn.microsoft.com/azure/cosmos-db/estimate-ru-with-capacity-planner"
+      ]
+    },
+    {
+      "id": "q1-058",
+      "objective": "1.4.1",
+      "type": "single",
+      "stem": "A change feed handler upserts orders into a reporting container. After a host restart, some orders are delivered to the handler a second time. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep the handler idempotent and checkpoint only after the downstream write succeeds"
+        },
+        {
+          "id": "b",
+          "text": "Switch the processor to strong consistency so each change is delivered exactly once"
+        },
+        {
+          "id": "c",
+          "text": "Checkpoint before starting the downstream write so changes are never repeated"
+        },
+        {
+          "id": "d",
+          "text": "Enable all versions and deletes mode to remove duplicate deliveries"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Change feed delivery is at least once, so redelivery after failures is expected; idempotent writes (such as upsert by id) plus checkpointing after durable work make it safe. Consistency level and feed mode do not change the delivery guarantee, and checkpointing first risks losing changes.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/change-feed-processor"
+      ]
+    },
+    {
+      "id": "q1-059",
+      "objective": "1.4.1",
+      "type": "single",
+      "stem": "You are creating a materialized view of an existing orders container that already holds three years of data. The view must include all existing orders and then stay current. How should the change feed consumer start?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use the default start position"
+        },
+        {
+          "id": "b",
+          "text": "Start from a point in time equal to the current time"
+        },
+        {
+          "id": "c",
+          "text": "Start from the beginning of the container's lifetime"
+        },
+        {
+          "id": "d",
+          "text": "Start from the beginning, but only if the container has a TTL configured"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Reading from the beginning returns the current version of every item ever written, then continues with new changes. The default (now) and a current-time start skip historical data. Latest version mode has no retention limit, so TTL is irrelevant.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/change-feed-processor",
+        "https://learn.microsoft.com/azure/cosmos-db/change-feed-modes"
+      ]
+    },
+    {
+      "id": "q1-060",
+      "objective": "1.4.1",
+      "type": "multi",
+      "stem": "Which statements about the change feed in latest version mode are true? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Changes are ordered within a logical partition key value"
+        },
+        {
+          "id": "b",
+          "text": "Hard deletes appear as delete events"
+        },
+        {
+          "id": "c",
+          "text": "Changes are globally ordered across all partition keys"
+        },
+        {
+          "id": "d",
+          "text": "Inserts and updates are captured"
+        },
+        {
+          "id": "e",
+          "text": "Intermediate versions of a rapidly updated item might not be returned"
+        }
+      ],
+      "answer": [
+        "a",
+        "d",
+        "e"
+      ],
+      "explanation": "Latest version mode captures inserts and updates, orders changes per partition key value, and returns the latest state, so intermediate versions can be skipped. Deletes are not captured, and there is no cross-partition ordering.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/change-feed-modes",
+        "https://learn.microsoft.com/azure/cosmos-db/change-feed"
+      ]
+    },
+    {
+      "id": "q1-061",
+      "objective": "1.4.2",
+      "type": "single",
+      "stem": "A Python worker must read the change feed of a container and process each FeedRange on a separate thread, storing its own bookmark in blob storage. Which approach should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The change feed processor with a lease container"
+        },
+        {
+          "id": "b",
+          "text": "The pull model using query_items_change_feed with feed_range and continuation tokens"
+        },
+        {
+          "id": "c",
+          "text": "A cross-partition query ordered by _ts"
+        },
+        {
+          "id": "d",
+          "text": "The change feed estimator"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The change feed processor library is available only for .NET and Java, so a Python app uses the pull model, where it assigns feed ranges to workers and persists continuation tokens itself. A query ordered by _ts is not a reliable change stream, and the estimator only measures lag.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/change-feed-pull-model",
+        "https://learn.microsoft.com/azure/cosmos-db/change-feed-processor"
+      ]
+    },
+    {
+      "id": "q1-062",
+      "objective": "1.4.2",
+      "type": "single",
+      "stem": "A .NET application runs on three VMs and must process all container changes continuously. If a VM fails, its share of the work must move to the remaining VMs automatically, with minimal custom code. What should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pull model iterators, one per FeedRange, with tokens stored in memory"
+        },
+        {
+          "id": "b",
+          "text": "Pull model scoped with FeedRange.FromPartitionKey on each VM"
+        },
+        {
+          "id": "c",
+          "text": "Change feed processor instances sharing the same processor name and lease container, each with a unique instance name"
+        },
+        {
+          "id": "d",
+          "text": "Change feed processor instances with different processor names"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Instances that share a processor name and lease container form one deployment unit; leases are balanced across them and redistributed when one stops. Different processor names create independent consumers that each process every change. Pull-model parallelism and failover must be coded manually.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/change-feed-processor"
+      ]
+    },
+    {
+      "id": "q1-063",
+      "objective": "1.4.2",
+      "type": "tf",
+      "stem": "In the .NET change feed pull model, a FeedResponse with status code 304 Not Modified indicates that the iterator has reached the end of the change feed and should be disposed.",
+      "answer": "false",
+      "explanation": "A 304 means there are currently no new changes. The change feed never ends (HasMoreResults stays true); save the continuation token, wait, and read again.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/change-feed-pull-model"
+      ]
+    },
+    {
+      "id": "q1-064",
+      "objective": "1.4.3",
+      "type": "single",
+      "stem": "Two independent .NET applications, a search indexer and a cache invalidator, must each receive every change from the same container and keep separate checkpoints. You want to use a single lease container. What should you configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The same processor name and the same instance name in both applications"
+        },
+        {
+          "id": "b",
+          "text": "The same processor name with different instance names"
+        },
+        {
+          "id": "c",
+          "text": "A different processor name for each application"
+        },
+        {
+          "id": "d",
+          "text": "The pull model in one application so it does not need leases"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Leases are scoped by processor name, so different names give each application its own leases and a full copy of the feed in the shared lease container. The same name (with different instance names) makes them one deployment unit that splits changes. Switching to the pull model is not required.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/change-feed-processor"
+      ]
+    },
+    {
+      "id": "q1-065",
+      "objective": "1.4.3",
+      "type": "single",
+      "stem": "You add a change feed estimator to monitor how far behind an existing processor named orderSync is. The estimator always reports lag for leases that do not match the running processor. What is the most likely cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The estimator was built with a different processor name or lease container than orderSync"
+        },
+        {
+          "id": "b",
+          "text": "The estimator was built with a measurement interval shorter than 5 seconds"
+        },
+        {
+          "id": "c",
+          "text": "The monitored container uses autoscale throughput"
+        },
+        {
+          "id": "d",
+          "text": "The lease container is partitioned on /id"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The estimator reads lease state, so it must use exactly the same processor name and lease container as the processor it measures. The interval is configurable, autoscale is irrelevant, and /id is the required lease container partition key.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/how-to-use-change-feed-estimator"
+      ]
+    },
+    {
+      "id": "q1-066",
+      "objective": "1.4.3",
+      "type": "multi",
+      "stem": "You are deploying two Azure Functions with Cosmos DB triggers on the same monitored container. Both must use a lease container named leases that does not exist yet, and each function must receive every change. Which settings should you configure? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "CreateLeaseContainerIfNotExists = true"
+        },
+        {
+          "id": "b",
+          "text": "A distinct LeaseContainerPrefix on each function"
+        },
+        {
+          "id": "c",
+          "text": "The same LeaseContainerPrefix on both functions"
+        },
+        {
+          "id": "d",
+          "text": "A lease container partition key of /customerId"
+        },
+        {
+          "id": "e",
+          "text": "LeaseContainerName = \"leases\" on both functions"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "e"
+      ],
+      "explanation": "CreateLeaseContainerIfNotExists defaults to false, so set it to auto-create the container. A distinct LeaseContainerPrefix keeps each function's leases separate so both receive every change; the same prefix would split changes. The lease container must be partitioned on /id, not a business key.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/change-feed-functions",
+        "https://learn.microsoft.com/azure/cosmos-db/change-feed-processor"
+      ]
+    },
+    {
+      "id": "q1-067",
+      "objective": "1.4.4",
+      "type": "single",
+      "stem": "A downstream consumer must receive an event whenever an item is deleted from an Azure Cosmos DB for NoSQL container, including deletions caused by TTL expiration. Which change feed mode should the consumer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "All versions and deletes mode, with continuous backup enabled on the account"
+        },
+        {
+          "id": "b",
+          "text": "Latest version mode started from the beginning of the container"
+        },
+        {
+          "id": "c",
+          "text": "Latest version mode with a point-in-time start"
+        },
+        {
+          "id": "d",
+          "text": "Latest version mode with Direct connection mode"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Only all versions and deletes mode emits delete records (with metadata.timeToLiveExpired for TTL deletes), and it requires continuous backup. Latest version mode never captures deletes regardless of start point or connection mode.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/change-feed-modes"
+      ]
+    },
+    {
+      "id": "q1-068",
+      "objective": "1.4.4",
+      "type": "single",
+      "stem": "You must stay on latest version change feed mode but a search-index consumer needs to remove documents that the application deletes. What should you implement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set a deleted flag on the item and a per-item ttl, and have the consumer process the flag before the TTL expires"
+        },
+        {
+          "id": "b",
+          "text": "Filter the change feed for operationType = delete"
+        },
+        {
+          "id": "c",
+          "text": "Start the change feed processor from a point in time before each delete"
+        },
+        {
+          "id": "d",
+          "text": "Enable analytical store on the container"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Latest version mode does not log deletes. The soft-delete pattern turns the delete into an update the feed captures, and TTL purges the item later. Operation-type metadata exists only in all versions and deletes mode, and start points do not create delete events.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/change-feed-modes"
+      ]
+    },
+    {
+      "id": "q1-069",
+      "objective": "1.4.4",
+      "type": "multi",
+      "stem": "Which statements about all versions and deletes change feed mode are true? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Changes older than the continuous backup retention period cannot be read"
+        },
+        {
+          "id": "b",
+          "text": "Reading can start only from now or from a saved lease or continuation token"
+        },
+        {
+          "id": "c",
+          "text": "The change feed processor is supported in the Python SDK"
+        },
+        {
+          "id": "d",
+          "text": "Requests use Gateway mode even if the client is configured for Direct mode"
+        },
+        {
+          "id": "e",
+          "text": "It returns the previous image of replaced items"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "Retention is tied to the continuous backup window, start points are limited to now or a checkpoint, and all requests use Gateway mode. The change feed processor is .NET/Java only, and previous item images are not returned.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/change-feed-modes"
+      ]
+    },
+    {
+      "id": "q1-070",
+      "objective": "1.4.5",
+      "type": "single",
+      "stem": "A team will run an offline container copy job to move a NoSQL container to a new partition key during a maintenance window. What must happen before the job is created?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create the destination container with the new partition key and stop all operations on the source container"
+        },
+        {
+          "id": "b",
+          "text": "Enable the EnableOnlineContainerCopy capability on the source account"
+        },
+        {
+          "id": "c",
+          "text": "Delete the source container so the job can reuse its name"
+        },
+        {
+          "id": "d",
+          "text": "Enable all versions and deletes change feed mode on the source account"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Offline copy requires a pre-created destination container and a write freeze; changes during the job may be missed, causing missing or duplicate data. The capability and all versions and deletes mode are prerequisites for online copy, not offline, and deleting the source would destroy the data to copy.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/container-copy"
+      ]
+    },
+    {
+      "id": "q1-071",
+      "objective": "1.4.5",
+      "type": "multi",
+      "stem": "You plan an online container copy job for an Azure Cosmos DB for NoSQL account so the application can keep writing during migration. Which prerequisites apply to the source account? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Continuous backup is enabled"
+        },
+        {
+          "id": "b",
+          "text": "All versions and deletes change feed mode is enabled"
+        },
+        {
+          "id": "c",
+          "text": "The EnableOnlineContainerCopy capability is added"
+        },
+        {
+          "id": "d",
+          "text": "Partition merge is enabled"
+        },
+        {
+          "id": "e",
+          "text": "The account uses the API for MongoDB"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Online copy relies on all versions and deletes change feed, which requires continuous backup, plus the EnableOnlineContainerCopy capability. Accounts with partition merge enabled are not supported, and online copy described here is for the NoSQL API.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/container-copy"
+      ]
+    },
+    {
+      "id": "q1-072",
+      "objective": "1.4.5",
+      "type": "tf",
+      "stem": "A container copy job copies the source container's container-level default TTL setting to the destination container.",
+      "answer": "false",
+      "explanation": "Item-level ttl values are copied with remaining time preserved, but container-level TTL settings are not copied and must be configured on the destination container.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/container-copy"
+      ]
+    },
+    {
+      "id": "q1-073",
+      "objective": "1.5.1",
+      "type": "single",
+      "stem": "A developer installs the Azure Cosmos DB Agent Kit for GitHub Copilot and wants the assistant to inspect documents in a production container. What else is required?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A separately configured tool with its own authentication and permissions to the account"
+        },
+        {
+          "id": "b",
+          "text": "Nothing; the kit authenticates the assistant to Azure during installation"
+        },
+        {
+          "id": "c",
+          "text": "Connecting the Microsoft Learn MCP server, which grants data-plane access"
+        },
+        {
+          "id": "d",
+          "text": "Reinstalling the kit at user scope instead of project scope"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Agent Kit skills provide guidance only and do not authenticate or grant database access. The Learn MCP server only searches official documentation, and install scope affects skill discovery, not data access.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/agent-kit/overview"
+      ]
+    },
+    {
+      "id": "q1-074",
+      "objective": "1.5.1",
+      "type": "single",
+      "stem": "You ran npx skills add AzureCosmosDB/cosmosdb-agent-kit, but your assistant does not appear to apply Cosmos DB guidance. What should you verify?",
+      "options": [
+        {
+          "id": "a",
+          "text": "That the cosmosdb-best-practices skill is discovered for the selected host and installation scope, reloading the session if required"
+        },
+        {
+          "id": "b",
+          "text": "That the Azure Cosmos DB account has continuous backup enabled"
+        },
+        {
+          "id": "c",
+          "text": "That the assistant's reply mentions Azure Cosmos DB, which confirms the skill loaded"
+        },
+        {
+          "id": "d",
+          "text": "That an Azure subscription is linked to the skills CLI"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Discovery depends on host, project or user scope, workspace, and trust settings; some hosts need a reload. Mentioning Cosmos DB does not prove the skill loaded, and no subscription or account setting is needed to install skills.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/agent-kit/setup"
+      ]
+    },
+    {
+      "id": "q1-075",
+      "objective": "1.5.2",
+      "type": "single",
+      "stem": "A developer uses the Azure Cosmos DB Agent Kit to scaffold a tenant-aware RAG retrieval layer. What should happen before the code goes to production?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Review the generated code and test retrieval quality, tenant isolation, RU consumption, and latency on representative data"
+        },
+        {
+          "id": "b",
+          "text": "Rely on the Agent Kit to enforce tenant isolation at run time"
+        },
+        {
+          "id": "c",
+          "text": "Treat installation of the kit as deployment of the application"
+        },
+        {
+          "id": "d",
+          "text": "Accept the assistant's estimate of RU savings as a measured result"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Agent Kit accelerates design and coding but does not enforce authorization, deploy solutions, or execute queries. Generated recommendations are not measured results, so retrieval, isolation, and performance must be tested.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/agent-kit/usage"
+      ]
+    },
+    {
+      "id": "q1-076",
+      "objective": "1.5.2",
+      "type": "single",
+      "stem": "You want an AI coding assistant with Agent Kit installed to propose a container design for chat history and RAG chunks. Which prompt approach produces the most reliable recommendation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Supply sanitized document shapes, query filters, write rates, data growth, embedding dimensions, and SDK version, and ask it to state assumptions and request missing information"
+        },
+        {
+          "id": "b",
+          "text": "Ask only for \"the best Cosmos DB design for AI\" so the assistant is not constrained"
+        },
+        {
+          "id": "c",
+          "text": "Paste the account connection string so the assistant can inspect the data itself"
+        },
+        {
+          "id": "d",
+          "text": "Ask it to load every Agent Kit rule into the prompt regardless of task"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Recommendations are only as good as the workload context supplied, and the assistant should surface assumptions and gaps. Secrets must never be shared, and skills are designed to load on demand rather than all at once.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/agent-kit/usage"
+      ]
     }
   ]
 }

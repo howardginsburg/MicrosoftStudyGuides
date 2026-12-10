@@ -1,185 +1,1273 @@
 {
   "domain": 2,
-  "domain_title": "Design and implement data distribution",
+  "domain_title": "Secure, optimize, and deploy database solutions",
   "questions": [
     {
       "id": "q2-001",
       "objective": "2.1.1",
       "type": "single",
-      "stem": "A team runs a serverless Azure Cosmos DB account and now needs it to serve low-latency reads from three continents while surviving a regional outage. What must change first before any additional regions can be associated?",
+      "stem": "An application running in Azure App Service must connect to an Azure Cosmos DB for NoSQL account without storing any secret in code or configuration. Which approach should you use?",
       "options": [
-        { "id": "a", "text": "Enable availability zones on the existing serverless account" },
-        { "id": "b", "text": "Convert the account to provisioned (or autoscale) throughput" },
-        { "id": "c", "text": "Redeploy the application with a multi-region connection string" },
-        { "id": "d", "text": "Add the new regions during a scheduled maintenance window" }
+        {
+          "id": "a",
+          "text": "Enable a managed identity for the app and create the CosmosClient with DefaultAzureCredential"
+        },
+        {
+          "id": "b",
+          "text": "Store the read-only account key in an App Service application setting"
+        },
+        {
+          "id": "c",
+          "text": "Store the primary key in Azure Key Vault and read it at startup with a client secret"
+        },
+        {
+          "id": "d",
+          "text": "Create a private endpoint for the account and connect without credentials"
+        }
       ],
-      "answer": "b",
-      "explanation": "Serverless accounts are single-region only, so global distribution is impossible until the account uses provisioned throughput; only then can additional regions be associated. Adding regions itself needs no redeploy or downtime.",
+      "answer": "a",
+      "explanation": "A managed identity obtains Microsoft Entra tokens without any application-managed secret; it also needs a data-plane role assignment. A key in app settings is a stored secret, a Key Vault lookup with a client secret still stores a secret, and a private endpoint controls network path only, not authentication.",
       "refs": [
-        "https://learn.microsoft.com/en-us/azure/cosmos-db/serverless",
-        "https://learn.microsoft.com/en-us/azure/cosmos-db/distribute-data-globally"
+        "https://learn.microsoft.com/azure/cosmos-db/how-to-connect-role-based-access-control"
       ]
     },
     {
       "id": "q2-002",
-      "objective": "2.1.2",
+      "objective": "2.1.1",
       "type": "single",
-      "stem": "A single-write-region account has service-managed failover enabled but no failover priority order configured. The write region goes down. What happens?",
+      "stem": "All clients of a Cosmos DB account now authenticate with Microsoft Entra ID. Security requires that any request signed with an account key be rejected. What should you configure?",
       "options": [
-        { "id": "a", "text": "The lowest-priority read region is promoted to write automatically" },
-        { "id": "b", "text": "All read regions are promoted to write simultaneously" },
-        { "id": "c", "text": "No region is promoted automatically, so a manual forced failover is required" },
-        { "id": "d", "text": "The original write region auto-resumes as soon as it recovers" }
+        {
+          "id": "a",
+          "text": "Set the account property disableLocalAuth to true"
+        },
+        {
+          "id": "b",
+          "text": "Regenerate both the primary and secondary keys"
+        },
+        {
+          "id": "c",
+          "text": "Remove the DocumentDB Account Contributor role from all users"
+        },
+        {
+          "id": "d",
+          "text": "Disable public network access on the account"
+        }
       ],
-      "answer": "c",
-      "explanation": "Automatic promotion needs both the feature enabled and a ranked failover priority list; with no ranked target, the reliable fix during the outage is a manual forced failover to a healthy region.",
+      "answer": "a",
+      "explanation": "disableLocalAuth turns off key-based authentication so Entra ID is the only data-plane path. Regenerating keys only invalidates the current values; new keys would still work. Removing a control-plane role limits key retrieval but does not block someone who already has a key. Network settings do not affect the authentication method.",
       "refs": [
-        "https://learn.microsoft.com/en-us/azure/reliability/reliability-cosmos-db",
-        "https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-manage-database-account"
+        "https://learn.microsoft.com/azure/cosmos-db/how-to-connect-role-based-access-control"
       ]
     },
     {
       "id": "q2-003",
-      "objective": "2.1.3",
-      "type": "single",
-      "stem": "During a normal maintenance window with all regions healthy, an operations team wants to move the write region from East US to West Europe with no data loss. Which operation fits?",
-      "options": [
-        { "id": "a", "text": "Forced (customer-managed) failover of the write region" },
-        { "id": "b", "text": "Service-managed failover" },
-        { "id": "c", "text": "Change write region (planned failover)" },
-        { "id": "d", "text": "Disable service-managed failover and delete the East US region" }
-      ],
-      "answer": "c",
-      "explanation": "With all regions healthy, <code>change write region</code> lets replication catch up before promoting West Europe, so there is no data loss; a forced failover would risk losing unreplicated writes and planned failover cannot run during an actual outage.",
+      "objective": "2.1.1",
+      "type": "tf",
+      "stem": "With safe key rotation enabled, a request to regenerate an account key that was used within the last 12 hours is blocked unless the usage check is explicitly skipped.",
+      "answer": "true",
+      "explanation": "Safe key rotation checks key usage before regenerating; a key used in the previous 12 hours causes the request to fail and the keys stay unchanged, unless the request sets the option to skip the last-usage check.",
       "refs": [
-        "https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-manage-database-account",
-        "https://learn.microsoft.com/en-us/azure/reliability/reliability-cosmos-db"
+        "https://learn.microsoft.com/azure/cosmos-db/how-to-rotate-keys"
       ]
     },
     {
       "id": "q2-004",
-      "objective": "2.1.4",
+      "objective": "2.1.2",
       "type": "single",
-      "stem": "Which sequence lists the five Azure Cosmos DB consistency levels correctly from strongest to weakest?",
+      "stem": "A managed identity has the Contributor role on an Azure Cosmos DB account. The application authenticates with Microsoft Entra ID, but every item read returns 403 Forbidden. What should you do?",
       "options": [
-        { "id": "a", "text": "Strong, Session, Bounded staleness, Consistent prefix, Eventual" },
-        { "id": "b", "text": "Strong, Bounded staleness, Session, Consistent prefix, Eventual" },
-        { "id": "c", "text": "Bounded staleness, Strong, Session, Eventual, Consistent prefix" },
-        { "id": "d", "text": "Strong, Bounded staleness, Consistent prefix, Session, Eventual" }
+        {
+          "id": "a",
+          "text": "Assign the Cosmos DB Built-in Data Reader role to the identity by using az cosmosdb sql role assignment create"
+        },
+        {
+          "id": "b",
+          "text": "Assign the Owner role on the resource group"
+        },
+        {
+          "id": "c",
+          "text": "Assign the Cosmos DB Operator role on the account"
+        },
+        {
+          "id": "d",
+          "text": "Regenerate the account's primary key"
+        }
       ],
-      "answer": "b",
-      "explanation": "The defined order from strongest to weakest is Strong, Bounded staleness, Session, Consistent prefix, Eventual, with Session as the account default.",
+      "answer": "a",
+      "explanation": "Item reads with an Entra token are authorized by Cosmos DB native data-plane RBAC. Owner, Contributor and Cosmos DB Operator are control-plane roles and do not grant data actions; regenerating keys is unrelated to token-based access.",
       "refs": [
-        "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+        "https://learn.microsoft.com/azure/cosmos-db/how-to-connect-role-based-access-control"
       ]
     },
     {
       "id": "q2-005",
-      "objective": "2.1.5",
+      "objective": "2.1.2",
       "type": "single",
-      "stem": "A social app must ensure each user always sees their own most recent post immediately, while other users can tolerate slight delays. Which consistency level is the best fit?",
+      "stem": "A platform team must create databases and containers and adjust throughput on Cosmos DB accounts, but must not be able to retrieve account keys or read data. Which role should you assign?",
       "options": [
-        { "id": "a", "text": "Eventual" },
-        { "id": "b", "text": "Consistent prefix" },
-        { "id": "c", "text": "Bounded staleness" },
-        { "id": "d", "text": "Session" }
+        {
+          "id": "a",
+          "text": "Cosmos DB Operator"
+        },
+        {
+          "id": "b",
+          "text": "DocumentDB Account Contributor"
+        },
+        {
+          "id": "c",
+          "text": "Cosmos DB Built-in Data Contributor"
+        },
+        {
+          "id": "d",
+          "text": "Cosmos DB Built-in Data Reader"
+        }
       ],
-      "answer": "d",
-      "explanation": "Session consistency guarantees read-your-writes within the user's own session via the session token, so the author always sees their new post while keeping low latency and high throughput for everyone else; it is also the account default.",
+      "answer": "a",
+      "explanation": "Cosmos DB Operator manages accounts, databases and containers without access to keys or data. DocumentDB Account Contributor can list keys. The built-in data roles are data-plane roles and cannot perform management operations such as creating containers or changing throughput.",
       "refs": [
-        "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/reference-data-plane-security"
       ]
     },
     {
       "id": "q2-006",
-      "objective": "2.1.6",
+      "objective": "2.1.2",
       "type": "multi",
-      "stem": "Which statements about the impact of consistency level on request unit cost and availability are correct? (Select all that apply.)",
+      "stem": "You are configuring native data-plane RBAC for an Azure Cosmos DB for NoSQL account. Which statements are correct? (Select all that apply.)",
       "options": [
-        { "id": "a", "text": "Strong and Bounded staleness reads cost roughly 2x the RUs of the weaker levels" },
-        { "id": "b", "text": "Write RU cost is identical across all consistency levels for a given operation" },
-        { "id": "c", "text": "Strong consistency is supported together with multi-region writes" },
-        { "id": "d", "text": "Weaker levels such as Session, Consistent prefix, and Eventual offer higher availability and throughput" },
-        { "id": "e", "text": "Strong reads consume the same RUs as Eventual reads" }
+        {
+          "id": "a",
+          "text": "A role assignment can be scoped to a single container by using /dbs/<database>/colls/<container>"
+        },
+        {
+          "id": "b",
+          "text": "An identity with Cosmos DB Built-in Data Contributor can create new containers through the data plane"
+        },
+        {
+          "id": "c",
+          "text": "A custom role definition lists the permitted operations in DataActions"
+        },
+        {
+          "id": "d",
+          "text": "Data-plane role assignments are created in the Access control (IAM) blade as normal Azure role assignments"
+        },
+        {
+          "id": "e",
+          "text": "Assigning Data Contributor at the account scope grants more access than needed for an app that reads one container"
+        }
       ],
-      "answer": ["a", "b", "d"],
-      "explanation": "Strong and Bounded staleness reads use a two-replica local quorum (~2x RUs), write RU cost does not vary by level, and weaker levels give higher availability and throughput. Strong is not supported with multi-region writes, and Strong reads cost more than Eventual reads.",
+      "answer": [
+        "a",
+        "c",
+        "e"
+      ],
+      "explanation": "Scopes can be account, database or container; custom roles list DataActions; least privilege favors a narrow scope and minimal role. Data-plane roles cannot perform management operations such as creating containers, and native data-plane assignments are managed with the sqlRoleAssignments API/CLI, not as standard IAM assignments.",
       "refs": [
-        "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels",
-        "https://learn.microsoft.com/en-us/azure/reliability/reliability-cosmos-db"
+        "https://learn.microsoft.com/azure/cosmos-db/how-to-connect-role-based-access-control"
       ]
     },
     {
       "id": "q2-007",
-      "objective": "2.1.7",
+      "objective": "2.1.3",
       "type": "single",
-      "stem": "In which scenario does Azure Cosmos DB fail to meet the usual sub-10 ms P99 latency guarantee?",
+      "stem": "A company requires that its Azure Cosmos DB for NoSQL account be reachable only through private IP addresses from its virtual network, and never from the public internet. What should you configure?",
       "options": [
-        { "id": "a", "text": "Session reads served from a single region" },
-        { "id": "b", "text": "Eventual writes replicated across two regions" },
-        { "id": "c", "text": "Strong writes that must commit across multiple regions" },
-        { "id": "d", "text": "Bounded staleness reads served from a single region" }
+        {
+          "id": "a",
+          "text": "A private endpoint for the Sql sub-resource with private DNS integration, and public network access set to Disabled"
+        },
+        {
+          "id": "b",
+          "text": "A private endpoint only, leaving public network access set to All networks"
+        },
+        {
+          "id": "c",
+          "text": "A virtual network service endpoint on the application subnet"
+        },
+        {
+          "id": "d",
+          "text": "An IP firewall rule containing 0.0.0.0"
+        }
       ],
-      "answer": "c",
-      "explanation": "Only Strong multi-region writes break the sub-10 ms P99 guarantee, because the write must commit in every region first; its latency is roughly <code>2x RTT + 10 ms</code> between the farthest regions. Reads stay under 10 ms P99 at every level.",
+      "answer": "a",
+      "explanation": "A private endpoint provides private IPs, DNS makes clients use them, and disabling public network access blocks all public traffic regardless of firewall rules. A service endpoint still uses the public endpoint; 0.0.0.0 allows any Azure datacenter traffic.",
       "refs": [
-        "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+        "https://learn.microsoft.com/azure/cosmos-db/how-to-configure-private-endpoints"
       ]
     },
     {
       "id": "q2-008",
-      "objective": "2.2.1",
-      "type": "multi",
-      "stem": "Which statements accurately describe multi-region writes (active-active) in Azure Cosmos DB? (Select all that apply.)",
+      "objective": "2.1.3",
+      "type": "single",
+      "stem": "You enable the IP firewall on a Cosmos DB account and allow only your office IP range. Developers can no longer browse items in Data Explorer in the Azure portal, and an Azure Functions app without a fixed outbound IP gets 403 errors. Which changes resolve both issues with the least configuration?",
       "options": [
-        { "id": "a", "text": "Every associated region can accept writes (active-active)" },
-        { "id": "b", "text": "The topology provides 99.999% read and write availability" },
-        { "id": "c", "text": "Strong consistency can be enabled to guarantee correctness" },
-        { "id": "d", "text": "Concurrent writes to the same item in different regions can conflict" },
-        { "id": "e", "text": "Bounded staleness is the recommended consistency level" }
+        {
+          "id": "a",
+          "text": "Enable Allow access from the Azure portal, add the developers' client IP, and enable Accept connections from within public Azure datacenters"
+        },
+        {
+          "id": "b",
+          "text": "Assign the Cosmos DB Built-in Data Reader role to the developers and the function app"
+        },
+        {
+          "id": "c",
+          "text": "Disable public network access"
+        },
+        {
+          "id": "d",
+          "text": "Regenerate the account keys"
+        }
       ],
-      "answer": ["a", "b", "d"],
-      "explanation": "Multi-region writes make every region writable, deliver 99.999% read+write availability, and allow cross-region conflicts that require a conflict-resolution policy. Strong consistency is not supported and Bounded staleness is an anti-pattern with multi-region writes.",
+      "answer": "a",
+      "explanation": "Portal data operations need the Azure portal exception plus the user's IP, and services without fixed IPs need the Azure datacenter exception. 403 here is a firewall block, not an RBAC issue; disabling public access would block both completely.",
       "refs": [
-        "https://learn.microsoft.com/en-us/azure/cosmos-db/distribute-data-globally",
-        "https://learn.microsoft.com/en-us/azure/reliability/reliability-cosmos-db"
+        "https://learn.microsoft.com/azure/cosmos-db/how-to-configure-firewall"
       ]
     },
     {
       "id": "q2-009",
-      "objective": "2.2.3",
-      "type": "single",
-      "stem": "A new API for NoSQL container must resolve concurrent cross-region updates by keeping the record with the highest application-supplied version number, using no server-side code. Which configuration fits?",
-      "options": [
-        { "id": "a", "text": "Custom policy with a registered merge stored procedure" },
-        { "id": "b", "text": "Last Write Wins using the default <code>_ts</code> timestamp" },
-        { "id": "c", "text": "Last Write Wins with a custom numeric conflict-resolution path such as <code>/version</code>" },
-        { "id": "d", "text": "Change the existing container's policy to LWW after creation" }
-      ],
-      "answer": "c",
-      "explanation": "In Last Write Wins you can name a custom numeric conflict-resolution path where the highest value wins, with no stored procedure. It must be set at container creation because the policy is immutable afterward.",
+      "objective": "2.1.3",
+      "type": "tf",
+      "stem": "When publicNetworkAccess is set to Disabled on an Azure Cosmos DB account, requests from an IP address listed in the IP firewall are still allowed.",
+      "answer": "false",
+      "explanation": "The Disabled setting takes precedence over IP and virtual network rules; all public and service-endpoint traffic is blocked and only private endpoints can connect.",
       "refs": [
-        "https://learn.microsoft.com/en-us/azure/cosmos-db/conflict-resolution-policies",
-        "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-manage-conflicts"
+        "https://learn.microsoft.com/azure/cosmos-db/how-to-configure-private-endpoints"
       ]
     },
     {
       "id": "q2-010",
-      "objective": "2.2.1",
-      "scenario_id": "s-global",
+      "objective": "2.1.4",
       "type": "single",
-      "stem": "Which single-account configuration best meets Tailwind Global's requirements?",
+      "stem": "Dynamic data masking is enabled on an Azure Cosmos DB for NoSQL account, and a container has a masking policy on /ssn. A user assigned only the Cosmos DB Built-in Data Reader role queries the container. What happens?",
       "options": [
-        { "id": "a", "text": "Single write region with Strong consistency and service-managed failover" },
-        { "id": "b", "text": "Multi-region writes with Session consistency and a Last Write Wins conflict-resolution policy" },
-        { "id": "c", "text": "Multi-region writes with Strong consistency and a custom merge stored procedure" },
-        { "id": "d", "text": "Single write region with Bounded staleness and an ordered preferred-region list" }
+        {
+          "id": "a",
+          "text": "The ssn values in the query response are masked, while the stored values remain unchanged"
+        },
+        {
+          "id": "b",
+          "text": "The ssn values are permanently overwritten with XXXX in the container"
+        },
+        {
+          "id": "c",
+          "text": "The query fails with 403 Forbidden because the user lacks unmask permission"
+        },
+        {
+          "id": "d",
+          "text": "The ssn values are returned unmasked because Data Reader includes the unmask action"
+        }
       ],
-      "answer": "b",
-      "explanation": "Only multi-region writes give lowest local read and write latency in every region plus survival of a regional outage; Session is a supported level for active-active, and Last Write Wins resolves the acceptable cross-region conflicts deterministically. Strong consistency is incompatible with multi-region writes.",
+      "answer": "a",
+      "explanation": "Masking is applied to read and query projections for principals without the items/unmask DataAction; stored data is unchanged. Data Reader does not include unmask (Data Contributor does), and lacking unmask does not block the query.",
       "refs": [
-        "https://learn.microsoft.com/en-us/azure/cosmos-db/distribute-data-globally",
-        "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-multi-master"
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/dynamic-data-masking"
+      ]
+    },
+    {
+      "id": "q2-011",
+      "objective": "2.1.4",
+      "type": "single",
+      "stem": "A support team must be able to see full customer phone numbers, while analysts must see masked numbers from the same container. Both authenticate with Microsoft Entra ID. What should you grant only to the support team?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A data-plane role that includes the Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/items/unmask DataAction"
+        },
+        {
+          "id": "b",
+          "text": "The Cosmos DB Operator control-plane role"
+        },
+        {
+          "id": "c",
+          "text": "The read-only account key"
+        },
+        {
+          "id": "d",
+          "text": "An excluded path for /phone in the masking policy"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Who sees unmasked values is controlled by the unmask DataAction in native data-plane RBAC. Control-plane roles grant no data access, account keys are not supported with dynamic data masking, and an excluded path would unmask the field for everyone.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/dynamic-data-masking"
+      ]
+    },
+    {
+      "id": "q2-012",
+      "objective": "2.1.4",
+      "type": "multi",
+      "stem": "Which statements about dynamic data masking in Azure Cosmos DB for NoSQL are true? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "After it is enabled on an account, the feature cannot be turned off"
+        },
+        {
+          "id": "b",
+          "text": "Periodic and continuous backups store masked values"
+        },
+        {
+          "id": "c",
+          "text": "Write operations such as upsert can return unmasked values in their responses"
+        },
+        {
+          "id": "d",
+          "text": "Excluded paths are supported only when the root path / is included"
+        },
+        {
+          "id": "e",
+          "text": "A masking path can target a specific array element such as /projects/[1]/name"
+        }
+      ],
+      "answer": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": "Account enablement is permanent, DDM affects only read and query projections (writes act on and can return real data), and excluded paths require the root path to be included. Backups contain original data, and specific array indexes are not supported in paths.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/dynamic-data-masking"
+      ]
+    },
+    {
+      "id": "q2-013",
+      "objective": "2.2.1",
+      "type": "single",
+      "stem": "A faulty job deletes items in a production container and the deletion replicates to all regions. The team needs to recover the container as it was 20 minutes earlier without waiting for Microsoft Support. Which capability should the account use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Continuous backup with point-in-time restore"
+        },
+        {
+          "id": "b",
+          "text": "Adding another read region"
+        },
+        {
+          "id": "c",
+          "text": "Periodic backup with geo-redundant backup storage"
+        },
+        {
+          "id": "d",
+          "text": "Enabling multi-region writes"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Continuous backup supports self-service point-in-time restore to the second within the tier's window. Extra regions and multi-region writes replicate the delete. Periodic backup restores require a support request and only to a retained snapshot.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/continuous-backup-restore-introduction"
+      ]
+    },
+    {
+      "id": "q2-014",
+      "objective": "2.2.1",
+      "type": "single",
+      "stem": "An account uses periodic backup. Regulations require that backup copies never leave the account's Azure region. What should you configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set backup storage redundancy to locally redundant or zone-redundant"
+        },
+        {
+          "id": "b",
+          "text": "Keep the default geo-redundant backup storage"
+        },
+        {
+          "id": "c",
+          "text": "Reduce the backup interval to 1 hour"
+        },
+        {
+          "id": "d",
+          "text": "Migrate to continuous backup and then back to periodic"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Periodic mode lets you choose Geo (default), Zone or Local backup storage redundancy; LRS/ZRS keep copies in-region. Interval does not affect location, and migration to continuous cannot be reversed.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/online-backup-and-restore"
+      ]
+    },
+    {
+      "id": "q2-015",
+      "objective": "2.2.1",
+      "type": "multi",
+      "stem": "Which statements about continuous backup for Azure Cosmos DB for NoSQL are true? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "The 7-day tier has no backup storage charge"
+        },
+        {
+          "id": "b",
+          "text": "An account migrated from periodic to continuous can be switched back to periodic"
+        },
+        {
+          "id": "c",
+          "text": "A deleted container can be restored into the same existing account"
+        },
+        {
+          "id": "d",
+          "text": "Restores are free on the 7-day tier"
+        },
+        {
+          "id": "e",
+          "text": "You can restore to an account in a different subscription"
+        }
+      ],
+      "answer": [
+        "a",
+        "c"
+      ],
+      "explanation": "The 7-day tier has no backup storage charge, but every restore is charged on all tiers. Deleted databases and containers can be restored in-account. Migration to continuous is one-way, and restores stay within the same subscription.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/continuous-backup-restore-introduction",
+        "https://learn.microsoft.com/azure/cosmos-db/migrate-continuous-backup"
+      ]
+    },
+    {
+      "id": "q2-016",
+      "objective": "2.2.2",
+      "type": "single",
+      "stem": "An application writes the same item in two write regions at nearly the same time. The business requires a server-side merge of both versions using custom logic. What should you configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A custom conflict resolution policy with a merge stored procedure, set when the container is created"
+        },
+        {
+          "id": "b",
+          "text": "Last Writer Wins on the _ts property"
+        },
+        {
+          "id": "c",
+          "text": "Strong consistency on the account"
+        },
+        {
+          "id": "d",
+          "text": "A higher failover priority for the primary region"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A custom policy with a merge stored procedure applies application logic to conflicting versions; the policy must be set at container creation. LWW keeps one version rather than merging. Strong consistency is not supported with multi-region writes, and failover priority does not resolve conflicts.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/conflict-resolution-policies",
+        "https://learn.microsoft.com/azure/cosmos-db/how-to-manage-conflicts"
+      ]
+    },
+    {
+      "id": "q2-017",
+      "objective": "2.2.2",
+      "type": "single",
+      "stem": "A global retail app needs local-latency writes in three regions and the highest write availability SLA. Some teams also ask for strong consistency. Which configuration meets the latency and availability goals?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable multi-region writes with session consistency and set preferred regions in each app instance"
+        },
+        {
+          "id": "b",
+          "text": "Enable multi-region writes with strong consistency"
+        },
+        {
+          "id": "c",
+          "text": "Keep a single write region and add two read regions"
+        },
+        {
+          "id": "d",
+          "text": "Keep a single region and enable availability zones"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Multi-region writes give local writes and a 99.999% write SLA; strong consistency is not supported with multiple write regions. A single write region sends all writes to one region, and availability zones alone don't add regional writes.",
+      "refs": [
+        "https://learn.microsoft.com/azure/reliability/reliability-cosmos-db"
+      ]
+    },
+    {
+      "id": "q2-018",
+      "objective": "2.2.2",
+      "type": "tf",
+      "stem": "True or false: In a Last Writer Wins conflict between a delete in one region and a replace in another region, the replace wins if its conflict resolution path value is higher.",
+      "answer": "false",
+      "explanation": "With LWW, the deleted version always wins over insert or replace conflicts, regardless of the resolution path value.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/conflict-resolution-policies"
+      ]
+    },
+    {
+      "id": "q2-019",
+      "objective": "2.2.3",
+      "type": "single",
+      "stem": "A single-write-region NoSQL account with one read region must recover automatically when an individual partition in the write region fails, without moving healthy partitions. Which capability is designed for this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Per-partition automatic failover"
+        },
+        {
+          "id": "b",
+          "text": "Point-in-time restore"
+        },
+        {
+          "id": "c",
+          "text": "Service-managed account failover"
+        },
+        {
+          "id": "d",
+          "text": "Multi-region writes with a custom conflict policy"
+        }
+      ],
+      "answer": "a",
+      "explanation": "PPAF moves write leadership only for affected partitions to a healthy secondary region. Service-managed failover moves the whole account; point-in-time restore addresses data loss, not availability; multi-region writes is a different account topology.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/how-to-configure-per-partition-automatic-failover"
+      ]
+    },
+    {
+      "id": "q2-020",
+      "objective": "2.2.3",
+      "type": "multi",
+      "stem": "You plan to enable per-partition automatic failover on a single-write-region account. Which prerequisites must be met? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "At least one read region is configured"
+        },
+        {
+          "id": "b",
+          "text": "The account uses bounded staleness consistency"
+        },
+        {
+          "id": "c",
+          "text": "All application instances run a PPAF-supported SDK version, such as .NET SDK 3.62.0 or later"
+        },
+        {
+          "id": "d",
+          "text": "Multi-region writes is enabled"
+        },
+        {
+          "id": "e",
+          "text": "The account uses continuous backup"
+        }
+      ],
+      "answer": [
+        "a",
+        "c"
+      ],
+      "explanation": "PPAF requires a single-write account with at least one read region, a supported consistency (strong, session, consistent prefix or eventual — not bounded staleness) and supported SDKs in every client. Multi-region writes and backup mode are not prerequisites.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/how-to-configure-per-partition-automatic-failover"
+      ]
+    },
+    {
+      "id": "q2-021",
+      "objective": "2.3.1",
+      "type": "single",
+      "stem": "An application knows both the id and the complete partition key value of an item and needs to retrieve it with the lowest RU charge. Which operation should it use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A point read such as ReadItemAsync with the id and partition key"
+        },
+        {
+          "id": "b",
+          "text": "SELECT * FROM c WHERE c.id = @id with no partition key set"
+        },
+        {
+          "id": "c",
+          "text": "SELECT * FROM c WHERE c.id = @id with the partition key set in QueryRequestOptions"
+        },
+        {
+          "id": "d",
+          "text": "A change feed read starting from the beginning"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A point read directly addresses the item without a query plan and is the cheapest read (about 1 RU for 1 KB). Even a single-partition query costs more, and a query without the partition key fans out to every partition.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/performance-tips-query-sdk"
+      ]
+    },
+    {
+      "id": "q2-022",
+      "objective": "2.3.1",
+      "type": "single",
+      "stem": "A query filters on c.status = 'open' and c.orderDate > @start and sorts by c.orderDate DESC. Which composite index best supports it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "(/status ascending, /orderDate descending)"
+        },
+        {
+          "id": "b",
+          "text": "(/orderDate descending, /status ascending)"
+        },
+        {
+          "id": "c",
+          "text": "(/status ascending, /orderDate ascending, /id ascending) only"
+        },
+        {
+          "id": "d",
+          "text": "No composite index; exclude /orderDate from the range index"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Equality-filtered properties go first and the single range/sort property goes last, with a sort direction matching the ORDER BY. Putting the range property first prevents the index from serving the equality filter; excluding the path would make the ORDER BY fail.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/index-policy",
+        "https://learn.microsoft.com/azure/cosmos-db/troubleshoot-query-performance"
+      ]
+    },
+    {
+      "id": "q2-023",
+      "objective": "2.3.1",
+      "type": "multi",
+      "stem": "Users scroll through thousands of results, and pages deep in the list consume far more RUs than the first page. Which changes reduce cost? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replace OFFSET/LIMIT with continuation tokens"
+        },
+        {
+          "id": "b",
+          "text": "Set MaxItemCount to the desired page size"
+        },
+        {
+          "id": "c",
+          "text": "Increase OFFSET to skip more items per request"
+        },
+        {
+          "id": "d",
+          "text": "Project only the properties the page displays"
+        },
+        {
+          "id": "e",
+          "text": "Switch the request consistency to strong"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "OFFSET reads and discards skipped items, so cost rises with depth; continuation tokens resume from the last position and MaxItemCount controls page size. Projection reduces response size. Larger OFFSET or strong consistency increase cost.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/performance-tips-query-sdk"
+      ]
+    },
+    {
+      "id": "q2-024",
+      "objective": "2.3.1",
+      "type": "tf",
+      "stem": "True or false: A read request that uses the integrated cache through a dedicated gateway can be served from the cache when the request uses strong consistency.",
+      "answer": "false",
+      "explanation": "The integrated cache serves only session or eventual consistency reads. Strong and bounded staleness requests bypass the cache and go to the backend.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/integrated-cache"
+      ]
+    },
+    {
+      "id": "q2-025",
+      "objective": "2.3.2",
+      "type": "single",
+      "stem": "A query returns results over several pages through a FeedIterator. How should you determine the request charge for the complete query?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add the RequestCharge of every FeedResponse page"
+        },
+        {
+          "id": "b",
+          "text": "Use only the first page's RequestCharge"
+        },
+        {
+          "id": "c",
+          "text": "Use the container's provisioned RU/s"
+        },
+        {
+          "id": "d",
+          "text": "Multiply the first page's charge by the number of physical partitions"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Each ReadNextAsync round trip has its own request charge, so the query's total is the sum over all pages. Provisioned RU/s is capacity, not cost, and multiplying by partition count ignores per-page variation.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/query-metrics-performance"
+      ]
+    },
+    {
+      "id": "q2-026",
+      "objective": "2.3.2",
+      "type": "single",
+      "stem": "Query metrics for a slow query show Retrieved Document Count 48,000, Output Document Count 15, and high Document Load Time. The filter is WHERE LOWER(c.email) = @email. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Store a normalized lowercase email at write time and filter on it directly"
+        },
+        {
+          "id": "b",
+          "text": "Increase MaxItemCount so fewer pages are returned"
+        },
+        {
+          "id": "c",
+          "text": "Raise the container's provisioned throughput"
+        },
+        {
+          "id": "d",
+          "text": "Switch the client to direct connection mode"
+        }
+      ],
+      "answer": "a",
+      "explanation": "LOWER() in the WHERE clause can't be served from the index, so the engine loads every candidate document. Normalizing on write lets the equality filter use the index. Page size, throughput, and connection mode don't reduce the documents scanned.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/troubleshoot-query-performance"
+      ]
+    },
+    {
+      "id": "q2-027",
+      "objective": "2.3.2",
+      "type": "single",
+      "stem": "A Python application must log backend query execution metrics for a query. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pass populate_query_metrics=True to query_items and read the x-ms-documentdb-query-metrics response header"
+        },
+        {
+          "id": "b",
+          "text": "Pass populate_index_metrics=True and read the x-ms-request-charge header"
+        },
+        {
+          "id": "c",
+          "text": "Enable diagnostic settings and wait for metrics in the response body"
+        },
+        {
+          "id": "d",
+          "text": "Call container.read_item with the query text"
+        }
+      ],
+      "answer": "a",
+      "explanation": "In the Python SDK, populate_query_metrics=True returns execution metrics in the x-ms-documentdb-query-metrics header. populate_index_metrics returns index utilization, and x-ms-request-charge holds only the RU charge.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/query-metrics-performance-python"
+      ]
+    },
+    {
+      "id": "q2-028",
+      "objective": "2.3.3",
+      "type": "single",
+      "stem": "Index metrics for a slow query list a potential composite index with a High impact score. What should the team do before concluding it improves the workload?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add it, wait for the index transformation to finish, and compare measured query RU, latency, and write RU"
+        },
+        {
+          "id": "b",
+          "text": "Assume it reduces RUs because the impact score is High"
+        },
+        {
+          "id": "c",
+          "text": "Remove every indexed path not listed as utilized by this query"
+        },
+        {
+          "id": "d",
+          "text": "Set the indexing mode to none so the new index builds faster"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Potential indexes and impact scores are based only on query shape; actual benefit depends on the data and must be measured after the transformation completes. Unused paths for one query may serve others, and mode none drops the index entirely.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/index-metrics"
+      ]
+    },
+    {
+      "id": "q2-029",
+      "objective": "2.3.3",
+      "type": "single",
+      "stem": "A .NET developer must see which indexed paths a specific query used and which ones it could use. Which setting should be enabled?",
+      "options": [
+        {
+          "id": "a",
+          "text": "QueryRequestOptions.PopulateIndexMetrics = true, then read FeedResponse.IndexMetrics"
+        },
+        {
+          "id": "b",
+          "text": "ContainerRequestOptions.PopulateQuotaInfo = true"
+        },
+        {
+          "id": "c",
+          "text": "QueryRequestOptions.MaxConcurrency = -1"
+        },
+        {
+          "id": "d",
+          "text": "CosmosClientOptions.ConnectionMode = Gateway"
+        }
+      ],
+      "answer": "a",
+      "explanation": "PopulateIndexMetrics (default false) returns utilized and potential single and composite indexes in FeedResponse.IndexMetrics. PopulateQuotaInfo reports container quota and index transformation progress, not per-query index usage.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/index-metrics"
+      ]
+    },
+    {
+      "id": "q2-030",
+      "objective": "2.3.3",
+      "type": "multi",
+      "stem": "A write-heavy container shows high RU per insert. Queries filter only on /tenantId and /createdAt. Which actions reduce write cost without breaking these queries? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Exclude /* and include only /tenantId/? and /createdAt/?"
+        },
+        {
+          "id": "b",
+          "text": "Remove composite indexes that index metrics never report as utilized by any important query"
+        },
+        {
+          "id": "c",
+          "text": "Set indexingMode to none permanently"
+        },
+        {
+          "id": "d",
+          "text": "Add composite indexes on every pair of properties"
+        },
+        {
+          "id": "e",
+          "text": "Switch indexingMode to lazy on the existing container"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": "Fewer indexed paths and fewer composite indexes lower write RU and storage. Mode none makes the filters scan, extra composite indexes raise write cost, and lazy mode isn't available for new configuration.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/index-policy",
+        "https://learn.microsoft.com/azure/cosmos-db/index-metrics"
+      ]
+    },
+    {
+      "id": "q2-031",
+      "objective": "2.3.4",
+      "type": "single",
+      "stem": "An app receives HTTP 429 responses and its client-side p99 latency rises, although total provisioned throughput looks sufficient and Server Side Latency stays low. What should you investigate first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Per-partition traffic and Normalized RU Consumption to find a hot partition"
+        },
+        {
+          "id": "b",
+          "text": "Switching the account to strong consistency"
+        },
+        {
+          "id": "c",
+          "text": "Increasing the item TTL"
+        },
+        {
+          "id": "d",
+          "text": "Disabling the SDK's retry policy"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A hot physical partition can exhaust its share of RU/s while others are idle, causing 429s; the SDK's retry-after waits add to client latency even though each served request is fast. Stronger consistency raises cost, TTL is unrelated, and disabling retries turns delays into failures.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/troubleshoot-dotnet-sdk"
+      ]
+    },
+    {
+      "id": "q2-032",
+      "objective": "2.3.4",
+      "type": "single",
+      "stem": "Server Side Latency Direct reports p99 reads of 5 ms, but the application in East US measures p99 of 160 ms. The account has a single region, North Europe. Which action best brings latency within the SLO?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add East US to the account and list it first in the client's preferred regions"
+        },
+        {
+          "id": "b",
+          "text": "Increase provisioned RU/s on the container"
+        },
+        {
+          "id": "c",
+          "text": "Switch the client to gateway connectivity mode"
+        },
+        {
+          "id": "d",
+          "text": "Enable full-text query logging"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Server latency is well inside the SLA, so the gap is network distance. A co-located region preferred by the client removes it. More RU/s does not shorten the network path, gateway mode adds a hop, and logging does not reduce latency.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/monitor-server-side-latency"
+      ]
+    },
+    {
+      "id": "q2-033",
+      "objective": "2.3.4",
+      "type": "tf",
+      "stem": "In the .NET SDK v3, setting CosmosThresholdOptions.PointOperationLatencyThreshold causes detailed request diagnostics to be emitted only for point operations that exceed the threshold.",
+      "answer": "true",
+      "explanation": "CosmosThresholdOptions, set through CosmosClientTelemetryOptions, controls when detailed diagnostics are emitted; the point-operation threshold defaults to 1 second.",
+      "refs": [
+        "https://learn.microsoft.com/dotnet/api/microsoft.azure.cosmos.cosmosthresholdoptions?view=azure-dotnet"
+      ]
+    },
+    {
+      "id": "q2-034",
+      "objective": "2.3.5",
+      "type": "single",
+      "stem": "Operations wants a notification when rate-limited requests on any container stay above 100 in a 5-minute window. Which configuration should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A metric alert on Total Requests filtered to StatusCode 429, split by CollectionName, with an action group"
+        },
+        {
+          "id": "b",
+          "text": "An activity log alert on the account's write operations"
+        },
+        {
+          "id": "c",
+          "text": "A log search alert over AzureActivity for 429 responses"
+        },
+        {
+          "id": "d",
+          "text": "A budget alert on the account's cost"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Throttling is reported by the Total Requests metric with the StatusCode dimension; a metric alert evaluates it in near real time without extra setup. The activity log and AzureActivity contain management operations, not data-plane 429s, and budget alerts track cost.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/create-alerts"
+      ]
+    },
+    {
+      "id": "q2-035",
+      "objective": "2.3.5",
+      "type": "single",
+      "stem": "Request Units consumed follow a strong daily and weekly pattern, and the team cannot pick a fixed value that avoids both missed spikes and daily false alarms. What should you configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A metric alert with a dynamic threshold at Medium sensitivity"
+        },
+        {
+          "id": "b",
+          "text": "A static threshold using the Maximum aggregation"
+        },
+        {
+          "id": "c",
+          "text": "An activity log alert on throughput updates"
+        },
+        {
+          "id": "d",
+          "text": "A shorter TTL on the container"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Dynamic thresholds learn the metric's historical and seasonal behavior and alert on deviations; Medium or Low sensitivity limits noise. A static Maximum threshold still ignores seasonality, activity log alerts track management events, and TTL doesn't affect alerting.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-dynamic-thresholds"
+      ]
+    },
+    {
+      "id": "q2-036",
+      "objective": "2.3.5",
+      "type": "multi",
+      "stem": "Which conditions are best handled with an Azure Monitor metric alert on an Azure Cosmos DB account? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "Normalized RU Consumption stays at 100% for 15 minutes"
+        },
+        {
+          "id": "b",
+          "text": "The account's primary key is regenerated"
+        },
+        {
+          "id": "c",
+          "text": "Server Side Latency exceeds 20 ms for reads"
+        },
+        {
+          "id": "d",
+          "text": "A specific partition key value consumes more than 10,000 RU in an hour"
+        },
+        {
+          "id": "e",
+          "text": "Service Availability drops below 99.9%"
+        }
+      ],
+      "answer": [
+        "a",
+        "c",
+        "e"
+      ],
+      "explanation": "Normalized RU Consumption, Server Side Latency and Service Availability are platform metrics. Key regeneration is a management event for an activity log alert, and per-partition-key RU detail comes from the CDBPartitionKeyRUConsumption resource log, which needs a log search alert.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/create-alerts",
+        "https://learn.microsoft.com/azure/cosmos-db/monitor"
+      ]
+    },
+    {
+      "id": "q2-037",
+      "objective": "2.3.6",
+      "type": "single",
+      "stem": "Azure Cosmos DB platform metrics appear in Azure Monitor, but the CDBDataPlaneRequests table in the team's Log Analytics workspace has no rows. What should the team verify first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A diagnostic setting routes the DataPlaneRequests category to that workspace"
+        },
+        {
+          "id": "b",
+          "text": "The container has a composite index"
+        },
+        {
+          "id": "c",
+          "text": "The account uses multi-region writes"
+        },
+        {
+          "id": "d",
+          "text": "The SDK is configured for direct connectivity mode"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Platform metrics are collected automatically, but resource logs exist only when a diagnostic setting selects the category and a destination. Indexing, write regions and connectivity mode don't control log routing.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/monitor"
+      ]
+    },
+    {
+      "id": "q2-038",
+      "objective": "2.3.6",
+      "type": "single",
+      "stem": "Diagnostic logs are routed in resource-specific mode. You need the logical partition key values that consumed the most RU in the past hour. Which table should you query?",
+      "options": [
+        {
+          "id": "a",
+          "text": "CDBPartitionKeyRUConsumption"
+        },
+        {
+          "id": "b",
+          "text": "CDBPartitionKeyStatistics"
+        },
+        {
+          "id": "c",
+          "text": "CDBControlPlaneRequests"
+        },
+        {
+          "id": "d",
+          "text": "AzureActivity"
+        }
+      ],
+      "answer": "a",
+      "explanation": "CDBPartitionKeyRUConsumption records RU charges per partition key and partition key range. CDBPartitionKeyStatistics reports storage size of top keys, CDBControlPlaneRequests covers management operations, and AzureActivity is the subscription activity log.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/diagnostic-queries"
+      ]
+    },
+    {
+      "id": "q2-039",
+      "objective": "2.3.6",
+      "type": "single",
+      "stem": "Query text in CDBQueryRuntimeStatistics shows obfuscated values, so you can't tell which customer IDs make a query expensive. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable the Diagnostics full-text query feature on the account and restrict access to the logs"
+        },
+        {
+          "id": "b",
+          "text": "Switch the diagnostic setting to the AzureDiagnostics table"
+        },
+        {
+          "id": "c",
+          "text": "Enable the ControlPlaneRequests category"
+        },
+        {
+          "id": "d",
+          "text": "Increase the workspace retention period"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Full-text query logging records parameter values, which may include personal data, so limit its use and access. The table mode, control-plane logs and retention don't reveal obfuscated values.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/monitor-logs-basic-queries"
+      ]
+    },
+    {
+      "id": "q2-040",
+      "objective": "2.4.1",
+      "type": "single",
+      "stem": "A SaaS provider isolates each of 1,200 tenants in its own Azure Cosmos DB for NoSQL account across several subscriptions. Tenants usually need under 500 RU/s but occasionally burst to 5,000 RU/s at unpredictable, different times. The team wants to avoid provisioning every container for its peak. What should they configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Group the accounts in a fleetspace with a throughput pool and keep modest dedicated RU/s on each container"
+        },
+        {
+          "id": "b",
+          "text": "Set every container to autoscale with a 5,000 RU/s maximum"
+        },
+        {
+          "id": "c",
+          "text": "Move all tenants into one container with a shared-throughput database"
+        },
+        {
+          "id": "d",
+          "text": "Convert every account to serverless and enable multi-region writes"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Fleetspace pools let resources in accounts across subscriptions use their dedicated RU/s first and borrow shared RU/s during bursts, which suits many tenants with uncorrelated peaks. Autoscale to 5,000 on every container still bills for each tenant's peak. Consolidating into one container gives up the per-account isolation requirement. Serverless and multi-region writes do not create shared burst capacity.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/fleet-pools",
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/fleet"
+      ]
+    },
+    {
+      "id": "q2-041",
+      "objective": "2.4.1",
+      "type": "single",
+      "stem": "You are adding accounts to a pooled fleetspace created with serviceTier GeneralPurpose and dataRegions [\"West US 2\"]. Which account can join and share the pool?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single-region-write account located only in West US 2, in a different subscription"
+        },
+        {
+          "id": "b",
+          "text": "A single-region-write account replicated to West US 2 and East US 2"
+        },
+        {
+          "id": "c",
+          "text": "A multi-region-write account located only in West US 2"
+        },
+        {
+          "id": "d",
+          "text": "An account that is already registered in another fleet's fleetspace"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Pooled fleetspaces require all accounts to share the same regional configuration and the same tier (GeneralPurpose single-region write vs BusinessCritical multi-region write); subscription does not matter. A different region set or a multi-region-write account breaks the match, and an account can belong to only one fleetspace and fleet at a time.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/fleet-pools",
+        "https://learn.microsoft.com/azure/cosmos-db/how-to-create-fleet"
+      ]
+    },
+    {
+      "id": "q2-042",
+      "objective": "2.4.1",
+      "type": "multi",
+      "stem": "A fleetspace pool is configured with minThroughput 100,000 RU/s. Which statements are true? (Select all that apply.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "The pool maximum can be set as high as 1,000,000 RU/s"
+        },
+        {
+          "id": "b",
+          "text": "In an hour with no pool usage, the pool bills its minimum RU/s for each pool region"
+        },
+        {
+          "id": "c",
+          "text": "Containers consume pool RU/s before their dedicated RU/s"
+        },
+        {
+          "id": "d",
+          "text": "A physical partition with 2,000 dedicated RU/s can consume up to 7,000 RU/s"
+        },
+        {
+          "id": "e",
+          "text": "The fleetspace service tier can be changed later along with the pool min and max"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "d"
+      ],
+      "explanation": "The pool maximum can be up to 10 times the minimum, and billing is the hourly peak (or the minimum when idle) per region. Dedicated RU/s are consumed first, not the pool. A partition can add up to 5,000 pool RU/s capped at 10,000 total, so 2,000 + 5,000 = 7,000. Min/max can change, but service tier and data regions are fixed after creation.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/fleet-pools",
+        "https://learn.microsoft.com/azure/cosmos-db/how-to-create-fleet"
+      ]
+    },
+    {
+      "id": "q2-043",
+      "objective": "2.4.2",
+      "type": "single",
+      "stem": "A platform team manages 600 tenant Azure Cosmos DB for NoSQL accounts in one fleet, spread across four subscriptions. They need to review six months of hourly usage, storage and cost trends for all accounts in Power BI. What should they configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fleet analytics with a Microsoft Fabric workspace destination"
+        },
+        {
+          "id": "b",
+          "text": "Azure Monitor metric alerts on each account"
+        },
+        {
+          "id": "c",
+          "text": "Diagnostic settings that send per-request logs from each account to Log Analytics"
+        },
+        {
+          "id": "d",
+          "text": "Metrics Explorer charts pinned to a dashboard for each subscription"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Fleet analytics exports hourly, fleet-wide usage, cost and settings data across subscriptions into Fabric (or ADLS Gen2) with user-controlled retention, ready for Power BI. Azure Monitor metrics are per account with 90-day retention, and diagnostic logs are request-level data meant for troubleshooting, which is costly and unnecessary for trend reporting.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/fleet-analytics",
+        "https://learn.microsoft.com/en-us/azure/cosmos-db/fleet"
+      ]
+    },
+    {
+      "id": "q2-044",
+      "objective": "2.4.2",
+      "type": "single",
+      "stem": "You enabled fleet analytics and saved an Azure Data Lake Storage Gen2 container as the destination. Two days later the container is still empty. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assign a blob data write role on the storage account to the shared Cosmos DB Fleet Analytics service principal"
+        },
+        {
+          "id": "b",
+          "text": "Enable Azure Synapse Link on every account in the fleet"
+        },
+        {
+          "id": "c",
+          "text": "Configure a throughput pool on the fleetspace"
+        },
+        {
+          "id": "d",
+          "text": "Grant your own user account Owner on the fleet resource"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Saving the destination does not grant write permission. The Cosmos DB Fleet Analytics service principal must be assigned a blob write role on the storage account (or Contributor on a Fabric workspace); otherwise no data is written. Synapse Link and pooling are unrelated, and your own permissions do not let the service write.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/how-to-enable-fleet-analytics",
+        "https://learn.microsoft.com/azure/cosmos-db/fleet-faq"
+      ]
+    },
+    {
+      "id": "q2-045",
+      "objective": "2.4.2",
+      "type": "tf",
+      "stem": "Fleet analytics is the right choice for triggering an alert within a few minutes when a single tenant account starts receiving 429 throttling responses.",
+      "answer": "false",
+      "explanation": "Fleet analytics is pre-aggregated at a one-hour grain for fleet-wide trend analysis. Near-real-time throttling alerts on one account use Azure Monitor metrics (1-minute aggregation) with metric alert rules.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/fleet-analytics"
       ]
     }
   ]

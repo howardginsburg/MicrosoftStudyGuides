@@ -81,7 +81,7 @@ Use the real public Microsoft Learn URLs recorded in your source pack for this o
   - `o-1-3-7` 1.3.7 Implement and use Microsoft Fabric audit logs
   - `o-1-3-8` 1.3.8 Configure and implement OneLake security
 - h2 `g-1-4` "1.4 Orchestrate processes"
-  - `o-1-4-1` 1.4.1 Choose between a Dataflow Gen2, a pipeline, and a notebook
+  - `o-1-4-1` 1.4.1 Choose between Dataflow gen 2, a pipeline and a notebook
   - `o-1-4-2` 1.4.2 Design and implement schedules and event-based triggers
   - `o-1-4-3` 1.4.3 Implement orchestration patterns with notebooks and pipelines, including parameters and dynamic expressions
 
@@ -103,8 +103,8 @@ Use the real public Microsoft Learn URLs recorded in your source pack for this o
 - h2 `g-2-3` "2.3 Ingest and transform streaming data"
   - `o-2-3-1` 2.3.1 Choose an appropriate streaming engine
   - `o-2-3-2` 2.3.2 Choose between native tables and OneLake shortcuts in Real-Time Intelligence
-  - `o-2-3-3` 2.3.3 Choose between query acceleration for OneLake shortcuts and standard OneLake shortcuts in Real-Time Intelligence
-  - `o-2-3-4` 2.3.4 Process data by using Eventstreams
+  - `o-2-3-3` 2.3.3 Choose between Query acceleration for OneLake shortcuts and standard OneLake shortcuts in Real-Time Intelligence
+  - `o-2-3-4` 2.3.4 Process data by using Eventstream
   - `o-2-3-5` 2.3.5 Process data by using Spark structured streaming
   - `o-2-3-6` 2.3.6 Process data by using KQL
   - `o-2-3-7` 2.3.7 Create windowing functions
@@ -124,9 +124,9 @@ Use the real public Microsoft Learn URLs recorded in your source pack for this o
   - `o-3-2-6` 3.2.6 Identify and resolve T-SQL errors
   - `o-3-2-7` 3.2.7 Identify and resolve OneLake shortcut errors
 - h2 `g-3-3` "3.3 Optimize performance"
-  - `o-3-3-1` 3.3.1 Optimize a lakehouse table
+  - `o-3-3-1` 3.3.1 Optimize a Lakehouse table
   - `o-3-3-2` 3.3.2 Optimize a pipeline
   - `o-3-3-3` 3.3.3 Optimize a data warehouse
-  - `o-3-3-4` 3.3.4 Optimize Eventstreams and Eventhouses
+  - `o-3-3-4` 3.3.4 Optimize Eventstream and Eventhouse
   - `o-3-3-5` 3.3.5 Optimize Spark performance
   - `o-3-3-6` 3.3.6 Optimize query performance

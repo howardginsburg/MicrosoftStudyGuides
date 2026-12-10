@@ -24,9 +24,11 @@
           <li><strong>Custom pools</strong> require a capacity admin to enable <em>Customized workspace pools</em> in the capacity's Spark Compute settings (on by default); create them from <em>New Pool</em> in the default-pool dropdown.</li>
           <li>Custom pool creation needs: <strong>Pool name, Node family</strong> (e.g. Memory optimized), <strong>Node size</strong> (sized in Capacity Units), <strong>Min/Max nodes</strong>, and toggles for <strong>Autoscale</strong> and <strong>Dynamically allocate executors</strong> — both on by default.</li>
           <li>Fabric supports <strong>single-node clusters</strong> (min node = 1) where driver and executor share one node — good for small workloads with restorable high availability.</li>
-          <li>The <strong>default pool</strong> is used by all notebooks/SJDs unless an <strong>Environment</strong> item overrides it. Capacity-level custom pools have ~2–3 min startup latency vs the Starter Pool's sub-5-second start.</li>
+          <li>The <strong>default pool</strong> is used by notebooks/SJDs unless an <strong>Environment</strong> item overrides it. Starter Pool warm capacity is best-effort; startup times vary.</li>
+          <li><strong>Custom live pools</strong> keep clusters warm on a schedule for notebook sessions, including pipeline-triggered notebooks. They require paid capacity and do not support Spark job definitions; unavailable warm clusters fall back to on-demand provisioning.</li>
           <li><strong>Bursting:</strong> F-SKUs can burst up to <strong>3×</strong> purchased Spark VCores (F64 → 384 VCores = 8 VCores/Medium node × 48 max nodes). Admins can <em>Disable job-level bursting</em> so one job can't consume all capacity.</li>
           <li><strong>High concurrency mode</strong> lets multiple notebooks share one Spark session — <em>For notebooks</em> (interactive) and <em>For pipeline running multiple notebooks</em> toggles. Admin-only; reduces session start time and improves throughput.</li>
+          <li><strong>Maximum job lifetime:</strong> the workspace Spark <em>Jobs</em> setting cancels eligible user-submitted jobs that exceed the configured duration, including pipeline-run notebooks and Spark job definitions. System-managed jobs, including table maintenance and materialized lake view refreshes, are excluded.</li>
           <li><strong>Runtime version</strong> is set on the Environment tab: Runtime 1.3 (GA) = Spark 3.5 / Delta 3.2 / Python 3.11; Runtime 2.0 (Preview) = Spark 4.1 / Delta 4.2 / Python 3.13.</li>
           <li><strong>Native Execution Engine (NEE):</strong> a vectorized C++ engine (Velox + Gluten) enabled at the environment level (Spark compute → Acceleration) or per-session with <code>spark.conf.set("spark.native.enabled","true")</code>; unsupported operators fall back to JVM Spark automatically.</li>
         </ul>
@@ -43,7 +45,7 @@ spark.conf.set("spark.native.enabled", "false")   # fall back to JVM Spark</code
       </div>
 
       <div class="callout tip">
-        <b>Tip:</b> Prefer the Starter Pool for interactive/dev work (sub-5-second starts) and a custom pool with tuned node family/size for predictable production jobs. Enabling high concurrency further cuts start-up overhead when many notebooks run together.
+        <b>Tip:</b> Consider the Starter Pool for interactive work, a custom pool for tailored node sizes, and a scheduled custom live pool when supported notebook workloads need warm compute. High concurrency can reduce repeated session initialization.
       </div>
 
       <div class="tips">
@@ -60,7 +62,7 @@ spark.conf.set("spark.native.enabled", "false")   # fall back to JVM Spark</code
       <div class="practice">
         <h4>Practice</h4>
         <details class="q"><summary><b>Q1.</b> A workspace admin wants notebooks to launch in a few seconds during development without configuring node sizes. Which pool should remain the default?</summary>
-        <div class="answer"><b>Answer:</b> The Starter Pool. <em>Why:</em> It is prehydrated with Medium nodes and best-effort warm capacity for sub-5-second starts, requiring no node-family/size configuration — ideal for interactive dev.</div></details>
+        <div class="answer"><b>Answer:</b> The Starter Pool. <em>Why:</em> It uses Medium nodes and best-effort prewarmed capacity, requiring no node-family/size configuration.</div></details>
 
         <details class="q"><summary><b>Q2.</b> Several pipeline steps each run a notebook, and start-up latency is hurting throughput. What single setting reduces session start time across those steps?</summary>
         <div class="answer"><b>Answer:</b> Enable <em>High concurrency mode → For pipeline running multiple notebooks</em>. <em>Why:</em> It lets pipeline notebook steps share one Spark session, avoiding repeated session initialization.</div></details>
@@ -76,6 +78,7 @@ spark.conf.set("spark.native.enabled", "false")   # fall back to JVM Spark</code
         <ul>
           <li><a href="https://learn.microsoft.com/fabric/data-engineering/workspace-admin-settings">Spark workspace administration settings in Microsoft Fabric</a></li>
           <li><a href="https://learn.microsoft.com/fabric/data-engineering/create-custom-spark-pools">Create custom Spark pools in Microsoft Fabric</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/data-engineering/custom-live-pools-overview">Custom live pools</a></li>
           <li><a href="https://learn.microsoft.com/fabric/data-engineering/native-execution-engine-overview">Native execution engine for Fabric Spark</a></li>
         </ul>
       </div>
@@ -156,6 +159,7 @@ spark.conf.set("spark.native.enabled", "false")   # fall back to JVM Spark</code
         <ul>
           <li>Workspace OneLake settings live on the <strong>Workspace settings → OneLake</strong> tab; the key control is <strong>shortcut cache</strong>: toggle it <em>On</em> and choose a <strong>Retention Period of 1–28 days</strong>.</li>
           <li>Reading a file <strong>resets its retention</strong>; unaccessed files are purged; a <strong>Reset cache</strong> button clears all shortcut-cache files in the workspace.</li>
+          <li><strong>File-level soft delete</strong> (<em>Workspace settings → OneLake → General</em>, workspace admin): on by default with a <strong>7-day</strong> retention, configurable <strong>1–365 days</strong>. Soft-deleted data is billed like active data; a retention change applies only to files deleted afterward. It doesn't protect a permanently deleted <em>workspace</em>.</li>
           <li>Caching serves subsequent reads from cache and refreshes when the remote is newer. Files <strong>&gt; 1 GB are not cached</strong>. Supported for <strong>GCS, S3, S3-compatible, and on-premises data gateway</strong> shortcuts.</li>
           <li><strong>ADLS/S3 shortcuts</strong> delegate authorization through cloud connections (bind operation); only users with permission on the connection can use it. ADLS shortcuts must target the <strong>DFS endpoint</strong>, e.g. <code>https://&lt;account&gt;.dfs.core.windows.net/</code>.</li>
           <li><strong>Trusted workspace access</strong> (GA, F-SKU only, not Trial): a workspace identity reaches firewall-enabled ADLS Gen2 via resource-instance rules — used by shortcuts, pipelines, T-SQL COPY, and import-mode semantic models.</li>
@@ -176,7 +180,7 @@ display(df)</code></pre>
       <div class="tips">
         <h4>Exam tips &amp; gotchas</h4>
         <ul>
-          <li>Shortcut cache retention is <strong>1–28 days</strong>; each read resets the timer for that file.</li>
+          <li>Shortcut cache retention is <strong>1–28 days</strong>; each read resets the timer for that file. Don't confuse it with file-level soft-delete retention (<strong>1–365 days</strong>, default 7).</li>
           <li>ADLS Gen2 shortcuts must use the <strong>DFS endpoint</strong> (<code>dfs.core.windows.net</code>), not the Blob endpoint.</li>
           <li>Trusted workspace access is <strong>F-SKU only</strong> and unavailable on Trial capacities.</li>
           <li>Shortcut transaction costs follow the <em>workspace hosting the shortcut</em>, while storage costs follow the <em>data's</em> capacity.</li>
@@ -200,6 +204,7 @@ display(df)</code></pre>
           <li><a href="https://learn.microsoft.com/fabric/onelake/onelake-shortcuts">OneLake shortcuts</a></li>
           <li><a href="https://learn.microsoft.com/fabric/security/security-trusted-workspace-access">Trusted workspace access in Microsoft Fabric</a></li>
           <li><a href="https://learn.microsoft.com/fabric/onelake/onelake-consumption">OneLake consumption and billing</a></li>
+          <li><a href="https://learn.microsoft.com/fabric/onelake/configure-soft-delete">Configure file-level soft delete in OneLake</a></li>
         </ul>
       </div>
     </section>
@@ -927,7 +932,7 @@ GRANT UNMASK ON dbo.EmployeeData TO [Payroll];</code></pre>
 
     <!-- ─── o-1-4-1 ─── -->
     <section class="objective" id="obj-1-4-1" data-skill="choose-dataflow-pipeline-notebook">
-      <h3 id="o-1-4-1">1.4.1 Choose between a Dataflow Gen2, a pipeline, and a notebook</h3>
+      <h3 id="o-1-4-1">1.4.1 Choose between Dataflow gen 2, a pipeline and a notebook</h3>
 
       <div class="concept">
         <p>Fabric offers three complementary data-integration surfaces. <strong>Dataflow Gen2</strong> is low/no-code visual prep, a <strong>pipeline</strong> is orchestration and movement, and a <strong>notebook</strong> is code-first Spark. Choosing the right one — or combining them — is a recurring exam theme.</p>

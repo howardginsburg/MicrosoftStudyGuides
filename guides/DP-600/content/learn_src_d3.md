@@ -191,7 +191,8 @@ Revenue = SUMX(Sales, Sales[Qty] * Sales[UnitPrice])
   Red Sales = CALCULATE([Sales], 'Product'[Color] = "Red")         -- Boolean (fast)
   Red Sales = CALCULATE([Sales], FILTER('Product', 'Product'[Color] = "Red"))  -- table (slower)
   ```
-- Use `FILTER` only when Boolean won't work: multi-table conditions, measure references, OR logic.
+- Use a table filter when required, for example for a condition that references a measure.
+  Boolean filter arguments can combine conditions on columns from the same table, including OR.
 - `KEEPFILTERS` — use to preserve existing column filters instead of replacing them:
   ```dax
   Red Sales = CALCULATE([Sales], KEEPFILTERS('Product'[Color] = "Red"))
@@ -505,7 +506,8 @@ RETURN DIVIDE([Sales] - PriorPeriodSales, PriorPeriodSales)
 
 **Filter columns not tables**
 - Boolean column filters → SE-optimised path.
-- `FILTER(table, condition)` as filter arg → iterates entire table in FE → slower.
+- `FILTER(table, condition)` evaluates the condition for table rows; prefer a Boolean filter when
+  possible for Import tables, check filter semantics, and measure performance for the actual model.
 ```dax
 -- Preferred (Boolean)
 Sales Red = CALCULATE([Sales], 'Product'[Color] = "Red")
@@ -525,9 +527,11 @@ Margin % = DIVIDE([Profit], [Sales])   -- handles divide-by-zero, returns BLANK;
 
 **SELECTEDVALUE over HASONEVALUE + VALUES** — more concise, slightly more efficient.
 
-**COUNTROWS over COUNT** — `COUNTROWS(table)` is more efficient, ignores BLANKs, and is self-documenting.
+**COUNTROWS over COUNT** — `COUNTROWS(table)` counts rows regardless of BLANK column values and is self-documenting.
 
-**Avoid complex calculated columns** that force row-by-row FE work at query time; prefer measures.
+**Calculated columns** in the standard Import context are computed at refresh and stored in the
+model; DirectQuery calculated columns are unmaterialized. Measures are evaluated on demand.
+Source: https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-calculated-columns
 
 **Avoid scanning large tables with FILTER** — especially in measures applied to large fact tables; use column filters or pre-aggregated lookup tables.
 

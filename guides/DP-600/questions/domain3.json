@@ -116,12 +116,12 @@
       "options": [
         {"id": "a", "text": "Filters propagate automatically from the one side of a relationship"},
         {"id": "b", "text": "Bi-directional filtering can create ambiguous filter paths and should be used sparingly"},
-        {"id": "c", "text": "USERELATIONSHIP works only inside CALCULATE"},
+        {"id": "c", "text": "USERELATIONSHIP can select an existing relationship inside CALCULATE"},
         {"id": "d", "text": "Native many-to-many cardinality is always faster than a bridge table"},
         {"id": "e", "text": "For Direct Lake, one-side columns may contain duplicates"}
       ],
       "answer": ["a", "b", "c"],
-      "explanation": "Filters flow from the one side, bi-directional filtering risks ambiguity, and USERELATIONSHIP is only valid inside CALCULATE. A well-designed bridge outperforms native many-to-many, and Direct Lake requires unique one-side columns or queries fail.",
+      "explanation": "Filters flow from the one side, bi-directional filtering risks ambiguity, and USERELATIONSHIP can select an existing relationship in CALCULATE or other functions that accept filter arguments. A well-designed bridge can avoid native many-to-many limitations, and Direct Lake requires unique one-side columns.",
       "refs": ["https://learn.microsoft.com/en-us/power-bi/guidance/relationships-many-to-many", "https://learn.microsoft.com/en-us/dax/userelationship-function-dax"]
     },
     {
@@ -328,22 +328,22 @@
         {"id": "d", "text": "Switch the table to DirectQuery"}
       ],
       "answer": "b",
-      "explanation": "Storing the prior-year CALCULATE result in a variable makes it evaluate once and reuse the value, cutting engine work in half. Calculated columns and FILTER would not address the duplicate evaluation.",
+      "explanation": "Storing the prior-year CALCULATE result in a variable lets the expression be evaluated once and reused. The actual performance gain depends on the query and should be measured.",
       "refs": ["https://learn.microsoft.com/en-us/power-bi/guidance/dax-variables", "https://learn.microsoft.com/en-us/power-bi/guidance/dax-avoid-avoid-filter-as-filter-argument"]
     },
     {
       "id": "q3-023",
       "objective": "3.2.2",
       "type": "single",
-      "stem": "Which is faster for filtering to red products: <code>CALCULATE([Sales], 'Product'[Color] = \"Red\")</code> or <code>CALCULATE([Sales], FILTER('Product', 'Product'[Color] = \"Red\"))</code>?",
+      "stem": "For a simple red-product filter on an Import table, which approach does Microsoft generally recommend when the filter semantics are appropriate?",
       "options": [
-        {"id": "a", "text": "The FILTER version, because it is explicit"},
-        {"id": "b", "text": "The Boolean version, because it uses the storage engine directly"},
-        {"id": "c", "text": "They perform identically"},
-        {"id": "d", "text": "Neither is valid DAX"}
+        {"id": "a", "text": "A FILTER table expression, because it is always faster"},
+        {"id": "b", "text": "A Boolean column filter, because Import tables are optimized for column filtering"},
+        {"id": "c", "text": "Either approach always performs identically"},
+        {"id": "d", "text": "Neither approach is valid DAX"}
       ],
       "answer": "b",
-      "explanation": "A Boolean filter argument folds to the fast storage engine, while FILTER iterates the table in the slower formula engine. Reserve FILTER for conditions needing multiple columns, a measure, or OR logic.",
+      "explanation": "Boolean filter arguments are generally recommended for simple conditions on Import tables. Check filter semantics when rewriting; a table filter can be needed for conditions involving measures.",
       "refs": ["https://learn.microsoft.com/en-us/power-bi/guidance/dax-avoid-avoid-filter-as-filter-argument", "https://learn.microsoft.com/en-us/power-bi/guidance/dax-variables"]
     },
     {
@@ -355,12 +355,12 @@
         {"id": "a", "text": "Using Boolean column filters instead of FILTER for simple conditions"},
         {"id": "b", "text": "Storing repeated sub-expressions in variables"},
         {"id": "c", "text": "Using COUNTROWS instead of COUNT for row counts"},
-        {"id": "d", "text": "Adding complex calculated columns evaluated at query time"},
+        {"id": "d", "text": "Adding unnecessary high-cardinality calculated columns to the model"},
         {"id": "e", "text": "Scanning large fact tables with FILTER for simple predicates"}
       ],
       "answer": ["a", "b", "c"],
-      "explanation": "Boolean filters, variables, and COUNTROWS are all storage-engine-friendly and efficient. Query-time calculated columns and scanning large facts with FILTER push work to the slower formula engine and should be avoided.",
-      "refs": ["https://learn.microsoft.com/en-us/power-bi/guidance/dax-variables", "https://learn.microsoft.com/en-us/power-bi/guidance/dax-countrows"]
+      "explanation": "Boolean filters, variables, and COUNTROWS can improve suitable calculations. Unnecessary high-cardinality materialized calculated columns can increase model size, while scanning large fact tables for simple filters can add work. Standard Import calculated columns are computed at refresh; DirectQuery calculated columns are unmaterialized.",
+      "refs": ["https://learn.microsoft.com/en-us/power-bi/guidance/dax-variables", "https://learn.microsoft.com/en-us/power-bi/guidance/dax-countrows", "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-calculated-columns"]
     },
     {
       "id": "q3-025",
