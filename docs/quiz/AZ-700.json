@@ -1,0 +1,1479 @@
+{
+  "exam": "AZ-700",
+  "title": "Designing and Implementing Microsoft Azure Networking Solutions",
+  "generated": "2026-12-10",
+  "weights": {
+    "Design and implement core networking infrastructure": "25–30%",
+    "Design, implement, and manage connectivity services": "20–25%",
+    "Design and implement application delivery services": "15–20%",
+    "Design and implement private access to Azure services": "10–15%",
+    "Design and implement Azure network security services": "15–20%"
+  },
+  "passing_note": "AZ-700 passes at 700/1000. Microsoft does not publish the raw-score mapping, so the readiness estimate is unofficial and based on percent correct only.",
+  "readiness_bands": [
+    {
+      "min": 75,
+      "label": "Ready",
+      "note": "Consistently strong — you're tracking well above the pass line."
+    },
+    {
+      "min": 60,
+      "label": "Approaching",
+      "note": "Close — shore up weaker domains before test day."
+    },
+    {
+      "min": 0,
+      "label": "Not ready yet",
+      "note": "Keep studying — focus on your lowest-scoring domains."
+    }
+  ],
+  "scenarios": {},
+  "domains": [
+    {
+      "domain": 1,
+      "title": "Design and implement core networking infrastructure",
+      "count": 12
+    },
+    {
+      "domain": 2,
+      "title": "Design, implement, and manage connectivity services",
+      "count": 9
+    },
+    {
+      "domain": 3,
+      "title": "Design and implement application delivery services",
+      "count": 8
+    },
+    {
+      "domain": 4,
+      "title": "Design and implement private access to Azure services",
+      "count": 6
+    },
+    {
+      "domain": 5,
+      "title": "Design and implement Azure network security services",
+      "count": 8
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1-001",
+      "objective": "1.1.1",
+      "type": "single",
+      "stem": "Two VNets must later connect to a datacenter over VPN. Which planning step best prevents a common connectivity failure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Choose overlapping address ranges to simplify allocation"
+        },
+        {
+          "id": "b",
+          "text": "Allocate non-overlapping CIDRs with room for growth"
+        },
+        {
+          "id": "c",
+          "text": "Use the same subnet prefix in every VNet"
+        },
+        {
+          "id": "d",
+          "text": "Assign public IPs to every VM"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Connected networks need non-overlapping address space; reserve capacity for future subnets and routes.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview"
+      ],
+      "objective_anchor": "obj-1-1-1",
+      "objective_href": "AZ-700.html#obj-1-1-1",
+      "domain": 1,
+      "domain_title": "Design and implement core networking infrastructure"
+    },
+    {
+      "id": "q1-002",
+      "objective": "1.1.3",
+      "type": "single",
+      "stem": "An application team plans to deploy Application Gateway alongside VMs. Which subnet plan is appropriate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Place the gateway in a dedicated subnet sized for its deployment"
+        },
+        {
+          "id": "b",
+          "text": "Share a subnet with unrelated VMs to conserve IPs"
+        },
+        {
+          "id": "c",
+          "text": "Use the gateway subnet reserved for VPN Gateway"
+        },
+        {
+          "id": "d",
+          "text": "Delegate the subnet to Microsoft.Network/dnsResolvers"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Application Gateway requires its own dedicated subnet; subnet choice and size are service-specific.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/application-gateway/overview"
+      ],
+      "objective_anchor": "obj-1-1-3",
+      "objective_href": "AZ-700.html#obj-1-1-3",
+      "domain": 1,
+      "domain_title": "Design and implement core networking infrastructure"
+    },
+    {
+      "id": "q1-003",
+      "objective": "1.2.7",
+      "type": "single",
+      "stem": "On-premises DNS must resolve Azure private DNS zones without running DNS VMs in Azure. Which design fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a public DNS zone"
+        },
+        {
+          "id": "b",
+          "text": "Use DNS Private Resolver inbound endpoint and conditional forwarding"
+        },
+        {
+          "id": "c",
+          "text": "Configure an NSG service tag"
+        },
+        {
+          "id": "d",
+          "text": "Create a NAT Gateway"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The inbound resolver endpoint accepts queries from connected networks; an on-premises conditional forwarder sends matching private namespaces to it.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview"
+      ],
+      "objective_anchor": "obj-1-2-7",
+      "objective_href": "AZ-700.html#obj-1-2-7",
+      "domain": 1,
+      "domain_title": "Design and implement core networking infrastructure"
+    },
+    {
+      "id": "q1-004",
+      "objective": "1.3.2",
+      "type": "single",
+      "stem": "A team expects peered VNets to provide automatic transit from one spoke, through another spoke, to a hub firewall. What should the engineer explain?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Peering is transitive by default"
+        },
+        {
+          "id": "b",
+          "text": "Peering isn't transitive; configure deliberate service chaining and routes"
+        },
+        {
+          "id": "c",
+          "text": "Only DNS settings control transit"
+        },
+        {
+          "id": "d",
+          "text": "A public IP prefix enables transit"
+        }
+      ],
+      "answer": "b",
+      "explanation": "VNet peering isn't transitive by default; a hub/NVA and route design must explicitly provide transit.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-peering-overview"
+      ],
+      "objective_anchor": "obj-1-3-2",
+      "objective_href": "AZ-700.html#obj-1-3-2",
+      "domain": 1,
+      "domain_title": "Design and implement core networking infrastructure"
+    },
+    {
+      "id": "q1-005",
+      "objective": "1.3.10",
+      "type": "single",
+      "stem": "A team has selected NAT Gateway for a private workload subnet. Which step applies it to that subnet for outbound SNAT?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Associate the NAT Gateway with the subnet and attach its public IP or prefix"
+        },
+        {
+          "id": "b",
+          "text": "Add it as a DNS forwarding rule"
+        },
+        {
+          "id": "c",
+          "text": "Associate it with the gateway subnet only"
+        },
+        {
+          "id": "d",
+          "text": "Configure an NSG inbound rule to the NAT Gateway"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A NAT Gateway provides outbound connectivity at subnet scope when associated with the subnet and configured with public IP address resources.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview"
+      ],
+      "objective_anchor": "obj-1-3-10",
+      "objective_href": "AZ-700.html#obj-1-3-10",
+      "domain": 1,
+      "domain_title": "Design and implement core networking infrastructure"
+    },
+    {
+      "id": "q1-006",
+      "objective": "1.4.2",
+      "type": "single",
+      "stem": "An operator needs to continuously measure reachability between an Azure VM and an on-premises endpoint. Which Network Watcher tool is best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Connection Monitor"
+        },
+        {
+          "id": "b",
+          "text": "IP flow verify"
+        },
+        {
+          "id": "c",
+          "text": "Next hop"
+        },
+        {
+          "id": "d",
+          "text": "Packet capture"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Connection Monitor observes end-to-end connectivity over time. IP flow verify and Next hop diagnose point-in-time security and routing decisions.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/network-watcher/connection-monitor-overview"
+      ],
+      "objective_anchor": "obj-1-4-2",
+      "objective_href": "AZ-700.html#obj-1-4-2",
+      "domain": 1,
+      "domain_title": "Design and implement core networking infrastructure"
+    },
+    {
+      "id": "q1-007",
+      "objective": "1.4.6",
+      "type": "single",
+      "stem": "Defender for Cloud identifies a network path that could expose a critical resource. What is the best next step?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Treat every attack path as a confirmed breach"
+        },
+        {
+          "id": "b",
+          "text": "Review the path and affected recommendations against the environment's risk and intended controls"
+        },
+        {
+          "id": "c",
+          "text": "Disable all VNets"
+        },
+        {
+          "id": "d",
+          "text": "Replace NSGs with public IP prefixes"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Attack-path analysis and Secure Score are prioritization evidence; validate the identified path and remediate the relevant exposure.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/defender-for-cloud/concept-attack-path"
+      ],
+      "objective_anchor": "obj-1-4-6",
+      "objective_href": "AZ-700.html#obj-1-4-6",
+      "domain": 1,
+      "domain_title": "Design and implement core networking infrastructure"
+    },
+    {
+      "id": "q1-008",
+      "objective": "1.1.7",
+      "type": "single",
+      "stem": "A service needs a stable, contiguous set of outbound addresses for partner allowlisting. Which address resource is most suitable?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Public IP prefix"
+        },
+        {
+          "id": "b",
+          "text": "Private DNS zone"
+        },
+        {
+          "id": "c",
+          "text": "Application security group"
+        },
+        {
+          "id": "d",
+          "text": "Route Server"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A public IP prefix reserves a contiguous range that can support predictable public IP allocation.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-address-prefix"
+      ],
+      "objective_anchor": "obj-1-1-7",
+      "objective_href": "AZ-700.html#obj-1-1-7",
+      "domain": 1,
+      "domain_title": "Design and implement core networking infrastructure"
+    },
+    {
+      "id": "q1-009",
+      "objective": "1.1.10",
+      "type": "single",
+      "stem": "A VM-hosted service must accept inbound traffic through an Azure public endpoint. What is required in addition to creating a public IP address?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Associate the public IP with a supported resource configuration and permit the traffic through applicable security controls"
+        },
+        {
+          "id": "b",
+          "text": "Create a private DNS zone only"
+        },
+        {
+          "id": "c",
+          "text": "Enable a service endpoint on the gateway subnet"
+        },
+        {
+          "id": "d",
+          "text": "Create an ExpressRoute Global Reach connection"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A public IP resource must be associated with a supported frontend or NIC configuration, and network security controls still govern allowed traffic.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/virtual-network-public-ip-address"
+      ],
+      "objective_anchor": "obj-1-1-10",
+      "objective_href": "AZ-700.html#obj-1-1-10",
+      "domain": 1,
+      "domain_title": "Design and implement core networking infrastructure"
+    },
+    {
+      "id": "q1-010",
+      "objective": "1.2.6",
+      "type": "single",
+      "stem": "VMs in two VNets should resolve names from the same private DNS zone. Which configuration is needed?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Link the private DNS zone to both VNets"
+        },
+        {
+          "id": "b",
+          "text": "Create a separate public zone for each VM"
+        },
+        {
+          "id": "c",
+          "text": "Add a NAT Gateway to both VNets"
+        },
+        {
+          "id": "d",
+          "text": "Enable Microsoft peering"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A private DNS zone must be linked to the VNets whose clients need to resolve its records.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/dns/private-dns-virtual-network-links"
+      ],
+      "objective_anchor": "obj-1-2-6",
+      "objective_href": "AZ-700.html#obj-1-2-6",
+      "domain": 1,
+      "domain_title": "Design and implement core networking infrastructure"
+    },
+    {
+      "id": "q1-011",
+      "objective": "1.3.9",
+      "type": "single",
+      "stem": "A private subnet needs scalable internet egress using a predictable public source IP, without unsolicited inbound connections. What should be selected?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure NAT Gateway"
+        },
+        {
+          "id": "b",
+          "text": "Traffic Manager"
+        },
+        {
+          "id": "c",
+          "text": "Private Link Service"
+        },
+        {
+          "id": "d",
+          "text": "Route Server"
+        }
+      ],
+      "answer": "a",
+      "explanation": "NAT Gateway provides subnet-level outbound SNAT and permits only return traffic for outbound-established flows.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview"
+      ],
+      "objective_anchor": "obj-1-3-9",
+      "objective_href": "AZ-700.html#obj-1-3-9",
+      "domain": 1,
+      "domain_title": "Design and implement core networking infrastructure"
+    },
+    {
+      "id": "q1-012",
+      "objective": "1.4.1",
+      "type": "single",
+      "stem": "An operator needs to turn on connectivity diagnostics and collect network logs for Azure IaaS resources. Which service is the principal toolbox?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Network Watcher"
+        },
+        {
+          "id": "b",
+          "text": "Azure Traffic Manager"
+        },
+        {
+          "id": "c",
+          "text": "Azure DNS"
+        },
+        {
+          "id": "d",
+          "text": "Azure Private Link"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Network Watcher provides Azure IaaS monitoring, diagnostic tools, and traffic logging capabilities.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-monitoring-overview"
+      ],
+      "objective_anchor": "obj-1-4-1",
+      "objective_href": "AZ-700.html#obj-1-4-1",
+      "domain": 1,
+      "domain_title": "Design and implement core networking infrastructure"
+    },
+    {
+      "id": "q2-001",
+      "objective": "2.1.1",
+      "type": "single",
+      "stem": "A branch needs encrypted connectivity to one Azure VNet across the internet. Which service and connection type should be designed?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ExpressRoute private peering"
+        },
+        {
+          "id": "b",
+          "text": "VPN Gateway site-to-site IPsec/IKE"
+        },
+        {
+          "id": "c",
+          "text": "Traffic Manager priority routing"
+        },
+        {
+          "id": "d",
+          "text": "Private Link Service"
+        }
+      ],
+      "answer": "b",
+      "explanation": "A site-to-site VPN forms an encrypted IPsec/IKE tunnel between the on-premises VPN device and Azure VPN Gateway.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpngateways"
+      ],
+      "objective_anchor": "obj-2-1-1",
+      "objective_href": "AZ-700.html#obj-2-1-1",
+      "domain": 2,
+      "domain_title": "Design, implement, and manage connectivity services"
+    },
+    {
+      "id": "q2-002",
+      "objective": "2.1.4",
+      "type": "single",
+      "stem": "A VPN design needs dynamic route exchange and broad route-based VPN interoperability. Which connection style is the appropriate default?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Policy-based VPN"
+        },
+        {
+          "id": "b",
+          "text": "Route-based VPN"
+        },
+        {
+          "id": "c",
+          "text": "DNS forwarding"
+        },
+        {
+          "id": "d",
+          "text": "Service endpoint"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Route-based VPN uses dynamic routing capability and supports the broader set of gateway scenarios; check peer compatibility and required selectors.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpngateways"
+      ],
+      "objective_anchor": "obj-2-1-4",
+      "objective_href": "AZ-700.html#obj-2-1-4",
+      "domain": 2,
+      "domain_title": "Design, implement, and manage connectivity services"
+    },
+    {
+      "id": "q2-003",
+      "objective": "2.2.5",
+      "type": "single",
+      "stem": "Remote employees need encrypted access to a VNet from individual laptops. Which VPN model applies?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Site-to-site"
+        },
+        {
+          "id": "b",
+          "text": "Point-to-site"
+        },
+        {
+          "id": "c",
+          "text": "ExpressRoute Direct"
+        },
+        {
+          "id": "d",
+          "text": "VNet peering"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Point-to-site connects individual clients to a VNet using supported tunnel types and authentication.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-about"
+      ],
+      "objective_anchor": "obj-2-2-5",
+      "objective_href": "AZ-700.html#obj-2-2-5",
+      "domain": 2,
+      "domain_title": "Design, implement, and manage connectivity services"
+    },
+    {
+      "id": "q2-004",
+      "objective": "2.2.5",
+      "type": "single",
+      "stem": "A company selects OpenVPN-based point-to-site connectivity and wants Microsoft Entra authentication. What should be verified first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "That the chosen gateway and client configuration support the authentication combination"
+        },
+        {
+          "id": "b",
+          "text": "That each user has a public IP prefix"
+        },
+        {
+          "id": "c",
+          "text": "That the VNet uses Microsoft peering"
+        },
+        {
+          "id": "d",
+          "text": "That the VPN gateway is deployed into AzureFirewallSubnet"
+        }
+      ],
+      "answer": "a",
+      "explanation": "P2S protocol and authentication capabilities depend on the supported gateway configuration; validate the combination and distribute the matching profile.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-entra-gateway"
+      ],
+      "objective_anchor": "obj-2-2-5",
+      "objective_href": "AZ-700.html#obj-2-2-5",
+      "domain": 2,
+      "domain_title": "Design, implement, and manage connectivity services"
+    },
+    {
+      "id": "q2-005",
+      "objective": "2.3.1",
+      "type": "single",
+      "stem": "A workload requires private connectivity from a provider network into Azure and dynamic route exchange. Which service matches?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure ExpressRoute"
+        },
+        {
+          "id": "b",
+          "text": "Azure Front Door"
+        },
+        {
+          "id": "c",
+          "text": "Service endpoint"
+        },
+        {
+          "id": "d",
+          "text": "NAT Gateway"
+        }
+      ],
+      "answer": "a",
+      "explanation": "ExpressRoute extends customer connectivity to Microsoft cloud over a private provider or direct connection and uses BGP.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction"
+      ],
+      "objective_anchor": "obj-2-3-1",
+      "objective_href": "AZ-700.html#obj-2-3-1",
+      "domain": 2,
+      "domain_title": "Design, implement, and manage connectivity services"
+    },
+    {
+      "id": "q2-006",
+      "objective": "2.3.3",
+      "type": "single",
+      "stem": "A company wants a regional ExpressRoute circuit to survive a peering-location outage. Which design improves resiliency most?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use two circuits in separate peering locations and validate diverse customer paths"
+        },
+        {
+          "id": "b",
+          "text": "Use one circuit and assume its redundant MSEEs protect every failure"
+        },
+        {
+          "id": "c",
+          "text": "Add another private DNS zone"
+        },
+        {
+          "id": "d",
+          "text": "Use a larger subnet"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Circuit-level redundancy does not eliminate all location or customer-edge failures; separate peering locations improve end-to-end resiliency.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction"
+      ],
+      "objective_anchor": "obj-2-3-3",
+      "objective_href": "AZ-700.html#obj-2-3-3",
+      "domain": 2,
+      "domain_title": "Design, implement, and manage connectivity services"
+    },
+    {
+      "id": "q2-007",
+      "objective": "2.3.4",
+      "type": "single",
+      "stem": "Two datacenters connected through separate ExpressRoute circuits need to exchange traffic over Microsoft's network. Which feature applies?",
+      "options": [
+        {
+          "id": "a",
+          "text": "FastPath"
+        },
+        {
+          "id": "b",
+          "text": "Global Reach"
+        },
+        {
+          "id": "c",
+          "text": "BFD"
+        },
+        {
+          "id": "d",
+          "text": "P2S"
+        }
+      ],
+      "answer": "b",
+      "explanation": "ExpressRoute Global Reach links customer sites through their circuits so cross-site traffic uses the Microsoft network.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-global-reach"
+      ],
+      "objective_anchor": "obj-2-3-4",
+      "objective_href": "AZ-700.html#obj-2-3-4",
+      "domain": 2,
+      "domain_title": "Design, implement, and manage connectivity services"
+    },
+    {
+      "id": "q2-008",
+      "objective": "2.4.1",
+      "type": "single",
+      "stem": "An organization needs managed hub routing, VNet transit, and ExpressRoute plus VPN integration across many branches. Which Virtual WAN type fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Basic"
+        },
+        {
+          "id": "b",
+          "text": "Standard"
+        },
+        {
+          "id": "c",
+          "text": "A private DNS resolver"
+        },
+        {
+          "id": "d",
+          "text": "NAT Gateway"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Standard Virtual WAN supports hub routing, VNet transit, VPN, and ExpressRoute connectivity; Basic is limited to S2S VPN.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about"
+      ],
+      "objective_anchor": "obj-2-4-1",
+      "objective_href": "AZ-700.html#obj-2-4-1",
+      "domain": 2,
+      "domain_title": "Design, implement, and manage connectivity services"
+    },
+    {
+      "id": "q2-009",
+      "objective": "2.4.4",
+      "type": "single",
+      "stem": "A Virtual WAN engineer must set the aggregate VPN gateway capacity for many branch tunnels. What should inform scale-unit selection?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Aggregate expected traffic throughput and resiliency needs"
+        },
+        {
+          "id": "b",
+          "text": "Number of DNS records"
+        },
+        {
+          "id": "c",
+          "text": "The count of NSG rules"
+        },
+        {
+          "id": "d",
+          "text": "The number of public DNS zones"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Gateway scale units affect aggregate gateway capacity, so size from expected concurrent traffic and required headroom.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/virtual-wan/gateway-settings"
+      ],
+      "objective_anchor": "obj-2-4-4",
+      "objective_href": "AZ-700.html#obj-2-4-4",
+      "domain": 2,
+      "domain_title": "Design, implement, and manage connectivity services"
+    },
+    {
+      "id": "q3-001",
+      "objective": "3.1.2",
+      "type": "single",
+      "stem": "A service needs regional TCP distribution to healthy VM instances without HTTP path inspection. Which service is the best fit?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Load Balancer"
+        },
+        {
+          "id": "b",
+          "text": "Application Gateway"
+        },
+        {
+          "id": "c",
+          "text": "Traffic Manager"
+        },
+        {
+          "id": "d",
+          "text": "Azure DNS Private Resolver"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Load Balancer distributes TCP/UDP flows at Layer 4; Application Gateway makes HTTP-aware Layer 7 routing decisions.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-overview"
+      ],
+      "objective_anchor": "obj-3-1-2",
+      "objective_href": "AZ-700.html#obj-3-1-2",
+      "domain": 3,
+      "domain_title": "Design and implement application delivery services"
+    },
+    {
+      "id": "q3-002",
+      "objective": "3.1.4",
+      "type": "single",
+      "stem": "A database tier must receive traffic only from application workloads within a VNet. What frontend type should be used?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Public Load Balancer"
+        },
+        {
+          "id": "b",
+          "text": "Internal Load Balancer"
+        },
+        {
+          "id": "c",
+          "text": "Traffic Manager profile"
+        },
+        {
+          "id": "d",
+          "text": "Front Door endpoint"
+        }
+      ],
+      "answer": "b",
+      "explanation": "An internal load balancer provides a private frontend for traffic within connected private networks.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-overview"
+      ],
+      "objective_anchor": "obj-3-1-4",
+      "objective_href": "AZ-700.html#obj-3-1-4",
+      "domain": 3,
+      "domain_title": "Design and implement application delivery services"
+    },
+    {
+      "id": "q3-003",
+      "objective": "3.1.7",
+      "type": "single",
+      "stem": "A user needs DNS-based selection among endpoints in multiple regions, with no HTTP proxy processing requirement. Which service applies?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Traffic Manager"
+        },
+        {
+          "id": "b",
+          "text": "Application Gateway"
+        },
+        {
+          "id": "c",
+          "text": "NAT Gateway"
+        },
+        {
+          "id": "d",
+          "text": "Gateway Load Balancer"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Traffic Manager is DNS-based global traffic routing; it doesn't proxy the HTTP request like Front Door or Application Gateway.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-overview"
+      ],
+      "objective_anchor": "obj-3-1-7",
+      "objective_href": "AZ-700.html#obj-3-1-7",
+      "domain": 3,
+      "domain_title": "Design and implement application delivery services"
+    },
+    {
+      "id": "q3-004",
+      "objective": "3.1.8",
+      "type": "single",
+      "stem": "An NVA must be inserted transparently into the traffic path of a supported load-balancing architecture. Which service is designed for this chaining?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gateway Load Balancer"
+        },
+        {
+          "id": "b",
+          "text": "Traffic Manager"
+        },
+        {
+          "id": "c",
+          "text": "Private DNS zone"
+        },
+        {
+          "id": "d",
+          "text": "ExpressRoute Direct"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Gateway Load Balancer helps deploy, scale, and manage NVAs in a transparent service-chaining pattern.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/load-balancer/gateway-overview"
+      ],
+      "objective_anchor": "obj-3-1-8",
+      "objective_href": "AZ-700.html#obj-3-1-8",
+      "domain": 3,
+      "domain_title": "Design and implement application delivery services"
+    },
+    {
+      "id": "q3-005",
+      "objective": "3.2.3",
+      "type": "single",
+      "stem": "A web gateway should scale instance capacity automatically as demand changes. Which Application Gateway mode is appropriate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Autoscaling"
+        },
+        {
+          "id": "b",
+          "text": "Manual only"
+        },
+        {
+          "id": "c",
+          "text": "DNS priority routing"
+        },
+        {
+          "id": "d",
+          "text": "NAT64"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Application Gateway v2 supports autoscaling; select manual capacity only when the design intentionally manages fixed scale.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/application-gateway/overview"
+      ],
+      "objective_anchor": "obj-3-2-3",
+      "objective_href": "AZ-700.html#obj-3-2-3",
+      "domain": 3,
+      "domain_title": "Design and implement application delivery services"
+    },
+    {
+      "id": "q3-006",
+      "objective": "3.2.5",
+      "type": "single",
+      "stem": "A backend pool shows unhealthy status. Which configuration should be checked first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Probe protocol, port, path, and the backend's response behavior"
+        },
+        {
+          "id": "b",
+          "text": "The public DNS zone TTL only"
+        },
+        {
+          "id": "c",
+          "text": "The VPN client root certificate"
+        },
+        {
+          "id": "d",
+          "text": "The NAT Gateway public IP prefix"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Probe settings and backend health response determine whether Application Gateway considers a backend eligible.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-probe-overview"
+      ],
+      "objective_anchor": "obj-3-2-5",
+      "objective_href": "AZ-700.html#obj-3-2-5",
+      "domain": 3,
+      "domain_title": "Design and implement application delivery services"
+    },
+    {
+      "id": "q3-007",
+      "objective": "3.2.7",
+      "type": "single",
+      "stem": "Requests for /images and /api must reach different backend pools based on URL path. Which component routes them?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Application Gateway request-routing rules with path-based maps"
+        },
+        {
+          "id": "b",
+          "text": "NSG priority"
+        },
+        {
+          "id": "c",
+          "text": "NAT Gateway"
+        },
+        {
+          "id": "d",
+          "text": "ExpressRoute private peering"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Application Gateway can use URL path-based routing to send HTTP(S) requests to distinct backend pools.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/application-gateway/url-route-overview"
+      ],
+      "objective_anchor": "obj-3-2-7",
+      "objective_href": "AZ-700.html#obj-3-2-7",
+      "domain": 3,
+      "domain_title": "Design and implement application delivery services"
+    },
+    {
+      "id": "q3-008",
+      "objective": "3.3.3",
+      "type": "single",
+      "stem": "A globally distributed web application needs edge routing, caching, and an origin accessible only through Private Link. Which service tier should be considered?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Front Door Premium"
+        },
+        {
+          "id": "b",
+          "text": "Load Balancer Standard"
+        },
+        {
+          "id": "c",
+          "text": "Traffic Manager"
+        },
+        {
+          "id": "d",
+          "text": "Application Gateway Standard_v2"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Front Door Premium supports Private Link to supported origins and provides global web delivery capabilities; verify origin type support.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/frontdoor/private-link"
+      ],
+      "objective_anchor": "obj-3-3-3",
+      "objective_href": "AZ-700.html#obj-3-3-3",
+      "domain": 3,
+      "domain_title": "Design and implement application delivery services"
+    },
+    {
+      "id": "q4-001",
+      "objective": "4.1.1",
+      "type": "single",
+      "stem": "A storage account must be reached through a private IP in a selected VNet, with access scoped to that specific account. Which option fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Private endpoint"
+        },
+        {
+          "id": "b",
+          "text": "Service endpoint"
+        },
+        {
+          "id": "c",
+          "text": "Public DNS zone"
+        },
+        {
+          "id": "d",
+          "text": "NAT Gateway"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A private endpoint is a NIC with a private address that maps to a specific service resource.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview"
+      ],
+      "objective_anchor": "obj-4-1-1",
+      "objective_href": "AZ-700.html#obj-4-1-1",
+      "domain": 4,
+      "domain_title": "Design and implement private access to Azure services"
+    },
+    {
+      "id": "q4-002",
+      "objective": "4.1.5",
+      "type": "single",
+      "stem": "After creating a private endpoint, clients still resolve the storage hostname to a public address. What must be configured?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Private DNS zone integration and links/forwarding for client VNets"
+        },
+        {
+          "id": "b",
+          "text": "An NSG deny rule"
+        },
+        {
+          "id": "c",
+          "text": "An outbound load-balancing rule"
+        },
+        {
+          "id": "d",
+          "text": "ExpressRoute Microsoft peering"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Private endpoint access depends on name resolution directing the service hostname to its private IP from each client context.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+      ],
+      "objective_anchor": "obj-4-1-5",
+      "objective_href": "AZ-700.html#obj-4-1-5",
+      "domain": 4,
+      "domain_title": "Design and implement private access to Azure services"
+    },
+    {
+      "id": "q4-003",
+      "objective": "4.1.4",
+      "type": "single",
+      "stem": "A service provider exposes a customer-owned service privately to another tenant. Which resource exposes that service?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Private Link Service behind a Standard Load Balancer"
+        },
+        {
+          "id": "b",
+          "text": "Private DNS Resolver"
+        },
+        {
+          "id": "c",
+          "text": "Service endpoint policy"
+        },
+        {
+          "id": "d",
+          "text": "Traffic Manager"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Private Link Service exposes a provider-side service, commonly using a Standard Load Balancer frontend, for consumer private endpoints.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/private-link/private-link-service-overview"
+      ],
+      "objective_anchor": "obj-4-1-4",
+      "objective_href": "AZ-700.html#obj-4-1-4",
+      "domain": 4,
+      "domain_title": "Design and implement private access to Azure services"
+    },
+    {
+      "id": "q4-004",
+      "objective": "4.2.1",
+      "type": "single",
+      "stem": "A subnet should access an Azure service using VNet identity, while the service continues to use its public endpoint. Which feature applies?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Service endpoint"
+        },
+        {
+          "id": "b",
+          "text": "Private endpoint"
+        },
+        {
+          "id": "c",
+          "text": "VPN Gateway"
+        },
+        {
+          "id": "d",
+          "text": "Private Link Service"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Service endpoints extend subnet identity to a supported Azure service; unlike Private Link, they don't place a private IP endpoint in the VNet.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoints-overview"
+      ],
+      "objective_anchor": "obj-4-2-1",
+      "objective_href": "AZ-700.html#obj-4-2-1",
+      "domain": 4,
+      "domain_title": "Design and implement private access to Azure services"
+    },
+    {
+      "id": "q4-005",
+      "objective": "4.2.3",
+      "type": "single",
+      "stem": "An administrator needs to limit service-endpoint access to selected resources rather than every resource of the service. What policy can help?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Service endpoint policy"
+        },
+        {
+          "id": "b",
+          "text": "WAF policy"
+        },
+        {
+          "id": "c",
+          "text": "Route Server policy"
+        },
+        {
+          "id": "d",
+          "text": "VPN IPsec policy"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Service endpoint policies provide granular filtering to supported Azure service resources through service endpoints.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoint-policies-overview"
+      ],
+      "objective_anchor": "obj-4-2-3",
+      "objective_href": "AZ-700.html#obj-4-2-3",
+      "domain": 4,
+      "domain_title": "Design and implement private access to Azure services"
+    },
+    {
+      "id": "q4-006",
+      "objective": "4.1.6",
+      "type": "single",
+      "stem": "On-premises clients must resolve a Private Link endpoint's name and reach it privately. Which design is required?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Private DNS resolution plus VPN or ExpressRoute routing to the VNet"
+        },
+        {
+          "id": "b",
+          "text": "A public DNS zone only"
+        },
+        {
+          "id": "c",
+          "text": "Traffic Manager priority routing"
+        },
+        {
+          "id": "d",
+          "text": "A public load balancer"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Private Link is reachable from on-premises over connected private networks, while DNS forwarding must resolve the service name to the private endpoint.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+      ],
+      "objective_anchor": "obj-4-1-6",
+      "objective_href": "AZ-700.html#obj-4-1-6",
+      "domain": 4,
+      "domain_title": "Design and implement private access to Azure services"
+    },
+    {
+      "id": "q5-001",
+      "objective": "5.1.1",
+      "type": "single",
+      "stem": "An operator needs a stateful allow rule for application traffic at the workload subnet boundary. Which resource should be configured?",
+      "options": [
+        {
+          "id": "a",
+          "text": "NSG"
+        },
+        {
+          "id": "b",
+          "text": "Traffic Manager"
+        },
+        {
+          "id": "c",
+          "text": "Private DNS zone"
+        },
+        {
+          "id": "d",
+          "text": "ExpressRoute circuit"
+        }
+      ],
+      "answer": "a",
+      "explanation": "An NSG contains stateful inbound and outbound rules applied to subnet or NIC scope.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
+      ],
+      "objective_anchor": "obj-5-1-1",
+      "objective_href": "AZ-700.html#obj-5-1-1",
+      "domain": 5,
+      "domain_title": "Design and implement Azure network security services"
+    },
+    {
+      "id": "q5-002",
+      "objective": "5.1.5",
+      "type": "single",
+      "stem": "A workload rule should refer to a changing set of web-server NICs without listing individual IP addresses. Which feature helps?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Application Security Group"
+        },
+        {
+          "id": "b",
+          "text": "Public IP Prefix"
+        },
+        {
+          "id": "c",
+          "text": "Local Network Gateway"
+        },
+        {
+          "id": "d",
+          "text": "Connection Monitor"
+        }
+      ],
+      "answer": "a",
+      "explanation": "ASGs let NSG rules refer to groups of network interfaces by application role.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/virtual-network/application-security-groups"
+      ],
+      "objective_anchor": "obj-5-1-5",
+      "objective_href": "AZ-700.html#obj-5-1-5",
+      "domain": 5,
+      "domain_title": "Design and implement Azure network security services"
+    },
+    {
+      "id": "q5-003",
+      "objective": "5.1.7",
+      "type": "single",
+      "stem": "A team wants current flow logging for a VNet and awareness of the planned flow-log direction. Which option should they use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Virtual network flow logs"
+        },
+        {
+          "id": "b",
+          "text": "Create new NSG flow logs"
+        },
+        {
+          "id": "c",
+          "text": "Traffic Manager logs"
+        },
+        {
+          "id": "d",
+          "text": "BGP community logs only"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Microsoft recommends virtual network flow logs; NSG flow logs are scheduled to retire, so new deployments should use VNet flow logs.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview"
+      ],
+      "objective_anchor": "obj-5-1-7",
+      "objective_href": "AZ-700.html#obj-5-1-7",
+      "domain": 5,
+      "domain_title": "Design and implement Azure network security services"
+    },
+    {
+      "id": "q5-004",
+      "objective": "5.1.8",
+      "type": "single",
+      "stem": "A VM's outbound packet is being denied. Which tool identifies the NSG rule responsible for a specified IP flow?",
+      "options": [
+        {
+          "id": "a",
+          "text": "IP flow verify"
+        },
+        {
+          "id": "b",
+          "text": "Traffic Analytics"
+        },
+        {
+          "id": "c",
+          "text": "DNS Private Resolver"
+        },
+        {
+          "id": "d",
+          "text": "ExpressRoute FastPath"
+        }
+      ],
+      "answer": "a",
+      "explanation": "IP flow verify reports whether a flow is allowed or denied and identifies the matching security rule.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/network-watcher/ip-flow-verify-overview"
+      ],
+      "objective_anchor": "obj-5-1-8",
+      "objective_href": "AZ-700.html#obj-5-1-8",
+      "domain": 5,
+      "domain_title": "Design and implement Azure network security services"
+    },
+    {
+      "id": "q5-005",
+      "objective": "5.2.2",
+      "type": "single",
+      "stem": "A small deployment needs essential cloud firewall protection, while a second option requires advanced IDPS. Which SKU distinction is relevant?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Basic is for simpler needs; Premium includes advanced capabilities such as IDPS"
+        },
+        {
+          "id": "b",
+          "text": "Basic includes all Premium capabilities"
+        },
+        {
+          "id": "c",
+          "text": "Premium is DNS only"
+        },
+        {
+          "id": "d",
+          "text": "Standard is a WAF policy"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Azure Firewall Basic, Standard, and Premium differ in features and scale; Premium includes advanced capabilities such as signature-based IDPS.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/firewall/overview"
+      ],
+      "objective_anchor": "obj-5-2-2",
+      "objective_href": "AZ-700.html#obj-5-2-2",
+      "domain": 5,
+      "domain_title": "Design and implement Azure network security services"
+    },
+    {
+      "id": "q5-006",
+      "objective": "5.2.5",
+      "type": "single",
+      "stem": "Traffic is sent to Azure Firewall but bypasses inspection. What should be reviewed?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Effective routes and firewall policy/rule coverage"
+        },
+        {
+          "id": "b",
+          "text": "Only the public DNS SOA record"
+        },
+        {
+          "id": "c",
+          "text": "VPN client package version"
+        },
+        {
+          "id": "d",
+          "text": "Traffic Manager endpoint priority"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Firewall inspection requires both policy permitting or denying the intended traffic and routes that steer the traffic through the firewall.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/firewall/overview"
+      ],
+      "objective_anchor": "obj-5-2-5",
+      "objective_href": "AZ-700.html#obj-5-2-5",
+      "domain": 5,
+      "domain_title": "Design and implement Azure network security services"
+    },
+    {
+      "id": "q5-007",
+      "objective": "5.3.3",
+      "type": "single",
+      "stem": "A security team wants a WAF to log matched attacks while tuning false positives without blocking requests. Which mode is appropriate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Detection"
+        },
+        {
+          "id": "b",
+          "text": "Prevention"
+        },
+        {
+          "id": "c",
+          "text": "Route-based"
+        },
+        {
+          "id": "d",
+          "text": "Forced tunneling"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Detection mode logs rule matches but doesn't block; prevention mode enforces blocking behavior.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/web-application-firewall/overview"
+      ],
+      "objective_anchor": "obj-5-3-3",
+      "objective_href": "AZ-700.html#obj-5-3-3",
+      "domain": 5,
+      "domain_title": "Design and implement Azure network security services"
+    },
+    {
+      "id": "q5-008",
+      "objective": "5.3.6",
+      "type": "single",
+      "stem": "An organization needs centralized HTTP attack filtering for a regional web app and wants to scope protections to a gateway. What should be implemented?",
+      "options": [
+        {
+          "id": "a",
+          "text": "WAF policy associated with Application Gateway"
+        },
+        {
+          "id": "b",
+          "text": "NSG only"
+        },
+        {
+          "id": "c",
+          "text": "NAT Gateway"
+        },
+        {
+          "id": "d",
+          "text": "ExpressRoute Microsoft peering"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Application Gateway WAF policy defines managed/custom rules and enforcement mode, then is associated with the relevant gateway scope.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/ag-overview"
+      ],
+      "objective_anchor": "obj-5-3-6",
+      "objective_href": "AZ-700.html#obj-5-3-6",
+      "domain": 5,
+      "domain_title": "Design and implement Azure network security services"
+    }
+  ]
+}

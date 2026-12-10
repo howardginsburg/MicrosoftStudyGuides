@@ -1,0 +1,129 @@
+<section class="domain" id="domain1" data-domain="1"><h1 id="d1">Domain 1 — Deploy and manage AD DS (20–25%)</h1>
+<p class="domain-intro">Study directory deployment, topology, security principals, and Group Policy; then validate your design choices in a lab.</p>
+<section class="skillgroup" id="sg-1-1"><h2 id="g-1-1">1.1 Deploy and manage AD DS domain controllers</h2>
+<section class="objective" id="obj-1-1-1" data-skill="Deploy and manage domain controllers locally"><h3 id="o-1-1-1">1.1.1 Deploy and manage domain controllers locally</h3>
+<div class="concept"><p>A domain controller hosts AD DS and authenticates directory principals. Installing the role and promoting a server are separate steps.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Choose a new forest, a new domain, or an additional domain controller for an existing domain during promotion.</li><li>Plan DNS resolution, site placement, and a Directory Services Restore Mode password before promotion.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Role installation alone does not promote the server.</li><li>An additional DC needs connectivity and name resolution to the existing domain.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A server has the AD DS role installed but does not yet authenticate users as a DC. What must an administrator do next?</summary><div class="answer"><b>Answer:</b> Promote the server to a domain controller. <em>Why:</em> Adding the role precedes promotion; the unrelated services do not create a domain controller.</div></details>
+<details class="q"><summary><b>Q2.</b> A second DC is required for an existing domain. Which promotion option matches the requirement?</summary><div class="answer"><b>Answer:</b> Add a domain controller to an existing domain. <em>Why:</em> An additional DC is promoted into the existing domain rather than creating a separate forest.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-1-1-2" data-skill="Deploy and manage domain controllers in Azure"><h3 id="o-1-1-2">1.1.2 Deploy and manage domain controllers in Azure</h3>
+<div class="concept"><p>An Azure VM can host AD DS and DNS as a domain controller, either in a new forest or as part of an existing directory.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>When extending on-premises AD DS, configure the virtual network&#x27;s DNS to resolve existing directory resources before promotion.</li><li>Microsoft&#x27;s deployment example assigns a static private IP at the Azure virtual network layer and uses an AD DS data disk with caching disabled.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>An Azure-hosted DC still requires directory connectivity and correct DNS.</li><li>Plan multiple domain controllers and appropriate availability placement rather than relying on a single VM.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An Azure VM must join an existing on-premises directory as a DC. What is essential before promotion?</summary><div class="answer"><b>Answer:</b> DNS resolution and connectivity to the existing directory. <em>Why:</em> A new DC must locate and communicate with the existing directory; public client addresses and GPUs are irrelevant.</div></details>
+<details class="q"><summary><b>Q2.</b> Where does Microsoft&#x27;s Azure DC example assign the VM&#x27;s fixed private IP?</summary><div class="answer"><b>Answer:</b> At the Azure virtual network layer. <em>Why:</em> The example reserves the address in Azure networking; the other options do not assign the VM address.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/virtual-dc/adds-on-azure-vm">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-1-1-3" data-skill="Deploy Read-Only Domain Controllers (RODCs)"><h3 id="o-1-1-3">1.1.3 Deploy Read-Only Domain Controllers (RODCs)</h3>
+<div class="concept"><p>An RODC hosts a read-only directory replica and is useful at a branch where physical security or local administration is constrained.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>A staged installation first creates an unoccupied RODC account and then attaches a server to it.</li><li>RODC directory replication is inbound from writable DCs; updates are not replicated outward from the RODC.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>An RODC is not a writable peer.</li><li>Staging allows preparation and server attachment to be separated.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A branch location has limited physical security and needs local AD authentication. Which DC type is appropriate to evaluate?</summary><div class="answer"><b>Answer:</b> Read-only domain controller. <em>Why:</em> An RODC limits the exposed writable directory footprint; the alternatives do not satisfy the same need.</div></details>
+<details class="q"><summary><b>Q2.</b> A central team prepares the account, then a branch technician attaches a server to it. Which installation pattern is this?</summary><div class="answer"><b>Answer:</b> Staged RODC installation. <em>Why:</em> Staged deployment separates creation of the RODC account from attachment of the server.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-1-1-4" data-skill="Manage account security on an RODC"><h3 id="o-1-1-4">1.1.4 Manage account security on an RODC</h3>
+<div class="concept"><p>The password replication policy (PRP) controls which account credentials may be cached on an RODC.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>A denied account cannot have its password cached even if another membership permits caching.</li><li>Prepopulation can cache permitted account credentials in advance; accounts not permitted by policy cannot be prepopulated.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Allowing caching differs from actually having cached a credential.</li><li>Minimize credential exposure at physically less-secure branches.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A branch RODC has allow and deny policy entries that both match a user. Which outcome is expected?</summary><div class="answer"><b>Answer:</b> The deny entry prevents credential caching. <em>Why:</em> A deny rule prevents caching; neither the RODC role nor the account is changed.</div></details>
+<details class="q"><summary><b>Q2.</b> A permitted branch user must be able to authenticate locally during a WAN interruption. What should the administrator consider before the outage?</summary><div class="answer"><b>Answer:</b> Prepopulate the permitted credential on the RODC. <em>Why:</em> A permitted credential can be populated in advance; permission alone does not establish that it is cached.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-1-1-5" data-skill="Manage and troubleshoot Flexible Single-Master Operations (FSMO) roles"><h3 id="o-1-1-5">1.1.5 Manage and troubleshoot Flexible Single-Master Operations (FSMO) roles</h3>
+<div class="concept"><p>Operations master roles serialize specific directory operations so domain controllers do not independently perform conflicting changes.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Schema master and domain naming master are forest-wide. RID master, PDC emulator, and infrastructure master are per domain.</li><li>The RID master allocates pools of relative identifiers to domain controllers. The PDC emulator handles account lockouts and receives preferential replication of password changes.</li><li>The forest-root PDC emulator is the forest&#x27;s authoritative Windows Time source. The infrastructure master manages cross-domain references; placement considerations change when all domain controllers are global catalogs or AD Recycle Bin is enabled.</li></ul></div>
+<figure class="diagram" data-svg="domain1"><figcaption>Manage and troubleshoot Flexible Single-Master Operations (FSMO) roles: conceptual relationship.</figcaption></figure>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Separate forest-wide roles from domain-wide roles before deciding which domain controller to investigate.</li><li>Keep role holders reliably available; different roles affect different operations.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A forest administrator plans a schema change. Which forest-wide role must be available?</summary><div class="answer"><b>Answer:</b> Schema master. <em>Why:</em> The schema master governs schema changes across the forest; the other three roles are domain-wide.</div></details>
+<details class="q"><summary><b>Q2.</b> New principals cannot be created after domain controllers exhaust their identifier pools. Which role should be investigated?</summary><div class="answer"><b>Answer:</b> RID master. <em>Why:</em> The RID master allocates RID pools to domain controllers; the other roles have different responsibilities.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-fsmo-roles">Microsoft Learn documentation</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-1-2"><h2 id="g-1-2">1.2 Configure and manage multi-site, multi-domain, and multi-forest environments</h2>
+<section class="objective" id="obj-1-2-1" data-skill="Configure domain and forest trust relationships"><h3 id="o-1-2-1">1.2.1 Configure domain and forest trust relationships</h3>
+<div class="concept"><p>Trusts let identities authenticated in one domain or forest be recognized for access to resources in another, subject to authorization.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>A trust may be one-way or two-way; a one-way trust has distinct trusting and trusted sides.</li><li>Forest trusts extend trust between forests but do not by themselves grant users resource permissions.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Separate authentication across a trust from authorization on the target resource.</li><li>Verify trust direction from the resource domain&#x27;s perspective.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Users from one forest need access to a shared resource in another forest. Is creating an appropriate trust alone sufficient to grant access?</summary><div class="answer"><b>Answer:</b> No; the resource must also authorize the users. <em>Why:</em> A trust establishes an authentication relationship, not permissions on each target resource.</div></details>
+<details class="q"><summary><b>Q2.</b> Two organizations need an authentication relationship in only one direction. Which trust direction matches that requirement?</summary><div class="answer"><b>Answer:</b> One-way. <em>Why:</em> A one-way trust has different trusting and trusted sides; a replication connection is not a trust.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/entra/identity/domain-services/concepts-forest-trust">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-1-2-2" data-skill="Configure and manage AD DS sites"><h3 id="o-1-2-2">1.2.2 Configure and manage AD DS sites</h3>
+<div class="concept"><p>AD DS sites model network locations to help clients locate directory services and to organize replication across the network.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Subnet objects map IP address ranges to sites.</li><li>A site can include DCs from multiple domains, and a domain can span multiple sites.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Site boundaries reflect network topology, not a requirement for a separate domain.</li><li>Map each relevant subnet so clients can be associated with the appropriate site.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Clients in a new branch consistently use a remote site. Which AD DS configuration should be checked first?</summary><div class="answer"><b>Answer:</b> The branch subnet-to-site mapping. <em>Why:</em> Subnet objects map client IP networks to AD DS sites.</div></details>
+<details class="q"><summary><b>Q2.</b> Must each AD DS site correspond to exactly one domain?</summary><div class="answer"><b>Answer:</b> No; sites and domains can overlap in both directions. <em>Why:</em> Sites represent network topology, whereas domains define a different directory boundary.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/replication/active-directory-replication-concepts">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-1-2-3" data-skill="Configure and manage AD DS replication"><h3 id="o-1-2-3">1.2.3 Configure and manage AD DS replication</h3>
+<div class="concept"><p>AD DS replicates directory partitions between domain controllers; the Knowledge Consistency Checker (KCC) generates the connection topology.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Connection objects represent inbound replication from a source to a destination DC.</li><li>Site links describe logical intersite paths and their cost and schedule; the underlying network must provide actual connectivity.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>KCC-generated and administrator-created connection objects are not managed identically.</li><li>A site link is not a substitute for working routed network connectivity.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An administrator sees an inbound connection object on DC-B. What does it represent?</summary><div class="answer"><b>Answer:</b> A replication connection from a source DC to DC-B. <em>Why:</em> Connection objects are stored on the destination and identify the source of inbound replication.</div></details>
+<details class="q"><summary><b>Q2.</b> Two AD sites have a site link but replication cannot cross the network. What distinction matters?</summary><div class="answer"><b>Answer:</b> A site link describes a logical path but does not create physical connectivity. <em>Why:</em> The logical AD topology relies on actual network connectivity.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/replication/active-directory-replication-concepts">Microsoft Learn documentation</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-1-3"><h2 id="g-1-3">1.3 Create and manage AD DS security principals</h2>
+<section class="objective" id="obj-1-3-1" data-skill="Create and manage AD DS users and groups"><h3 id="o-1-3-1">1.3.1 Create and manage AD DS users and groups</h3>
+<div class="concept"><p>AD DS users represent identities, while security groups collect principals for assigning permissions.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Security groups can be used in access control; distribution groups are intended for email distribution and are not security-enabled.</li><li>Group scope affects membership and where a group can be used.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Choose a security group for resource authorization.</li><li>Manage group membership rather than assigning the same access separately to many users.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A file owner wants to grant the same access to several users through one AD group. Which group type should be used?</summary><div class="answer"><b>Answer:</b> Security group. <em>Why:</em> Security groups can be assigned permissions, unlike distribution-only groups.</div></details>
+<details class="q"><summary><b>Q2.</b> An email distribution list must be used directly in an access control list, but it is distribution-only. What is the problem?</summary><div class="answer"><b>Answer:</b> A distribution group is not security-enabled. <em>Why:</em> Distribution-only groups do not provide the security principal behavior needed for access control.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-1-3-2" data-skill="Manage users and groups in multi-domain or multi-forest environments"><h3 id="o-1-3-2">1.3.2 Manage users and groups in multi-domain or multi-forest environments</h3>
+<div class="concept"><p>In multi-domain designs, group scope governs which principals can be members and where permissions can be assigned.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Global groups collect accounts from their own domain; universal groups can include principals from multiple domains in the forest.</li><li>Domain local groups can include principals from trusted domains and are used to grant permissions within their own domain.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Consider both membership boundaries and the resource&#x27;s domain.</li><li>Trust relationships do not eliminate the need for resource ACLs.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A resource domain needs a group for permissions on its own file servers, containing groups from trusted domains. Which scope fits?</summary><div class="answer"><b>Answer:</b> Domain local. <em>Why:</em> Domain local groups can contain principals from trusted domains and grant permissions in the resource domain.</div></details>
+<details class="q"><summary><b>Q2.</b> A group must combine suitable members from several domains in the same forest. Which scope should be evaluated?</summary><div class="answer"><b>Answer:</b> Universal. <em>Why:</em> Universal groups support membership across domains within a forest.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-1-3-3" data-skill="Select and manage service accounts"><h3 id="o-1-3-3">1.3.3 Select and manage service accounts</h3>
+<div class="concept"><p>A group managed service account (gMSA) provides a shared service identity with automatic password management for supported services on multiple hosts.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>The domain controller manages its password and authorized hosts retrieve it; a KDS root key is required.</li><li>The password change interval is chosen when the gMSA is created; changing it requires a new gMSA.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Restrict managed-password retrieval to the intended hosts.</li><li>Check service support and Kerberos prerequisites rather than assuming every service can use a gMSA.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A load-balanced service runs on several servers and needs one automatically managed domain identity. Which account type fits?</summary><div class="answer"><b>Answer:</b> gMSA. <em>Why:</em> A gMSA supports a shared identity and managed password across authorized servers.</div></details>
+<details class="q"><summary><b>Q2.</b> An administrator wants to change an existing gMSA&#x27;s password change interval. What does the documentation specify?</summary><div class="answer"><b>Answer:</b> Create a new gMSA with the desired interval. <em>Why:</em> The interval is set at creation, not changed on an existing gMSA.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts">Microsoft Learn documentation</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-1-4"><h2 id="g-1-4">1.4 Manage Windows Server by using domain-based Group Policies</h2>
+<section class="objective" id="obj-1-4-1" data-skill="Implement Group Policy"><h3 id="o-1-4-1">1.4.1 Implement Group Policy</h3>
+<div class="concept"><p>Domain-based Group Policy applies centrally managed user and computer settings according to GPO links and scope.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>A GPO has an AD container and a template stored in SYSVOL; both portions need healthy replication.</li><li>GPOs can be linked to sites, domains, and organizational units; computer and user settings target different contexts.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Creating a GPO without an applicable link does not target an OU.</li><li>When policy differs across DCs, investigate both AD and SYSVOL replication.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A new GPO must apply to computers in one OU. What must the administrator configure in addition to the GPO settings?</summary><div class="answer"><b>Answer:</b> An applicable link to the OU. <em>Why:</em> A GPO needs an applicable scope and link for its settings to be processed.</div></details>
+<details class="q"><summary><b>Q2.</b> A GPO&#x27;s directory container has replicated, but its template files are stale on one DC. Where are those template files stored?</summary><div class="answer"><b>Answer:</b> SYSVOL. <em>Why:</em> The Group Policy template resides in SYSVOL, separate from the AD container.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-1-4-2" data-skill="Implement Group Policy preferences"><h3 id="o-1-4-2">1.4.2 Implement Group Policy preferences</h3>
+<div class="concept"><p>Group Policy preferences deploy configurable items such as mapped drives and can use item-level targeting to select recipients.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Preference items normally refresh with Group Policy, but apply-once mode avoids subsequent reapplication.</li><li>Item-level targeting can combine conditions with AND or OR and is evaluated for the individual item.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Preferences are not identical to enforced policy settings.</li><li>A changed user preference can be overwritten at refresh unless the item is configured to apply once.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A drive mapping should apply only to users in a particular security group within an otherwise applicable GPO. What should be configured?</summary><div class="answer"><b>Answer:</b> Item-level targeting on the preference. <em>Why:</em> Item-level targeting narrows an individual preference item to matching users or computers.</div></details>
+<details class="q"><summary><b>Q2.</b> A preference should set an initial value but preserve later user changes. Which option is appropriate?</summary><div class="answer"><b>Answer:</b> Apply once and do not reapply. <em>Why:</em> Apply-once prevents future Group Policy refreshes from reapplying that item.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences">Microsoft Learn documentation</a></li></ul></div></section>
+</section>
+</section>

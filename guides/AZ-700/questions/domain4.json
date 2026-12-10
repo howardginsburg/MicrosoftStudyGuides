@@ -1,0 +1,180 @@
+{
+  "domain": 4,
+  "domain_title": "Design and implement private access to Azure services",
+  "questions": [
+    {
+      "id": "q4-001",
+      "objective": "4.1.1",
+      "type": "single",
+      "stem": "A storage account must be reached through a private IP in a selected VNet, with access scoped to that specific account. Which option fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Private endpoint"
+        },
+        {
+          "id": "b",
+          "text": "Service endpoint"
+        },
+        {
+          "id": "c",
+          "text": "Public DNS zone"
+        },
+        {
+          "id": "d",
+          "text": "NAT Gateway"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A private endpoint is a NIC with a private address that maps to a specific service resource.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview"
+      ]
+    },
+    {
+      "id": "q4-002",
+      "objective": "4.1.5",
+      "type": "single",
+      "stem": "After creating a private endpoint, clients still resolve the storage hostname to a public address. What must be configured?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Private DNS zone integration and links/forwarding for client VNets"
+        },
+        {
+          "id": "b",
+          "text": "An NSG deny rule"
+        },
+        {
+          "id": "c",
+          "text": "An outbound load-balancing rule"
+        },
+        {
+          "id": "d",
+          "text": "ExpressRoute Microsoft peering"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Private endpoint access depends on name resolution directing the service hostname to its private IP from each client context.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+      ]
+    },
+    {
+      "id": "q4-003",
+      "objective": "4.1.4",
+      "type": "single",
+      "stem": "A service provider exposes a customer-owned service privately to another tenant. Which resource exposes that service?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Private Link Service behind a Standard Load Balancer"
+        },
+        {
+          "id": "b",
+          "text": "Private DNS Resolver"
+        },
+        {
+          "id": "c",
+          "text": "Service endpoint policy"
+        },
+        {
+          "id": "d",
+          "text": "Traffic Manager"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Private Link Service exposes a provider-side service, commonly using a Standard Load Balancer frontend, for consumer private endpoints.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/private-link/private-link-service-overview"
+      ]
+    },
+    {
+      "id": "q4-004",
+      "objective": "4.2.1",
+      "type": "single",
+      "stem": "A subnet should access an Azure service using VNet identity, while the service continues to use its public endpoint. Which feature applies?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Service endpoint"
+        },
+        {
+          "id": "b",
+          "text": "Private endpoint"
+        },
+        {
+          "id": "c",
+          "text": "VPN Gateway"
+        },
+        {
+          "id": "d",
+          "text": "Private Link Service"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Service endpoints extend subnet identity to a supported Azure service; unlike Private Link, they don't place a private IP endpoint in the VNet.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoints-overview"
+      ]
+    },
+    {
+      "id": "q4-005",
+      "objective": "4.2.3",
+      "type": "single",
+      "stem": "An administrator needs to limit service-endpoint access to selected resources rather than every resource of the service. What policy can help?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Service endpoint policy"
+        },
+        {
+          "id": "b",
+          "text": "WAF policy"
+        },
+        {
+          "id": "c",
+          "text": "Route Server policy"
+        },
+        {
+          "id": "d",
+          "text": "VPN IPsec policy"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Service endpoint policies provide granular filtering to supported Azure service resources through service endpoints.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoint-policies-overview"
+      ]
+    },
+    {
+      "id": "q4-006",
+      "objective": "4.1.6",
+      "type": "single",
+      "stem": "On-premises clients must resolve a Private Link endpoint's name and reach it privately. Which design is required?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Private DNS resolution plus VPN or ExpressRoute routing to the VNet"
+        },
+        {
+          "id": "b",
+          "text": "A public DNS zone only"
+        },
+        {
+          "id": "c",
+          "text": "Traffic Manager priority routing"
+        },
+        {
+          "id": "d",
+          "text": "A public load balancer"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Private Link is reachable from on-premises over connected private networks, while DNS forwarding must resolve the service name to the private endpoint.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+      ]
+    }
+  ]
+}

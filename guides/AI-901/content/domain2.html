@@ -1,0 +1,238 @@
+<section class="domain" id="domain2" data-domain="2">
+  <h1 id="d2">Domain 2 — Implement AI solutions by using Microsoft Foundry <span class="weight">55–60%</span></h1>
+  <p class="domain-intro">This domain moves from capability selection to practical implementation: configure prompts, deploy and call models, prototype agents, and build small text, speech, vision, and extraction applications. Confirm the selected model, resource, and operation support the scenario before coding.</p>
+
+  <section class="skillgroup" id="sg-2-1">
+    <h2 id="g-2-1">2.1 Implement generative AI apps and agents by using Foundry</h2>
+    <section class="objective" id="obj-2-1-1" data-skill="2.1.1">
+      <h3 id="o-2-1-1">2.1.1 Create effective system and user prompts for generative AI models</h3>
+      <div class="concept"><p>A useful prompt separates durable guidance from the immediate task. The system message can define the assistant's role, scope, constraints, and output contract; the user message supplies the current request and the content to process. Clear instructions and relevant context make the intended response easier to evaluate.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>State the assistant's job and boundaries plainly; describe the expected output format when the application needs one.</li><li>Give the model the task, relevant source content, and enough context to perform it.</li><li>Tell it how to handle ambiguity, missing information, or out-of-scope requests.</li><li>Test prompts against representative inputs and revise based on observed results; prompts are not a guarantee of correct output.</li></ul></div>
+      <figure class="diagram" data-svg="prompt-roles"><figcaption>Keep stable behavior guidance distinct from a user's current request.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Put reusable role and policy guidance in the system message; put the specific task in the user message.</li><li>A requested format helps shape an answer but does not independently validate its contents.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A support assistant must always identify itself, answer only from supplied product guidance, and use a stable tone. Where should these durable instructions go?</summary><div class="answer"><b>Answer:</b> In the system message. <em>Why:</em> It establishes the assistant's role and persistent behavior constraints.</div></details>
+        <details class="q"><summary><b>Q2.</b> A user asks the assistant to summarize a newly supplied paragraph. Which message should contain that request and paragraph?</summary><div class="answer"><b>Answer:</b> The user message. <em>Why:</em> It carries the immediate task and its primary content.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/foundry/openai/concepts/prompt-engineering#prime-the-output">Prompt engineering techniques</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-1-2" data-skill="2.1.2">
+      <h3 id="o-2-1-2">2.1.2 Deploy a model and interact with it in the Foundry portal</h3>
+      <div class="concept"><p>In Foundry, select a model that supports the intended task, deploy it to a project resource, and use a playground to test it interactively. A deployment has its own name and configuration; the playground lets you try prompts and inspect the response before building a client.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Review model capabilities, deployment choices, regional availability, and quota before deploying.</li><li>Depending on the model, deployment can use default or custom settings and may have offer-specific prerequisites.</li><li>After deployment succeeds, select the deployment to open its playground; use the portal's code view to see connection details for programmatic access.</li><li>Manage deployments in the resource's model area; a deployment can be adjusted or removed when no longer needed.</li></ul></div>
+      <figure class="diagram" data-svg="deployment-options"><figcaption>Provisioning a model and tuning an individual request solve different problems.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>The model's catalog entry, resource, and region determine which deployment choices are available.</li><li>Do not treat a successful deployment as proof that a prompt meets application requirements; test it in the playground.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A developer wants to compare prompt wording interactively before writing an application. What Foundry feature should they use after deployment?</summary><div class="answer"><b>Answer:</b> The model playground. <em>Why:</em> It supports interactive prompt testing against a deployed model.</div></details>
+        <details class="q"><summary><b>Q2.</b> A model deployment fails because no quota is available in the chosen region. What should the team check before retrying?</summary><div class="answer"><b>Answer:</b> The model's regional availability and allocated quota, then free or request quota as appropriate. <em>Why:</em> Deployment and inference are constrained by model- and region-specific quota.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/foundry/foundry-models/how-to/deploy-foundry-models#manage-models">Deploy Microsoft Foundry Models in the Foundry portal</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-1-3" data-skill="2.1.3">
+      <h3 id="o-2-1-3">2.1.3 Create a lightweight chat client application by using the Foundry SDK</h3>
+      <div class="concept"><p>A chat client sends a user input to a deployed model through a project endpoint and presents the returned response. The Foundry SDK quickstart uses an authenticated client and a model deployment; project endpoint and deployment name must match the environment being used.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Start with a Foundry project and a deployed model, then install the SDK version intended for the current Foundry projects API.</li><li>The Python quickstart uses <code>azure-ai-projects</code> 2.x and Azure identity; sign in with <code>az login</code> for the documented developer flow.</li><li>Use the project endpoint and deployment name from the target project; do not hard-code credentials in source.</li><li>Handle service errors and validate the response before displaying it to an end user.</li></ul></div>
+      <div class="code"><pre><code class="lang-bash">pip install "azure-ai-projects&gt;=2.3.0"
+az login</code></pre></div>
+      <figure class="diagram" data-svg="model-fit"><figcaption>The client sends input to a deployment chosen for the required capability.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Use a deployment name, not an unrelated catalog label, when the client API expects the deployed model identifier.</li><li>The source quickstart's 2.x client is not interchangeable with the older Foundry (classic) SDK examples.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A client cannot reach the expected model even though authentication succeeds. Which configuration value should be checked first?</summary><div class="answer"><b>Answer:</b> The project endpoint and deployed model name. <em>Why:</em> Both must identify the intended Foundry project and model deployment.</div></details>
+        <details class="q"><summary><b>Q2.</b> A developer copies a sample built for the 1.x classic client into a project using the current 2.x SDK. What is the correct remedy?</summary><div class="answer"><b>Answer:</b> Use the current Foundry projects 2.x sample and its matching package/API. <em>Why:</em> The quickstart identifies the current 2.x API as incompatible with the classic 1.x API.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/foundry/quickstarts/get-started-code#chat-with-a-model">Quickstart: Get started with Microsoft Foundry SDK</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-1-4" data-skill="2.1.4">
+      <h3 id="o-2-1-4">2.1.4 Create and test a single-agent solution in the Foundry portal</h3>
+      <div class="concept"><p>A prompt agent combines a model, instructions, and optional tools behind a managed agent experience. The Foundry portal provides an agent playground for configuring the agent and trying sample conversations without first building a client application.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Choose an available model, describe the agent's purpose and boundaries, and add only tools needed for the task.</li><li>Use the playground to send test messages and refine instructions or tool configuration.</li><li>Agent availability and capabilities can vary by model, project, region, and feature status; check the project prerequisites.</li><li>Review tool use and generated output before using an agent for actions with consequences.</li></ul></div>
+      <figure class="diagram" data-svg="agent-cycle"><figcaption>A prompt agent can use a configured tool between the user request and final response.</figcaption></figure>
+      <div class="callout warn"><b>Gotcha:</b> A model response alone is not the same as a tool call. Test that the agent's configured tool is available and appropriate for the task.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>An agent is more than a persona: it may invoke explicitly configured tools as part of a run.</li><li>For a portal-only prototype, the agent playground is the testing surface; no client code is required.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A team wants to prototype a single assistant with a model, a stable instruction set, and one approved lookup tool without writing code. Where should it start?</summary><div class="answer"><b>Answer:</b> Create the agent in the Foundry portal and test it in the agents playground. <em>Why:</em> The portal supports no-code agent configuration and experimentation.</div></details>
+        <details class="q"><summary><b>Q2.</b> An agent gives an answer but never performs the intended lookup. What should be reviewed?</summary><div class="answer"><b>Answer:</b> The agent's tool configuration and instructions, then test the run again. <em>Why:</em> Tool availability and agent behavior must be configured and verified.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/foundry/agents/quickstarts/prompt-voice-agent#create-the-agent">Quickstart: Create a voice-based prompt agent</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-1-5" data-skill="2.1.5">
+      <h3 id="o-2-1-5">2.1.5 Create a lightweight client application for an agent</h3>
+      <div class="concept"><p>An agent client creates or selects an agent, submits a user turn, and reads the resulting response. For multi-turn chat, preserve the conversation context using the thread or conversation mechanism supported by the selected SDK; authenticate to the correct Foundry project.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>The Foundry SDK quickstart covers model response generation, agent creation with a defined prompt, and a multi-turn conversation.</li><li>Supply the project endpoint and agent name associated with the target project; update the deployment name if the deployed model differs from the sample.</li><li>Use the SDK and package set for the selected language and current Foundry projects API.</li><li>In production, protect credentials and apply the application's own authorization and output handling.</li></ul></div>
+      <div class="code"><pre><code class="lang-json">{
+  "projectEndpoint": "https://&lt;resource&gt;.services.ai.azure.com/api/projects/&lt;project&gt;",
+  "agentName": "SupportAssistant",
+  "userInput": "Summarize the supplied request."
+}</code></pre></div>
+      <figure class="diagram" data-svg="agent-cycle"><figcaption>The client sends a turn to the agent and presents its response.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>The agent name and project endpoint are configuration values; the SDK sample does not infer the intended project.</li><li>A multi-turn experience must retain the conversation linkage rather than treat every turn as an unrelated first message.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A client repeatedly creates a new conversation for each user message, so the agent forgets prior turns. What should the client preserve?</summary><div class="answer"><b>Answer:</b> The conversation or thread context used by the agent service. <em>Why:</em> Multi-turn interaction requires continuity between turns.</div></details>
+        <details class="q"><summary><b>Q2.</b> An agent app points to the right resource but invokes the wrong agent. Which setting should be corrected?</summary><div class="answer"><b>Answer:</b> The configured agent name. <em>Why:</em> The client must identify the intended agent in its project.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/foundry/quickstarts/get-started-code#create-an-agent">Quickstart: Get started with Microsoft Foundry SDK — create an agent</a></li></ul></div>
+    </section>
+  </section>
+
+  <section class="skillgroup" id="sg-2-2">
+    <h2 id="g-2-2">2.2 Implement AI solutions for text and speech by using Foundry</h2>
+    <section class="objective" id="obj-2-2-1" data-skill="2.2.1">
+      <h3 id="o-2-2-1">2.2.1 Build a lightweight application that includes text analysis</h3>
+      <div class="concept"><p>A text-analysis application submits text to a targeted language operation and uses the returned result. For example, key phrase extraction identifies salient terms; it is different from asking a generative model to write a free-form summary.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Create or select a Language resource, obtain its endpoint and credential, then call the relevant operation using the SDK or REST API.</li><li>Key phrase extraction returns important words and phrases from submitted text.</li><li>The Foundry Language playground can be used to try supported operations and inspect results before wiring a client.</li><li>Protect keys and validate service output before using it in a downstream workflow.</li></ul></div>
+      <div class="code"><pre><code class="lang-python">import os
+from azure.ai.textanalytics import TextAnalyticsClient
+from azure.core.credentials import AzureKeyCredential
+
+client = TextAnalyticsClient(
+    endpoint=os.environ["LANGUAGE_ENDPOINT"],
+    credential=AzureKeyCredential(os.environ["LANGUAGE_KEY"]),
+)
+results = client.analyze_sentiment(["The release is ready."])
+print(results[0].sentiment)</code></pre></div>
+      <figure class="diagram" data-svg="text-speech"><figcaption>Text analysis maps existing text to a focused, structured result.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Match the requested result to the operation: phrases, entities, sentiment, or summary are distinct tasks.</li><li>Use the resource endpoint and authentication material for the language resource, not a model deployment endpoint.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A lightweight service must return the central topics in customer comments. Which Language operation is the direct fit?</summary><div class="answer"><b>Answer:</b> Key phrase extraction. <em>Why:</em> It identifies important words and phrases in existing text.</div></details>
+        <details class="q"><summary><b>Q2.</b> A prototype team wants to try a Language operation and inspect output before implementing its client. What should it use?</summary><div class="answer"><b>Answer:</b> The Foundry Language playground. <em>Why:</em> It provides an interactive way to submit text and inspect results.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/ai-services/language-service/key-phrase-extraction/quickstart#use-key-phrase-extraction-in-the-foundry-playground">Key Phrase Extraction quickstart</a></li><li><a href="https://learn.microsoft.com/azure/ai-services/language-service/sentiment-opinion-mining/quickstart?pivots=programming-language-python#code-example">Sentiment analysis Python quickstart</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-2-2" data-skill="2.2.2">
+      <h3 id="o-2-2-2">2.2.2 Respond to spoken prompts by using a deployed multimodal model</h3>
+      <div class="concept"><p>An audio-capable multimodal model can accept spoken input and return text, audio, or both, depending on the model and request. This supports conversational experiences where a user speaks and receives an answer that can also be spoken.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Check that the deployed model supports the required audio input and output modalities.</li><li>Audio-enabled chat models can support audio-to-text, audio-to-audio, or text-to-audio patterns depending on the operation.</li><li>Model, API, supported voice, audio format, and file-size constraints vary; use the source documentation for the deployed model.</li><li>For low-latency, interactive voice, distinguish a realtime interface from a non-streaming request/response flow.</li></ul></div>
+      <figure class="diagram" data-svg="text-speech"><figcaption>Audio input and spoken output are separate modality choices in a model interaction.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A speech-to-text pipeline is not the only way to accept speech: a supported multimodal model can take audio directly.</li><li>Do not infer that every chat deployment can accept audio; verify model support.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A voice assistant must accept a spoken question and return a spoken answer through one model interaction. What deployment capability is required?</summary><div class="answer"><b>Answer:</b> A deployed multimodal model that supports audio input and audio output. <em>Why:</em> Both directions of the interaction require audio modality support.</div></details>
+        <details class="q"><summary><b>Q2.</b> A team selects a text-only deployment and then submits an audio prompt. What should it do?</summary><div class="answer"><b>Answer:</b> Select and deploy a model that supports the required audio input and output. <em>Why:</em> Request modalities must be supported by the deployed model.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/foundry/openai/audio-completions-quickstart">Quickstart: Get started with Azure OpenAI audio generation</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-2-3" data-skill="2.2.3">
+      <h3 id="o-2-2-3">2.2.3 Build a lightweight application by using Azure Speech in Foundry Tools</h3>
+      <div class="concept"><p>An Azure Speech client uses a Speech resource and SDK or REST interface to perform an audio task such as recognition, translation, or synthesis. The application supplies the correct resource endpoint and authentication, then handles the resulting text or audio.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>For the Speech SDK quickstart, create a Speech resource and retrieve its endpoint and key.</li><li>Install the SDK package for the programming language and platform being used; the Python package is <code>azure-cognitiveservices-speech</code>.</li><li>Store credentials outside source code; the Learn guidance recommends secure credential handling and identifies managed identity as a cloud option.</li><li>Recognition, translation, and synthesis have different input/output requirements; choose the operation that matches the scenario.</li></ul></div>
+      <div class="code"><pre><code class="lang-bash">pip install azure-cognitiveservices-speech
+# Configure SPEECH_KEY and ENDPOINT outside the application source.</code></pre></div>
+      <figure class="diagram" data-svg="text-speech"><figcaption>Choose recognition or synthesis based on whether the app starts with audio or text.</figcaption></figure>
+      <div class="callout warn"><b>Gotcha:</b> Never commit a Speech key or embed it directly in a public client.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Speech-to-text consumes speech; text-to-speech consumes text.</li><li>Use the matching endpoint and key for the Speech resource, and check language and operation support.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A Python command-line app must translate spoken input into text in another language. Which SDK setup should it use?</summary><div class="answer"><b>Answer:</b> Install the Speech SDK, configure its Speech resource endpoint and key securely, then use a speech translation operation. <em>Why:</em> The Speech quickstart documents this SDK and translation workload.</div></details>
+        <details class="q"><summary><b>Q2.</b> A developer places the Speech resource key in a checked-in source file. What is the appropriate correction?</summary><div class="answer"><b>Answer:</b> Move the credential to protected configuration or a secure secret store and restrict access. <em>Why:</em> The key should not be embedded in or publicly posted with application code.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/ai-services/speech-service/get-started-speech-translation#set-up-the-environment">Quickstart: Recognize and translate speech to text</a></li></ul></div>
+    </section>
+  </section>
+
+  <section class="skillgroup" id="sg-2-3">
+    <h2 id="g-2-3">2.3 Implement AI solutions with computer vision and image-generation capabilities by using Foundry</h2>
+    <section class="objective" id="obj-2-3-1" data-skill="2.3.1">
+      <h3 id="o-2-3-1">2.3.1 Interpret visual input in prompts by using a deployed multimodal model</h3>
+      <div class="concept"><p>To ask questions about an image in a chat, use a deployed model that supports visual input and provide the image with a task-specific prompt. The model combines visual understanding with language generation to return a textual response.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Deploy an image-capable model and select that deployment in the Foundry chat playground or supported API.</li><li>Supply an image and a clear prompt that describes the requested analysis; the system message can further focus the response.</li><li>Input handling and supported image formats or limits depend on the model and API.</li><li>Review generated descriptions as model outputs, especially when decisions depend on details in the image.</li></ul></div>
+      <figure class="diagram" data-svg="vision-prompt"><figcaption>A visual question pairs an image with instructions for a vision-capable model.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Image understanding requires a model deployment that accepts image input.</li><li>For text extraction from forms or structured documents, consider Content Understanding rather than general image chat.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A user uploads a photo and asks what objects are visible. Which chat deployment should the application use?</summary><div class="answer"><b>Answer:</b> A deployed vision-enabled multimodal model. <em>Why:</em> The task requires interpreting image input.</div></details>
+        <details class="q"><summary><b>Q2.</b> A team sends an image to a text-only chat deployment and receives no visual interpretation. What is the best fix?</summary><div class="answer"><b>Answer:</b> Use a deployed model that supports visual input and provide the image in a supported format. <em>Why:</em> Image understanding is a model capability, not a prompt-only setting.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/foundry/openai/how-to/gpt-with-vision#start-a-chat-session-to-analyze-images">Use vision-enabled chat models</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-3-2" data-skill="2.3.2">
+      <h3 id="o-2-3-2">2.3.2 Create new visual outputs by using generative models</h3>
+      <div class="concept"><p>Image-generation models create a new visual output from a text prompt and, for supported models, optional image input. Choose a model and API for the desired quality, speed, editing behavior, and output requirements, then evaluate the generated image for the use case.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Foundry offers image-generation experiences in the portal and through supported APIs.</li><li>Capabilities differ among models; check current availability, image dimensions, quality options, and support for edits or variations.</li><li>The source pack notes that DALL-E 3 was retired on March 4, 2026; use an available GPT-image-series model for new deployments.</li><li>Image generation creates visual output; it does not perform the same task as image understanding.</li></ul></div>
+      <figure class="diagram" data-svg="vision-prompt"><figcaption>Image generation transforms a prompt into new visual output.</figcaption></figure>
+      <div class="callout key"><b>Key:</b> Verify the current model catalog and supported options rather than carrying forward a retired deployment name.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>“Create a new illustration” is generation; “describe this uploaded image” is visual understanding.</li><li>Do not assume that generation models share identical size, quality, editing, or response-format options.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A designer supplies a written scene description and needs a new illustration. Which model capability should be selected?</summary><div class="answer"><b>Answer:</b> Image generation. <em>Why:</em> The requested output is a newly created visual.</div></details>
+        <details class="q"><summary><b>Q2.</b> A deployment plan proposes DALL-E 3 for a new application after its documented retirement. What should the team do?</summary><div class="answer"><b>Answer:</b> Select a currently available GPT-image-series model and confirm its supported options. <em>Why:</em> The local source pack records DALL-E 3's retirement and directs new deployments to GPT-image models.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/foundry/openai/how-to/dall-e">Azure OpenAI image generation models</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-3-3" data-skill="2.3.3">
+      <h3 id="o-2-3-3">2.3.3 Build a lightweight application that includes vision capabilities</h3>
+      <div class="concept"><p>A vision application can call a vision service or a supported multimodal model to analyze image input. The Image Analysis SDK quickstart demonstrates requesting visual features such as a caption and text recognition; select only the operations useful to the application.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Provision the appropriate vision resource and use its endpoint and credential to connect the SDK.</li><li>The Image Analysis 4.0 client quickstart uses a client SDK and can analyze an image from a URL or an in-memory buffer.</li><li>Choose supported operations and image inputs according to service requirements; API capabilities and lifecycle status can change.</li><li>The source pack marks Image Analysis 4.0 as deprecated, with retirement scheduled for September 25, 2028; check documented migration alternatives for new designs.</li></ul></div>
+      <div class="code"><pre><code class="lang-bash">dotnet add package Azure.AI.Vision.ImageAnalysis --prerelease</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Do not confuse a vision SDK operation with a multimodal chat prompt; both analyze images but use different interfaces.</li><li>Use current service lifecycle guidance when choosing Image Analysis 4.0 for a new solution.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A small app must caption an image and read its visible text through the Image Analysis SDK. What should it configure?</summary><div class="answer"><b>Answer:</b> A supported vision resource, its endpoint and credential, and the required analysis operations. <em>Why:</em> The SDK uses the configured resource and requested image features.</div></details>
+        <details class="q"><summary><b>Q2.</b> A project is considering the Image Analysis 4.0 service for a long-lived new workload. What lifecycle detail should influence its design?</summary><div class="answer"><b>Answer:</b> The documented deprecation and September 25, 2028 retirement, plus the recommended migration alternatives. <em>Why:</em> Service lifecycle affects a durable implementation choice.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/ai-services/computer-vision/quickstarts-sdk/image-analysis-client-library-40#analyze-image">Quickstart: Image Analysis 4.0</a></li></ul></div>
+    </section>
+  </section>
+
+  <section class="skillgroup" id="sg-2-4">
+    <h2 id="g-2-4">2.4 Implement AI solutions for information extraction by using Foundry</h2>
+    <section class="objective" id="obj-2-4-1" data-skill="2.4.1">
+      <h3 id="o-2-4-1">2.4.1 Extract information from documents and forms by using Azure Content Understanding in Foundry Tools</h3>
+      <div class="concept"><p>Content Understanding document analyzers transform documents into structured content. A custom schema can describe the fields an application needs, while analyzers can preserve document structure and support human review of extracted values.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Content extraction can capture printed or handwritten text and preserve structures such as paragraphs, tables, and sections.</li><li>Field extraction can return specified information from forms and documents; prebuilt analyzer templates can help with common document types.</li><li>Choose layout-aware extraction when structure matters, or text-focused extraction when clean text is the primary need.</li><li>Confidence scores and traceability can support review; verify important extracted values before consequential use.</li></ul></div>
+      <figure class="diagram" data-svg="content-understanding"><figcaption>Document content is analyzed against a purpose-built extraction requirement.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Use structured field extraction for values such as invoice dates or contract parties.</li><li>Do not treat extracted fields as guaranteed truth; review confidence and source evidence where accuracy matters.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An application must return invoice number, billing address, and line items as named fields from varied invoices. What should it configure?</summary><div class="answer"><b>Answer:</b> A Content Understanding document analyzer with an appropriate field schema or invoice-oriented prebuilt analyzer. <em>Why:</em> The need is structured field extraction from documents.</div></details>
+        <details class="q"><summary><b>Q2.</b> A downstream process must retain table and section relationships from a document. Which extraction approach is appropriate?</summary><div class="answer"><b>Answer:</b> Layout-aware extraction. <em>Why:</em> It is intended for structured documents where layout and reading order matter.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/ai-services/content-understanding/document/overview#document-analyzer-capabilities">Azure Content Understanding in Foundry Tools document solutions</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-4-2" data-skill="2.4.2">
+      <h3 id="o-2-4-2">2.4.2 Extract information from images by using Content Understanding</h3>
+      <div class="concept"><p>Content Understanding image analyzers extract selected information from images into structured output. Define the fields and output types that matter so the service can focus on the intended details rather than returning an unbounded description.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>A schema specifies fields, descriptions, and output types for image extraction.</li><li>Structured results can feed indexes, business intelligence, inventory workflows, or downstream systems.</li><li>Image analyzers are not optimized when the main task is extracting and analyzing text; use document-oriented field extraction for text-heavy image content.</li><li>Extract only useful fields to avoid unnecessary processing and irrelevant output.</li></ul></div>
+      <figure class="diagram" data-svg="content-understanding"><figcaption>Define the desired schema, analyze the image, and consume structured fields.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Use image analyzers for visual details such as product characteristics or defects.</li><li>If the image is primarily a scanned document and the requirement is its text, choose document field extraction instead.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A retailer needs product attributes and counts from shelf images in a structured record. Which capability is the best fit?</summary><div class="answer"><b>Answer:</b> Content Understanding image analysis with a schema for the required fields. <em>Why:</em> It standardizes selected image information into structured results.</div></details>
+        <details class="q"><summary><b>Q2.</b> A scanned invoice image needs text fields such as amount and date, not general scene details. Which analyzer direction is more appropriate?</summary><div class="answer"><b>Answer:</b> Document-oriented field extraction. <em>Why:</em> Image analyzers are not optimized for primarily text-based extraction.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/ai-services/content-understanding/image/overview">Azure Content Understanding in Foundry Tools image solutions</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-4-3" data-skill="2.4.3">
+      <h3 id="o-2-4-3">2.4.3 Extract information from audio and video by using Content Understanding</h3>
+      <div class="concept"><p>Content Understanding can analyze audio-only and video media, returning structured audiovisual elements while preserving temporal relationships. This is useful when an application needs to search, summarize, or locate content in a recording rather than only store the original media.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>AudioVisual analysis accepts supported audio and video types; check service limits for allowed formats and sizes.</li><li>Results can include transcript phrases, time ranges, and video-related details such as key-frame timing.</li><li>Choose an analyzer and requested fields based on the media and the downstream task.</li><li>Use timestamps to relate extracted transcript or visual information to positions in the source media.</li></ul></div>
+      <figure class="diagram" data-svg="content-understanding"><figcaption>Audio and video analysis yields structured information tied to media time.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>For “when did this happen?” prioritize time-aligned results, not just a plain transcript.</li><li>Audio and video share an AudioVisual result kind, but available elements depend on the input media type.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A reviewer needs to locate a spoken phrase in a long recording. Which extraction result is particularly useful?</summary><div class="answer"><b>Answer:</b> Transcript phrases with their time positions. <em>Why:</em> Temporal information helps locate the phrase in the source media.</div></details>
+        <details class="q"><summary><b>Q2.</b> An application expects identical video key-frame data from an audio-only file. What should the developer account for?</summary><div class="answer"><b>Answer:</b> The available elements depend on whether the input is audio or video. <em>Why:</em> The AudioVisual result structure varies with the input type.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/ai-services/content-understanding/video/elements#audiovisual-elements">AudioVisual analysis: extracting structured content</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-4-4" data-skill="2.4.4">
+      <h3 id="o-2-4-4">2.4.4 Build a lightweight application with information extraction capabilities by using Content Understanding</h3>
+      <div class="concept"><p>A lightweight Content Understanding client sends supported media to an analyzer and consumes the structured response. The REST quickstart outlines resource setup, default model deployments, analyzer selection, and a request flow that can be used from a small application.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Create a Foundry resource in a supported region and configure the model deployments required by the analyzer.</li><li>Use the documented API version: the local quickstart identifies <code>2025-11-01</code> as the GA version and describes <code>2026-06-01-preview</code> as preview.</li><li>For a prebuilt analyzer, submit the file through the API and process the returned analysis result; customize an analyzer when a specific schema is required.</li><li>Keep the resource key out of source code and use a secure credential store or appropriate identity controls.</li></ul></div>
+      <div class="code"><pre><code class="lang-bash">curl -X POST "{endpoint}/contentunderstanding/analyzers/{analyzer}:analyze?api-version=2025-11-01" \
+  -H "Ocp-Apim-Subscription-Key: {key}" \
+  -H "Content-Type: application/json" \
+  -d '{"inputs":[{"url":"{media-url}"}]}'</code></pre></div>
+      <figure class="diagram" data-svg="content-understanding"><figcaption>A client submits source media to an analyzer and consumes its structured output.</figcaption></figure>
+      <div class="callout warn"><b>Gotcha:</b> Use the exact request shape and analyzer operation in the current API reference; preview features can change and are not recommended for production workloads.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Resource/model setup is a prerequisite to analysis; creating a request alone does not configure the service.</li><li>Choose the API version and analyzer based on required features and the service's current support.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A small application must analyze user-submitted documents using a prebuilt analyzer. What needs to be configured before it sends its request?</summary><div class="answer"><b>Answer:</b> A Foundry resource in a supported region and the model deployments required by the analyzer. <em>Why:</em> The Content Understanding quickstart lists these as prerequisites.</div></details>
+        <details class="q"><summary><b>Q2.</b> An implementation needs a generally available REST version, but a developer copied a preview API version from an example. What should they do?</summary><div class="answer"><b>Answer:</b> Use the GA version <code>2025-11-01</code> unless a required feature specifically needs the preview. <em>Why:</em> The source quickstart recommends GA by default and cautions that preview is not for production workloads.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/ai-services/content-understanding/quickstart/use-rest-api">Quickstart: Use Azure Content Understanding in Foundry Tools</a></li></ul></div>
+    </section>
+  </section>
+</section>

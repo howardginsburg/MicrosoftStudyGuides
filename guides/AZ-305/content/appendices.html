@@ -1,0 +1,26 @@
+<section class="domain appendix" id="appendices" data-domain="99">
+<h1 id="d99">Appendices — architecture decision aids</h1>
+<p class="domain-intro">Use these compact comparisons as prompts for a deeper requirement review; confirm details in current Learn documentation.</p>
+<section class="skillgroup" id="app-data"><h2 id="g-99-1">Data-service decision table</h2>
+<div class="facts"><table class="cmp"><thead><tr><th>Need</th><th>Candidate</th><th>Validate</th></tr></thead><tbody>
+<tr><td>Managed relational database</td><td>Azure SQL Database</td><td>Engine compatibility, tier, compute model, availability and recovery goals</td></tr>
+<tr><td>SQL Server instance or OS control</td><td>SQL Server on Azure VM</td><td>Licensing, patching, HA topology, backup and operations ownership</td></tr>
+<tr><td>Globally distributed NoSQL documents</td><td>Azure Cosmos DB</td><td>API, partition key, consistency, regions, throughput and backup mode</td></tr>
+<tr><td>Object data, data lake, archive</td><td>Azure Blob Storage</td><td>Access tier, namespace, redundancy, lifecycle, versioning and restore</td></tr>
+<tr><td>SMB/NFS shared files</td><td>Azure Files</td><td>Protocol, performance, identity, network and backup requirements</td></tr>
+</tbody></table></div></section>
+<section class="skillgroup" id="app-bcdr"><h2 id="g-99-2">Availability, durability, and recovery are different</h2>
+<div class="facts"><ul><li><b>Availability:</b> keep a service usable during a component or zone failure.</li><li><b>Durability:</b> reduce the chance of losing stored copies under specified failure assumptions.</li><li><b>Backup:</b> retain recoverable points, including protection from logical deletion or corruption.</li><li><b>Disaster recovery:</b> restore service in another location within agreed RTO/RPO.</li><li>Measure RTO (time to recover) and RPO (tolerable data loss) per workload and test the runbook.</li></ul></div></section>
+<section class="skillgroup" id="app-network"><h2 id="g-99-3">Which network service when?</h2>
+<div class="facts"><table class="cmp"><thead><tr><th>Requirement</th><th>Likely fit</th><th>Do not confuse with</th></tr></thead><tbody>
+<tr><td>Global HTTP(S) ingress and edge routing</td><td>Azure Front Door</td><td>Regional layer-4 load balancing</td></tr>
+<tr><td>Regional web ingress, TLS termination, WAF</td><td>Application Gateway</td><td>Network-wide firewalling</td></tr>
+<tr><td>Layer-4 TCP/UDP distribution</td><td>Azure Load Balancer</td><td>HTTP path-based routing</td></tr>
+<tr><td>Private provider connection to Azure</td><td>ExpressRoute</td><td>Encrypted VPN over the internet</td></tr>
+<tr><td>Encrypted site-to-site tunnel over internet</td><td>VPN Gateway</td><td>Private carrier circuit</td></tr>
+</tbody></table></div></section>
+<section class="skillgroup" id="app-rapid"><h2 id="g-99-4">Rapid-fire “which one when?”</h2>
+<div class="facts"><ul><li><b>Need credential-free service-to-service authentication?</b> Managed identity, then an explicit authorization assignment.</li><li><b>Need policy compliance at scale?</b> Azure Policy assignment at a fitting management scope.</li><li><b>Need durable commands and competing consumers?</b> Service Bus queues/topics.</li><li><b>Need to route change notifications?</b> Event Grid.</li><li><b>Need a governed API gateway?</b> API Management.</li><li><b>Need to assess and inventory a migration portfolio?</b> Azure Migrate; use CAF for organizational migration planning.</li><li><b>Need resource diagnostics sent to multiple destinations?</b> Diagnostic settings.</li></ul></div></section>
+<section class="skillgroup" id="app-glossary"><h2 id="g-99-5">Glossary</h2>
+<div class="facts"><ul><li><b>Authentication:</b> proving an identity.</li><li><b>Authorization:</b> deciding what an authenticated principal may do.</li><li><b>RTO:</b> maximum acceptable time to restore service.</li><li><b>RPO:</b> maximum acceptable data loss measured in time.</li><li><b>Availability zone:</b> a separated datacenter group within an Azure region.</li><li><b>Diagnostic setting:</b> a resource configuration selecting platform telemetry categories and destinations.</li><li><b>Landing zone:</b> a governed Azure foundation or workload environment prepared for deployment.</li><li><b>Data plane:</b> service operations on the data or runtime; distinct from resource management control plane.</li></ul></div></section>
+</section>

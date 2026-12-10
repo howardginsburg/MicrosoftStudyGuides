@@ -1,0 +1,95 @@
+<section class="domain" id="domain2" data-domain="2"><h1 id="d2">Domain 2 — Manage Windows Server instances and workloads in a hybrid environment (10–15%)</h1>
+<p class="domain-intro">Compare remote administration paths, Arc governance, updates, and hybrid automation.</p>
+<section class="skillgroup" id="sg-2-1"><h2 id="g-2-1">2.1 Configure remote management for Windows Server instances in a hybrid environment</h2>
+<section class="objective" id="obj-2-1-1" data-skill="Deploy and manage Windows Admin Center on-premises and in the Azure portal"><h3 id="o-2-1-1">2.1.1 Deploy and manage Windows Admin Center on-premises and in the Azure portal</h3>
+<div class="concept"><p>Windows Admin Center is a browser-based management platform available through an on-premises gateway or the Azure portal.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>The Administration Mode gateway uses PowerShell and WMI over WinRM to manage target machines.</li><li>Windows Admin Center in Azure can manage supported Azure VMs and Arc-enabled servers without an inbound public IP or VPN to the managed machine.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Distinguish an on-premises gateway from the Azure portal experience.</li><li>Check gateway reachability, authentication and connectivity to the managed node.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An administrator wants browser-based management of supported Arc servers without an inbound public IP on each server. What should they evaluate?</summary><div class="answer"><b>Answer:</b> Windows Admin Center in Azure. <em>Why:</em> The Azure portal experience supports Arc servers without inbound public connectivity.</div></details>
+<details class="q"><summary><b>Q2.</b> Which protocol does the Windows Admin Center Administration Mode gateway use to connect to managed nodes?</summary><div class="answer"><b>Answer:</b> WinRM. <em>Why:</em> The gateway uses PowerShell and WMI over WinRM.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/understand/what-is">Microsoft Learn documentation</a></li><li><a href="https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/azure/manage-arc-hybrid-machines">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-2-1-2" data-skill="Configure remote management by using PowerShell, including double-hop and Just Enough Administration (JEA)"><h3 id="o-2-1-2">2.1.2 Configure remote management by using PowerShell, including double-hop and Just Enough Administration (JEA)</h3>
+<div class="concept"><p>The PowerShell second-hop problem occurs when a remote session on one server must access another resource without delegated credentials.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>JEA constrains commands available in a session and can address second-hop scenarios.</li><li>CredSSP caches credentials on the intermediate machine, increasing exposure if that machine is compromised.</li></ul></div>
+<div class="code"><pre><code class="lang-powershell">Invoke-Command -ComputerName 'mgmt01' -ScriptBlock { Get-Service -Name WinRM }</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Resource-based Kerberos constrained delegation does not support a second hop to WinRM.</li><li>Select a delegation approach only after checking protocol and security requirements.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A remote session to Server B cannot access a share on Server C using the original caller&#x27;s credentials. What issue should be investigated?</summary><div class="answer"><b>Answer:</b> The PowerShell second-hop problem. <em>Why:</em> Credentials are not automatically passed through the intermediate server to the second resource.</div></details>
+<details class="q"><summary><b>Q2.</b> A team considers CredSSP to access a second resource. What risk requires special attention?</summary><div class="answer"><b>Answer:</b> Credentials are cached on the intermediate server. <em>Why:</em> A compromised intermediate server can expose credentials cached there.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/ps-remoting-second-hop">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-2-1-3" data-skill="Configure and manage remote Secure Shell (SSH)"><h3 id="o-2-1-3">2.1.3 Configure and manage remote Secure Shell (SSH)</h3>
+<div class="concept"><p>OpenSSH supports encrypted remote sign-in to Windows servers using an SSH client.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Windows Server 2025 includes OpenSSH by default, but the sshd service must be enabled for server access.</li><li>The standard OpenSSH server firewall rule allows TCP port 22; check that the rule and service are enabled.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Installed does not necessarily mean running.</li><li>Confirm host identity before trusting an SSH host key.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> OpenSSH is present on a Windows Server 2025 machine but connections fail. What should be checked?</summary><div class="answer"><b>Answer:</b> The sshd service and inbound firewall rule. <em>Why:</em> OpenSSH must have a running server service and allowed network path.</div></details>
+<details class="q"><summary><b>Q2.</b> What default TCP port is used by the OpenSSH server firewall rule?</summary><div class="answer"><b>Answer:</b> 22. <em>Why:</em> The standard OpenSSH rule permits TCP 22; the other ports serve different protocols.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-2-1-4" data-skill="Configure and manage remote desktop access"><h3 id="o-2-1-4">2.1.4 Configure and manage remote desktop access</h3>
+<div class="concept"><p>Remote Desktop provides an interactive remote session when the host, user permissions, and network path are configured.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>The target must have Remote Desktop enabled, the user must be allowed, and the firewall must permit the connection.</li><li>Network Level Authentication authenticates a user before establishing the remote session.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Restrict remote access to trusted users and paths.</li><li>NLA is recommended when supported; it is not itself a network route or firewall rule.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A user can reach a server but is not permitted to connect by Remote Desktop. What should be reviewed?</summary><div class="answer"><b>Answer:</b> The allowed Remote Desktop users and applicable logon rights. <em>Why:</em> A network path alone does not grant remote logon permission.</div></details>
+<details class="q"><summary><b>Q2.</b> What does Network Level Authentication add to Remote Desktop?</summary><div class="answer"><b>Answer:</b> Authentication before the remote session is established. <em>Why:</em> NLA requires authentication before the session is established.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-access">Microsoft Learn documentation</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-2-2"><h2 id="g-2-2">2.2 Manage Windows Server instances and workloads by using Azure services in a hybrid environment</h2>
+<section class="objective" id="obj-2-2-1" data-skill="Implement Azure Arc–enabled Windows Server instances"><h3 id="o-2-2-1">2.2.1 Implement Azure Arc–enabled Windows Server instances</h3>
+<div class="concept"><p>Azure Arc-enabled servers represents supported non-Azure servers as Azure resources for hybrid management.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>The Azure Connected Machine agent connects a supported physical or virtual machine hosted outside Azure.</li><li>Each connected machine has an Azure resource ID and can use supported Azure management capabilities.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Arc does not convert an on-premises server into an Azure VM.</li><li>Check agent connectivity and heartbeat when a connected resource appears disconnected.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An on-premises Windows server must appear as an Azure resource for centralized management. What should be installed and connected?</summary><div class="answer"><b>Answer:</b> The Azure Connected Machine agent. <em>Why:</em> The Connected Machine agent onboards supported non-Azure machines to Azure Arc.</div></details>
+<details class="q"><summary><b>Q2.</b> An Arc-enabled server stops sending heartbeats. What should an administrator investigate?</summary><div class="answer"><b>Answer:</b> The agent and its connectivity to Azure. <em>Why:</em> Agent heartbeat and connectivity determine whether the Arc resource reports connected.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/azure-arc/servers/overview">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-2-2-2" data-skill="Implement device configuration by using Azure Arc"><h3 id="o-2-2-2">2.2.2 Implement device configuration by using Azure Arc</h3>
+<div class="concept"><p>Azure machine configuration audits or configures operating-system and application settings on supported Azure and Arc-enabled machines.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Azure Policy can assign machine configurations across a scope; configurations are distinct from policy definitions.</li><li>Audit reports state; Apply and Autocorrect applies a configuration and corrects drift.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Select an audit-only mode when changes are not authorized.</li><li>Verify operating-system support and assignment scope before rollout.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A security team wants to report configuration drift without modifying servers. Which mode fits?</summary><div class="answer"><b>Answer:</b> Audit. <em>Why:</em> Audit reports state without applying configuration changes.</div></details>
+<details class="q"><summary><b>Q2.</b> A machine setting must be reapplied automatically when it drifts. Which machine configuration mode fits?</summary><div class="answer"><b>Answer:</b> Apply and Autocorrect. <em>Why:</em> Apply and Autocorrect enforces the desired setting after drift.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/governance/machine-configuration/overview/01-overview-concepts">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-2-2-3" data-skill="Deploy Azure services with virtual machine (VM) extensions on
+non–Azure machines"><h3 id="o-2-2-3">2.2.3 Deploy Azure services with virtual machine (VM) extensions on
+non–Azure machines</h3>
+<div class="concept"><p>Azure Arc-enabled servers can use supported VM extensions to perform management and configuration tasks on connected machines outside Azure.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>The Azure Monitor agent extension supports log collection; Custom Script can download and run scripts.</li><li>An extension has its own operating-system, network, region, and permission requirements in addition to the Arc prerequisites.</li><li>Azure Connected Machine Resource Administrator includes extension deployment permissions and can also delete Arc-enabled server resources.</li></ul></div>
+<figure class="diagram" data-svg="domain2"><figcaption>Deploy Azure services with virtual machine (VM) extensions on
+non–Azure machines: conceptual relationship.</figcaption></figure>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Arc onboarding alone does not remove extension-specific prerequisites.</li><li>Choose an extension based on the job: an agent collects telemetry, while Custom Script runs scripts.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An Arc-connected Windows server must run a post-deployment configuration script. Which extension fits?</summary><div class="answer"><b>Answer:</b> Custom Script extension. <em>Why:</em> Custom Script runs scripts; the other extensions address different tasks.</div></details>
+<details class="q"><summary><b>Q2.</b> An administrator can deploy extensions to an Arc server but should not gain unnecessary destructive permissions. What should the administrator consider?</summary><div class="answer"><b>Answer:</b> The built-in Connected Machine Resource Administrator role also permits deleting Arc server resources. <em>Why:</em> The built-in role grants extension deployment and deletion permissions; evaluate least privilege and extension prerequisites.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/azure-arc/servers/manage-vm-extensions">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-2-2-4" data-skill="Manage updates by using Azure Update Manager"><h3 id="o-2-2-4">2.2.4 Manage updates by using Azure Update Manager</h3>
+<div class="concept"><p>Azure Update Manager assesses and orchestrates operating-system updates across supported Azure and Arc-enabled machines.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Maintenance configurations define scheduled update windows and target machines.</li><li>The dashboard reports missing updates; pre- and post-events can invoke automation around a maintenance window.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Use separate schedules for environments with different change windows.</li><li>An assessment reporting missing updates is not itself proof that installation succeeded.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Production servers require patching during a monthly approved window. Which Azure Update Manager feature fits?</summary><div class="answer"><b>Answer:</b> A maintenance configuration. <em>Why:</em> A maintenance configuration schedules updates for selected machines.</div></details>
+<details class="q"><summary><b>Q2.</b> A team must stop an application before patching and restart it afterward. What mechanism can coordinate these actions?</summary><div class="answer"><b>Answer:</b> Update Manager pre- and post-events invoking automation. <em>Why:</em> Pre- and post-events can trigger runbooks or other automation around a maintenance window.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/azure-arc/servers/cloud-native/patch-management">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-2-2-5" data-skill="Create and run Azure Automation runbooks"><h3 id="o-2-2-5">2.2.5 Create and run Azure Automation runbooks</h3>
+<div class="concept"><p>Azure Automation runbooks define automation jobs; a Hybrid Runbook Worker can execute them on a machine with access to local resources.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>The supported extension-based Hybrid Runbook Worker does not depend on the legacy Log Analytics agent.</li><li>A runbook job targets a worker group; an available worker in that group picks up the job.</li><li>Create and test the runbook in the editor, publish it, and start or schedule the published version with the required parameters and worker group.</li></ul></div>
+<div class="code"><pre><code class="lang-powershell">param([string]$ServiceName = 'WinRM')
+Get-Service -Name $ServiceName | Select-Object Name, Status</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>The agent-based worker has retired; plan extension-based deployment.</li><li>Review worker identity and local-resource permissions when a job cannot access a resource.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A runbook needs access to a private on-premises service unavailable to the Azure sandbox. What should be evaluated?</summary><div class="answer"><b>Answer:</b> An extension-based Hybrid Runbook Worker in the environment. <em>Why:</em> A Hybrid Runbook Worker runs jobs on a machine that can reach local resources.</div></details>
+<details class="q"><summary><b>Q2.</b> An Automation job is started on a Hybrid Runbook Worker group containing multiple active workers. Which target is specified?</summary><div class="answer"><b>Answer:</b> The worker group. <em>Why:</em> The job targets the group; an available worker picks it up.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/automation/automation-hybrid-runbook-worker">Hybrid Runbook Worker</a></li><li><a href="https://learn.microsoft.com/en-us/azure/automation/learn/automation-tutorial-runbook-textual">Create and test a runbook</a></li></ul></div></section>
+</section>
+</section>

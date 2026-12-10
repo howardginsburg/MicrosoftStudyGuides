@@ -1,0 +1,183 @@
+<section class="domain" id="domain3" data-domain="3"><h1 id="d3">Domain 3 — Manage VMs (10–15%)</h1>
+<p class="domain-intro">Manage Hyper-V guests and Azure VMs while accounting for connectivity, capacity, availability, and recovery.</p>
+<section class="skillgroup" id="sg-3-1"><h2 id="g-3-1">3.1 Manage Hyper-V and guest VM</h2>
+<section class="objective" id="obj-3-1-1" data-skill="Enable Enhanced Session Mode"><h3 id="o-3-1-1">3.1.1 Enable Enhanced Session Mode</h3>
+<div class="concept"><p>Enhanced Session Mode provides a richer VMConnect session through the Hyper-V host.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>It uses Remote Desktop Protocol over the host connection and can redirect resources such as the clipboard and drives.</li><li>Guest support and configuration are required; a basic console connection is not the same as an enhanced session.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Check both host and guest settings when enhanced features are unavailable.</li><li>A guest network path is not the same as the host&#x27;s VMConnect path.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An administrator wants clipboard redirection in a VMConnect session. What should they evaluate?</summary><div class="answer"><b>Answer:</b> Enhanced Session Mode. <em>Why:</em> Enhanced Session Mode supports clipboard redirection.</div></details>
+<details class="q"><summary><b>Q2.</b> Which protocol provides enhanced VMConnect session capabilities?</summary><div class="answer"><b>Answer:</b> RDP. <em>Why:</em> Enhanced Session Mode uses Remote Desktop Protocol over the host connection.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/features-terminology">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-2" data-skill="Manage VMs remotely by using PowerShell, PowerShell Direct, and SSH Direct for Linux guests"><h3 id="o-3-1-2">3.1.2 Manage VMs remotely by using PowerShell, PowerShell Direct, and SSH Direct for Linux guests</h3>
+<div class="concept"><p>Remote PowerShell uses network remoting, while PowerShell Direct connects from the local Hyper-V host to a supported Windows guest without guest network connectivity.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>PowerShell Direct requires a running local VM, Hyper-V administrative access on the host, and valid guest credentials.</li><li>Enter-PSSession -VMName provides an interactive PowerShell Direct session; Invoke-Command can run a script block.</li><li>Linux SSH Direct uses a host-to-guest Hyper-V socket path and requires a compatible guest SSH service and integration support.</li></ul></div>
+<div class="code"><pre><code class="lang-powershell">Enter-PSSession -VMName &#x27;Server01&#x27;
+# Supply authorized guest credentials when prompted.
+Exit-PSSession</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>PowerShell Direct is for supported Windows guests, not a generic Linux SSH replacement.</li><li>Ordinary remote PowerShell and SSH depend on their network and service configurations.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A running Windows VM has a broken guest network. An authorized host administrator has guest credentials and needs a PowerShell session. Which method fits?</summary><div class="answer"><b>Answer:</b> PowerShell Direct from the local Hyper-V host. <em>Why:</em> PowerShell Direct uses the host-to-guest path without guest network configuration.</div></details>
+<details class="q"><summary><b>Q2.</b> What is still needed when connecting with PowerShell Direct?</summary><div class="answer"><b>Answer:</b> Valid guest credentials and host Hyper-V administrative access. <em>Why:</em> The direct path avoids network dependency, not authentication or host permissions.</div></details>
+<details class="q"><summary><b>Q3.</b> A team evaluates SSH Direct for a Linux guest without relying on its virtual network adapter. What compatibility requirements should it investigate?</summary><div class="answer"><b>Answer:</b> The guest SSH service and the host-to-guest Hyper-V socket support. <em>Why:</em> The direct path depends on compatible host and guest integration, not just ordinary IP connectivity.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/powershell-direct">Microsoft Learn documentation</a></li><li><a href="https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/make-integration-service">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-3" data-skill="Enable nested virtualization"><h3 id="o-3-1-3">3.1.3 Enable nested virtualization</h3>
+<div class="concept"><p>Nested virtualization exposes virtualization capabilities to a VM so it can run a hypervisor and nested VMs.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>It is useful for labs, development, and training.</li><li>Hyper-V&#x27;s nested virtualization feature requires a supported configuration; the overview specifies Generation 2 VMs.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Check host, processor, and VM prerequisites before enabling nested virtualization.</li><li>A normal guest is not automatically capable of hosting nested VMs.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A training lab must run Hyper-V inside a Hyper-V VM. Which feature is needed?</summary><div class="answer"><b>Answer:</b> Nested virtualization. <em>Why:</em> Nested virtualization makes virtualization capabilities available inside a VM.</div></details>
+<details class="q"><summary><b>Q2.</b> Before designing a nested Hyper-V lab, what should be verified?</summary><div class="answer"><b>Answer:</b> Supported host and guest configuration. <em>Why:</em> Nested virtualization has host and VM prerequisites.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/features-terminology">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-4" data-skill="Configure VM memory settings"><h3 id="o-3-1-4">3.1.4 Configure VM memory settings</h3>
+<div class="concept"><p>Dynamic Memory adjusts a VM&#x27;s assigned memory based on demand and configured bounds.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>The VM has startup, minimum, and maximum memory values.</li><li>The guest operating system must support Dynamic Memory and the feature must be enabled.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Startup memory and the dynamic maximum serve different purposes.</li><li>A configured maximum does not create physical memory on an overloaded host.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Several compatible VMs have variable memory demand. What feature can adjust assigned memory as demand changes?</summary><div class="answer"><b>Answer:</b> Dynamic Memory. <em>Why:</em> Dynamic Memory adjusts allocations within configured limits.</div></details>
+<details class="q"><summary><b>Q2.</b> Which values constrain a Dynamic Memory configuration?</summary><div class="answer"><b>Answer:</b> Startup, minimum, and maximum memory. <em>Why:</em> The memory configuration uses startup, minimum, and maximum values.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/features-terminology">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-5" data-skill="Configure integration services"><h3 id="o-3-1-5">3.1.5 Configure integration services</h3>
+<div class="concept"><p>Hyper-V integration services provide host-to-guest functions that improve management and operation.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Heartbeat helps the host detect whether the guest is responsive.</li><li>Time synchronization, guest shutdown, backup integration, and data exchange are separate services with distinct purposes.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A heartbeat is not a substitute for application health monitoring.</li><li>Choose the integration service for the specific host-to-guest function required.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A Hyper-V host needs a guest responsiveness signal. Which integration service provides it?</summary><div class="answer"><b>Answer:</b> Heartbeat. <em>Why:</em> Heartbeat reports guest responsiveness to the host.</div></details>
+<details class="q"><summary><b>Q2.</b> Which integration service supports clean guest shutdown from the host?</summary><div class="answer"><b>Answer:</b> Operating system shutdown. <em>Why:</em> The operating system shutdown service allows a graceful guest shutdown.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/features-terminology">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-6" data-skill="Configure device assignment"><h3 id="o-3-1-6">3.1.6 Configure device assignment</h3>
+<div class="concept"><p>Discrete Device Assignment (DDA) passes an entire supported PCIe device through from the Hyper-V host to a VM.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Validate host and device compatibility and configure the VM before assignment.</li><li>Dismount the device from the host and assign it to the guest using its PCI location path.</li><li>The guest uses a supported device driver; removing the device from the VM allows it to be returned to the host.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>DDA gives one VM the whole device; GPU partitioning is a different sharing model.</li><li>Check migration and availability restrictions for the chosen hardware and host version.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A VM requires exclusive access to a compatible physical PCIe GPU. What should be evaluated?</summary><div class="answer"><b>Answer:</b> Discrete Device Assignment. <em>Why:</em> DDA assigns an entire physical PCIe device to the VM.</div></details>
+<details class="q"><summary><b>Q2.</b> Before assigning a PCIe device through DDA, what happens on the Hyper-V host?</summary><div class="answer"><b>Answer:</b> The device is dismounted from the host partition. <em>Why:</em> DDA requires the device to be removed from host use before assignment.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/deploy/deploying-graphics-devices-using-dda">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-7" data-skill="Configure GPU partitioning"><h3 id="o-3-1-7">3.1.7 Configure GPU partitioning</h3>
+<div class="concept"><p>Hyper-V can provide GPU acceleration either by dedicating a physical device to a VM or by partitioning a GPU among VMs.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Discrete Device Assignment (DDA) dedicates a physical GPU to at most one VM.</li><li>Beginning with Windows Server 2025, GPU partitioning gives multiple VMs dedicated fractions of a physical GPU.</li><li>GPU partitioning uses SR-IOV to provide a hardware-backed security boundary; verify hardware, driver, and host requirements before deployment.</li></ul></div>
+<figure class="diagram" data-svg="domain3"><figcaption>Configure GPU partitioning: conceptual relationship.</figcaption></figure>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A shared physical GPU points to GPU partitioning, not DDA.</li><li>A requirement for an exclusive physical device points to DDA.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A Windows Server 2025 host must share a supported physical GPU between several VMs. Which approach should you evaluate?</summary><div class="answer"><b>Answer:</b> GPU partitioning. <em>Why:</em> GPU partitioning shares the device by assigning fractions to VMs; DDA dedicates the physical GPU to one VM.</div></details>
+<details class="q"><summary><b>Q2.</b> A workload needs a dedicated physical GPU and its native driver in one VM. What should you evaluate?</summary><div class="answer"><b>Answer:</b> Discrete Device Assignment. <em>Why:</em> DDA dedicates the GPU to the VM; partitioning is the shared-resource alternative.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/plan/plan-for-gpu-acceleration-in-windows-server">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-8" data-skill="Manage VM checkpoints"><h3 id="o-3-1-8">3.1.8 Manage VM checkpoints</h3>
+<div class="concept"><p>A checkpoint captures a VM at a point in time for potential rollback.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Production checkpoints use guest backup mechanisms such as VSS for application-consistent snapshots.</li><li>Standard checkpoints capture VM state, including memory and devices, and are not application consistent.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Do not treat a checkpoint as a replacement for a tested backup strategy.</li><li>Select the checkpoint type according to workload consistency requirements.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An application-aware Windows VM requires an application-consistent checkpoint. Which type should be evaluated?</summary><div class="answer"><b>Answer:</b> Production checkpoint. <em>Why:</em> Production checkpoints use VSS for application consistency in supported guests.</div></details>
+<details class="q"><summary><b>Q2.</b> Which checkpoint type includes running VM memory state?</summary><div class="answer"><b>Answer:</b> Standard checkpoint. <em>Why:</em> Standard checkpoints capture memory and device state.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/features-terminology">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-9" data-skill="Implement high availability for Hyper-V VMs"><h3 id="o-3-1-9">3.1.9 Implement high availability for Hyper-V VMs</h3>
+<div class="concept"><p>A Hyper-V failover cluster provides local high availability for VMs across cluster nodes.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>When a node fails, the cluster can restart an affected VM on another node.</li><li>Hyper-V Replica instead maintains an asynchronous copy for disaster recovery and does not replace local failover clustering.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A restart after node failure is not identical to live migration.</li><li>Consider both local availability and a separate site recovery objective.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A VM should restart on another local cluster node after its host fails. Which technology fits?</summary><div class="answer"><b>Answer:</b> Hyper-V failover clustering. <em>Why:</em> A failover cluster can restart the VM on another node.</div></details>
+<details class="q"><summary><b>Q2.</b> A team needs disaster recovery to a second site as well as local cluster availability. What complements clustering?</summary><div class="answer"><b>Answer:</b> Hyper-V Replica. <em>Why:</em> Replica maintains an asynchronous VM copy for disaster recovery.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/replication-overview">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-10" data-skill="Manage Hyper-V virtual hard disks"><h3 id="o-3-1-10">3.1.10 Manage Hyper-V virtual hard disks</h3>
+<div class="concept"><p>Hyper-V virtual hard disks are files that provide storage to virtual machines.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>VHDX supports larger disks than the older VHD format and provides additional resilience features.</li><li>A differencing disk records changes separately from its parent disk.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Keep a differencing disk and its parent chain intact.</li><li>A virtual hard disk is not the same as a physical pass-through disk.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A VM requires a virtual disk larger than the original VHD format supports. Which format should be evaluated?</summary><div class="answer"><b>Answer:</b> VHDX. <em>Why:</em> VHDX supports larger virtual disks than the original VHD format.</div></details>
+<details class="q"><summary><b>Q2.</b> Where are changes written when a VM uses a differencing disk?</summary><div class="answer"><b>Answer:</b> To the differencing disk, separate from its parent. <em>Why:</em> The differencing disk stores changes while retaining the parent as its base.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/features-terminology">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-11" data-skill="Configure Hyper-V network adapter"><h3 id="o-3-1-11">3.1.11 Configure Hyper-V network adapter</h3>
+<div class="concept"><p>A Hyper-V virtual network adapter attaches a VM to a virtual switch and controls guest connectivity.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Connect the virtual adapter to an appropriate external, internal, or private switch.</li><li>Adapter settings include options such as MAC address and VLAN assignment, subject to the design.</li><li>A disconnected adapter or wrong switch can isolate a guest even when its IP configuration looks correct.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>VLAN IDs must agree with the intended virtual-switch and physical-network configuration.</li><li>A virtual adapter connects a VM to a switch; it does not create physical network connectivity by itself.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A VM should reach the physical network through a Hyper-V host. Where should its virtual adapter connect?</summary><div class="answer"><b>Answer:</b> An appropriately configured external virtual switch. <em>Why:</em> An external switch connects the virtual network to a physical adapter.</div></details>
+<details class="q"><summary><b>Q2.</b> A guest cannot reach its VLAN after a migration. What should be verified?</summary><div class="answer"><b>Answer:</b> The VM adapter&#x27;s switch connection and VLAN configuration. <em>Why:</em> Switch and VLAN mismatches can isolate a guest.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/virtual-switch">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-12" data-skill="Configure network interface card (NIC) teaming on the Hyper-V host and VM"><h3 id="o-3-1-12">3.1.12 Configure network interface card (NIC) teaming on the Hyper-V host and VM</h3>
+<div class="concept"><p>Teaming combines network paths for availability and, depending on configuration and traffic, bandwidth distribution.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Switch Embedded Teaming (SET) integrates supported physical adapters into the Hyper-V virtual switch.</li><li>Guest NIC teaming uses multiple virtual adapters and requires the applicable Hyper-V adapter teaming setting and guest configuration.</li><li>Validate supported host, adapter, switch, and team configurations for the Windows Server version.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Host SET and guest NIC teaming operate at different layers.</li><li>A single traffic flow is not automatically guaranteed the combined link bandwidth.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A Hyper-V host needs a virtual switch integrated with a team of physical adapters. Which feature fits?</summary><div class="answer"><b>Answer:</b> Switch Embedded Teaming. <em>Why:</em> SET integrates physical adapter teaming into the virtual switch.</div></details>
+<details class="q"><summary><b>Q2.</b> A guest team uses multiple virtual adapters. What must be configured in addition to the guest team?</summary><div class="answer"><b>Answer:</b> The applicable Hyper-V adapter teaming setting. <em>Why:</em> Guest teaming requires the corresponding Hyper-V adapter support.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/virtual-switch">Microsoft Learn documentation</a></li><li><a href="https://learn.microsoft.com/en-us/powershell/module/hyper-v/set-vmnetworkadapter">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-13" data-skill="Configure Hyper-V Virtual Switch"><h3 id="o-3-1-13">3.1.13 Configure Hyper-V Virtual Switch</h3>
+<div class="concept"><p>The Hyper-V Virtual Switch is a software-based Layer 2 Ethernet switch that connects VM adapters to networks.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>VM network adapters connect to ports on a virtual switch.</li><li>Features include port ACLs, DHCP Guard, and traffic management capabilities.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A virtual switch is a Layer 2 Ethernet component, not a DNS server.</li><li>Check both switch attachment and network policy when a VM cannot communicate.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A VM&#x27;s virtual network adapter needs connectivity through the Hyper-V host. What should it connect to?</summary><div class="answer"><b>Answer:</b> A Hyper-V Virtual Switch. <em>Why:</em> The virtual adapter attaches to a port on the virtual switch.</div></details>
+<details class="q"><summary><b>Q2.</b> Which virtual-switch feature helps guard against a malicious VM acting as a DHCP server?</summary><div class="answer"><b>Answer:</b> DHCP Guard. <em>Why:</em> DHCP Guard protects against unauthorized DHCP server behavior on virtual switches.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/virtual-switch">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-14" data-skill="Configure Hyper-V Replica"><h3 id="o-3-1-14">3.1.14 Configure Hyper-V Replica</h3>
+<div class="concept"><p>Hyper-V Replica asynchronously replicates a VM to another host for disaster recovery.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Available replication intervals include 30 seconds, 5 minutes, and 15 minutes.</li><li>Test failover validates a replica without disrupting the production VM; planned failover shuts down the primary and sends remaining changes.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Asynchronous replication can lose changes after an unplanned failure.</li><li>Replica does not require the same shared storage used for local failover clustering.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants to exercise disaster recovery without stopping the primary VM. Which operation fits?</summary><div class="answer"><b>Answer:</b> Test failover. <em>Why:</em> Test failover uses a temporary test VM while production continues.</div></details>
+<details class="q"><summary><b>Q2.</b> Why can an unplanned Replica failover lose recent changes?</summary><div class="answer"><b>Answer:</b> Replication is asynchronous. <em>Why:</em> Changes not yet replicated when the primary fails may be absent from the replica.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/replication-overview">Microsoft Learn documentation</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-3-2"><h2 id="g-3-2">3.2 Manage Windows Server VMs in Azure</h2>
+<section class="objective" id="obj-3-2-1" data-skill="Manage storage for Windows Server VMs in Azure"><h3 id="o-3-2-1">3.2.1 Manage storage for Windows Server VMs in Azure</h3>
+<div class="concept"><p>Azure managed disks provide durable storage for VM operating-system and data disks; some VM sizes also provide local temporary storage.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Choose disk type and size based on capacity, throughput, latency, availability, and cost.</li><li>Attach and initialize data disks in the guest as needed; use supported snapshots and backup for recovery.</li><li>Local temporary disk data is not persistent and some VM sizes have no local temporary disk.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Do not place irreplaceable application data only on a temporary disk.</li><li>Changing VM size can change temporary-storage availability or capacity.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Where should a VM store persistent database files?</summary><div class="answer"><b>Answer:</b> A suitable managed data disk. <em>Why:</em> Managed data disks provide persistent storage appropriate to the workload.</div></details>
+<details class="q"><summary><b>Q2.</b> A VM is resized to a size without a temporary disk. What should be reviewed first?</summary><div class="answer"><b>Answer:</b> Whether applications depend on the existing local temporary disk. <em>Why:</em> Some sizes lack local temporary storage and temporary data is not persistent.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/virtual-machines/managed-disks-overview">Microsoft Learn documentation</a></li><li><a href="https://learn.microsoft.com/en-us/azure/virtual-machines/azure-vms-no-temp-disk">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-3-2-2" data-skill="Manage capacity, including resizing and VM scale sets"><h3 id="o-3-2-2">3.2.2 Manage capacity, including resizing and VM scale sets</h3>
+<div class="concept"><p>Azure VM resizing changes a VM&#x27;s capacity, while Virtual Machine Scale Sets manage groups of VM instances.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Available sizes depend on region, cluster capacity, quota, and VM configuration.</li><li>A resize can require deallocation and may restart the VM; assess availability and potential temporary-disk effects.</li><li>Scale sets support centralized management and scaling instances in response to configured demand or schedules.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Scaling up a single VM and scaling out instance count are different strategies.</li><li>Check application state and load distribution before enabling automatic scaling.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A stateless application needs more instances automatically as demand rises. Which service fits?</summary><div class="answer"><b>Answer:</b> Virtual Machine Scale Sets. <em>Why:</em> Scale sets can adjust instance count in response to demand.</div></details>
+<details class="q"><summary><b>Q2.</b> A VM resize requires deallocation. What should be planned?</summary><div class="answer"><b>Answer:</b> A workload interruption and effects on local temporary data. <em>Why:</em> Deallocation interrupts the VM and local temporary storage is not durable.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/resize-vm">Microsoft Learn documentation</a></li><li><a href="https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-3-2-3" data-skill="Manage availability sets and zones"><h3 id="o-3-2-3">3.2.3 Manage availability sets and zones</h3>
+<div class="concept"><p>Availability sets distribute VMs across fault and update domains; availability zones provide physically separate locations in a region.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>An availability set helps reduce correlated infrastructure and planned-maintenance impact within its scope.</li><li>Deploy application instances across zones to withstand the loss of an individual zone where supported.</li><li>Use multiple workload instances and appropriate load distribution; a single instance does not provide application redundancy.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A zone is not the same isolation boundary as an availability set.</li><li>Availability features do not replace backup or cross-region disaster recovery.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An application must tolerate loss of one physical availability zone. Which design fits?</summary><div class="answer"><b>Answer:</b> Replicate application instances across multiple availability zones. <em>Why:</em> Separate zonal instances protect against loss of one zone when the application is designed for failover.</div></details>
+<details class="q"><summary><b>Q2.</b> What does an availability set distribute VMs across?</summary><div class="answer"><b>Answer:</b> Fault and update domains. <em>Why:</em> Availability sets spread VMs across fault and update domains.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/virtual-machines/availability">Microsoft Learn documentation</a></li><li><a href="https://learn.microsoft.com/en-us/azure/virtual-machines/availability-set-overview">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-3-2-4" data-skill="Manage just-in-time (JIT) VM access and Azure Bastion"><h3 id="o-3-2-4">3.2.4 Manage just-in-time (JIT) VM access and Azure Bastion</h3>
+<div class="concept"><p>JIT VM access limits management-port exposure for a requested time and source; Azure Bastion brokers RDP and SSH to VMs.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>JIT can temporarily allow authorized source addresses to selected management ports via supported network controls.</li><li>Azure Bastion connects to a VM using its private IP; the target VM does not require its own public IP for Bastion.</li><li>Both approaches still require appropriate identity and guest authentication.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>JIT is time-limited network access, not an RDP or SSH credential.</li><li>Bastion and JIT solve related but distinct access problems.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Administrators must use RDP without assigning a public IP address to the VM. Which service fits?</summary><div class="answer"><b>Answer:</b> Azure Bastion. <em>Why:</em> Bastion connects to the target VM&#x27;s private address.</div></details>
+<details class="q"><summary><b>Q2.</b> A management port should be open only for an approved source and time window. Which feature fits?</summary><div class="answer"><b>Answer:</b> Just-in-time VM access. <em>Why:</em> JIT creates time-limited access for approved requests.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/defender-for-cloud/enable-just-in-time-access">Microsoft Learn documentation</a></li><li><a href="https://learn.microsoft.com/en-us/azure/bastion/bastion-overview">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-3-2-5" data-skill="Manage Azure Virtual Machines network configuration"><h3 id="o-3-2-5">3.2.5 Manage Azure Virtual Machines network configuration</h3>
+<div class="concept"><p>An Azure VM connects to a virtual network through network interfaces, IP configurations, and applicable network security controls.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>A NIC belongs to a virtual-network subnet and carries one or more IP configurations.</li><li>Network security groups can filter inbound and outbound traffic by rules at supported scopes.</li><li>Private connectivity, DNS, routing, guest firewall, and NSG rules can each affect reachability.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A public IP is not required for every VM; use private paths where appropriate.</li><li>An NSG allow rule does not start the target service or override a guest firewall block.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A VM&#x27;s NSG allows RDP, but the service remains unreachable. What else should be checked?</summary><div class="answer"><b>Answer:</b> Guest firewall, route, and RDP service status. <em>Why:</em> Network authorization alone does not ensure the guest service and path are functioning.</div></details>
+<details class="q"><summary><b>Q2.</b> Where is a VM&#x27;s private IP configuration attached?</summary><div class="answer"><b>Answer:</b> A network interface in a virtual-network subnet. <em>Why:</em> The NIC and its IP configuration connect the VM to a subnet.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/virtual-machines/windows/connect-rdp">Microsoft Learn documentation</a></li><li><a href="https://learn.microsoft.com/en-us/azure/virtual-network/network-overview">Microsoft Learn documentation</a></li></ul></div></section>
+</section>
+</section>

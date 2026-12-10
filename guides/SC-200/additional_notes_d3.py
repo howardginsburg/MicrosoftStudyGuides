@@ -1,0 +1,62 @@
+"""Original hunting notes based on the referenced public Learn pages."""
+from additional_notes_d1 import entry
+
+NOTES = {
+    "3.1.3": entry(
+        ["https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-tables",
+         "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices#query-scenarios"],
+        "Advanced hunting queries use KQL against Defender telemetry to test a hypothesis. Select the correct table, filter a relevant time window, and inspect results before extending the query.",
+        ["The schema reference documents tables and columns available for a query.",
+         "Filter early and return fields needed for analysis; use aggregation and joins deliberately.",
+         "Save useful queries and review data availability, permissions, and result limits when troubleshooting."],
+        "A broad query that returns many rows may need a narrower time range and a more selective hypothesis.",
+        [("A hunter wants to find endpoint network events from the past day. Which initial table fits?", "DeviceNetworkEvents", ["EmailEvents", "IdentityInfo", "A workbook gallery"], "DeviceNetworkEvents contains endpoint network connection and related events."),
+         ("A query scans too much data and returns irrelevant results. What is a useful first improvement?", "Narrow the time range and add hypothesis-specific filters", ["Remove every filter", "Select every table without a need", "Delete the source data"], "Time and selective filters reduce noise and the amount scanned.")]),
+    "3.1.4": entry(
+        ["https://learn.microsoft.com/defender-xdr/threat-analytics", "https://learn.microsoft.com/defender-xdr/threat-analytics-analyst-reports"],
+        "Threat analytics provides reports about tracked threats, relevant intelligence, and the organization's exposure and detection context.",
+        ["Review the analyst report and linked indicators to understand adversary behavior and potential impact.",
+         "Use affected assets and mitigation information to prioritize investigation and defensive work.",
+         "Report information is contextual intelligence; validate whether the described activity appears in the tenant."],
+        "A published report is not evidence that the threat has successfully compromised the organization.",
+        [("A new report describes a campaign relevant to the organization. What should the analyst examine?", "Affected assets, mitigations, and the report's technical context", ["Only the report's publication color", "Only the exam title", "Only a workbook layout"], "Threat analytics combines threat context with organizational exposure and detection information."),
+         ("Does the existence of a threat analytics report prove the tenant is compromised?", "No; investigate tenant evidence and exposure", ["Yes, every report means confirmed compromise", "Yes, every listed technique ran on every device", "No, because reports never discuss threats"], "A report provides intelligence and exposure context, not proof of compromise.")]),
+    "3.1.5": entry(
+        ["https://learn.microsoft.com/defender-xdr/advanced-hunting-graph", "https://learn.microsoft.com/defender-xdr/investigate-incident-cases"],
+        "The hunting graph visualizes nodes and edges representing entities and their relationships. A predefined scenario and filters can surface paths to critical assets.",
+        ["Choose a predefined scenario, provide required source or target entities, set filters, and run it.",
+         "Nodes represent entities; edges describe relationships such as permissions or connectivity.",
+         "Blast radius in the incident graph shows possible paths from breached entities to target assets; available paths require validation."],
+        "Potential reach is not the same as confirmed attacker movement.",
+        [("A hunter needs paths between a compromised identity and a critical asset. What should they explore?", "A hunting graph scenario connecting the entities", ["A workbook color scheme", "An email recipient list", "An ASR policy title"], "A hunting graph can visualize relationship paths between entities."),
+         ("A blast-radius graph displays a possible path to a server. What does it prove?", "A potential path exists in the available graph data, not necessarily that it was used", ["The attacker definitely reached the server", "The server is already remediated", "Every displayed edge is a confirmed attack event"], "Blast-radius paths represent possible impact and must be checked against observed evidence.")]),
+    "3.1.6": entry(
+        ["https://learn.microsoft.com/azure/sentinel/datalake/sentinel-graph-overview"],
+        "Sentinel graph models relationships among assets, identities, activities, and intelligence. Its graph-backed experiences help analysts follow connections that are difficult to see in isolated rows.",
+        ["Nodes represent entities and edges represent relationships; evaluate the meaning and direction of each relationship.",
+         "Graph capabilities support both exposure analysis before a breach and incident investigation after one.",
+         "Custom graphs are documented as preview and can be authored in a notebook and published with graph jobs."],
+        "Graph completeness depends on available and current data; missing edges are not proof that no relationship exists.",
+        [("A hunter needs to understand indirect relationships between an account and sensitive storage. What representation helps?", "A graph of entity nodes and relationship edges", ["A plain incident title", "A device group name alone", "A workbook theme"], "Graph relationships can reveal multi-step paths between entities."),
+         ("A graph does not display a relationship that the analyst expected. What is a sound interpretation?", "Check source coverage and data freshness before concluding it does not exist", ["The relationship is impossible", "The account is automatically safe", "The incident must be closed"], "Graph output reflects available data and may not include every real relationship.")]),
+    "3.2.1": entry(
+        ["https://learn.microsoft.com/azure/sentinel/hunting"],
+        "Sentinel hunting queries support proactive exploration of security data for a hypothesis, including queries supplied with solutions or written by analysts.",
+        ["Select or author a query, scope it to relevant data and time, and run it.",
+         "Review results, bookmark noteworthy evidence, and connect findings to an investigation when warranted.",
+         "Monitor query execution and data availability; an empty result may reflect the time window or missing sources."],
+        "A hunting query is an analyst-driven investigation tool; an analytics rule is configured to create alerts automatically.",
+        [("A hunter finds a suspicious event worth tracking during a hunt. What should they use?", "A hunting bookmark", ["A workbook background", "An ASR exclusion", "A tenant display name"], "Bookmarks preserve noteworthy hunting results for investigation."),
+         ("A hunting query returns no results. What should the analyst check first?", "Time range, data availability, and query filters", ["Only the chart color", "Only the exam score", "Only the incident name"], "Query scope and source availability affect whether matches can be returned.")]),
+    "3.2.4": entry(
+        ["https://learn.microsoft.com/azure/sentinel/notebook-get-started",
+         "https://learn.microsoft.com/azure/sentinel/datalake/notebooks-overview#lake-exploration-scenarios-for-notebooks",
+         "https://learn.microsoft.com/azure/sentinel/datalake/sentinel-mcp-get-started"],
+        "Jupyter notebooks combine queries, code, visualizations, and narrative to explore security data. Sentinel MCP exposes a collection of security tools to supported AI clients.",
+        ["Configure notebook compute, workspace access, and any required libraries; MSTICPy supports security investigation and enrichment.",
+         "Most Sentinel MCP tools require Sentinel data lake onboarding; Security Reader is needed to list and invoke the collection, with tool-specific permissions also applying.",
+         "Use a supported MCP client and authenticated identity to call permitted tools; validate results and protect credentials and sensitive outputs."],
+        "A notebook's data connection and an MCP client's tool access have distinct configuration and permission requirements.",
+        [("An analyst needs reusable Python enrichment and visualization for a complex hunt. What is a suitable tool?", "A Sentinel Jupyter notebook", ["An incident notification rule", "An ASR exclusion", "A device group description"], "Notebooks combine code and visualizations for investigation and hunting."),
+         ("An MCP client cannot list Sentinel tools. What should be reviewed?", "Security Reader access and the relevant onboarding prerequisites", ["The workbook background", "Only the case title", "Only the exam registration"], "Sentinel MCP requires Security Reader to list and invoke the collection and may require data lake onboarding.")]),
+}

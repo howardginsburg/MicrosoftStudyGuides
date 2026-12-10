@@ -1,0 +1,354 @@
+{
+  "domain": 1,
+  "domain_title": "Design and implement core networking infrastructure",
+  "questions": [
+    {
+      "id": "q1-001",
+      "objective": "1.1.1",
+      "type": "single",
+      "stem": "Two VNets must later connect to a datacenter over VPN. Which planning step best prevents a common connectivity failure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Choose overlapping address ranges to simplify allocation"
+        },
+        {
+          "id": "b",
+          "text": "Allocate non-overlapping CIDRs with room for growth"
+        },
+        {
+          "id": "c",
+          "text": "Use the same subnet prefix in every VNet"
+        },
+        {
+          "id": "d",
+          "text": "Assign public IPs to every VM"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Connected networks need non-overlapping address space; reserve capacity for future subnets and routes.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview"
+      ]
+    },
+    {
+      "id": "q1-002",
+      "objective": "1.1.3",
+      "type": "single",
+      "stem": "An application team plans to deploy Application Gateway alongside VMs. Which subnet plan is appropriate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Place the gateway in a dedicated subnet sized for its deployment"
+        },
+        {
+          "id": "b",
+          "text": "Share a subnet with unrelated VMs to conserve IPs"
+        },
+        {
+          "id": "c",
+          "text": "Use the gateway subnet reserved for VPN Gateway"
+        },
+        {
+          "id": "d",
+          "text": "Delegate the subnet to Microsoft.Network/dnsResolvers"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Application Gateway requires its own dedicated subnet; subnet choice and size are service-specific.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/application-gateway/overview"
+      ]
+    },
+    {
+      "id": "q1-003",
+      "objective": "1.2.7",
+      "type": "single",
+      "stem": "On-premises DNS must resolve Azure private DNS zones without running DNS VMs in Azure. Which design fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a public DNS zone"
+        },
+        {
+          "id": "b",
+          "text": "Use DNS Private Resolver inbound endpoint and conditional forwarding"
+        },
+        {
+          "id": "c",
+          "text": "Configure an NSG service tag"
+        },
+        {
+          "id": "d",
+          "text": "Create a NAT Gateway"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The inbound resolver endpoint accepts queries from connected networks; an on-premises conditional forwarder sends matching private namespaces to it.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview"
+      ]
+    },
+    {
+      "id": "q1-004",
+      "objective": "1.3.2",
+      "type": "single",
+      "stem": "A team expects peered VNets to provide automatic transit from one spoke, through another spoke, to a hub firewall. What should the engineer explain?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Peering is transitive by default"
+        },
+        {
+          "id": "b",
+          "text": "Peering isn't transitive; configure deliberate service chaining and routes"
+        },
+        {
+          "id": "c",
+          "text": "Only DNS settings control transit"
+        },
+        {
+          "id": "d",
+          "text": "A public IP prefix enables transit"
+        }
+      ],
+      "answer": "b",
+      "explanation": "VNet peering isn't transitive by default; a hub/NVA and route design must explicitly provide transit.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-peering-overview"
+      ]
+    },
+    {
+      "id": "q1-005",
+      "objective": "1.3.10",
+      "type": "single",
+      "stem": "A team has selected NAT Gateway for a private workload subnet. Which step applies it to that subnet for outbound SNAT?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Associate the NAT Gateway with the subnet and attach its public IP or prefix"
+        },
+        {
+          "id": "b",
+          "text": "Add it as a DNS forwarding rule"
+        },
+        {
+          "id": "c",
+          "text": "Associate it with the gateway subnet only"
+        },
+        {
+          "id": "d",
+          "text": "Configure an NSG inbound rule to the NAT Gateway"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A NAT Gateway provides outbound connectivity at subnet scope when associated with the subnet and configured with public IP address resources.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview"
+      ]
+    },
+    {
+      "id": "q1-006",
+      "objective": "1.4.2",
+      "type": "single",
+      "stem": "An operator needs to continuously measure reachability between an Azure VM and an on-premises endpoint. Which Network Watcher tool is best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Connection Monitor"
+        },
+        {
+          "id": "b",
+          "text": "IP flow verify"
+        },
+        {
+          "id": "c",
+          "text": "Next hop"
+        },
+        {
+          "id": "d",
+          "text": "Packet capture"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Connection Monitor observes end-to-end connectivity over time. IP flow verify and Next hop diagnose point-in-time security and routing decisions.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/network-watcher/connection-monitor-overview"
+      ]
+    },
+    {
+      "id": "q1-007",
+      "objective": "1.4.6",
+      "type": "single",
+      "stem": "Defender for Cloud identifies a network path that could expose a critical resource. What is the best next step?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Treat every attack path as a confirmed breach"
+        },
+        {
+          "id": "b",
+          "text": "Review the path and affected recommendations against the environment's risk and intended controls"
+        },
+        {
+          "id": "c",
+          "text": "Disable all VNets"
+        },
+        {
+          "id": "d",
+          "text": "Replace NSGs with public IP prefixes"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Attack-path analysis and Secure Score are prioritization evidence; validate the identified path and remediate the relevant exposure.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/defender-for-cloud/concept-attack-path"
+      ]
+    },
+    {
+      "id": "q1-008",
+      "objective": "1.1.7",
+      "type": "single",
+      "stem": "A service needs a stable, contiguous set of outbound addresses for partner allowlisting. Which address resource is most suitable?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Public IP prefix"
+        },
+        {
+          "id": "b",
+          "text": "Private DNS zone"
+        },
+        {
+          "id": "c",
+          "text": "Application security group"
+        },
+        {
+          "id": "d",
+          "text": "Route Server"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A public IP prefix reserves a contiguous range that can support predictable public IP allocation.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-address-prefix"
+      ]
+    },
+    {
+      "id": "q1-009",
+      "objective": "1.1.10",
+      "type": "single",
+      "stem": "A VM-hosted service must accept inbound traffic through an Azure public endpoint. What is required in addition to creating a public IP address?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Associate the public IP with a supported resource configuration and permit the traffic through applicable security controls"
+        },
+        {
+          "id": "b",
+          "text": "Create a private DNS zone only"
+        },
+        {
+          "id": "c",
+          "text": "Enable a service endpoint on the gateway subnet"
+        },
+        {
+          "id": "d",
+          "text": "Create an ExpressRoute Global Reach connection"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A public IP resource must be associated with a supported frontend or NIC configuration, and network security controls still govern allowed traffic.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/virtual-network-public-ip-address"
+      ]
+    },
+    {
+      "id": "q1-010",
+      "objective": "1.2.6",
+      "type": "single",
+      "stem": "VMs in two VNets should resolve names from the same private DNS zone. Which configuration is needed?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Link the private DNS zone to both VNets"
+        },
+        {
+          "id": "b",
+          "text": "Create a separate public zone for each VM"
+        },
+        {
+          "id": "c",
+          "text": "Add a NAT Gateway to both VNets"
+        },
+        {
+          "id": "d",
+          "text": "Enable Microsoft peering"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A private DNS zone must be linked to the VNets whose clients need to resolve its records.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/dns/private-dns-virtual-network-links"
+      ]
+    },
+    {
+      "id": "q1-011",
+      "objective": "1.3.9",
+      "type": "single",
+      "stem": "A private subnet needs scalable internet egress using a predictable public source IP, without unsolicited inbound connections. What should be selected?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure NAT Gateway"
+        },
+        {
+          "id": "b",
+          "text": "Traffic Manager"
+        },
+        {
+          "id": "c",
+          "text": "Private Link Service"
+        },
+        {
+          "id": "d",
+          "text": "Route Server"
+        }
+      ],
+      "answer": "a",
+      "explanation": "NAT Gateway provides subnet-level outbound SNAT and permits only return traffic for outbound-established flows.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview"
+      ]
+    },
+    {
+      "id": "q1-012",
+      "objective": "1.4.1",
+      "type": "single",
+      "stem": "An operator needs to turn on connectivity diagnostics and collect network logs for Azure IaaS resources. Which service is the principal toolbox?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Network Watcher"
+        },
+        {
+          "id": "b",
+          "text": "Azure Traffic Manager"
+        },
+        {
+          "id": "c",
+          "text": "Azure DNS"
+        },
+        {
+          "id": "d",
+          "text": "Azure Private Link"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Network Watcher provides Azure IaaS monitoring, diagnostic tools, and traffic logging capabilities.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-monitoring-overview"
+      ]
+    }
+  ]
+}

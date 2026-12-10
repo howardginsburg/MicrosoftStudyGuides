@@ -1,0 +1,133 @@
+<section class="domain" id="domain3" data-domain="3">
+<h1 id="d3">Domain 3 — Perform threat hunting <span class="weight">20–25%</span></h1>
+<p class="domain-intro">Review the objectives, practice questions, and linked Microsoft Learn references for this domain.</p>
+<section class="skillgroup" id="sg-3-1">
+<h2 id="g-3-1">3.1 Detect threats by using Microsoft Defender XDR</h2>
+<section class="objective" id="obj-3-1-1" data-skill="3.1.1">
+<h3 id="o-3-1-1">3.1.1 Identify the appropriate table to use in a KQL query</h3>
+<div class="concept"><p>Advanced hunting organizes different telemetry and entity records into tables. Start with the event or entity you need, then use the built-in schema reference to verify fields and available action types.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>DeviceProcessEvents contains process creation and related events; DeviceNetworkEvents contains network connection and related events.</li><li>EmailEvents contains mail delivery and blocking events; AlertEvidence contains entities associated with alerts.</li><li>Availability depends on the deployed services and collected telemetry.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Choose the table by the underlying event, not merely by the product named in a question.</li><li>A query match or graph path is a lead to investigate, not proof of malicious activity.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A hunter needs endpoint process-creation events. Which table is the best starting point?</summary><div class="answer"><b>Answer:</b> DeviceProcessEvents. <em>Why:</em> DeviceProcessEvents is the schema table for process creation and related activity.</div></details>
+<details class="q"><summary><b>Q2.</b> Where can an analyst check a table&#x27;s columns and supported event action types?</summary><div class="answer"><b>Answer:</b> The advanced hunting schema reference. <em>Why:</em> The built-in schema reference describes tables, columns, and action types.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-tables">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-2" data-skill="3.1.2">
+<h3 id="o-3-1-2">3.1.2 Identify threats by using Kusto Query Language (KQL)</h3>
+<div class="concept"><p>KQL pipelines filter, transform, aggregate, and present security events. A query result is a hunting lead that needs contextual validation, not an automatic finding of malicious behavior.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Use where to filter early, including a bounded Timestamp range, and project to return needed columns.</li><li>summarize aggregates rows; count() counts events in each group and dcount() estimates distinct values.</li><li>join correlates records across tables using suitable keys; time-bound both sides to avoid excessive scans.</li></ul></div>
+<div class="code"><pre><code class="lang-kql">DeviceNetworkEvents
+| where Timestamp &gt; ago(1d)
+| summarize Connections = count() by DeviceName, RemoteIP
+| where Connections &gt; 50
+| order by Connections desc</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A high connection count can be legitimate; assess expected service behavior and whether the chosen fields and time range fit the hypothesis.</li><li>A query match or graph path is a lead to investigate, not proof of malicious activity.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Which KQL operator groups events and computes counts per device?</summary><div class="answer"><b>Answer:</b> summarize. <em>Why:</em> summarize groups rows and evaluates aggregations such as count().</div></details>
+<details class="q"><summary><b>Q2.</b> A hunter joins two high-volume event tables. Which change usually narrows the scan?</summary><div class="answer"><b>Answer:</b> Apply a relevant time filter to each input before the join. <em>Why:</em> Filtering each input before a join reduces the amount of data being correlated.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices#query-scenarios">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-tables">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-3" data-skill="3.1.3">
+<h3 id="o-3-1-3">3.1.3 Create Advanced Hunting queries</h3>
+<div class="concept"><p>Advanced hunting queries use KQL against Defender telemetry to test a hypothesis. Select the correct table, filter a relevant time window, and inspect results before extending the query.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>The schema reference documents tables and columns available for a query.</li><li>Filter early and return fields needed for analysis; use aggregation and joins deliberately.</li><li>Save useful queries and review data availability, permissions, and result limits when troubleshooting.</li></ul></div>
+<div class="code"><pre><code class="lang-kql">DeviceProcessEvents
+| where Timestamp &gt; ago(1d)
+| summarize ProcessEvents = count() by DeviceName
+| order by ProcessEvents desc</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A broad query that returns many rows may need a narrower time range and a more selective hypothesis.</li><li>A query match or graph path is a lead to investigate, not proof of malicious activity.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A hunter wants to find endpoint network events from the past day. Which initial table fits?</summary><div class="answer"><b>Answer:</b> DeviceNetworkEvents. <em>Why:</em> DeviceNetworkEvents contains endpoint network connection and related events.</div></details>
+<details class="q"><summary><b>Q2.</b> A query scans too much data and returns irrelevant results. What is a useful first improvement?</summary><div class="answer"><b>Answer:</b> Narrow the time range and add hypothesis-specific filters. <em>Why:</em> Time and selective filters reduce noise and the amount scanned.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-tables">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices#query-scenarios">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-4" data-skill="3.1.4">
+<h3 id="o-3-1-4">3.1.4 Interpret threat analytics in Microsoft Defender XDR</h3>
+<div class="concept"><p>Threat analytics provides reports about tracked threats, relevant intelligence, and the organization&#x27;s exposure and detection context.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Review the analyst report and linked indicators to understand adversary behavior and potential impact.</li><li>Use affected assets and mitigation information to prioritize investigation and defensive work.</li><li>Report information is contextual intelligence; validate whether the described activity appears in the tenant.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A published report is not evidence that the threat has successfully compromised the organization.</li><li>A query match or graph path is a lead to investigate, not proof of malicious activity.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A new report describes a campaign relevant to the organization. What should the analyst examine?</summary><div class="answer"><b>Answer:</b> Affected assets, mitigations, and the report&#x27;s technical context. <em>Why:</em> Threat analytics combines threat context with organizational exposure and detection information.</div></details>
+<details class="q"><summary><b>Q2.</b> Does the existence of a threat analytics report prove the tenant is compromised?</summary><div class="answer"><b>Answer:</b> No; investigate tenant evidence and exposure. <em>Why:</em> A report provides intelligence and exposure context, not proof of compromise.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/threat-analytics">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/defender-xdr/threat-analytics-analyst-reports">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-5" data-skill="3.1.5">
+<h3 id="o-3-1-5">3.1.5 Create hunting graphs, including blast radius</h3>
+<div class="concept"><p>The hunting graph visualizes nodes and edges representing entities and their relationships. A predefined scenario and filters can surface paths to critical assets.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Choose a predefined scenario, provide required source or target entities, set filters, and run it.</li><li>Nodes represent entities; edges describe relationships such as permissions or connectivity.</li><li>Blast radius in the incident graph shows possible paths from breached entities to target assets; available paths require validation.</li></ul></div>
+<figure class="diagram" data-svg="hunting-graph"><figcaption>A graph expresses possible relationships between entities.</figcaption></figure>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Potential reach is not the same as confirmed attacker movement.</li><li>A query match or graph path is a lead to investigate, not proof of malicious activity.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A hunter needs paths between a compromised identity and a critical asset. What should they explore?</summary><div class="answer"><b>Answer:</b> A hunting graph scenario connecting the entities. <em>Why:</em> A hunting graph can visualize relationship paths between entities.</div></details>
+<details class="q"><summary><b>Q2.</b> A blast-radius graph displays a possible path to a server. What does it prove?</summary><div class="answer"><b>Answer:</b> A potential path exists in the available graph data, not necessarily that it was used. <em>Why:</em> Blast-radius paths represent possible impact and must be checked against observed evidence.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/advanced-hunting-graph">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/defender-xdr/investigate-incident-cases">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-6" data-skill="3.1.6">
+<h3 id="o-3-1-6">3.1.6 Analyze relationships between entities by using Sentinel Graph</h3>
+<div class="concept"><p>Sentinel graph models relationships among assets, identities, activities, and intelligence. Its graph-backed experiences help analysts follow connections that are difficult to see in isolated rows.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Nodes represent entities and edges represent relationships; evaluate the meaning and direction of each relationship.</li><li>Graph capabilities support both exposure analysis before a breach and incident investigation after one.</li><li>Custom graphs are documented as preview and can be authored in a notebook and published with graph jobs.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Graph completeness depends on available and current data; missing edges are not proof that no relationship exists.</li><li>A query match or graph path is a lead to investigate, not proof of malicious activity.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A hunter needs to understand indirect relationships between an account and sensitive storage. What representation helps?</summary><div class="answer"><b>Answer:</b> A graph of entity nodes and relationship edges. <em>Why:</em> Graph relationships can reveal multi-step paths between entities.</div></details>
+<details class="q"><summary><b>Q2.</b> A graph does not display a relationship that the analyst expected. What is a sound interpretation?</summary><div class="answer"><b>Answer:</b> Check source coverage and data freshness before concluding it does not exist. <em>Why:</em> Graph output reflects available data and may not include every real relationship.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/datalake/sentinel-graph-overview">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-3-2">
+<h2 id="g-3-2">3.2 Detect threats by using the Microsoft Sentinel platform</h2>
+<section class="objective" id="obj-3-2-1" data-skill="3.2.1">
+<h3 id="o-3-2-1">3.2.1 Create and monitor hunting queries</h3>
+<div class="concept"><p>Sentinel hunting queries support proactive exploration of security data for a hypothesis, including queries supplied with solutions or written by analysts.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Select or author a query, scope it to relevant data and time, and run it.</li><li>Review results, bookmark noteworthy evidence, and connect findings to an investigation when warranted.</li><li>Monitor query execution and data availability; an empty result may reflect the time window or missing sources.</li></ul></div>
+<div class="code"><pre><code class="lang-kql">SecurityEvent
+| where TimeGenerated &gt; ago(1d)
+| summarize Events = count() by Computer
+| order by Events desc</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A hunting query is an analyst-driven investigation tool; an analytics rule is configured to create alerts automatically.</li><li>Choose the hunting method based on data tier, permissions, scale, and whether results must recur.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A hunter finds a suspicious event worth tracking during a hunt. What should they use?</summary><div class="answer"><b>Answer:</b> A hunting bookmark. <em>Why:</em> Bookmarks preserve noteworthy hunting results for investigation.</div></details>
+<details class="q"><summary><b>Q2.</b> A hunting query returns no results. What should the analyst check first?</summary><div class="answer"><b>Answer:</b> Time range, data availability, and query filters. <em>Why:</em> Query scope and source availability affect whether matches can be returned.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/hunting">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/migration-splunk-detection-rules#map-and-compare-rule-samples">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-3-2-2" data-skill="3.2.2">
+<h3 id="o-3-2-2">3.2.2 Create and manage KQL jobs in Data lake</h3>
+<div class="concept"><p>KQL jobs run asynchronous queries against the Sentinel data lake for historical investigations and other large-scale analysis. They can be run on demand or on a schedule.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>KQL jobs require onboarding to the Sentinel data lake and can query across multiple tables, including joins and unions.</li><li>The documented schedule choices include daily, weekly, and monthly, in addition to on-demand execution.</li><li>A search job instead hydrates results from one table into an analytics-tier custom table; it is a distinct tool.</li></ul></div>
+<div class="code"><pre><code class="lang-kql">SecurityEvent
+| where TimeGenerated &gt; ago(7d)
+| summarize Events = count() by Computer</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Choose based on source tier, query scope, timing, and output needs; check the current documented permissions and limits.</li><li>Choose the hunting method based on data tier, permissions, scale, and whether results must recur.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An investigator needs a scheduled, asynchronous historical query joining multiple lake tables. What fits?</summary><div class="answer"><b>Answer:</b> A KQL job. <em>Why:</em> KQL jobs support scheduled lake queries across multiple tables and joins.</div></details>
+<details class="q"><summary><b>Q2.</b> What prerequisite applies to KQL jobs?</summary><div class="answer"><b>Answer:</b> Onboard to the Microsoft Sentinel data lake. <em>Why:</em> KQL jobs require a workspace onboarded to the Sentinel data lake.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/datalake/kql-jobs-summary-rules-search-jobs">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/migration-splunk-detection-rules#map-and-compare-rule-samples">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-3-2-3" data-skill="3.2.3">
+<h3 id="o-3-2-3">3.2.3 Create and manage Summary rule tables for querying</h3>
+<div class="concept"><p>Summary rules periodically aggregate high-volume telemetry into custom analytics-tier tables. Querying the summarized table can make recurring analysis more practical than repeatedly scanning all raw events.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Summary rules run in the background and store their output in custom analytics-tier tables.</li><li>The documented scheduling range is 20 minutes to 24 hours; supported operators and joins depend on source tier.</li><li>A summary does not preserve every raw event unless the aggregation is explicitly designed to do so.</li></ul></div>
+<div class="code"><pre><code class="lang-kql">SecurityEvent
+| summarize Events = count() by Computer, bin(TimeGenerated, 1h)</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Choose grouping keys and aggregation windows to preserve the detail needed for the planned investigation.</li><li>Choose the hunting method based on data tier, permissions, scale, and whether results must recur.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A SOC needs recurring aggregates of high-volume firewall events in an analytics-tier custom table. What should it use?</summary><div class="answer"><b>Answer:</b> A summary rule. <em>Why:</em> Summary rules periodically aggregate data and write results to custom analytics-tier tables.</div></details>
+<details class="q"><summary><b>Q2.</b> An analyst needs every original event after a rule grouped them into hourly counts. What is the key limitation?</summary><div class="answer"><b>Answer:</b> The aggregated output does not necessarily retain the original individual events. <em>Why:</em> Aggregation loses individual-event detail unless specifically retained; use the underlying source when that detail is needed.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/datalake/kql-jobs-summary-rules-search-jobs">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/migration-splunk-detection-rules#map-and-compare-rule-samples">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-3-2-4" data-skill="3.2.4">
+<h3 id="o-3-2-4">3.2.4 Hunt for threats by using Notebooks, including connection to the Sentinel MCP Server</h3>
+<div class="concept"><p>Jupyter notebooks combine queries, code, visualizations, and narrative to explore security data. Sentinel MCP exposes a collection of security tools to supported AI clients.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Configure notebook compute, workspace access, and any required libraries; MSTICPy supports security investigation and enrichment.</li><li>Most Sentinel MCP tools require Sentinel data lake onboarding; Security Reader is needed to list and invoke the collection, with tool-specific permissions also applying.</li><li>Use a supported MCP client and authenticated identity to call permitted tools; validate results and protect credentials and sensitive outputs.</li><li>In Visual Studio Code, use MCP: Add Server, choose HTTP, enter the current collection URL, choose a server ID and scope, and authenticate with an authorized account. In Agent chat, verify the collection under Configure Tools. This MCP connection is separate from the notebook data provider.</li></ul></div>
+<div class="code"><pre><code class="lang-python">from sentinel_lake.providers import MicrosoftSentinelProvider
+lake = MicrosoftSentinelProvider(spark)
+events = lake.read_table(&quot;DeviceNetworkEvents&quot;, &quot;YOUR_WORKSPACE&quot;)
+events.select(&quot;DeviceName&quot;, &quot;RemoteIP&quot;).show(20, truncate=False)</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A notebook&#x27;s data connection and an MCP client&#x27;s tool access have distinct configuration and permission requirements.</li><li>Choose the hunting method based on data tier, permissions, scale, and whether results must recur.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An analyst needs reusable Python enrichment and visualization for a complex hunt. What is a suitable tool?</summary><div class="answer"><b>Answer:</b> A Sentinel Jupyter notebook. <em>Why:</em> Notebooks combine code and visualizations for investigation and hunting.</div></details>
+<details class="q"><summary><b>Q2.</b> An MCP client cannot list Sentinel tools. What should be reviewed?</summary><div class="answer"><b>Answer:</b> Security Reader access and the relevant onboarding prerequisites. <em>Why:</em> Sentinel MCP requires Security Reader to list and invoke the collection and may require data lake onboarding.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/notebook-get-started">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/datalake/notebooks-overview#lake-exploration-scenarios-for-notebooks">Microsoft Learn: objective reference 2</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/datalake/sentinel-mcp-get-started">Microsoft Learn: objective reference 3</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/datalake/notebook-examples">Microsoft Learn: objective reference 4</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/datalake/sentinel-mcp-overview">Microsoft Learn: objective reference 5</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/datalake/sentinel-mcp-use-tool-visual-studio-code">Microsoft Learn: objective reference 6</a></li></ul></div></section>
+</section>
+</section>

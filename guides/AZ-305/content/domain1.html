@@ -1,0 +1,189 @@
+<section class="domain" id="domain1" data-domain="1">
+<h1 id="d1">Domain 1 — Design identity, governance, and monitoring solutions <span class="weight">25–30%</span></h1>
+<p class="domain-intro">This domain tests architecture recommendations based on business and technical constraints. Begin with required behavior, then select services and configurations that satisfy it without adding unnecessary complexity.</p>
+<section class="skillgroup" id="sg-1-1">
+<h2 id="g-1-1">1.1 Design solutions for logging and monitoring</h2>
+<section class="objective" id="obj-1-1-1" data-skill="Recommend a logging solution">
+<h3 id="o-1-1-1">1.1.1 Recommend a logging solution</h3>
+<div class="concept"><p>A regulated platform needs one place to investigate application, platform, and hybrid resource events. A sound recommendation states the target behavior, operational boundary, and failure or access assumptions before naming a service. Send the relevant logs to a Log Analytics workspace; use Azure Monitor for collection and analysis.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Log Analytics stores log and trace data queryable with KQL.</li><li>Metrics and logs use distinct stores and are queried with different tools.</li><li>Send the relevant logs to a Log Analytics workspace; use Azure Monitor for collection and analysis.</li></ul></div>
+<figure class="diagram" data-svg="monitoring-pipeline"><figcaption>Use this design view to compare the decision boundaries relevant to this objective.</figcaption></figure>
+<div class="callout key"><b>Key:</b> Match the solution to the stated requirement; service names alone do not prove that the design meets its RTO, security, scale, or compatibility target.</div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Separate collection, storage, analysis, and alert delivery.</li><li>Route only the categories needed by each downstream consumer.</li><li>Plan retention, query requirements, and ingestion cost together.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A regulated platform needs one place to investigate application, platform, and hybrid resource events. Which recommendation best addresses the stated need?</summary><div class="answer"><b>Answer:</b> Send the relevant logs to a Log Analytics workspace; use Azure Monitor for collection and analysis. <em>Why:</em> It addresses the requirement at the correct service boundary.</div></details>
+<details class="q"><summary><b>Q2.</b> Which design fact should you verify first when applying this objective to a real workload?</summary><div class="answer"><b>Answer:</b> Log Analytics stores log and trace data queryable with KQL. <em>Why:</em> This is the decisive constraint to confirm before selecting or sizing the target.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/overview">Azure Monitor overview</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/essentials/diagnostic-settings">Diagnostic settings in Azure Monitor</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-1-1-2" data-skill="Recommend a solution for routing logs">
+<h3 id="o-1-1-2">1.1.2 Recommend a solution for routing logs</h3>
+<div class="concept"><p>Operations must retain logs centrally while a security system also consumes selected events. A sound recommendation states the target behavior, operational boundary, and failure or access assumptions before naming a service. Use per-resource diagnostic settings to route selected categories to Log Analytics, Storage, or Event Hubs.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Each diagnostic setting selects categories and one or more destinations.</li><li>A diagnostic setting is configured on the emitting resource; not every resource emits every log category.</li><li>Use per-resource diagnostic settings to route selected categories to Log Analytics, Storage, or Event Hubs.</li></ul></div>
+<figure class="diagram" data-svg="monitoring-pipeline"><figcaption>Use this design view to compare the decision boundaries relevant to this objective.</figcaption></figure>
+<div class="callout key"><b>Key:</b> Match the solution to the stated requirement; service names alone do not prove that the design meets its RTO, security, scale, or compatibility target.</div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Separate collection, storage, analysis, and alert delivery.</li><li>Route only the categories needed by each downstream consumer.</li><li>Plan retention, query requirements, and ingestion cost together.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Operations must retain logs centrally while a security system also consumes selected events. Which recommendation best addresses the stated need?</summary><div class="answer"><b>Answer:</b> Use per-resource diagnostic settings to route selected categories to Log Analytics, Storage, or Event Hubs. <em>Why:</em> It addresses the requirement at the correct service boundary.</div></details>
+<details class="q"><summary><b>Q2.</b> Which design fact should you verify first when applying this objective to a real workload?</summary><div class="answer"><b>Answer:</b> Each diagnostic setting selects categories and one or more destinations. <em>Why:</em> This is the decisive constraint to confirm before selecting or sizing the target.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/essentials/diagnostic-settings">Diagnostic settings in Azure Monitor</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/overview">Azure Monitor overview</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-1-1-3" data-skill="Recommend a monitoring solution">
+<h3 id="o-1-1-3">1.1.3 Recommend a monitoring solution</h3>
+<div class="concept"><p>A customer-facing service must detect health regressions and trigger response before users report an outage. A sound recommendation states the target behavior, operational boundary, and failure or access assumptions before naming a service. Combine Azure Monitor metrics and logs, Application Insights telemetry, alert rules, and action groups.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Metrics suit time-sensitive numerical signals; logs support rich event investigation.</li><li>Application Insights is Azure Monitor&#x27;s application performance monitoring capability.</li><li>Combine Azure Monitor metrics and logs, Application Insights telemetry, alert rules, and action groups.</li></ul></div>
+<figure class="diagram" data-svg="monitoring-pipeline"><figcaption>Use this design view to compare the decision boundaries relevant to this objective.</figcaption></figure>
+<div class="callout key"><b>Key:</b> Match the solution to the stated requirement; service names alone do not prove that the design meets its RTO, security, scale, or compatibility target.</div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Separate collection, storage, analysis, and alert delivery.</li><li>Route only the categories needed by each downstream consumer.</li><li>Plan retention, query requirements, and ingestion cost together.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A customer-facing service must detect health regressions and trigger response before users report an outage. Which recommendation best addresses the stated need?</summary><div class="answer"><b>Answer:</b> Combine Azure Monitor metrics and logs, Application Insights telemetry, alert rules, and action groups. <em>Why:</em> It addresses the requirement at the correct service boundary.</div></details>
+<details class="q"><summary><b>Q2.</b> Which design fact should you verify first when applying this objective to a real workload?</summary><div class="answer"><b>Answer:</b> Metrics suit time-sensitive numerical signals; logs support rich event investigation. <em>Why:</em> This is the decisive constraint to confirm before selecting or sizing the target.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/overview">Azure Monitor overview</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-monitor/essentials/diagnostic-settings">Diagnostic settings in Azure Monitor</a></li>
+</ul></div>
+</section>
+</section>
+<section class="skillgroup" id="sg-1-2">
+<h2 id="g-1-2">1.2 Design authentication and authorization solutions</h2>
+<section class="objective" id="obj-1-2-1" data-skill="Recommend an authentication solution">
+<h3 id="o-1-2-1">1.2.1 Recommend an authentication solution</h3>
+<div class="concept"><p>Employees and external partners need secure sign-in to cloud applications with policy-driven controls. A sound recommendation states the target behavior, operational boundary, and failure or access assumptions before naming a service. Use Microsoft Entra ID authentication with federation and Conditional Access aligned to user and device risk.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Authentication verifies an identity; Conditional Access evaluates sign-in context.</li><li>Authorization is a separate decision and is not supplied merely by successful sign-in.</li><li>Use Microsoft Entra ID authentication with federation and Conditional Access aligned to user and device risk.</li></ul></div>
+<figure class="diagram" data-svg="identity-controls"><figcaption>Use this design view to compare the decision boundaries relevant to this objective.</figcaption></figure>
+<div class="callout key"><b>Key:</b> Match the solution to the stated requirement; service names alone do not prove that the design meets its RTO, security, scale, or compatibility target.</div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Separate sign-in from permission to perform an operation.</li><li>Use managed identities for supported workload-to-Azure authentication, then grant least-privilege access.</li><li>Do not assume Azure RBAC grants access to an on-premises application&#x27;s own authorization system.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Employees and external partners need secure sign-in to cloud applications with policy-driven controls. Which recommendation best addresses the stated need?</summary><div class="answer"><b>Answer:</b> Use Microsoft Entra ID authentication with federation and Conditional Access aligned to user and device risk. <em>Why:</em> It addresses the requirement at the correct service boundary.</div></details>
+<details class="q"><summary><b>Q2.</b> Which design fact should you verify first when applying this objective to a real workload?</summary><div class="answer"><b>Answer:</b> Authentication verifies an identity; Conditional Access evaluates sign-in context. <em>Why:</em> This is the decisive constraint to confirm before selecting or sizing the target.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/entra/identity/authentication/overview-authentication">Microsoft Entra authentication overview</a></li>
+<li><a href="https://learn.microsoft.com/entra/identity/conditional-access/overview">What is Conditional Access?</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-1-2-2" data-skill="Recommend an identity management solution">
+<h3 id="o-1-2-2">1.2.2 Recommend an identity management solution</h3>
+<div class="concept"><p>A hybrid workforce needs consistent identities across on-premises directories and Azure-hosted applications. A sound recommendation states the target behavior, operational boundary, and failure or access assumptions before naming a service. Use Microsoft Entra ID with a supported hybrid identity and provisioning design that fits the source directory.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Identity lifecycle, synchronization, and authentication topology are separate design decisions.</li><li>Cloud identity synchronization does not automatically grant authorization to every target resource.</li><li>Use Microsoft Entra ID with a supported hybrid identity and provisioning design that fits the source directory.</li></ul></div>
+<figure class="diagram" data-svg="identity-controls"><figcaption>Use this design view to compare the decision boundaries relevant to this objective.</figcaption></figure>
+<div class="callout key"><b>Key:</b> Match the solution to the stated requirement; service names alone do not prove that the design meets its RTO, security, scale, or compatibility target.</div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Separate sign-in from permission to perform an operation.</li><li>Use managed identities for supported workload-to-Azure authentication, then grant least-privilege access.</li><li>Do not assume Azure RBAC grants access to an on-premises application&#x27;s own authorization system.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A hybrid workforce needs consistent identities across on-premises directories and Azure-hosted applications. Which recommendation best addresses the stated need?</summary><div class="answer"><b>Answer:</b> Use Microsoft Entra ID with a supported hybrid identity and provisioning design that fits the source directory. <em>Why:</em> It addresses the requirement at the correct service boundary.</div></details>
+<details class="q"><summary><b>Q2.</b> Which design fact should you verify first when applying this objective to a real workload?</summary><div class="answer"><b>Answer:</b> Identity lifecycle, synchronization, and authentication topology are separate design decisions. <em>Why:</em> This is the decisive constraint to confirm before selecting or sizing the target.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/entra/identity/hybrid/connect/whatis-azure-ad-connect">Microsoft Entra hybrid identity</a></li>
+<li><a href="https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview">What is managed identities for Azure resources?</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-1-2-3" data-skill="Recommend a solution for authorizing access to Azure resources">
+<h3 id="o-1-2-3">1.2.3 Recommend a solution for authorizing access to Azure resources</h3>
+<div class="concept"><p>Teams need narrowly scoped control-plane permissions over a subscription estate. A sound recommendation states the target behavior, operational boundary, and failure or access assumptions before naming a service. Assign Azure RBAC roles to users, groups, or managed identities at the narrowest suitable scope.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>An RBAC assignment combines principal, role definition, and scope.</li><li>Azure RBAC permissions inherit down the management-group, subscription, resource-group, and resource hierarchy.</li><li>Assign Azure RBAC roles to users, groups, or managed identities at the narrowest suitable scope.</li></ul></div>
+<figure class="diagram" data-svg="identity-controls"><figcaption>Use this design view to compare the decision boundaries relevant to this objective.</figcaption></figure>
+<div class="callout key"><b>Key:</b> Match the solution to the stated requirement; service names alone do not prove that the design meets its RTO, security, scale, or compatibility target.</div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Separate sign-in from permission to perform an operation.</li><li>Use managed identities for supported workload-to-Azure authentication, then grant least-privilege access.</li><li>Do not assume Azure RBAC grants access to an on-premises application&#x27;s own authorization system.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Teams need narrowly scoped control-plane permissions over a subscription estate. Which recommendation best addresses the stated need?</summary><div class="answer"><b>Answer:</b> Assign Azure RBAC roles to users, groups, or managed identities at the narrowest suitable scope. <em>Why:</em> It addresses the requirement at the correct service boundary.</div></details>
+<details class="q"><summary><b>Q2.</b> Which design fact should you verify first when applying this objective to a real workload?</summary><div class="answer"><b>Answer:</b> An RBAC assignment combines principal, role definition, and scope. <em>Why:</em> This is the decisive constraint to confirm before selecting or sizing the target.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/role-based-access-control/overview">What is Azure role-based access control?</a></li>
+<li><a href="https://learn.microsoft.com/azure/governance/management-groups/overview">What are Azure management groups?</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-1-2-4" data-skill="Recommend a solution for authorizing access to on-premises resources">
+<h3 id="o-1-2-4">1.2.4 Recommend a solution for authorizing access to on-premises resources</h3>
+<div class="concept"><p>A cloud-connected workforce must continue to use existing file and application permissions in a datacenter. A sound recommendation states the target behavior, operational boundary, and failure or access assumptions before naming a service. Retain the on-premises resource authorization model, typically AD DS groups and ACLs, and integrate identities as required.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Azure RBAC governs Azure Resource Manager resources, not arbitrary on-premises file ACLs.</li><li>Hybrid identity synchronizes or federates identity; it does not replace target-side authorization.</li><li>Retain the on-premises resource authorization model, typically AD DS groups and ACLs, and integrate identities as required.</li></ul></div>
+<figure class="diagram" data-svg="identity-controls"><figcaption>Use this design view to compare the decision boundaries relevant to this objective.</figcaption></figure>
+<div class="callout key"><b>Key:</b> Match the solution to the stated requirement; service names alone do not prove that the design meets its RTO, security, scale, or compatibility target.</div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Separate sign-in from permission to perform an operation.</li><li>Use managed identities for supported workload-to-Azure authentication, then grant least-privilege access.</li><li>Do not assume Azure RBAC grants access to an on-premises application&#x27;s own authorization system.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A cloud-connected workforce must continue to use existing file and application permissions in a datacenter. Which recommendation best addresses the stated need?</summary><div class="answer"><b>Answer:</b> Retain the on-premises resource authorization model, typically AD DS groups and ACLs, and integrate identities as required. <em>Why:</em> It addresses the requirement at the correct service boundary.</div></details>
+<details class="q"><summary><b>Q2.</b> Which design fact should you verify first when applying this objective to a real workload?</summary><div class="answer"><b>Answer:</b> Azure RBAC governs Azure Resource Manager resources, not arbitrary on-premises file ACLs. <em>Why:</em> This is the decisive constraint to confirm before selecting or sizing the target.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/entra/identity/app-proxy/overview-what-is-app-proxy">Microsoft Entra application proxy</a></li>
+<li><a href="https://learn.microsoft.com/entra/identity/hybrid/connect/whatis-azure-ad-connect">Microsoft Entra hybrid identity</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-1-2-5" data-skill="Recommend a solution to manage secrets, certificates, and keys">
+<h3 id="o-1-2-5">1.2.5 Recommend a solution to manage secrets, certificates, and keys</h3>
+<div class="concept"><p>Applications need centrally governed credentials and cryptographic keys without embedding them in code. A sound recommendation states the target behavior, operational boundary, and failure or access assumptions before naming a service. Use Azure Key Vault with Microsoft Entra authentication, least-privilege data access, and managed identities where supported.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Key Vault manages secrets, keys, and certificates; access uses authentication plus authorization.</li><li>A managed identity can eliminate application-held credentials but still requires an access grant.</li><li>Use Azure Key Vault with Microsoft Entra authentication, least-privilege data access, and managed identities where supported.</li></ul></div>
+<figure class="diagram" data-svg="identity-controls"><figcaption>Use this design view to compare the decision boundaries relevant to this objective.</figcaption></figure>
+<div class="callout key"><b>Key:</b> Match the solution to the stated requirement; service names alone do not prove that the design meets its RTO, security, scale, or compatibility target.</div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Separate sign-in from permission to perform an operation.</li><li>Use managed identities for supported workload-to-Azure authentication, then grant least-privilege access.</li><li>Do not assume Azure RBAC grants access to an on-premises application&#x27;s own authorization system.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Applications need centrally governed credentials and cryptographic keys without embedding them in code. Which recommendation best addresses the stated need?</summary><div class="answer"><b>Answer:</b> Use Azure Key Vault with Microsoft Entra authentication, least-privilege data access, and managed identities where supported. <em>Why:</em> It addresses the requirement at the correct service boundary.</div></details>
+<details class="q"><summary><b>Q2.</b> Which design fact should you verify first when applying this objective to a real workload?</summary><div class="answer"><b>Answer:</b> Key Vault manages secrets, keys, and certificates; access uses authentication plus authorization. <em>Why:</em> This is the decisive constraint to confirm before selecting or sizing the target.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/key-vault/general/overview">About Azure Key Vault</a></li>
+<li><a href="https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview">What is managed identities for Azure resources?</a></li>
+</ul></div>
+</section>
+</section>
+<section class="skillgroup" id="sg-1-3">
+<h2 id="g-1-3">1.3 Design governance</h2>
+<section class="objective" id="obj-1-3-1" data-skill="Recommend a structure for management groups, subscriptions, and resource groups, and a strategy for resource tagging">
+<h3 id="o-1-3-1">1.3.1 Recommend a structure for management groups, subscriptions, and resource groups, and a strategy for resource tagging</h3>
+<div class="concept"><p>A large estate needs inherited policy and access controls plus cost and ownership reporting. A sound recommendation states the target behavior, operational boundary, and failure or access assumptions before naming a service. Use management groups for policy boundaries, subscriptions for billing and isolation, resource groups for lifecycle, and a governed tag taxonomy.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Management-group assignments can inherit through child scopes.</li><li>Tags are metadata, not an authorization boundary; tag inheritance and supported tag scopes have limits.</li><li>Use management groups for policy boundaries, subscriptions for billing and isolation, resource groups for lifecycle, and a governed tag taxonomy.</li></ul></div>
+<figure class="diagram" data-svg="governance-scopes"><figcaption>Use this design view to compare the decision boundaries relevant to this objective.</figcaption></figure>
+<div class="callout key"><b>Key:</b> Match the solution to the stated requirement; service names alone do not prove that the design meets its RTO, security, scale, or compatibility target.</div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Use hierarchy for inherited policy and access; use tags for business metadata.</li><li>Apply governance at the highest scope that matches the intended boundary.</li><li>Compliance reporting and identity lifecycle controls address different governance concerns.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A large estate needs inherited policy and access controls plus cost and ownership reporting. Which recommendation best addresses the stated need?</summary><div class="answer"><b>Answer:</b> Use management groups for policy boundaries, subscriptions for billing and isolation, resource groups for lifecycle, and a governed tag taxonomy. <em>Why:</em> It addresses the requirement at the correct service boundary.</div></details>
+<details class="q"><summary><b>Q2.</b> Which design fact should you verify first when applying this objective to a real workload?</summary><div class="answer"><b>Answer:</b> Management-group assignments can inherit through child scopes. <em>Why:</em> This is the decisive constraint to confirm before selecting or sizing the target.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/governance/management-groups/overview">What are Azure management groups?</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-resource-manager/management/tag-resources">Use tags to organize your Azure resources</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-1-3-2" data-skill="Recommend a solution for managing compliance">
+<h3 id="o-1-3-2">1.3.2 Recommend a solution for managing compliance</h3>
+<div class="concept"><p>Auditors need to measure configuration drift and remediate noncompliant Azure resources at scale. A sound recommendation states the target behavior, operational boundary, and failure or access assumptions before naming a service. Assign Azure Policy definitions or initiatives at the appropriate scope and review compliance and remediation results.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Policy can audit, deny, append, or deploy configurations depending on its effect.</li><li>A policy assignment reports compliance; it doesn&#x27;t itself prove that a workload meets every regulatory obligation.</li><li>Assign Azure Policy definitions or initiatives at the appropriate scope and review compliance and remediation results.</li></ul></div>
+<figure class="diagram" data-svg="governance-scopes"><figcaption>Use this design view to compare the decision boundaries relevant to this objective.</figcaption></figure>
+<div class="callout key"><b>Key:</b> Match the solution to the stated requirement; service names alone do not prove that the design meets its RTO, security, scale, or compatibility target.</div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Use hierarchy for inherited policy and access; use tags for business metadata.</li><li>Apply governance at the highest scope that matches the intended boundary.</li><li>Compliance reporting and identity lifecycle controls address different governance concerns.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Auditors need to measure configuration drift and remediate noncompliant Azure resources at scale. Which recommendation best addresses the stated need?</summary><div class="answer"><b>Answer:</b> Assign Azure Policy definitions or initiatives at the appropriate scope and review compliance and remediation results. <em>Why:</em> It addresses the requirement at the correct service boundary.</div></details>
+<details class="q"><summary><b>Q2.</b> Which design fact should you verify first when applying this objective to a real workload?</summary><div class="answer"><b>Answer:</b> Policy can audit, deny, append, or deploy configurations depending on its effect. <em>Why:</em> This is the decisive constraint to confirm before selecting or sizing the target.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/governance/policy/overview">What is Azure Policy?</a></li>
+<li><a href="https://learn.microsoft.com/azure/governance/management-groups/overview">What are Azure management groups?</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-1-3-3" data-skill="Recommend a solution for identity governance">
+<h3 id="o-1-3-3">1.3.3 Recommend a solution for identity governance</h3>
+<div class="concept"><p>Access to sensitive applications must be approved, time-bound, periodically reviewed, and removed when no longer needed. A sound recommendation states the target behavior, operational boundary, and failure or access assumptions before naming a service. Use Microsoft Entra ID Governance capabilities such as entitlement management, access reviews, lifecycle workflows, and PIM.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Access packages can package requestable access and approval or expiration policies.</li><li>Privileged Identity Management governs eligible privileged access; it is not a replacement for workload RBAC design.</li><li>Use Microsoft Entra ID Governance capabilities such as entitlement management, access reviews, lifecycle workflows, and PIM.</li></ul></div>
+<figure class="diagram" data-svg="governance-scopes"><figcaption>Use this design view to compare the decision boundaries relevant to this objective.</figcaption></figure>
+<div class="callout key"><b>Key:</b> Match the solution to the stated requirement; service names alone do not prove that the design meets its RTO, security, scale, or compatibility target.</div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Use hierarchy for inherited policy and access; use tags for business metadata.</li><li>Apply governance at the highest scope that matches the intended boundary.</li><li>Compliance reporting and identity lifecycle controls address different governance concerns.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Access to sensitive applications must be approved, time-bound, periodically reviewed, and removed when no longer needed. Which recommendation best addresses the stated need?</summary><div class="answer"><b>Answer:</b> Use Microsoft Entra ID Governance capabilities such as entitlement management, access reviews, lifecycle workflows, and PIM. <em>Why:</em> It addresses the requirement at the correct service boundary.</div></details>
+<details class="q"><summary><b>Q2.</b> Which design fact should you verify first when applying this objective to a real workload?</summary><div class="answer"><b>Answer:</b> Access packages can package requestable access and approval or expiration policies. <em>Why:</em> This is the decisive constraint to confirm before selecting or sizing the target.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/entra/id-governance/identity-governance-overview">What is Microsoft Entra ID Governance?</a></li>
+<li><a href="https://learn.microsoft.com/azure/role-based-access-control/overview">What is Azure role-based access control?</a></li>
+</ul></div>
+</section>
+</section>
+</section>

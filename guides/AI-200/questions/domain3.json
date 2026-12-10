@@ -1,0 +1,482 @@
+{
+  "domain": 3,
+  "domain_title": "Connect to and consume Azure services",
+  "questions": [
+    {
+      "id": "q3-001",
+      "objective": "3.1.1",
+      "type": "single",
+      "stem": "A producer must fan out work to two independent processing teams. Which Service Bus entity should it publish to?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single queue with two competing workers"
+        },
+        {
+          "id": "b",
+          "text": "A Key Vault secret"
+        },
+        {
+          "id": "c",
+          "text": "An App Service setting"
+        },
+        {
+          "id": "d",
+          "text": "A topic with two subscriptions"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Each subscription receives its own matching topic messages. The alternatives do not satisfy the scenario.",
+      "refs": [
+        "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-messaging-overview",
+        "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-dead-letter-queues",
+        "https://learn.microsoft.com/python/api/overview/azure/servicebus-readme?view=azure-python"
+      ]
+    },
+    {
+      "id": "q3-002",
+      "objective": "3.1.1",
+      "type": "single",
+      "stem": "A message repeatedly exceeds its delivery count. Where should an operator investigate it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The ACR build cache"
+        },
+        {
+          "id": "b",
+          "text": "The PostgreSQL vector index"
+        },
+        {
+          "id": "c",
+          "text": "The queue or subscription dead-letter subqueue"
+        },
+        {
+          "id": "d",
+          "text": "The topic's own message body store"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Exceeded delivery count moves a message to the entity's dead-letter subqueue. The alternatives do not satisfy the scenario.",
+      "refs": [
+        "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-messaging-overview",
+        "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-dead-letter-queues",
+        "https://learn.microsoft.com/python/api/overview/azure/servicebus-readme?view=azure-python"
+      ]
+    },
+    {
+      "id": "q3-003",
+      "objective": "3.1.2",
+      "type": "single",
+      "stem": "An event handler should receive only events for a particular subject prefix. Where should the filter be configured?",
+      "options": [
+        {
+          "id": "a",
+          "text": "In an unrelated Key Vault version"
+        },
+        {
+          "id": "b",
+          "text": "On the Event Grid subscription"
+        },
+        {
+          "id": "c",
+          "text": "In the container image tag"
+        },
+        {
+          "id": "d",
+          "text": "In a PostgreSQL connection pool"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Subscription filters control which events are delivered to the endpoint. The alternatives do not satisfy the scenario.",
+      "refs": [
+        "https://learn.microsoft.com/azure/event-grid/event-filtering",
+        "https://learn.microsoft.com/azure/event-grid/delivery-and-retry",
+        "https://learn.microsoft.com/python/api/overview/azure/eventgrid-readme?view=azure-python"
+      ]
+    },
+    {
+      "id": "q3-004",
+      "objective": "3.1.2",
+      "type": "single",
+      "stem": "A webhook receives the same event twice. What design is appropriate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Make processing idempotent using an event identifier"
+        },
+        {
+          "id": "b",
+          "text": "Assume Event Grid guarantees exactly once"
+        },
+        {
+          "id": "c",
+          "text": "Delete the event subscription immediately"
+        },
+        {
+          "id": "d",
+          "text": "Assume event order is guaranteed"
+        }
+      ],
+      "answer": "a",
+      "explanation": "At-least-once delivery permits duplicates and ordering is not guaranteed. The alternatives do not satisfy the scenario.",
+      "refs": [
+        "https://learn.microsoft.com/azure/event-grid/event-filtering",
+        "https://learn.microsoft.com/azure/event-grid/delivery-and-retry",
+        "https://learn.microsoft.com/python/api/overview/azure/eventgrid-readme?view=azure-python"
+      ]
+    },
+    {
+      "id": "q3-005",
+      "objective": "3.2.1",
+      "type": "single",
+      "stem": "An HTTP function should also write a queue message. What combination fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Two triggers on one function"
+        },
+        {
+          "id": "b",
+          "text": "A queue trigger instead of any HTTP endpoint"
+        },
+        {
+          "id": "c",
+          "text": "A KQL percentile"
+        },
+        {
+          "id": "d",
+          "text": "One HTTP trigger and a queue output binding"
+        }
+      ],
+      "answer": "d",
+      "explanation": "The HTTP trigger invokes the function; an output binding writes to the queue. The alternatives do not satisfy the scenario.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-functions/functions-triggers-bindings",
+        "https://learn.microsoft.com/azure/azure-functions/functions-reference-python"
+      ]
+    },
+    {
+      "id": "q3-006",
+      "objective": "3.2.1",
+      "type": "single",
+      "stem": "How many triggers can invoke one Azure Function?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Zero if output bindings exist"
+        },
+        {
+          "id": "b",
+          "text": "One per input binding"
+        },
+        {
+          "id": "c",
+          "text": "Exactly one"
+        },
+        {
+          "id": "d",
+          "text": "Any number in the same function"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Every function has exactly one trigger; bindings are separate. The alternatives do not satisfy the scenario.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-functions/functions-triggers-bindings",
+        "https://learn.microsoft.com/azure/azure-functions/functions-reference-python"
+      ]
+    },
+    {
+      "id": "q3-007",
+      "objective": "3.2.2",
+      "type": "single",
+      "stem": "A function works locally but its storage binding fails after deployment. Which configuration should be checked?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The pgvector dimension"
+        },
+        {
+          "id": "b",
+          "text": "The function app's Azure-side connection setting"
+        },
+        {
+          "id": "c",
+          "text": "Only the local editor theme"
+        },
+        {
+          "id": "d",
+          "text": "The question bank objective ID"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Local settings are not automatically the cloud app's configuration. The alternatives do not satisfy the scenario.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-functions/functions-develop-local",
+        "https://learn.microsoft.com/azure/azure-functions/functions-reference-python"
+      ]
+    },
+    {
+      "id": "q3-008",
+      "objective": "3.2.2",
+      "type": "single",
+      "stem": "Where should a team keep a real production connection secret?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A protected application setting or Key Vault reference"
+        },
+        {
+          "id": "b",
+          "text": "A committed local.settings.json file"
+        },
+        {
+          "id": "c",
+          "text": "A source-code comment"
+        },
+        {
+          "id": "d",
+          "text": "A public image tag"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Keep secrets out of source control and use protected configuration. The alternatives do not satisfy the scenario.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-functions/functions-develop-local",
+        "https://learn.microsoft.com/azure/azure-functions/functions-reference-python"
+      ]
+    },
+    {
+      "id": "q3-009",
+      "objective": "3.1.1",
+      "type": "single",
+      "stem": "A worker completes its business update but crashes before settling a peek-locked message. What should the solution tolerate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A guaranteed exactly-once external side effect"
+        },
+        {
+          "id": "b",
+          "text": "Automatic deletion of the queue"
+        },
+        {
+          "id": "c",
+          "text": "Permanent exclusive ownership of the lock"
+        },
+        {
+          "id": "d",
+          "text": "Redelivery and repeated processing of the message"
+        }
+      ],
+      "answer": "d",
+      "explanation": "The lock can expire before settlement, allowing redelivery. Make the business operation idempotent.",
+      "refs": [
+        "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-dead-letter-queues"
+      ]
+    },
+    {
+      "id": "q3-010",
+      "objective": "3.1.1",
+      "type": "single",
+      "stem": "A dead-letter message's root cause is fixed. What operational step removes that message from the dead-letter subqueue?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Delete the entire namespace"
+        },
+        {
+          "id": "b",
+          "text": "Disable all subscriptions"
+        },
+        {
+          "id": "c",
+          "text": "Receive and complete it, optionally after resubmitting it for processing"
+        },
+        {
+          "id": "d",
+          "text": "Wait for ordinary message TTL to clean the subqueue"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Dead-letter messages aren't automatically cleaned up by TTL; an operator or application must explicitly settle them.",
+      "refs": [
+        "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-dead-letter-queues"
+      ]
+    },
+    {
+      "id": "q3-011",
+      "objective": "3.1.2",
+      "type": "single",
+      "stem": "A webhook repeatedly fails delivery and the Event Grid subscription has no dead-letter destination. What can happen after the retry policy is exhausted?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The handler receives a guaranteed exactly-once delivery"
+        },
+        {
+          "id": "b",
+          "text": "The event can be dropped"
+        },
+        {
+          "id": "c",
+          "text": "The event is kept forever in the topic"
+        },
+        {
+          "id": "d",
+          "text": "The event is automatically put in a Service Bus DLQ"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Event Grid dead-lettering is optional; without a configured destination, undelivered events can be dropped.",
+      "refs": [
+        "https://learn.microsoft.com/azure/event-grid/delivery-and-retry"
+      ]
+    },
+    {
+      "id": "q3-012",
+      "objective": "3.1.2",
+      "type": "single",
+      "stem": "An Event Grid subscription has both a maximum attempt count and a time-to-live. Which limit stops delivery?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Whichever limit is reached first"
+        },
+        {
+          "id": "b",
+          "text": "Only the attempt count"
+        },
+        {
+          "id": "c",
+          "text": "Only the TTL"
+        },
+        {
+          "id": "d",
+          "text": "Neither until the handler succeeds"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The retry policy stops when either configured limit is reached, subject to the service's delivery schedule.",
+      "refs": [
+        "https://learn.microsoft.com/azure/event-grid/delivery-and-retry"
+      ]
+    },
+    {
+      "id": "q3-013",
+      "objective": "3.2.1",
+      "type": "single",
+      "stem": "A function needs a request body and must return an HTTP response. Which component invokes the function?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A queue output binding"
+        },
+        {
+          "id": "b",
+          "text": "A deployment slot setting"
+        },
+        {
+          "id": "c",
+          "text": "An ACR task"
+        },
+        {
+          "id": "d",
+          "text": "An HTTP trigger"
+        }
+      ],
+      "answer": "d",
+      "explanation": "The trigger invokes the function and supplies request data; an output binding is not an invocation source.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-functions/functions-triggers-bindings"
+      ]
+    },
+    {
+      "id": "q3-014",
+      "objective": "3.2.1",
+      "type": "single",
+      "stem": "A Python v2 function is configured with decorators. What is the role of an output binding?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It creates a PostgreSQL vector index"
+        },
+        {
+          "id": "b",
+          "text": "It replaces the function host"
+        },
+        {
+          "id": "c",
+          "text": "It declaratively connects a function output to a target resource"
+        },
+        {
+          "id": "d",
+          "text": "It adds a second trigger to the function"
+        }
+      ],
+      "answer": "c",
+      "explanation": "An output binding sends data to a resource; the function still has exactly one trigger.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-functions/functions-triggers-bindings"
+      ]
+    },
+    {
+      "id": "q3-015",
+      "objective": "3.2.2",
+      "type": "single",
+      "stem": "A team publishes a function project and expects the local.settings.json secrets to appear automatically in Azure. What should the team do instead?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Put credentials in the HTTP route"
+        },
+        {
+          "id": "b",
+          "text": "Configure the required cloud app settings securely"
+        },
+        {
+          "id": "c",
+          "text": "Commit the local secret file to source control"
+        },
+        {
+          "id": "d",
+          "text": "Assume every local setting was automatically uploaded"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Local settings are for local execution and aren't automatically copied by normal deployment; configure production settings separately.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-functions/functions-develop-local"
+      ]
+    },
+    {
+      "id": "q3-016",
+      "objective": "3.2.2",
+      "type": "single",
+      "stem": "After deploying an HTTP function, requests fail. Which first checks are most relevant?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Function logs, trigger configuration, app settings, and dependencies"
+        },
+        {
+          "id": "b",
+          "text": "Only the color of the portal theme"
+        },
+        {
+          "id": "c",
+          "text": "Only a Redis vector index"
+        },
+        {
+          "id": "d",
+          "text": "Only a manifest digest from another application"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Runtime logs and deployed settings help distinguish application, trigger, and dependency failures.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-functions/functions-develop-local"
+      ]
+    }
+  ]
+}

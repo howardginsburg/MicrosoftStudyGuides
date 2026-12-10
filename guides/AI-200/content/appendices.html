@@ -1,0 +1,42 @@
+<section class="domain" id="appendices" data-domain="5">
+  <h1 id="d5">Appendix — Decision tables and glossary</h1>
+  <section class="skillgroup" id="sg-5-1">
+    <h2 id="g-5-1">Choose an approach</h2>
+    <div class="facts"><table class="cmp">
+      <thead><tr><th>Need</th><th>Consider</th><th>Tradeoff</th></tr></thead>
+      <tbody>
+        <tr><td>Retrieve one known item</td><td>Point read with ID and partition key</td><td>Both identifiers are required.</td></tr>
+        <tr><td>Reduce write index maintenance</td><td>Exclude genuinely unused index paths</td><td>Verify the effect on read queries.</td></tr>
+        <tr><td>Find related content</td><td>VectorDistance plus metadata filtering</td><td>Match model, dimensions, and vector policy.</td></tr>
+        <tr><td>React to changes</td><td>Change feed processor</td><td>At-least-once delivery requires retry-safe handlers.</td></tr>
+        <tr><td>Reproduce a container release</td><td>Image manifest digest or unique locked tag</td><td>Stable tags may move to a newer manifest.</td></tr>
+        <tr><td>Split traffic across versions</td><td>Container Apps multiple revision mode</td><td>Manage active revisions and routing explicitly.</td></tr>
+        <tr><td>Relational RAG data</td><td>PostgreSQL and pgvector</td><td>Match the distance operator and index; measure recall.</td></tr>
+        <tr><td>Low-latency semantic cache</td><td>Azure Managed Redis with RediSearch</td><td>Plan module, tenant partitioning and TTL at provisioning.</td></tr>
+        <tr><td>Durable work or fan-out</td><td>Service Bus queue or topic subscriptions</td><td>Settle messages and handle dead letters.</td></tr>
+        <tr><td>Event notifications</td><td>Event Grid subscription</td><td>Handlers must tolerate retries and duplicates.</td></tr>
+        <tr><td>Protect a secret</td><td>Key Vault with an authorized identity</td><td>Plan rotation and cached-reference refresh.</td></tr>
+        <tr><td>Correlate distributed operations</td><td>OpenTelemetry traces</td><td>Propagate context and account for sampling.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/cosmos-db/optimize-cost-reads-writes">Request cost</a></li><li><a href="https://learn.microsoft.com/azure/cosmos-db/change-feed-processor">Change feed processor</a></li><li><a href="https://learn.microsoft.com/azure/service-bus-messaging/service-bus-messaging-overview">Service Bus overview</a></li></ul></div>
+  </section>
+  <section class="skillgroup" id="sg-5-2">
+    <h2 id="g-5-2">Rapid-fire and glossary</h2>
+    <div class="facts"><h4>Which one when?</h4><ul>
+      <li><b>Point read or query?</b> If the item ID and partition key are both known, first consider an SDK point read.</li>
+      <li><b>FLAT or HNSW?</b> FLAT is exhaustive; HNSW trades exactness for approximate search performance.</li>
+      <li><b>Queue or topic?</b> Use a queue for competing workers; use topic subscriptions for independent fan-out.</li>
+      <li><b>Event Grid or Service Bus?</b> Route event notifications with Event Grid; use Service Bus for brokered work and message settlement.</li>
+    </ul></div>
+    <div class="facts"><h4>Glossary</h4><ul>
+      <li><b>Revision:</b> immutable snapshot of Container Apps revision-scoped configuration.</li>
+      <li><b>RU:</b> Cosmos DB request unit, a normalized measure of database operation cost.</li>
+      <li><b>Embedding:</b> numeric representation used to compare semantic similarity.</li>
+      <li><b>RAG:</b> retrieval-augmented generation; retrieved source content grounds generation.</li>
+      <li><b>DLQ:</b> dead-letter queue for messages requiring inspection or remediation.</li>
+      <li><b>Span:</b> a timed operation in a distributed trace.</li>
+    </ul></div>
+    <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/redis/overview-vector-similarity">Vector search</a></li><li><a href="https://learn.microsoft.com/azure/container-apps/revisions">Revisions</a></li></ul></div>
+  </section>
+</section>

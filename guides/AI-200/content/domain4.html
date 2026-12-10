@@ -1,0 +1,107 @@
+<section class="domain" id="domain4" data-domain="4">
+  <h1 id="d4">Domain 4 — Secure, monitor, troubleshoot Azure solutions <span class="weight">20–25%</span></h1>
+  <p class="domain-intro">Protect configuration and investigate operations across service boundaries.</p>
+  <section class="skillgroup" id="sg-4-1">
+    <h2 id="g-4-1">4.1 Implement secure Azure solutions</h2>
+    <section class="objective" id="obj-4-1-1" data-skill="4.1.1">
+      <h3 id="o-4-1-1">4.1.1 Secure secrets by using Azure Key Vault, including rotation and retrieval</h3>
+      <div class="concept"><p>Key Vault centralizes secret storage. Authenticate the application identity and authorize it to retrieve only the secrets it needs. Where supported, managed identity can eliminate application-held credentials.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Give the application identity secret-read access under the vault's permissions model and ensure network access.</li>
+        <li>An unversioned App Service reference follows the latest version, normally within 24 hours; a versioned reference pins the value. Configuration changes cause a refetch.</li>
+        <li>Rotation must update the underlying credential and coordinate consumers, not just create a new vault value.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-python">import os
+from azure.identity import DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
+
+client = SecretClient(
+    vault_url=os.environ["KEY_VAULT_URL"],
+    credential=DefaultAzureCredential(),
+)
+credential_value = client.get_secret("backend-credential").value
+# Pass credential_value to the intended client; never log it.</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>An identity alone does not grant secret access.</li><li>Account for reference caching when planning rotation.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A Key Vault reference includes a secret version. Will it automatically follow a new version?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> The versioned reference pins a particular version.</div></details>
+        <details class="q"><summary><b>Q2.</b> An app has a managed identity but secret retrieval returns forbidden. What should you check?</summary><div class="answer"><b>Answer:</b> Vault permissions and network access. <em>Why:</em> Identity, authorization, and connectivity are separate requirements.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/key-vault/secrets/quick-create-python">Python secret client</a></li><li><a href="https://learn.microsoft.com/azure/app-service/app-service-key-vault-references">App Service Key Vault references</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-4-1-2" data-skill="4.1.2">
+      <h3 id="o-4-1-2">4.1.2 Store and retrieve app configuration information by using Azure App Configuration</h3>
+      <div class="concept"><p>App Configuration centralizes application settings as key-values. Labels let clients select settings for an environment, while Key Vault references keep secret values in the vault.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>The application needs permission to App Configuration and, when resolving a Key Vault reference, permission to the vault as well.</li>
+        <li>For the Python provider, configure refresh and call <code>refresh()</code> during activity; it does not refresh automatically in the background.</li>
+        <li>A watched sentinel can trigger a full configuration refresh after related changes are ready.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-python">import os
+from azure.appconfiguration.provider import load, WatchKey
+from azure.identity import DefaultAzureCredential
+
+config = load(
+    endpoint=os.environ["APPCONFIG_ENDPOINT"],
+    credential=DefaultAzureCredential(),
+    refresh_on=[WatchKey("settings:sentinel")],
+)
+config.refresh()
+timeout = config["settings:timeout"]</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A Key Vault reference is not a copy of the secret value in the configuration store.</li><li>Refresh timing and application activity determine when updated values are observed.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A Python app enables refresh but never calls the provider's refresh method. Will configuration update in the background?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> The provider uses activity-driven refresh.</div></details>
+        <details class="q"><summary><b>Q2.</b> A referenced secret fails to resolve although the app can read App Configuration. What additional permission matters?</summary><div class="answer"><b>Answer:</b> Permission to read the referenced Key Vault secret. <em>Why:</em> The app resolves the reference against the vault.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/azure-app-configuration/reference-python-provider">Python configuration provider</a></li><li><a href="https://learn.microsoft.com/azure/azure-app-configuration/howto-best-practices">Configuration best practices</a></li></ul></div>
+    </section>
+  </section>
+  <section class="skillgroup" id="sg-4-2">
+    <h2 id="g-4-2">4.2 Monitor and troubleshoot Azure solutions</h2>
+    <section class="objective" id="obj-4-2-1" data-skill="4.2.1">
+      <h3 id="o-4-2-1">4.2.1 Trace distributed systems by using OpenTelemetry SDKs</h3>
+      <div class="concept"><p>A distributed trace links spans for work across components. Propagated context allows downstream operations to be correlated with the initiating request.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Instrument requests and dependencies, propagate trace context, and export telemetry to Azure Monitor Application Insights.</li>
+        <li>Microsoft recommends its OpenTelemetry Distro for newly instrumented Python applications. Do not initialize both Microsoft and Azure Monitor distros in the same process.</li>
+        <li>Sampling changes which traces are retained; avoid recording secrets or sensitive payloads as attributes.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-python">import os
+from microsoft.opentelemetry import use_microsoft_opentelemetry
+from opentelemetry import trace
+
+use_microsoft_opentelemetry(
+    enable_azure_monitor=True,
+    azure_monitor_connection_string=os.environ["APPLICATIONINSIGHTS_CONNECTION_STRING"],
+)
+tracer = trace.get_tracer(__name__)
+with tracer.start_as_current_span("retrieve-documents"):
+    pass  # Perform the retrieval operation here.</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Telemetry export and instrumentation are distinct steps.</li><li>Missing spans can result from sampling or broken context propagation.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Requests and downstream calls appear as unrelated traces. What should be checked?</summary><div class="answer"><b>Answer:</b> Trace-context propagation. <em>Why:</em> It links operations across service boundaries.</div></details>
+        <details class="q"><summary><b>Q2.</b> Should an access token be included in a span attribute for troubleshooting?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> Telemetry must not disclose secrets.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-configuration">OpenTelemetry configuration</a></li><li><a href="https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-enable">Enable OpenTelemetry</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-4-2-2" data-skill="4.2.2">
+      <h3 id="o-4-2-2">4.2.2 Write KQL queries to analyze logs and metrics</h3>
+      <div class="concept"><p>KQL filters and aggregates telemetry to expose patterns such as error spikes and latency trends. Choose the correct table and columns for the query scope.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Filter by time before aggregation and use <code>bin()</code> to group timestamps into intervals.</li>
+        <li>Workspace Application Insights tables include AppRequests, AppDependencies, and AppMetrics; resource-context names can differ.</li>
+        <li>Counts and latency percentiles answer different questions; examine both volume and slow-tail behavior.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-kql">requests
+| where timestamp &gt; ago(1d)
+| summarize total=count(), p95=percentile(duration, 95)
+    by bin(timestamp, 1h)
+| order by timestamp asc</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Check table and field names when switching query scopes.</li><li>A mean alone can hide a slow tail; inspect percentiles.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> How can a query group request counts into hourly intervals?</summary><div class="answer"><b>Answer:</b> Use <code>summarize count() by bin(timestamp, 1h)</code>. <em>Why:</em> Binning groups timestamps into fixed intervals.</div></details>
+        <details class="q"><summary><b>Q2.</b> What can reveal a slow tail that average latency hides?</summary><div class="answer"><b>Answer:</b> A high percentile such as p95. <em>Why:</em> It describes latency near the slower end of the distribution.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/azure-monitor/visualize/workbooks-chart-visualizations">Log chart queries</a></li><li><a href="https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-filter">Telemetry tables</a></li></ul></div>
+    </section>
+  </section>
+</section>

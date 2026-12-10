@@ -151,6 +151,7 @@ app_js     = read(os.path.join(SHARED_ASSETS,"app.js"))
 INTERACTIVE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <script>(function(){var r=document.documentElement,T="msg-theme",O="dp600-theme",S="msg-textscale";function g(k){try{return localStorage.getItem(k)}catch(e){return null}}function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}var theme=g(T);if(theme!=="light"&&theme!=="dark"){var old=g(O);if(old==="light"||old==="dark"){theme=old;s(T,theme)}}if(theme==="light"||theme==="dark")r.setAttribute("data-theme",theme);var step=parseInt(g(S),10);if(isNaN(step))step=0;if(step<-2)step=-2;if(step>3)step=3;r.setAttribute("data-textscale",String(step));})();</script>
 <style>%s</style></head><body>
 <header class="topbar">

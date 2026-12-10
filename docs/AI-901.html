@@ -1,0 +1,970 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-901 Study Guide (Community Edition) — Microsoft Azure AI Fundamentals</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script>(function(){var r=document.documentElement,T="msg-theme",O="dp600-theme",S="msg-textscale";function g(k){try{return localStorage.getItem(k)}catch(e){return null}}function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}var theme=g(T);if(theme!=="light"&&theme!=="dark"){var old=g(O);if(old==="light"||old==="dark"){theme=old;s(T,theme)}}if(theme==="light"||theme==="dark")r.setAttribute("data-theme",theme);var step=parseInt(g(S),10);if(isNaN(step))step=0;if(step<-2)step=-2;if(step>3)step=3;r.setAttribute("data-textscale",String(step));})();</script>
+<style>/* ===== DP-600 Study Guide — screen styles ===== */
+:root{
+  --navy:#0b3d63; --blue:#0f6cbd; --blue-light:#3a9bdc; --blue-bg:#eaf3fb;
+  --ink:#1b2733; --muted:#5b6b7a; --line:#dde5ec; --bg:#f4f7fa; --card:#ffffff;
+  --code-bg:#f6f8fa; --code-ink:#1b2733; --ok:#107c41; --warn:#b45309; --key:#0f6cbd;
+  --sidebar-w:320px; --top-h:56px; --maxw:900px;
+  --kw:#0000c0; --str:#0a7d3c; --com:#6a737d; --num:#b45309; --fn:#6f42c1;
+  --ui-scale:1;
+}
+:root[data-textscale="-2"]{--ui-scale:.88}
+:root[data-textscale="-1"]{--ui-scale:.94}
+:root[data-textscale="0"]{--ui-scale:1}
+:root[data-textscale="1"]{--ui-scale:1.08}
+:root[data-textscale="2"]{--ui-scale:1.18}
+:root[data-textscale="3"]{--ui-scale:1.3}
+:root[data-theme="dark"]{
+  --navy:#0a2a44; --blue:#4aa8e0; --blue-light:#5fb3e6; --blue-bg:#12242f;
+  --ink:#e7edf3; --muted:#9fb0bf; --line:#25323d; --bg:#0d1519; --card:#121c22;
+  --code-bg:#0f1a20; --code-ink:#e7edf3; --kw:#79b8ff; --str:#7ee787; --com:#8b949e; --num:#ffab70; --fn:#d2a8ff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.6 "Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* Top bar */
+.topbar{position:fixed;top:0;left:0;right:0;min-height:var(--top-h);z-index:40;
+  display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:0 18px;
+  background:var(--navy);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.topbar .brand{font-weight:700;letter-spacing:.2px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.topbar .brand small{font-weight:400;opacity:.8;margin-left:8px}
+.topbar .home-link{color:#fff;text-decoration:none;font-size:13px;white-space:nowrap;
+  background:rgba(255,255,255,.14);border-radius:6px;padding:7px 12px}
+.topbar .home-link:hover{background:rgba(255,255,255,.28)}
+.topbar .spacer{flex:1 1 auto}
+#search{width:min(360px,40vw);min-width:180px;flex:0 1 360px;padding:8px 12px;border-radius:20px;border:none;
+  background:rgba(255,255,255,.15);color:#fff;font-size:14px}
+#search::placeholder{color:rgba(255,255,255,.7)}
+#search:focus{outline:2px solid var(--blue-light);background:rgba(255,255,255,.25)}
+.topbar button{background:rgba(255,255,255,.14);color:#fff;border:none;border-radius:6px;
+  padding:7px 12px;font-size:13px;cursor:pointer}
+.topbar button:hover{background:rgba(255,255,255,.28)}
+#progress-indicator{font-size:13px;opacity:.9;white-space:nowrap}
+
+/* Sidebar TOC */
+.sidebar{position:fixed;top:var(--top-h);left:0;bottom:0;width:var(--sidebar-w);
+  overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:14px 10px 60px}
+.sidebar .toc-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+  padding:10px 10px 4px}
+.sidebar ul{list-style:none;margin:0;padding:0}
+.sidebar li{margin:0}
+.sidebar a.t1{display:block;font-weight:700;color:var(--navy);padding:8px 10px;margin-top:6px;
+  border-radius:6px;font-size:14px}
+:root[data-theme="dark"] .sidebar a.t1{color:var(--blue-light)}
+.sidebar a.t2{display:block;color:var(--ink);padding:5px 10px 5px 18px;font-size:13.5px;border-radius:6px}
+.sidebar .obj{display:flex;align-items:flex-start;gap:7px;padding:3px 8px 3px 22px}
+.sidebar .obj input{margin-top:4px;flex:none;accent-color:var(--ok);cursor:pointer}
+.sidebar .obj a{display:block;color:var(--muted);font-size:12.7px;flex:1;border-radius:5px}
+.sidebar a:hover{background:var(--blue-bg);text-decoration:none}
+.sidebar a.active{background:var(--blue-bg);color:var(--blue)}
+.sidebar .obj.done a{color:var(--ok);text-decoration:line-through;opacity:.75}
+
+/* Main content */
+main{margin-left:var(--sidebar-w);padding:calc(var(--top-h) + 26px) 40px 120px;
+  max-width:calc(var(--maxw) + var(--sidebar-w));}
+.wrap{max-width:var(--maxw);margin:0 auto}
+section.domain{margin-bottom:40px}
+h1{font-size:30px;color:var(--navy);border-bottom:3px solid var(--blue);padding-bottom:10px;margin:38px 0 6px}
+:root[data-theme="dark"] h1{color:var(--blue-light)}
+h2{font-size:23px;color:var(--navy);margin:34px 0 4px}
+:root[data-theme="dark"] h2{color:#cfe6f7}
+h3{font-size:18.5px;color:var(--ink);margin:0;cursor:pointer;user-select:none;
+  display:flex;align-items:center;gap:9px}
+h3::before{content:"\25be";color:var(--blue);font-size:14px;transition:transform .15s;flex:none}
+.objective.collapsed h3::before{transform:rotate(-90deg)}
+h4{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--blue);margin:16px 0 6px}
+
+.domain-intro{color:var(--muted);font-size:15px;margin:6px 0 10px}
+.weight{font-size:14px;background:var(--blue);color:#fff;border-radius:20px;padding:2px 12px;
+  vertical-align:middle;margin-left:10px;font-weight:600}
+p.note{color:var(--muted);font-size:14px;font-style:italic}
+
+/* Skill group + objective cards */
+section.skillgroup{margin:22px 0 26px}
+section.objective{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:16px 20px;margin:16px 0;box-shadow:0 1px 3px rgba(16,40,64,.05)}
+section.objective > *:not(h3){margin-top:10px}
+.objective.collapsed > *:not(h3){display:none}
+
+.concept p{margin:8px 0}
+.facts ul,.tips ul{margin:6px 0;padding-left:22px}
+.facts li,.tips li{margin:5px 0}
+.tips{background:var(--blue-bg);border-radius:8px;padding:2px 16px 12px}
+:root[data-theme="dark"] .tips{background:#13232e}
+
+/* Callouts */
+.callout{border-radius:8px;padding:11px 14px;margin:12px 0;font-size:14.5px;border-left:4px solid}
+.callout.key{background:rgba(15,108,189,.08);border-color:var(--key)}
+.callout.tip{background:rgba(16,124,65,.08);border-color:var(--ok)}
+.callout.warn{background:rgba(180,83,9,.09);border-color:var(--warn)}
+.callout b{color:inherit}
+
+/* Diagrams */
+figure.diagram{margin:16px 0;text-align:center;background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:12px}
+figure.diagram img{max-width:100%;height:auto;border-radius:6px}
+figure.diagram figcaption{color:var(--muted);font-size:13px;margin-top:8px;font-style:italic}
+
+/* Code */
+.code{position:relative;margin:14px 0}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow:auto;margin:0}
+code{font-family:"Cascadia Code","Consolas","SF Mono",Menlo,monospace;font-size:13.3px}
+:not(pre) > code{background:var(--code-bg);padding:1px 6px;border-radius:5px;font-size:13px;
+  border:1px solid var(--line)}
+pre code{color:var(--code-ink);display:block;line-height:1.55}
+.copy-btn{position:absolute;top:8px;right:8px;background:var(--card);border:1px solid var(--line);
+  color:var(--muted);border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer;opacity:0;transition:opacity .12s}
+.code:hover .copy-btn{opacity:1}
+.copy-btn:hover{color:var(--blue);border-color:var(--blue)}
+.copy-btn.copied{color:var(--ok);border-color:var(--ok)}
+.tok-kw{color:var(--kw);font-weight:600}
+.tok-str{color:var(--str)}
+.tok-com{color:var(--com);font-style:italic}
+.tok-num{color:var(--num)}
+.tok-fn{color:var(--fn)}
+
+/* Practice */
+.practice{margin-top:16px;border-top:1px dashed var(--line);padding-top:8px}
+details.q{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;
+  padding:8px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-size:14.5px;list-style:none}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary::before{content:"\2753 ";color:var(--blue)}
+details.q[open] summary::before{content:"\2705 "}
+details.q .answer{margin-top:9px;padding-top:9px;border-top:1px solid var(--line);font-size:14.5px}
+details.q .answer em{color:var(--warn);font-style:normal;font-weight:600}
+
+/* Tables */
+table.cmp{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.7px}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.cmp thead th{background:var(--navy);color:#fff;font-weight:600}
+table.cmp tbody tr:nth-child(even){background:var(--blue-bg)}
+:root[data-theme="dark"] table.cmp tbody tr:nth-child(even){background:#13232e}
+table.cmp td:first-child{font-weight:600;color:var(--navy);background:var(--card)}
+:root[data-theme="dark"] table.cmp td:first-child{color:var(--blue-light)}
+
+/* Cover */
+.cover{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;border-radius:16px;
+  padding:44px 40px;margin:6px 0 24px;text-align:center}
+.cover h1{color:#fff;border:none;font-size:34px;margin:10px 0}
+.cover-badge{display:inline-block;background:rgba(255,255,255,.2);border-radius:20px;
+  padding:4px 16px;font-weight:700;letter-spacing:.05em}
+.cover-sub{font-size:19px;opacity:.95;margin:6px 0}
+.cover-meta{font-size:14px;opacity:.85;max-width:620px;margin:14px auto 0}
+
+/* search no-results + hidden */
+.hidden{display:none !important}
+#noresults{display:none;color:var(--muted);padding:20px;font-style:italic}
+mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 2px}
+
+/* Text scaling targets readable content without stretching fixed UI chrome */
+#content{font-size:calc(16px * var(--ui-scale));overflow-wrap:anywhere}
+#content h1{font-size:calc(30px * var(--ui-scale));line-height:1.25}
+#content h2{font-size:calc(23px * var(--ui-scale));line-height:1.3}
+#content h3{font-size:calc(18.5px * var(--ui-scale));line-height:1.35;align-items:flex-start}
+#content h4{font-size:calc(14px * var(--ui-scale));line-height:1.35}
+#content p,#content li,.concept p,.facts li,.tips li{font-size:calc(16px * var(--ui-scale))}
+.domain-intro{font-size:calc(15px * var(--ui-scale));line-height:1.55}
+p.note{font-size:calc(14px * var(--ui-scale));line-height:1.5}
+.callout{font-size:calc(14.5px * var(--ui-scale));line-height:1.5}
+details.q summary,details.q .answer{font-size:calc(14.5px * var(--ui-scale));line-height:1.5}
+.learn-more{font-size:calc(13.5px * var(--ui-scale));line-height:1.45}
+.disclaimer{font-size:calc(13.8px * var(--ui-scale));line-height:1.5}
+table.cmp{font-size:calc(13.7px * var(--ui-scale))}
+section.objective,details.q,.callout,.tips{overflow-wrap:anywhere}
+
+@media(max-width:1100px){
+  :root{--top-h:106px}
+  .topbar{align-content:center}
+  #search{order:10;flex:1 1 100%;width:auto}
+}
+
+@media(max-width:1000px){
+  :root{--sidebar-w:0px}
+  .sidebar{transform:translateX(-100%);transition:transform .2s;width:300px;z-index:45;box-shadow:4px 0 16px rgba(0,0,0,.2)}
+  .sidebar.open{transform:none}
+  main{margin-left:0;padding-left:20px;padding-right:20px}
+  #menu-btn{display:inline-block}
+}
+#menu-btn{display:none}
+
+/* ===== Public edition: inline SVG diagrams + citations ===== */
+figure.diagram svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.learn-more{margin:12px 0 2px;font-size:13.5px;color:var(--muted)}
+.learn-more b{color:var(--blue);text-transform:uppercase;font-size:11.5px;letter-spacing:.05em}
+.learn-more ul{margin:4px 0 0;padding-left:20px}
+.learn-more li{margin:2px 0}
+.learn-more a{color:var(--blue)}
+.disclaimer{background:rgba(180,83,9,.07);border:1px solid var(--line);border-left:4px solid var(--warn);
+  border-radius:8px;padding:14px 18px;margin:16px 0;font-size:13.8px}
+.disclaimer h4{color:var(--warn);margin-top:0}
+</style></head><body>
+<header class="topbar">
+  <button id="menu-btn" title="Menu">&#9776;</button>
+  <a class="home-link" href="index.html" title="Back to all study guides">&#8592; All guides</a>
+  <div class="brand">AI-901<small>Microsoft Azure AI Fundamentals — Study Guide</small></div>
+  <div class="spacer"></div>
+  <input id="search" type="search" placeholder="Search the guide&hellip;" autocomplete="off">
+  <span id="progress-indicator"></span>
+  <button id="collapse-btn">Collapse all</button>
+  <button id="theme-btn" title="Toggle light/dark">&#9681;</button>
+  <button id="textdec" title="Decrease text size">A&minus;</button>
+  <button id="textinc" title="Increase text size">A+</button>
+  <button id="print-btn" title="Print / Save as PDF">Print</button>
+</header>
+<nav id="toc" class="sidebar"></nav>
+<main><div class="wrap"><div id="content"><header class="cover">
+  <p class="eyebrow">Independent community study guide</p>
+  <h1>AI-901</h1>
+  <p class="subtitle">Microsoft Azure AI Fundamentals</p>
+  <p>Prepare for the AI-901 skills measured blueprint with a concise, source-grounded guide and an original practice exam.</p>
+  <p class="meta">Blueprint current as of April 15, 2026 · Refreshed December 10, 2026</p>
+</header>
+
+<section class="intro">
+  <h2>How to use this guide</h2>
+  <ul>
+    <li>Start with the exact objective outline, then study the concepts, key facts, diagrams, and original practice prompts in each section.</li>
+    <li>Use the linked Microsoft Learn pages for deeper reading; the simulator question bank is separate and mapped back to the same objectives.</li>
+    <li>Review your missed answers by objective rather than treating a practice score as a prediction of the certification result.</li>
+  </ul>
+</section>
+
+<section class="exam-facts">
+  <h2>Exam facts and blueprint</h2>
+  <p><b>Official title:</b> Microsoft Azure AI Fundamentals</p>
+  <p><b>Exam:</b> AI-901</p>
+  <p><b>Measured skills date:</b> April 15, 2026</p>
+  <p><b>Study scope:</b> 2 domains, 7 skill groups, and 29 measured objectives.</p>
+  <table>
+    <thead><tr><th>Domain</th><th>Weight</th><th>Objectives</th></tr></thead>
+    <tbody>
+      <tr><td>Identify AI concepts and capabilities</td><td>40–45%</td><td>14</td></tr>
+      <tr><td>Implement AI solutions by using Microsoft Foundry</td><td>55–60%</td><td>15</td></tr>
+    </tbody>
+  </table>
+  <p><a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-901">Open the official AI-901 study guide and Skills Measured blueprint</a>.</p>
+</section>
+
+<section class="disclaimer">
+  <h2>Disclaimer &amp; attribution</h2>
+  <p>This is an independent, unofficial study guide. It is not affiliated with or endorsed by Microsoft. Microsoft product names and marks are trademarks of Microsoft and are used nominatively to identify products and services. This guide is original community-authored content grounded in public Microsoft Learn documentation; objective titles are quoted from the public Skills Measured blueprint. It is provided without warranty and is not a substitute for the official documentation or exam policies.</p>
+</section>
+
+<section class="domain" id="domain1" data-domain="1">
+  <h1 id="d1">Domain 1 — Identify AI concepts and capabilities <span class="weight">40–45%</span></h1>
+  <p class="domain-intro">This domain tests foundational AI vocabulary: responsible design, what models can do, and how to match common AI workloads to a user need. Expect scenario questions that distinguish related capabilities rather than ask for implementation detail.</p>
+
+  <section class="skillgroup" id="sg-1-1">
+    <h2 id="g-1-1">1.1 Describe principles of responsible AI</h2>
+    <section class="objective" id="obj-1-1-1" data-skill="1.1.1">
+      <h3 id="o-1-1-1">1.1.1 Describe considerations for fairness in an AI solution</h3>
+      <div class="concept"><p>Fairness asks whether an AI system treats people equitably and whether its benefits or errors fall unevenly across groups. Consider the people affected, the data and decisions involved, and how outcomes can be tested before release and reviewed as use changes.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Look for unequal error rates or outcomes across relevant user groups, not only a strong overall score.</li><li>Review data coverage, labels, and assumptions that could systematically disadvantage a population.</li><li>Fairness is a lifecycle concern: evaluate, mitigate identified risks, and monitor after deployment.</li></ul></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 250' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Responsible AI: connected principles' font-family='Segoe UI,Arial,sans-serif'><title>Responsible AI: connected principles</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='250' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Responsible AI: connected principles</text><rect x='24' y='55' width='230' height='48' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='139.0' y='84.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Fairness</text><rect x='282' y='55' width='230' height='48' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='397.0' y='84.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Reliability &amp; safety</text><rect x='540' y='55' width='230' height='48' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='655.0' y='84.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Privacy &amp; security</text><rect x='24' y='133' width='230' height='48' rx='10' fill='#087e8b' stroke='#b9cad8' stroke-width='1.2'/><text x='139.0' y='162.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Inclusiveness</text><rect x='282' y='133' width='230' height='48' rx='10' fill='#123c5a' stroke='#b9cad8' stroke-width='1.2'/><text x='397.0' y='162.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Transparency</text><rect x='540' y='133' width='230' height='48' rx='10' fill='#a85d00' stroke='#b9cad8' stroke-width='1.2'/><text x='655.0' y='162.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Accountability</text><text x='400' y='226' text-anchor='middle' fill='#617485' font-size='12' font-weight='500'>Assess, mitigate, review, and improve across the solution lifecycle.</text></svg>
+<figcaption>Fairness is one connected part of responsible AI work throughout the solution lifecycle.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A high average accuracy does not establish fairness for every affected group.</li><li>Choose evaluation that exposes different impacts; do not assume one universal fairness metric fits every scenario.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A screening model has high overall accuracy, but its error rate is noticeably worse for one applicant group. Which responsible AI concern should the team investigate first?</summary><div class="answer"><b>Answer:</b> Fairness. <em>Why:</em> Aggregate performance can hide unequal outcomes across groups.</div></details>
+        <details class="q"><summary><b>Q2.</b> A team wants to check whether a model behaves equitably for its intended users. What should it compare?</summary><div class="answer"><b>Answer:</b> Outcomes and errors across relevant user groups using suitable evaluation data. <em>Why:</em> Fairness assessment needs to reveal differences that averages conceal.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/agents/architecture/responsible-ai">Responsible AI considerations</a></li><li><a href="https://learn.microsoft.com/azure/machine-learning/concept-responsible-ai?view=azureml-api-2">What is Responsible AI?</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-1-1-2" data-skill="1.1.2">
+      <h3 id="o-1-1-2">1.1.2 Describe considerations for reliability and safety in an AI solution</h3>
+      <div class="concept"><p>Reliability means a solution behaves consistently for its intended conditions; safety means it avoids or reduces harmful outcomes. A responsible design anticipates misuse and failure, tests realistic and difficult cases, sets safeguards, and monitors the system instead of assuming a model response is always correct.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Define the intended use and important failure cases before deployment.</li><li>Validate outputs and add appropriate safety controls, escalation, or human review for consequential use.</li><li>Reassess the solution as the model, data, prompts, users, or operating context changes.</li><li>Cloud AI risk mitigation is shared: Microsoft secures its service, while customers govern their application use and controls.</li></ul></div>
+      <div class="callout warn"><b>Gotcha:</b> A generative model can produce a fluent but incorrect answer. Fluency is not evidence of reliability.</div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 250' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Responsible AI: connected principles' font-family='Segoe UI,Arial,sans-serif'><title>Responsible AI: connected principles</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='250' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Responsible AI: connected principles</text><rect x='24' y='55' width='230' height='48' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='139.0' y='84.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Fairness</text><rect x='282' y='55' width='230' height='48' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='397.0' y='84.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Reliability &amp; safety</text><rect x='540' y='55' width='230' height='48' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='655.0' y='84.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Privacy &amp; security</text><rect x='24' y='133' width='230' height='48' rx='10' fill='#087e8b' stroke='#b9cad8' stroke-width='1.2'/><text x='139.0' y='162.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Inclusiveness</text><rect x='282' y='133' width='230' height='48' rx='10' fill='#123c5a' stroke='#b9cad8' stroke-width='1.2'/><text x='397.0' y='162.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Transparency</text><rect x='540' y='133' width='230' height='48' rx='10' fill='#a85d00' stroke='#b9cad8' stroke-width='1.2'/><text x='655.0' y='162.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Accountability</text><text x='400' y='226' text-anchor='middle' fill='#617485' font-size='12' font-weight='500'>Assess, mitigate, review, and improve across the solution lifecycle.</text></svg>
+<figcaption>Reliability and safety require planned checks as well as operational oversight.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>For risky or irreversible actions, favor validation and human approval over unchecked automation.</li><li>Identify the control that reduces the scenario's stated risk, rather than choosing a generic “more AI” feature.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A support assistant sometimes invents a return policy. Which step most directly improves safe, reliable use before the answer is shown?</summary><div class="answer"><b>Answer:</b> Validate or ground the response against approved policy content and provide an escalation path when uncertain. <em>Why:</em> A plausible completion alone is not proof of correctness.</div></details>
+        <details class="q"><summary><b>Q2.</b> An AI workflow can approve a high-impact transaction. What is the safest design choice?</summary><div class="answer"><b>Answer:</b> Require a suitable human review or explicit confirmation before the consequential action. <em>Why:</em> Oversight reduces risk from errors and unexpected outputs.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/compliance/assurance/assurance-artificial-intelligence#what-does-the-lifecycle-of-a-microsoft-ai-system-look-like">Artificial Intelligence overview: AI lifecycle</a></li><li><a href="https://learn.microsoft.com/agents/architecture/responsible-ai">Responsible AI considerations</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-1-1-3" data-skill="1.1.3">
+      <h3 id="o-1-1-3">1.1.3 Describe considerations for privacy and security in an AI solution</h3>
+      <div class="concept"><p>Privacy concerns appropriate collection, use, retention, and protection of personal or sensitive information. Security protects the service, data, identities, and application from unauthorized access or misuse. The solution owner must understand which information enters prompts or logs and apply suitable access and data-governance controls.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Collect and expose only data needed for the task; identify sensitive information before it is sent to a service.</li><li>Use authentication, authorization, and role-based access controls to limit access to resources and data.</li><li>Plan for governance, retention, and applicable compliance obligations; cloud compliance is a shared responsibility.</li><li>Consider prompt injection and unsafe tool use as security risks in applications that accept user or retrieved content.</li></ul></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>“The provider is secure” does not remove customer responsibility for identity, access, data use, or application configuration.</li><li>Privacy and security overlap but are not interchangeable: privacy governs data handling; security protects systems and access.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An application sends customer records to a model even though the task needs only a short product description. Which privacy practice should be applied?</summary><div class="answer"><b>Answer:</b> Minimize the data sent to what the task requires. <em>Why:</em> Unneeded personal data increases exposure without helping the operation.</div></details>
+        <details class="q"><summary><b>Q2.</b> A project must prevent unrelated users from viewing its model and data resources. Which control is most relevant?</summary><div class="answer"><b>Answer:</b> Identity and role-based access management. <em>Why:</em> Authorization limits access to the intended people and roles.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/power-platform/guidance/adoption/compliance#responsible-ai">Meet compliance requirements: Responsible AI</a></li><li><a href="https://learn.microsoft.com/compliance/assurance/assurance-artificial-intelligence#how-does-the-shared-responsibility-model-apply-to-ai">Artificial Intelligence overview: shared responsibility</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-1-1-4" data-skill="1.1.4">
+      <h3 id="o-1-1-4">1.1.4 Describe considerations for inclusiveness in an AI solution</h3>
+      <div class="concept"><p>Inclusiveness means designing for people with different abilities, languages, backgrounds, and circumstances. Identify who might be excluded by the interaction, input requirements, language coverage, or presentation of results, and test with a range of intended users.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Consider accessibility and the diversity of users during design, testing, and evaluation.</li><li>Provide interaction alternatives when a single modality or assumption would block participation.</li><li>Evaluate whether language, cultural, or contextual differences change the experience or quality of outcomes.</li></ul></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 250' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Responsible AI: connected principles' font-family='Segoe UI,Arial,sans-serif'><title>Responsible AI: connected principles</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='250' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Responsible AI: connected principles</text><rect x='24' y='55' width='230' height='48' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='139.0' y='84.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Fairness</text><rect x='282' y='55' width='230' height='48' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='397.0' y='84.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Reliability &amp; safety</text><rect x='540' y='55' width='230' height='48' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='655.0' y='84.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Privacy &amp; security</text><rect x='24' y='133' width='230' height='48' rx='10' fill='#087e8b' stroke='#b9cad8' stroke-width='1.2'/><text x='139.0' y='162.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Inclusiveness</text><rect x='282' y='133' width='230' height='48' rx='10' fill='#123c5a' stroke='#b9cad8' stroke-width='1.2'/><text x='397.0' y='162.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Transparency</text><rect x='540' y='133' width='230' height='48' rx='10' fill='#a85d00' stroke='#b9cad8' stroke-width='1.2'/><text x='655.0' y='162.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Accountability</text><text x='400' y='226' text-anchor='middle' fill='#617485' font-size='12' font-weight='500'>Assess, mitigate, review, and improve across the solution lifecycle.</text></svg>
+<figcaption>Inclusive design attends to the people and contexts represented in the system.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Accessibility is part of inclusion, but inclusion also considers broader differences among people and contexts.</li><li>Do not assume that one successful usability test represents every target audience.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A voice-only service excludes users who cannot speak or hear the response. Which principle should guide the redesign?</summary><div class="answer"><b>Answer:</b> Inclusiveness. <em>Why:</em> Alternate interaction modes help people with different abilities participate.</div></details>
+        <details class="q"><summary><b>Q2.</b> A multilingual assistant performs well in one locale but poorly in another. What should the team do?</summary><div class="answer"><b>Answer:</b> Evaluate the experience with users and data representative of the additional locale, then address gaps. <em>Why:</em> Context and language differences can make a design less inclusive.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/machine-learning/concept-responsible-ai?view=azureml-api-2">What is Responsible AI?</a></li><li><a href="https://learn.microsoft.com/agents/architecture/responsible-ai">Responsible AI considerations</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-1-1-5" data-skill="1.1.5">
+      <h3 id="o-1-1-5">1.1.5 Describe considerations for transparency in an AI solution</h3>
+      <div class="concept"><p>Transparency helps users and operators understand when AI is involved, what it is intended to do, and where its limitations lie. Provide clear information about the system's role and use, and make relevant behavior and outcomes understandable enough for people to make informed decisions.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Explain the AI system's purpose, capabilities, limitations, and relevant data use to its audience.</li><li>Make AI-generated content recognizable where that matters to user decisions.</li><li>Provide documentation and explanations appropriate to users, operators, and decision makers.</li></ul></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Transparency is about making system behavior and limitations understandable; accountability is about responsibility and oversight.</li><li>Do not claim an explanation guarantees a correct or fair result.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Users mistake a generated response for a verified company policy. Which improvement best addresses transparency?</summary><div class="answer"><b>Answer:</b> Clearly disclose that the response is AI-generated and explain how to verify authoritative policy. <em>Why:</em> Users need to understand the output's source and limits.</div></details>
+        <details class="q"><summary><b>Q2.</b> Which item most directly helps operators understand an AI solution's intended behavior and limitations?</summary><div class="answer"><b>Answer:</b> Clear documentation of purpose, capabilities, and limitations. <em>Why:</em> Such information supports an informed understanding of system behavior.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/agents/design-guidelines/responsible-ai#ai-transparency-and-safety-filters">Responsible AI for agent design: transparency</a></li><li><a href="https://learn.microsoft.com/compliance/assurance/assurance-artificial-intelligence#how-does-microsoft-govern-the-development-and-management-of-ai-systems">Artificial Intelligence overview: governance</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-1-1-6" data-skill="1.1.6">
+      <h3 id="o-1-1-6">1.1.6 Describe considerations for accountability in an AI solution</h3>
+      <div class="concept"><p>Accountability establishes who is responsible for a system's design, deployment, operation, and effects. Assign owners, define review and escalation processes, and ensure people can intervene when a system behaves unexpectedly or affects important decisions.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Set governance, oversight, and review processes that fit the solution's risk and intended use.</li><li>Customers remain responsible for their organizational policies, identity and access, data governance, and appropriate use of outputs.</li><li>Keep a way to investigate concerns, correct problems, and improve the solution over time.</li></ul></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Accountability is not delegated to the model or service provider just because the platform is managed.</li><li>Look for clear ownership and meaningful human oversight, particularly for consequential outcomes.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An organization deploys an AI assistant but has no named owner to review incidents. Which principle is most clearly missing?</summary><div class="answer"><b>Answer:</b> Accountability. <em>Why:</em> Responsible operation requires clear ownership and oversight.</div></details>
+        <details class="q"><summary><b>Q2.</b> A managed cloud AI service is used in a company's decision workflow. Who remains accountable for organizational use and review?</summary><div class="answer"><b>Answer:</b> The customer organization remains responsible for its policies, use, and oversight. <em>Why:</em> AI risk and compliance responsibilities are shared rather than fully transferred.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/compliance/assurance/assurance-artificial-intelligence#how-does-microsoft-govern-the-development-and-management-of-ai-systems">Artificial Intelligence overview: governance</a></li><li><a href="https://learn.microsoft.com/compliance/assurance/assurance-artificial-intelligence#how-does-the-shared-responsibility-model-apply-to-ai">Artificial Intelligence overview: shared responsibility</a></li></ul></div>
+    </section>
+  </section>
+
+  <section class="skillgroup" id="sg-1-2">
+    <h2 id="g-1-2">1.2 Identify AI model components and configurations</h2>
+    <section class="objective" id="obj-1-2-1" data-skill="1.2.1">
+      <h3 id="o-1-2-1">1.2.1 Describe how generative AI models work</h3>
+      <div class="concept"><p>A language model receives tokenized input and uses learned parameters to estimate what token is likely to come next. It generates an answer iteratively, so the prompt and prior generated tokens influence each next step. This makes responses flexible, but also probabilistic rather than guaranteed facts.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Tokenization converts text into model-readable units; a token may be a word, part of a word, or punctuation.</li><li>During inference, a model processes input tokens and generates output token by token.</li><li>Context length is measured in tokens; longer input consumes more of the available context.</li><li>Generative models produce plausible content from learned patterns; validate factual claims for the task.</li></ul></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 300' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Match AI model capability to the task' font-family='Segoe UI,Arial,sans-serif'><title>Match AI model capability to the task</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='300' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Match AI model capability to the task</text><line x1='387' y1='70' x2='430' y2='70' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='25' y='50' width='360' height='34' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='205.0' y='72.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Generate or transform text</text><rect x='432' y='50' width='340' height='34' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='602.0' y='72.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Generative language model</text><line x1='387' y1='112' x2='430' y2='112' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='25' y='92' width='360' height='34' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='205.0' y='114.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Understand text and image input</text><rect x='432' y='92' width='340' height='34' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='602.0' y='114.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Multimodal model</text><line x1='387' y1='154' x2='430' y2='154' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='25' y='134' width='360' height='34' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='205.0' y='156.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Extract labeled fields from media</text><rect x='432' y='134' width='340' height='34' rx='10' fill='#087e8b' stroke='#b9cad8' stroke-width='1.2'/><text x='602.0' y='156.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Information-extraction analyzer</text><line x1='387' y1='196' x2='430' y2='196' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='25' y='176' width='360' height='34' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='205.0' y='198.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Convert speech and text</text><rect x='432' y='176' width='340' height='34' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='602.0' y='198.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Speech recognition / synthesis</text><line x1='387' y1='238' x2='430' y2='238' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='25' y='218' width='360' height='34' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='205.0' y='240.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Create a new visual</text><rect x='432' y='218' width='340' height='34' rx='10' fill='#a85d00' stroke='#b9cad8' stroke-width='1.2'/><text x='602.0' y='240.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Image-generation model</text></svg>
+<figcaption>Model behavior begins with a task-appropriate model and input; generated text is not automatically verified.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Tokens are not always complete words.</li><li>“Predicts the next token” describes generation; it does not mean the model searches a live source of truth.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> What does a language model do repeatedly while generating a response?</summary><div class="answer"><b>Answer:</b> It predicts a likely next token from the input and tokens generated so far. <em>Why:</em> Autoregressive token generation produces output incrementally.</div></details>
+        <details class="q"><summary><b>Q2.</b> Why can a fluent language-model response still be incorrect?</summary><div class="answer"><b>Answer:</b> The model generates likely continuations; it does not guarantee that each generated claim is grounded and true. <em>Why:</em> Plausibility and factual verification are different.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/agent-framework/journey/llm-fundamentals#what-is-an-llm">LLM fundamentals</a></li><li><a href="https://learn.microsoft.com/dotnet/ai/conceptual/understanding-tokens">Understand tokens</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-1-2-2" data-skill="1.2.2">
+      <h3 id="o-1-2-2">1.2.2 Identify an appropriate AI model, based on capabilities</h3>
+      <div class="concept"><p>Choose a model by matching its supported input and output modalities and task strengths to the required result. A text model, multimodal model, embedding model, speech capability, or image-generation model solves a different class of problem; operational constraints such as quality, latency, context, and cost also matter.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Generative language models create or transform text; multimodal models can work with additional modalities such as images or audio when supported.</li><li>Embedding models represent content as vectors for similarity and retrieval use cases.</li><li>Speech models handle audio tasks such as recognition or synthesis; vision models analyze visual input; image-generation models create new visual output.</li><li>Check each model's current capability, supported inputs, and availability instead of assuming a model family has identical features.</li></ul></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 300' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Match AI model capability to the task' font-family='Segoe UI,Arial,sans-serif'><title>Match AI model capability to the task</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='300' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Match AI model capability to the task</text><line x1='387' y1='70' x2='430' y2='70' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='25' y='50' width='360' height='34' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='205.0' y='72.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Generate or transform text</text><rect x='432' y='50' width='340' height='34' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='602.0' y='72.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Generative language model</text><line x1='387' y1='112' x2='430' y2='112' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='25' y='92' width='360' height='34' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='205.0' y='114.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Understand text and image input</text><rect x='432' y='92' width='340' height='34' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='602.0' y='114.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Multimodal model</text><line x1='387' y1='154' x2='430' y2='154' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='25' y='134' width='360' height='34' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='205.0' y='156.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Extract labeled fields from media</text><rect x='432' y='134' width='340' height='34' rx='10' fill='#087e8b' stroke='#b9cad8' stroke-width='1.2'/><text x='602.0' y='156.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Information-extraction analyzer</text><line x1='387' y1='196' x2='430' y2='196' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='25' y='176' width='360' height='34' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='205.0' y='198.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Convert speech and text</text><rect x='432' y='176' width='340' height='34' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='602.0' y='198.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Speech recognition / synthesis</text><line x1='387' y1='238' x2='430' y2='238' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='25' y='218' width='360' height='34' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='205.0' y='240.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Create a new visual</text><rect x='432' y='218' width='340' height='34' rx='10' fill='#a85d00' stroke='#b9cad8' stroke-width='1.2'/><text x='602.0' y='240.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Image-generation model</text></svg>
+<figcaption>Model selection begins with the required task and the model's actual capabilities.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Image understanding and image creation are different workloads.</li><li>A model with broader capability is not automatically the best fit if a smaller or specialized service meets the requirement more directly.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An app must answer questions about an uploaded picture and written instructions in one interaction. What capability should the selected model have?</summary><div class="answer"><b>Answer:</b> Multimodal input that supports both text and images. <em>Why:</em> The model must interpret both input modalities.</div></details>
+        <details class="q"><summary><b>Q2.</b> A search app needs vector representations to find semantically similar text. Which model capability is the best match?</summary><div class="answer"><b>Answer:</b> Text embeddings. <em>Why:</em> Embeddings encode semantic relationships for similarity and retrieval.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/architecture/data-guide/ai-services/targeted-language-processing#models">Choose an Azure AI targeted language processing technology</a></li><li><a href="https://learn.microsoft.com/training/paths/ai-concepts/">AI concepts for developers and technology professionals</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-1-2-3" data-skill="1.2.3">
+      <h3 id="o-1-2-3">1.2.3 Identify appropriate model deployment options and configuration parameters</h3>
+      <div class="concept"><p>A deployment makes a model available to an application; deployment choices affect capacity, availability, and how usage is served. Request configuration is separate: parameters such as temperature or an output-token limit guide an individual generation, subject to the selected model's supported settings.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Foundry model deployment types include options with different capacity and routing characteristics; selection depends on availability, data-residency needs, throughput, and cost constraints.</li><li>Standard-style deployments typically use shared capacity; provisioned deployments reserve throughput for a predictable workload. Confirm the current offer and model availability before choosing.</li><li>Temperature affects sampling variability; lower settings are generally more focused and higher settings more varied, when supported.</li><li>Output-token limits constrain response length; they do not increase the model's knowledge or context window.</li></ul></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 235' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Deployment and request configuration are different choices' font-family='Segoe UI,Arial,sans-serif'><title>Deployment and request configuration are different choices</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='235' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Deployment and request configuration are different choices</text><rect x='62' y='70' width='300' height='58' rx='10' fill='#123c5a' stroke='#b9cad8' stroke-width='1.2'/><text x='212.0' y='96.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Deployment type</text><text x='212.0' y='116.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>capacity and availability</text><rect x='438' y='70' width='300' height='58' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='588.0' y='96.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Request parameters</text><text x='588.0' y='116.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>generation behavior and limits</text><line x1='362' y1='99' x2='438' y2='99' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><text x='212' y='165' text-anchor='middle' fill='#617485' font-size='12' font-weight='500'>Shared or reserved capacity</text><text x='588' y='165' text-anchor='middle' fill='#617485' font-size='12' font-weight='500'>For example: temperature, output limit</text><text x='400' y='206' text-anchor='middle' fill='#617485' font-size='12' font-weight='500'>Check current model support and regional availability.</text></svg>
+<figcaption>Deployment capacity choices and per-request generation parameters address different concerns.</figcaption></figure>
+      <div class="callout key"><b>Key:</b> Check the model's supported parameters and deployment choices in current Foundry documentation; support and availability vary by model and region.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Do not confuse deployment type with a prompt parameter.</li><li>Use lower variability for repeatable structured output; tune only after validating output quality.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A service needs reserved, predictable throughput for a steady high-volume workload. Which deployment characteristic should it prioritize?</summary><div class="answer"><b>Answer:</b> Provisioned capacity or throughput, if available for that model and region. <em>Why:</em> Reserved capacity is designed for predictable sustained usage.</div></details>
+        <details class="q"><summary><b>Q2.</b> An application wants to reduce response length without changing the model deployment. Which setting is most directly relevant?</summary><div class="answer"><b>Answer:</b> The maximum output-token limit. <em>Why:</em> It constrains generated output length for the request.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/foundry/foundry-models/concepts/deployment-types">Deployment types for Microsoft Foundry Models</a></li><li><a href="https://learn.microsoft.com/azure/foundry/openai/concepts/prompt-engineering#prime-the-output">Prompt engineering techniques</a></li></ul></div>
+    </section>
+  </section>
+
+  <section class="skillgroup" id="sg-1-3">
+    <h2 id="g-1-3">1.3 Identify AI workloads</h2>
+    <section class="objective" id="obj-1-3-1" data-skill="1.3.1">
+      <h3 id="o-1-3-1">1.3.1 Identify scenarios for common AI workloads, including generative and agentic AI, text analysis, speech, computer vision, and information extraction</h3>
+      <div class="concept"><p>Classify a scenario by what it consumes and what result the user needs. Generative AI creates content, agents can use tools to pursue a task, text analysis labels or extracts meaning from existing text, speech workloads process audio, computer vision interprets images, and information extraction turns unstructured content into useful structured results.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Use generative AI when the need is to draft, transform, or answer using generated content.</li><li>Use an agent pattern when a model must select and use tools as part of completing a task.</li><li>Use analysis services for targeted operations such as sentiment, entity, speech, or image analysis rather than open-ended generation.</li><li>Information extraction focuses on turning source content into identified fields or structured data.</li></ul></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 300' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Match AI model capability to the task' font-family='Segoe UI,Arial,sans-serif'><title>Match AI model capability to the task</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='300' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Match AI model capability to the task</text><line x1='387' y1='70' x2='430' y2='70' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='25' y='50' width='360' height='34' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='205.0' y='72.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Generate or transform text</text><rect x='432' y='50' width='340' height='34' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='602.0' y='72.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Generative language model</text><line x1='387' y1='112' x2='430' y2='112' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='25' y='92' width='360' height='34' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='205.0' y='114.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Understand text and image input</text><rect x='432' y='92' width='340' height='34' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='602.0' y='114.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Multimodal model</text><line x1='387' y1='154' x2='430' y2='154' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='25' y='134' width='360' height='34' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='205.0' y='156.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Extract labeled fields from media</text><rect x='432' y='134' width='340' height='34' rx='10' fill='#087e8b' stroke='#b9cad8' stroke-width='1.2'/><text x='602.0' y='156.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Information-extraction analyzer</text><line x1='387' y1='196' x2='430' y2='196' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='25' y='176' width='360' height='34' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='205.0' y='198.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Convert speech and text</text><rect x='432' y='176' width='340' height='34' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='602.0' y='198.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Speech recognition / synthesis</text><line x1='387' y1='238' x2='430' y2='238' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='25' y='218' width='360' height='34' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='205.0' y='240.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Create a new visual</text><rect x='432' y='218' width='340' height='34' rx='10' fill='#a85d00' stroke='#b9cad8' stroke-width='1.2'/><text x='602.0' y='240.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Image-generation model</text></svg>
+<figcaption>Match the requested output to the workload capability, not just the input format.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>“Recognize the contents of a photo” is image analysis; “make a new image from a description” is image generation.</li><li>Agents and generative models overlap: an agent uses a model, but adds orchestration and tool interaction.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A workflow must look up a customer's shipment and then compose a response using the result. Which AI pattern is most suitable?</summary><div class="answer"><b>Answer:</b> An agent or model application with an appropriate tool connection. <em>Why:</em> The task combines reasoning with an external action or lookup.</div></details>
+        <details class="q"><summary><b>Q2.</b> A team needs the sentiment category of thousands of existing comments. Which workload is the direct fit?</summary><div class="answer"><b>Answer:</b> Text analysis. <em>Why:</em> Sentiment analysis labels existing text rather than generating a new response.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/training/paths/ai-concepts/">AI concepts for developers and technology professionals</a></li><li><a href="https://learn.microsoft.com/training/paths/get-started-ai-apps-agents/">Get started with AI applications and agents on Azure</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-1-3-2" data-skill="1.3.2">
+      <h3 id="o-1-3-2">1.3.2 Describe common text analysis techniques, including keyword extraction, entity detection, sentiment analysis, and summarization</h3>
+      <div class="concept"><p>Text analysis applies targeted operations to existing text. Key phrase extraction surfaces central concepts, entity detection locates items such as people or organizations, sentiment analysis estimates expressed opinion or polarity, and summarization condenses content while preserving salient points.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Key phrases are concise topics or terms; they are not necessarily every named entity in the text.</li><li>Named entity recognition identifies and classifies supported entities such as people, locations, and organizations.</li><li>Sentiment analysis estimates the expressed sentiment; it does not establish the author's intent or the truth of a claim.</li><li>Summarization produces a shorter representation of source text and should be checked when omissions have consequences.</li></ul></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>For “what topics matter most?” think key phrase extraction; for “who or where is mentioned?” think entity recognition.</li><li>Sentiment is an estimate about text, not an objective measure of a person's overall attitude.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A news-monitoring service must identify company and product names in articles. Which technique should it use?</summary><div class="answer"><b>Answer:</b> Entity detection. <em>Why:</em> It identifies and classifies named items in text.</div></details>
+        <details class="q"><summary><b>Q2.</b> A reader wants a short version of a long meeting transcript. Which technique is the best match?</summary><div class="answer"><b>Answer:</b> Summarization. <em>Why:</em> It condenses source text into a shorter representation.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/architecture/data-guide/ai-services/targeted-language-processing#models">Choose an Azure AI targeted language processing technology</a></li><li><a href="https://learn.microsoft.com/azure/ai-services/language-service/key-phrase-extraction/quickstart">Key Phrase Extraction quickstart</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-1-3-3" data-skill="1.3.3">
+      <h3 id="o-1-3-3">1.3.3 Identify features and capabilities of speech recognition and speech synthesis</h3>
+      <div class="concept"><p>Speech recognition converts spoken audio into text or recognized language output. Speech synthesis converts text into generated speech. Speech services can also support related tasks such as speech translation, depending on the selected capability and language support.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Speech-to-text is recognition; text-to-speech is synthesis.</li><li>Speech translation can recognize spoken input and provide translated text or speech, depending on the feature used.</li><li>Language, audio quality, speaking style, and selected model or voice affect the supported result.</li><li>Choose a speech operation based on whether the input is audio or text and what output is needed.</li></ul></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 245' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Text and speech workload paths' font-family='Segoe UI,Arial,sans-serif'><title>Text and speech workload paths</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='245' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Text and speech workload paths</text><rect x='50' y='64' width='190' height='58' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='145.0' y='98.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Text input</text><rect x='305' y='64' width='190' height='58' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='400.0' y='90.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Language analysis</text><text x='400.0' y='110.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>sentiment / entities / phrases</text><rect x='560' y='64' width='190' height='58' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='655.0' y='98.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Structured result</text><line x1='240' y1='93' x2='305' y2='93' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='495' y1='93' x2='560' y2='93' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='50' y='158' width='190' height='52' rx='10' fill='#087e8b' stroke='#b9cad8' stroke-width='1.2'/><text x='145.0' y='189.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Spoken audio</text><rect x='305' y='158' width='190' height='52' rx='10' fill='#123c5a' stroke='#b9cad8' stroke-width='1.2'/><text x='400.0' y='189.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Speech recognition</text><rect x='560' y='158' width='190' height='52' rx='10' fill='#a85d00' stroke='#b9cad8' stroke-width='1.2'/><text x='655.0' y='189.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Text transcript</text><line x1='240' y1='184' x2='305' y2='184' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='495' y1='184' x2='560' y2='184' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/></svg>
+<figcaption>Recognition and synthesis run in opposite input-output directions.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Do not confuse transcribing audio with generating spoken audio.</li><li>Confirm language and feature support rather than assuming every voice supports every operation.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A call center needs a written transcript of recorded calls. Which speech capability is required?</summary><div class="answer"><b>Answer:</b> Speech recognition, or speech-to-text. <em>Why:</em> It converts spoken audio into text.</div></details>
+        <details class="q"><summary><b>Q2.</b> A reading app must speak a displayed sentence aloud. Which capability is required?</summary><div class="answer"><b>Answer:</b> Speech synthesis, or text-to-speech. <em>Why:</em> It creates spoken audio from text.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/ai-services/speech-service/overview#capabilities">Azure Speech overview: capabilities</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-1-3-4" data-skill="1.3.4">
+      <h3 id="o-1-3-4">1.3.4 Identify features and capabilities of computer vision and image-generation models</h3>
+      <div class="concept"><p>Computer vision analyzes visual input to identify or describe its contents. An image-generation model instead produces a new image from a prompt. Some multimodal models can interpret images within a conversation; use a dedicated vision service when the required analysis operation is better matched to its features.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Vision tasks include image captioning, visual question answering, object or scene analysis, and reading visible text, where supported.</li><li>Image generation maps a text prompt to a newly created visual result.</li><li>Model input formats, image limits, available operations, and generation features vary; check current documentation.</li></ul></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 230' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Visual input and generated visual output' font-family='Segoe UI,Arial,sans-serif'><title>Visual input and generated visual output</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='230' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Visual input and generated visual output</text><rect x='46' y='70' width='205' height='62' rx='10' fill='#087e8b' stroke='#b9cad8' stroke-width='1.2'/><text x='148.5' y='106.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Image + question</text><rect x='300' y='70' width='205' height='62' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='402.5' y='106.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Vision-capable model</text><rect x='554' y='70' width='205' height='62' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='656.5' y='106.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Text response</text><line x1='251' y1='101' x2='300' y2='101' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='505' y1='101' x2='554' y2='101' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='212' y='160' width='170' height='42' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='297.0' y='186.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Image prompt</text><rect x='420' y='160' width='170' height='42' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='505.0' y='186.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Image model</text><line x1='382' y1='181' x2='420' y2='181' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><text x='628' y='187' text-anchor='middle' fill='#617485' font-size='12' font-weight='500'>new image</text></svg>
+<figcaption>Understanding an image and creating a new image are distinct tasks.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>“Describe this image” calls for visual understanding; “create a picture of…” calls for image generation.</li><li>Image generation is not an image-search or image-classification operation.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A user provides a photo and asks what objects appear in it. Which capability is needed?</summary><div class="answer"><b>Answer:</b> Computer vision or a multimodal model with image understanding. <em>Why:</em> The application must interpret visual input.</div></details>
+        <details class="q"><summary><b>Q2.</b> A designer supplies a text description and wants a new illustration. Which model capability is required?</summary><div class="answer"><b>Answer:</b> Image generation. <em>Why:</em> The requested output is a newly generated visual.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/foundry/openai/how-to/dall-e#models-and-capabilities">Azure OpenAI image generation models: capabilities</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-1-3-5" data-skill="1.3.5">
+      <h3 id="o-1-3-5">1.3.5 Identify techniques to extract information from text, images, audio, and videos</h3>
+      <div class="concept"><p>Information extraction converts unstructured content into usable facts, fields, or structured representations. Select an analyzer for the source modality and define what information matters; documents, still images, audio, and video can each require different extraction operations.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Document analysis can extract text, layout, tables, and schema-defined fields from forms or other documents.</li><li>Image analysis can read or extract selected information from visual content and return structured results.</li><li>Audio and video analysis can identify transcripts and audiovisual elements; time alignment is useful for locating content within media.</li><li>Content Understanding uses analyzers and a requested schema to turn supported media into structured output; verify extracted values when accuracy matters.</li></ul></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 255' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Content Understanding turns supported media into structured output' font-family='Segoe UI,Arial,sans-serif'><title>Content Understanding turns supported media into structured output</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='255' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Content Understanding turns supported media into structured output</text><rect x='38' y='72' width='196' height='74' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='136.0' y='106.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Document / image</text><text x='136.0' y='126.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>text, layout, fields</text><rect x='302' y='72' width='196' height='74' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='400.0' y='106.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Audio / video</text><text x='400.0' y='126.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>speech, events, timeline</text><rect x='565' y='84' width='196' height='62' rx='10' fill='#123c5a' stroke='#b9cad8' stroke-width='1.2'/><text x='663.0' y='112.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Analyzer</text><text x='663.0' y='132.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>schema-guided extraction</text><line x1='234' y1='107' x2='565' y2='107' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='498' y1='120' x2='565' y2='120' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='665' y1='146' x2='665' y2='183' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='530' y='183' width='270' height='46' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='665.0' y='211.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Structured fields and content</text><text x='400' y='237' text-anchor='middle' fill='#617485' font-size='12' font-weight='500'>Match the analyzer and schema to the media and extraction task.</text></svg>
+<figcaption>Choose a modality-appropriate analyzer and define the desired structured result.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Information extraction targets specified information; it is different from generating a free-form answer.</li><li>For video, audio can be transcribed while visual events are analyzed; the result can retain temporal relationships.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A company needs invoice numbers, dates, and totals extracted into named fields. Which type of workload is the best fit?</summary><div class="answer"><b>Answer:</b> Document information extraction with a suitable analyzer and schema. <em>Why:</em> The requested output is a structured set of fields.</div></details>
+        <details class="q"><summary><b>Q2.</b> A reviewer must find when a speaker mentions a topic in a recorded video. Which result is especially useful?</summary><div class="answer"><b>Answer:</b> Transcript phrases with timing information. <em>Why:</em> Timestamps associate transcribed content with a point in the audio or video.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/ai-services/content-understanding/video/elements#audiovisual-elements">AudioVisual analysis: extracting structured content</a></li><li><a href="https://learn.microsoft.com/azure/ai-services/content-understanding/document/overview#document-analyzer-capabilities">Content Understanding document solutions</a></li></ul></div>
+    </section>
+  </section>
+</section>
+
+<section class="domain" id="domain2" data-domain="2">
+  <h1 id="d2">Domain 2 — Implement AI solutions by using Microsoft Foundry <span class="weight">55–60%</span></h1>
+  <p class="domain-intro">This domain moves from capability selection to practical implementation: configure prompts, deploy and call models, prototype agents, and build small text, speech, vision, and extraction applications. Confirm the selected model, resource, and operation support the scenario before coding.</p>
+
+  <section class="skillgroup" id="sg-2-1">
+    <h2 id="g-2-1">2.1 Implement generative AI apps and agents by using Foundry</h2>
+    <section class="objective" id="obj-2-1-1" data-skill="2.1.1">
+      <h3 id="o-2-1-1">2.1.1 Create effective system and user prompts for generative AI models</h3>
+      <div class="concept"><p>A useful prompt separates durable guidance from the immediate task. The system message can define the assistant's role, scope, constraints, and output contract; the user message supplies the current request and the content to process. Clear instructions and relevant context make the intended response easier to evaluate.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>State the assistant's job and boundaries plainly; describe the expected output format when the application needs one.</li><li>Give the model the task, relevant source content, and enough context to perform it.</li><li>Tell it how to handle ambiguity, missing information, or out-of-scope requests.</li><li>Test prompts against representative inputs and revise based on observed results; prompts are not a guarantee of correct output.</li></ul></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 220' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Separate stable instructions from the current user task' font-family='Segoe UI,Arial,sans-serif'><title>Separate stable instructions from the current user task</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='220' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Separate stable instructions from the current user task</text><rect x='58' y='65' width='285' height='68' rx='10' fill='#123c5a' stroke='#b9cad8' stroke-width='1.2'/><text x='200.5' y='96.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>System message</text><text x='200.5' y='116.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>role, rules, response expectations</text><rect x='457' y='65' width='285' height='68' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='599.5' y='96.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>User message</text><text x='599.5' y='116.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>task, question, supplied context</text><line x1='343' y1='99' x2='457' y2='99' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='275' y='158' width='250' height='42' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='400.0' y='184.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Model response</text><line x1='600' y1='133' x2='500' y2='158' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='200' y1='133' x2='300' y2='158' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/></svg>
+<figcaption>Keep stable behavior guidance distinct from a user's current request.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Put reusable role and policy guidance in the system message; put the specific task in the user message.</li><li>A requested format helps shape an answer but does not independently validate its contents.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A support assistant must always identify itself, answer only from supplied product guidance, and use a stable tone. Where should these durable instructions go?</summary><div class="answer"><b>Answer:</b> In the system message. <em>Why:</em> It establishes the assistant's role and persistent behavior constraints.</div></details>
+        <details class="q"><summary><b>Q2.</b> A user asks the assistant to summarize a newly supplied paragraph. Which message should contain that request and paragraph?</summary><div class="answer"><b>Answer:</b> The user message. <em>Why:</em> It carries the immediate task and its primary content.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/foundry/openai/concepts/prompt-engineering#prime-the-output">Prompt engineering techniques</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-1-2" data-skill="2.1.2">
+      <h3 id="o-2-1-2">2.1.2 Deploy a model and interact with it in the Foundry portal</h3>
+      <div class="concept"><p>In Foundry, select a model that supports the intended task, deploy it to a project resource, and use a playground to test it interactively. A deployment has its own name and configuration; the playground lets you try prompts and inspect the response before building a client.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Review model capabilities, deployment choices, regional availability, and quota before deploying.</li><li>Depending on the model, deployment can use default or custom settings and may have offer-specific prerequisites.</li><li>After deployment succeeds, select the deployment to open its playground; use the portal's code view to see connection details for programmatic access.</li><li>Manage deployments in the resource's model area; a deployment can be adjusted or removed when no longer needed.</li></ul></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 235' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Deployment and request configuration are different choices' font-family='Segoe UI,Arial,sans-serif'><title>Deployment and request configuration are different choices</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='235' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Deployment and request configuration are different choices</text><rect x='62' y='70' width='300' height='58' rx='10' fill='#123c5a' stroke='#b9cad8' stroke-width='1.2'/><text x='212.0' y='96.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Deployment type</text><text x='212.0' y='116.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>capacity and availability</text><rect x='438' y='70' width='300' height='58' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='588.0' y='96.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Request parameters</text><text x='588.0' y='116.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>generation behavior and limits</text><line x1='362' y1='99' x2='438' y2='99' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><text x='212' y='165' text-anchor='middle' fill='#617485' font-size='12' font-weight='500'>Shared or reserved capacity</text><text x='588' y='165' text-anchor='middle' fill='#617485' font-size='12' font-weight='500'>For example: temperature, output limit</text><text x='400' y='206' text-anchor='middle' fill='#617485' font-size='12' font-weight='500'>Check current model support and regional availability.</text></svg>
+<figcaption>Provisioning a model and tuning an individual request solve different problems.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>The model's catalog entry, resource, and region determine which deployment choices are available.</li><li>Do not treat a successful deployment as proof that a prompt meets application requirements; test it in the playground.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A developer wants to compare prompt wording interactively before writing an application. What Foundry feature should they use after deployment?</summary><div class="answer"><b>Answer:</b> The model playground. <em>Why:</em> It supports interactive prompt testing against a deployed model.</div></details>
+        <details class="q"><summary><b>Q2.</b> A model deployment fails because no quota is available in the chosen region. What should the team check before retrying?</summary><div class="answer"><b>Answer:</b> The model's regional availability and allocated quota, then free or request quota as appropriate. <em>Why:</em> Deployment and inference are constrained by model- and region-specific quota.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/foundry/foundry-models/how-to/deploy-foundry-models#manage-models">Deploy Microsoft Foundry Models in the Foundry portal</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-1-3" data-skill="2.1.3">
+      <h3 id="o-2-1-3">2.1.3 Create a lightweight chat client application by using the Foundry SDK</h3>
+      <div class="concept"><p>A chat client sends a user input to a deployed model through a project endpoint and presents the returned response. The Foundry SDK quickstart uses an authenticated client and a model deployment; project endpoint and deployment name must match the environment being used.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Start with a Foundry project and a deployed model, then install the SDK version intended for the current Foundry projects API.</li><li>The Python quickstart uses <code>azure-ai-projects</code> 2.x and Azure identity; sign in with <code>az login</code> for the documented developer flow.</li><li>Use the project endpoint and deployment name from the target project; do not hard-code credentials in source.</li><li>Handle service errors and validate the response before displaying it to an end user.</li></ul></div>
+      <div class="code"><pre><code class="lang-bash">pip install <span class="tok-str">&quot;azure-ai-projects&gt;=2.3.0&quot;</span>
+az login</code></pre></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 300' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Match AI model capability to the task' font-family='Segoe UI,Arial,sans-serif'><title>Match AI model capability to the task</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='300' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Match AI model capability to the task</text><line x1='387' y1='70' x2='430' y2='70' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='25' y='50' width='360' height='34' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='205.0' y='72.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Generate or transform text</text><rect x='432' y='50' width='340' height='34' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='602.0' y='72.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Generative language model</text><line x1='387' y1='112' x2='430' y2='112' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='25' y='92' width='360' height='34' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='205.0' y='114.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Understand text and image input</text><rect x='432' y='92' width='340' height='34' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='602.0' y='114.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Multimodal model</text><line x1='387' y1='154' x2='430' y2='154' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='25' y='134' width='360' height='34' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='205.0' y='156.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Extract labeled fields from media</text><rect x='432' y='134' width='340' height='34' rx='10' fill='#087e8b' stroke='#b9cad8' stroke-width='1.2'/><text x='602.0' y='156.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Information-extraction analyzer</text><line x1='387' y1='196' x2='430' y2='196' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='25' y='176' width='360' height='34' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='205.0' y='198.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Convert speech and text</text><rect x='432' y='176' width='340' height='34' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='602.0' y='198.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Speech recognition / synthesis</text><line x1='387' y1='238' x2='430' y2='238' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='25' y='218' width='360' height='34' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='205.0' y='240.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Create a new visual</text><rect x='432' y='218' width='340' height='34' rx='10' fill='#a85d00' stroke='#b9cad8' stroke-width='1.2'/><text x='602.0' y='240.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Image-generation model</text></svg>
+<figcaption>The client sends input to a deployment chosen for the required capability.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Use a deployment name, not an unrelated catalog label, when the client API expects the deployed model identifier.</li><li>The source quickstart's 2.x client is not interchangeable with the older Foundry (classic) SDK examples.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A client cannot reach the expected model even though authentication succeeds. Which configuration value should be checked first?</summary><div class="answer"><b>Answer:</b> The project endpoint and deployed model name. <em>Why:</em> Both must identify the intended Foundry project and model deployment.</div></details>
+        <details class="q"><summary><b>Q2.</b> A developer copies a sample built for the 1.x classic client into a project using the current 2.x SDK. What is the correct remedy?</summary><div class="answer"><b>Answer:</b> Use the current Foundry projects 2.x sample and its matching package/API. <em>Why:</em> The quickstart identifies the current 2.x API as incompatible with the classic 1.x API.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/foundry/quickstarts/get-started-code#chat-with-a-model">Quickstart: Get started with Microsoft Foundry SDK</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-1-4" data-skill="2.1.4">
+      <h3 id="o-2-1-4">2.1.4 Create and test a single-agent solution in the Foundry portal</h3>
+      <div class="concept"><p>A prompt agent combines a model, instructions, and optional tools behind a managed agent experience. The Foundry portal provides an agent playground for configuring the agent and trying sample conversations without first building a client application.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Choose an available model, describe the agent's purpose and boundaries, and add only tools needed for the task.</li><li>Use the playground to send test messages and refine instructions or tool configuration.</li><li>Agent availability and capabilities can vary by model, project, region, and feature status; check the project prerequisites.</li><li>Review tool use and generated output before using an agent for actions with consequences.</li></ul></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 255' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='A simple model-and-tool agent cycle' font-family='Segoe UI,Arial,sans-serif'><title>A simple model-and-tool agent cycle</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='255' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>A simple model-and-tool agent cycle</text><rect x='50' y='85' width='180' height='62' rx='10' fill='#087e8b' stroke='#b9cad8' stroke-width='1.2'/><text x='140.0' y='121.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>User request</text><rect x='310' y='55' width='190' height='62' rx='10' fill='#123c5a' stroke='#b9cad8' stroke-width='1.2'/><text x='405.0' y='83.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Agent model</text><text x='405.0' y='103.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>instructions + context</text><rect x='570' y='85' width='180' height='62' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='660.0' y='113.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Configured tool</text><text x='660.0' y='133.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>optional action</text><rect x='310' y='175' width='190' height='48' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='405.0' y='204.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Response</text><line x1='230' y1='104' x2='310' y2='92' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='500' y1='92' x2='570' y2='104' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='570' y1='132' x2='500' y2='190' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='310' y1='190' x2='230' y2='132' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/></svg>
+<figcaption>A prompt agent can use a configured tool between the user request and final response.</figcaption></figure>
+      <div class="callout warn"><b>Gotcha:</b> A model response alone is not the same as a tool call. Test that the agent's configured tool is available and appropriate for the task.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>An agent is more than a persona: it may invoke explicitly configured tools as part of a run.</li><li>For a portal-only prototype, the agent playground is the testing surface; no client code is required.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A team wants to prototype a single assistant with a model, a stable instruction set, and one approved lookup tool without writing code. Where should it start?</summary><div class="answer"><b>Answer:</b> Create the agent in the Foundry portal and test it in the agents playground. <em>Why:</em> The portal supports no-code agent configuration and experimentation.</div></details>
+        <details class="q"><summary><b>Q2.</b> An agent gives an answer but never performs the intended lookup. What should be reviewed?</summary><div class="answer"><b>Answer:</b> The agent's tool configuration and instructions, then test the run again. <em>Why:</em> Tool availability and agent behavior must be configured and verified.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/foundry/agents/quickstarts/prompt-voice-agent#create-the-agent">Quickstart: Create a voice-based prompt agent</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-1-5" data-skill="2.1.5">
+      <h3 id="o-2-1-5">2.1.5 Create a lightweight client application for an agent</h3>
+      <div class="concept"><p>An agent client creates or selects an agent, submits a user turn, and reads the resulting response. For multi-turn chat, preserve the conversation context using the thread or conversation mechanism supported by the selected SDK; authenticate to the correct Foundry project.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>The Foundry SDK quickstart covers model response generation, agent creation with a defined prompt, and a multi-turn conversation.</li><li>Supply the project endpoint and agent name associated with the target project; update the deployment name if the deployed model differs from the sample.</li><li>Use the SDK and package set for the selected language and current Foundry projects API.</li><li>In production, protect credentials and apply the application's own authorization and output handling.</li></ul></div>
+      <div class="code"><pre><code class="lang-json">{
+  <span class="tok-str">&quot;projectEndpoint&quot;</span>: <span class="tok-str">&quot;https://&lt;resource&gt;.services.ai.azure.com/api/projects/&lt;project&gt;&quot;</span>,
+  <span class="tok-str">&quot;agentName&quot;</span>: <span class="tok-str">&quot;SupportAssistant&quot;</span>,
+  <span class="tok-str">&quot;userInput&quot;</span>: <span class="tok-str">&quot;Summarize the supplied request.&quot;</span>
+}</code></pre></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 255' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='A simple model-and-tool agent cycle' font-family='Segoe UI,Arial,sans-serif'><title>A simple model-and-tool agent cycle</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='255' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>A simple model-and-tool agent cycle</text><rect x='50' y='85' width='180' height='62' rx='10' fill='#087e8b' stroke='#b9cad8' stroke-width='1.2'/><text x='140.0' y='121.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>User request</text><rect x='310' y='55' width='190' height='62' rx='10' fill='#123c5a' stroke='#b9cad8' stroke-width='1.2'/><text x='405.0' y='83.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Agent model</text><text x='405.0' y='103.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>instructions + context</text><rect x='570' y='85' width='180' height='62' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='660.0' y='113.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Configured tool</text><text x='660.0' y='133.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>optional action</text><rect x='310' y='175' width='190' height='48' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='405.0' y='204.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Response</text><line x1='230' y1='104' x2='310' y2='92' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='500' y1='92' x2='570' y2='104' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='570' y1='132' x2='500' y2='190' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='310' y1='190' x2='230' y2='132' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/></svg>
+<figcaption>The client sends a turn to the agent and presents its response.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>The agent name and project endpoint are configuration values; the SDK sample does not infer the intended project.</li><li>A multi-turn experience must retain the conversation linkage rather than treat every turn as an unrelated first message.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A client repeatedly creates a new conversation for each user message, so the agent forgets prior turns. What should the client preserve?</summary><div class="answer"><b>Answer:</b> The conversation or thread context used by the agent service. <em>Why:</em> Multi-turn interaction requires continuity between turns.</div></details>
+        <details class="q"><summary><b>Q2.</b> An agent app points to the right resource but invokes the wrong agent. Which setting should be corrected?</summary><div class="answer"><b>Answer:</b> The configured agent name. <em>Why:</em> The client must identify the intended agent in its project.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/foundry/quickstarts/get-started-code#create-an-agent">Quickstart: Get started with Microsoft Foundry SDK — create an agent</a></li></ul></div>
+    </section>
+  </section>
+
+  <section class="skillgroup" id="sg-2-2">
+    <h2 id="g-2-2">2.2 Implement AI solutions for text and speech by using Foundry</h2>
+    <section class="objective" id="obj-2-2-1" data-skill="2.2.1">
+      <h3 id="o-2-2-1">2.2.1 Build a lightweight application that includes text analysis</h3>
+      <div class="concept"><p>A text-analysis application submits text to a targeted language operation and uses the returned result. For example, key phrase extraction identifies salient terms; it is different from asking a generative model to write a free-form summary.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Create or select a Language resource, obtain its endpoint and credential, then call the relevant operation using the SDK or REST API.</li><li>Key phrase extraction returns important words and phrases from submitted text.</li><li>The Foundry Language playground can be used to try supported operations and inspect results before wiring a client.</li><li>Protect keys and validate service output before using it in a downstream workflow.</li></ul></div>
+      <div class="code"><pre><code class="lang-python"><span class="tok-kw">import</span> os
+<span class="tok-kw">from</span> azure.ai.textanalytics <span class="tok-kw">import</span> TextAnalyticsClient
+<span class="tok-kw">from</span> azure.core.credentials <span class="tok-kw">import</span> AzureKeyCredential
+
+client = <span class="tok-fn">TextAnalyticsClient</span>(
+    endpoint=os.environ[<span class="tok-str">&quot;LANGUAGE_ENDPOINT&quot;</span>],
+    credential=<span class="tok-fn">AzureKeyCredential</span>(os.environ[<span class="tok-str">&quot;LANGUAGE_KEY&quot;</span>]),
+)
+results = client.<span class="tok-fn">analyze_sentiment</span>([<span class="tok-str">&quot;The release is ready.&quot;</span>])
+<span class="tok-fn">print</span>(results[<span class="tok-num">0</span>].sentiment)</code></pre></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 245' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Text and speech workload paths' font-family='Segoe UI,Arial,sans-serif'><title>Text and speech workload paths</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='245' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Text and speech workload paths</text><rect x='50' y='64' width='190' height='58' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='145.0' y='98.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Text input</text><rect x='305' y='64' width='190' height='58' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='400.0' y='90.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Language analysis</text><text x='400.0' y='110.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>sentiment / entities / phrases</text><rect x='560' y='64' width='190' height='58' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='655.0' y='98.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Structured result</text><line x1='240' y1='93' x2='305' y2='93' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='495' y1='93' x2='560' y2='93' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='50' y='158' width='190' height='52' rx='10' fill='#087e8b' stroke='#b9cad8' stroke-width='1.2'/><text x='145.0' y='189.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Spoken audio</text><rect x='305' y='158' width='190' height='52' rx='10' fill='#123c5a' stroke='#b9cad8' stroke-width='1.2'/><text x='400.0' y='189.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Speech recognition</text><rect x='560' y='158' width='190' height='52' rx='10' fill='#a85d00' stroke='#b9cad8' stroke-width='1.2'/><text x='655.0' y='189.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Text transcript</text><line x1='240' y1='184' x2='305' y2='184' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='495' y1='184' x2='560' y2='184' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/></svg>
+<figcaption>Text analysis maps existing text to a focused, structured result.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Match the requested result to the operation: phrases, entities, sentiment, or summary are distinct tasks.</li><li>Use the resource endpoint and authentication material for the language resource, not a model deployment endpoint.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A lightweight service must return the central topics in customer comments. Which Language operation is the direct fit?</summary><div class="answer"><b>Answer:</b> Key phrase extraction. <em>Why:</em> It identifies important words and phrases in existing text.</div></details>
+        <details class="q"><summary><b>Q2.</b> A prototype team wants to try a Language operation and inspect output before implementing its client. What should it use?</summary><div class="answer"><b>Answer:</b> The Foundry Language playground. <em>Why:</em> It provides an interactive way to submit text and inspect results.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/ai-services/language-service/key-phrase-extraction/quickstart#use-key-phrase-extraction-in-the-foundry-playground">Key Phrase Extraction quickstart</a></li><li><a href="https://learn.microsoft.com/azure/ai-services/language-service/sentiment-opinion-mining/quickstart?pivots=programming-language-python#code-example">Sentiment analysis Python quickstart</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-2-2" data-skill="2.2.2">
+      <h3 id="o-2-2-2">2.2.2 Respond to spoken prompts by using a deployed multimodal model</h3>
+      <div class="concept"><p>An audio-capable multimodal model can accept spoken input and return text, audio, or both, depending on the model and request. This supports conversational experiences where a user speaks and receives an answer that can also be spoken.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Check that the deployed model supports the required audio input and output modalities.</li><li>Audio-enabled chat models can support audio-to-text, audio-to-audio, or text-to-audio patterns depending on the operation.</li><li>Model, API, supported voice, audio format, and file-size constraints vary; use the source documentation for the deployed model.</li><li>For low-latency, interactive voice, distinguish a realtime interface from a non-streaming request/response flow.</li></ul></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 245' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Text and speech workload paths' font-family='Segoe UI,Arial,sans-serif'><title>Text and speech workload paths</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='245' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Text and speech workload paths</text><rect x='50' y='64' width='190' height='58' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='145.0' y='98.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Text input</text><rect x='305' y='64' width='190' height='58' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='400.0' y='90.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Language analysis</text><text x='400.0' y='110.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>sentiment / entities / phrases</text><rect x='560' y='64' width='190' height='58' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='655.0' y='98.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Structured result</text><line x1='240' y1='93' x2='305' y2='93' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='495' y1='93' x2='560' y2='93' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='50' y='158' width='190' height='52' rx='10' fill='#087e8b' stroke='#b9cad8' stroke-width='1.2'/><text x='145.0' y='189.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Spoken audio</text><rect x='305' y='158' width='190' height='52' rx='10' fill='#123c5a' stroke='#b9cad8' stroke-width='1.2'/><text x='400.0' y='189.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Speech recognition</text><rect x='560' y='158' width='190' height='52' rx='10' fill='#a85d00' stroke='#b9cad8' stroke-width='1.2'/><text x='655.0' y='189.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Text transcript</text><line x1='240' y1='184' x2='305' y2='184' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='495' y1='184' x2='560' y2='184' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/></svg>
+<figcaption>Audio input and spoken output are separate modality choices in a model interaction.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A speech-to-text pipeline is not the only way to accept speech: a supported multimodal model can take audio directly.</li><li>Do not infer that every chat deployment can accept audio; verify model support.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A voice assistant must accept a spoken question and return a spoken answer through one model interaction. What deployment capability is required?</summary><div class="answer"><b>Answer:</b> A deployed multimodal model that supports audio input and audio output. <em>Why:</em> Both directions of the interaction require audio modality support.</div></details>
+        <details class="q"><summary><b>Q2.</b> A team selects a text-only deployment and then submits an audio prompt. What should it do?</summary><div class="answer"><b>Answer:</b> Select and deploy a model that supports the required audio input and output. <em>Why:</em> Request modalities must be supported by the deployed model.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/foundry/openai/audio-completions-quickstart">Quickstart: Get started with Azure OpenAI audio generation</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-2-3" data-skill="2.2.3">
+      <h3 id="o-2-2-3">2.2.3 Build a lightweight application by using Azure Speech in Foundry Tools</h3>
+      <div class="concept"><p>An Azure Speech client uses a Speech resource and SDK or REST interface to perform an audio task such as recognition, translation, or synthesis. The application supplies the correct resource endpoint and authentication, then handles the resulting text or audio.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>For the Speech SDK quickstart, create a Speech resource and retrieve its endpoint and key.</li><li>Install the SDK package for the programming language and platform being used; the Python package is <code>azure-cognitiveservices-speech</code>.</li><li>Store credentials outside source code; the Learn guidance recommends secure credential handling and identifies managed identity as a cloud option.</li><li>Recognition, translation, and synthesis have different input/output requirements; choose the operation that matches the scenario.</li></ul></div>
+      <div class="code"><pre><code class="lang-bash">pip install azure-cognitiveservices-speech
+<span class="tok-com"># Configure SPEECH_KEY and ENDPOINT outside the application source.</span></code></pre></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 245' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Text and speech workload paths' font-family='Segoe UI,Arial,sans-serif'><title>Text and speech workload paths</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='245' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Text and speech workload paths</text><rect x='50' y='64' width='190' height='58' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='145.0' y='98.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Text input</text><rect x='305' y='64' width='190' height='58' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='400.0' y='90.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Language analysis</text><text x='400.0' y='110.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>sentiment / entities / phrases</text><rect x='560' y='64' width='190' height='58' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='655.0' y='98.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Structured result</text><line x1='240' y1='93' x2='305' y2='93' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='495' y1='93' x2='560' y2='93' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='50' y='158' width='190' height='52' rx='10' fill='#087e8b' stroke='#b9cad8' stroke-width='1.2'/><text x='145.0' y='189.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Spoken audio</text><rect x='305' y='158' width='190' height='52' rx='10' fill='#123c5a' stroke='#b9cad8' stroke-width='1.2'/><text x='400.0' y='189.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Speech recognition</text><rect x='560' y='158' width='190' height='52' rx='10' fill='#a85d00' stroke='#b9cad8' stroke-width='1.2'/><text x='655.0' y='189.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Text transcript</text><line x1='240' y1='184' x2='305' y2='184' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='495' y1='184' x2='560' y2='184' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/></svg>
+<figcaption>Choose recognition or synthesis based on whether the app starts with audio or text.</figcaption></figure>
+      <div class="callout warn"><b>Gotcha:</b> Never commit a Speech key or embed it directly in a public client.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Speech-to-text consumes speech; text-to-speech consumes text.</li><li>Use the matching endpoint and key for the Speech resource, and check language and operation support.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A Python command-line app must translate spoken input into text in another language. Which SDK setup should it use?</summary><div class="answer"><b>Answer:</b> Install the Speech SDK, configure its Speech resource endpoint and key securely, then use a speech translation operation. <em>Why:</em> The Speech quickstart documents this SDK and translation workload.</div></details>
+        <details class="q"><summary><b>Q2.</b> A developer places the Speech resource key in a checked-in source file. What is the appropriate correction?</summary><div class="answer"><b>Answer:</b> Move the credential to protected configuration or a secure secret store and restrict access. <em>Why:</em> The key should not be embedded in or publicly posted with application code.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/ai-services/speech-service/get-started-speech-translation#set-up-the-environment">Quickstart: Recognize and translate speech to text</a></li></ul></div>
+    </section>
+  </section>
+
+  <section class="skillgroup" id="sg-2-3">
+    <h2 id="g-2-3">2.3 Implement AI solutions with computer vision and image-generation capabilities by using Foundry</h2>
+    <section class="objective" id="obj-2-3-1" data-skill="2.3.1">
+      <h3 id="o-2-3-1">2.3.1 Interpret visual input in prompts by using a deployed multimodal model</h3>
+      <div class="concept"><p>To ask questions about an image in a chat, use a deployed model that supports visual input and provide the image with a task-specific prompt. The model combines visual understanding with language generation to return a textual response.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Deploy an image-capable model and select that deployment in the Foundry chat playground or supported API.</li><li>Supply an image and a clear prompt that describes the requested analysis; the system message can further focus the response.</li><li>Input handling and supported image formats or limits depend on the model and API.</li><li>Review generated descriptions as model outputs, especially when decisions depend on details in the image.</li></ul></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 230' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Visual input and generated visual output' font-family='Segoe UI,Arial,sans-serif'><title>Visual input and generated visual output</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='230' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Visual input and generated visual output</text><rect x='46' y='70' width='205' height='62' rx='10' fill='#087e8b' stroke='#b9cad8' stroke-width='1.2'/><text x='148.5' y='106.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Image + question</text><rect x='300' y='70' width='205' height='62' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='402.5' y='106.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Vision-capable model</text><rect x='554' y='70' width='205' height='62' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='656.5' y='106.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Text response</text><line x1='251' y1='101' x2='300' y2='101' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='505' y1='101' x2='554' y2='101' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='212' y='160' width='170' height='42' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='297.0' y='186.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Image prompt</text><rect x='420' y='160' width='170' height='42' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='505.0' y='186.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Image model</text><line x1='382' y1='181' x2='420' y2='181' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><text x='628' y='187' text-anchor='middle' fill='#617485' font-size='12' font-weight='500'>new image</text></svg>
+<figcaption>A visual question pairs an image with instructions for a vision-capable model.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Image understanding requires a model deployment that accepts image input.</li><li>For text extraction from forms or structured documents, consider Content Understanding rather than general image chat.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A user uploads a photo and asks what objects are visible. Which chat deployment should the application use?</summary><div class="answer"><b>Answer:</b> A deployed vision-enabled multimodal model. <em>Why:</em> The task requires interpreting image input.</div></details>
+        <details class="q"><summary><b>Q2.</b> A team sends an image to a text-only chat deployment and receives no visual interpretation. What is the best fix?</summary><div class="answer"><b>Answer:</b> Use a deployed model that supports visual input and provide the image in a supported format. <em>Why:</em> Image understanding is a model capability, not a prompt-only setting.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/foundry/openai/how-to/gpt-with-vision#start-a-chat-session-to-analyze-images">Use vision-enabled chat models</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-3-2" data-skill="2.3.2">
+      <h3 id="o-2-3-2">2.3.2 Create new visual outputs by using generative models</h3>
+      <div class="concept"><p>Image-generation models create a new visual output from a text prompt and, for supported models, optional image input. Choose a model and API for the desired quality, speed, editing behavior, and output requirements, then evaluate the generated image for the use case.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Foundry offers image-generation experiences in the portal and through supported APIs.</li><li>Capabilities differ among models; check current availability, image dimensions, quality options, and support for edits or variations.</li><li>The source pack notes that DALL-E 3 was retired on March 4, 2026; use an available GPT-image-series model for new deployments.</li><li>Image generation creates visual output; it does not perform the same task as image understanding.</li></ul></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 230' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Visual input and generated visual output' font-family='Segoe UI,Arial,sans-serif'><title>Visual input and generated visual output</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='230' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Visual input and generated visual output</text><rect x='46' y='70' width='205' height='62' rx='10' fill='#087e8b' stroke='#b9cad8' stroke-width='1.2'/><text x='148.5' y='106.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Image + question</text><rect x='300' y='70' width='205' height='62' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='402.5' y='106.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Vision-capable model</text><rect x='554' y='70' width='205' height='62' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='656.5' y='106.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Text response</text><line x1='251' y1='101' x2='300' y2='101' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='505' y1='101' x2='554' y2='101' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='212' y='160' width='170' height='42' rx='10' fill='#edf4fa' stroke='#b9cad8' stroke-width='1.2'/><text x='297.0' y='186.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Image prompt</text><rect x='420' y='160' width='170' height='42' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='505.0' y='186.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Image model</text><line x1='382' y1='181' x2='420' y2='181' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><text x='628' y='187' text-anchor='middle' fill='#617485' font-size='12' font-weight='500'>new image</text></svg>
+<figcaption>Image generation transforms a prompt into new visual output.</figcaption></figure>
+      <div class="callout key"><b>Key:</b> Verify the current model catalog and supported options rather than carrying forward a retired deployment name.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>“Create a new illustration” is generation; “describe this uploaded image” is visual understanding.</li><li>Do not assume that generation models share identical size, quality, editing, or response-format options.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A designer supplies a written scene description and needs a new illustration. Which model capability should be selected?</summary><div class="answer"><b>Answer:</b> Image generation. <em>Why:</em> The requested output is a newly created visual.</div></details>
+        <details class="q"><summary><b>Q2.</b> A deployment plan proposes DALL-E 3 for a new application after its documented retirement. What should the team do?</summary><div class="answer"><b>Answer:</b> Select a currently available GPT-image-series model and confirm its supported options. <em>Why:</em> The local source pack records DALL-E 3's retirement and directs new deployments to GPT-image models.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/foundry/openai/how-to/dall-e">Azure OpenAI image generation models</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-3-3" data-skill="2.3.3">
+      <h3 id="o-2-3-3">2.3.3 Build a lightweight application that includes vision capabilities</h3>
+      <div class="concept"><p>A vision application can call a vision service or a supported multimodal model to analyze image input. The Image Analysis SDK quickstart demonstrates requesting visual features such as a caption and text recognition; select only the operations useful to the application.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Provision the appropriate vision resource and use its endpoint and credential to connect the SDK.</li><li>The Image Analysis 4.0 client quickstart uses a client SDK and can analyze an image from a URL or an in-memory buffer.</li><li>Choose supported operations and image inputs according to service requirements; API capabilities and lifecycle status can change.</li><li>The source pack marks Image Analysis 4.0 as deprecated, with retirement scheduled for September 25, 2028; check documented migration alternatives for new designs.</li></ul></div>
+      <div class="code"><pre><code class="lang-bash">dotnet add package Azure.AI.Vision.ImageAnalysis --prerelease</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Do not confuse a vision SDK operation with a multimodal chat prompt; both analyze images but use different interfaces.</li><li>Use current service lifecycle guidance when choosing Image Analysis 4.0 for a new solution.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A small app must caption an image and read its visible text through the Image Analysis SDK. What should it configure?</summary><div class="answer"><b>Answer:</b> A supported vision resource, its endpoint and credential, and the required analysis operations. <em>Why:</em> The SDK uses the configured resource and requested image features.</div></details>
+        <details class="q"><summary><b>Q2.</b> A project is considering the Image Analysis 4.0 service for a long-lived new workload. What lifecycle detail should influence its design?</summary><div class="answer"><b>Answer:</b> The documented deprecation and September 25, 2028 retirement, plus the recommended migration alternatives. <em>Why:</em> Service lifecycle affects a durable implementation choice.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/ai-services/computer-vision/quickstarts-sdk/image-analysis-client-library-40#analyze-image">Quickstart: Image Analysis 4.0</a></li></ul></div>
+    </section>
+  </section>
+
+  <section class="skillgroup" id="sg-2-4">
+    <h2 id="g-2-4">2.4 Implement AI solutions for information extraction by using Foundry</h2>
+    <section class="objective" id="obj-2-4-1" data-skill="2.4.1">
+      <h3 id="o-2-4-1">2.4.1 Extract information from documents and forms by using Azure Content Understanding in Foundry Tools</h3>
+      <div class="concept"><p>Content Understanding document analyzers transform documents into structured content. A custom schema can describe the fields an application needs, while analyzers can preserve document structure and support human review of extracted values.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Content extraction can capture printed or handwritten text and preserve structures such as paragraphs, tables, and sections.</li><li>Field extraction can return specified information from forms and documents; prebuilt analyzer templates can help with common document types.</li><li>Choose layout-aware extraction when structure matters, or text-focused extraction when clean text is the primary need.</li><li>Confidence scores and traceability can support review; verify important extracted values before consequential use.</li></ul></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 255' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Content Understanding turns supported media into structured output' font-family='Segoe UI,Arial,sans-serif'><title>Content Understanding turns supported media into structured output</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='255' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Content Understanding turns supported media into structured output</text><rect x='38' y='72' width='196' height='74' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='136.0' y='106.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Document / image</text><text x='136.0' y='126.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>text, layout, fields</text><rect x='302' y='72' width='196' height='74' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='400.0' y='106.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Audio / video</text><text x='400.0' y='126.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>speech, events, timeline</text><rect x='565' y='84' width='196' height='62' rx='10' fill='#123c5a' stroke='#b9cad8' stroke-width='1.2'/><text x='663.0' y='112.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Analyzer</text><text x='663.0' y='132.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>schema-guided extraction</text><line x1='234' y1='107' x2='565' y2='107' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='498' y1='120' x2='565' y2='120' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='665' y1='146' x2='665' y2='183' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='530' y='183' width='270' height='46' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='665.0' y='211.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Structured fields and content</text><text x='400' y='237' text-anchor='middle' fill='#617485' font-size='12' font-weight='500'>Match the analyzer and schema to the media and extraction task.</text></svg>
+<figcaption>Document content is analyzed against a purpose-built extraction requirement.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Use structured field extraction for values such as invoice dates or contract parties.</li><li>Do not treat extracted fields as guaranteed truth; review confidence and source evidence where accuracy matters.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An application must return invoice number, billing address, and line items as named fields from varied invoices. What should it configure?</summary><div class="answer"><b>Answer:</b> A Content Understanding document analyzer with an appropriate field schema or invoice-oriented prebuilt analyzer. <em>Why:</em> The need is structured field extraction from documents.</div></details>
+        <details class="q"><summary><b>Q2.</b> A downstream process must retain table and section relationships from a document. Which extraction approach is appropriate?</summary><div class="answer"><b>Answer:</b> Layout-aware extraction. <em>Why:</em> It is intended for structured documents where layout and reading order matter.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/ai-services/content-understanding/document/overview#document-analyzer-capabilities">Azure Content Understanding in Foundry Tools document solutions</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-4-2" data-skill="2.4.2">
+      <h3 id="o-2-4-2">2.4.2 Extract information from images by using Content Understanding</h3>
+      <div class="concept"><p>Content Understanding image analyzers extract selected information from images into structured output. Define the fields and output types that matter so the service can focus on the intended details rather than returning an unbounded description.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>A schema specifies fields, descriptions, and output types for image extraction.</li><li>Structured results can feed indexes, business intelligence, inventory workflows, or downstream systems.</li><li>Image analyzers are not optimized when the main task is extracting and analyzing text; use document-oriented field extraction for text-heavy image content.</li><li>Extract only useful fields to avoid unnecessary processing and irrelevant output.</li></ul></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 255' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Content Understanding turns supported media into structured output' font-family='Segoe UI,Arial,sans-serif'><title>Content Understanding turns supported media into structured output</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='255' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Content Understanding turns supported media into structured output</text><rect x='38' y='72' width='196' height='74' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='136.0' y='106.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Document / image</text><text x='136.0' y='126.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>text, layout, fields</text><rect x='302' y='72' width='196' height='74' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='400.0' y='106.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Audio / video</text><text x='400.0' y='126.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>speech, events, timeline</text><rect x='565' y='84' width='196' height='62' rx='10' fill='#123c5a' stroke='#b9cad8' stroke-width='1.2'/><text x='663.0' y='112.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Analyzer</text><text x='663.0' y='132.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>schema-guided extraction</text><line x1='234' y1='107' x2='565' y2='107' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='498' y1='120' x2='565' y2='120' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='665' y1='146' x2='665' y2='183' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='530' y='183' width='270' height='46' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='665.0' y='211.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Structured fields and content</text><text x='400' y='237' text-anchor='middle' fill='#617485' font-size='12' font-weight='500'>Match the analyzer and schema to the media and extraction task.</text></svg>
+<figcaption>Define the desired schema, analyze the image, and consume structured fields.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Use image analyzers for visual details such as product characteristics or defects.</li><li>If the image is primarily a scanned document and the requirement is its text, choose document field extraction instead.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A retailer needs product attributes and counts from shelf images in a structured record. Which capability is the best fit?</summary><div class="answer"><b>Answer:</b> Content Understanding image analysis with a schema for the required fields. <em>Why:</em> It standardizes selected image information into structured results.</div></details>
+        <details class="q"><summary><b>Q2.</b> A scanned invoice image needs text fields such as amount and date, not general scene details. Which analyzer direction is more appropriate?</summary><div class="answer"><b>Answer:</b> Document-oriented field extraction. <em>Why:</em> Image analyzers are not optimized for primarily text-based extraction.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/ai-services/content-understanding/image/overview">Azure Content Understanding in Foundry Tools image solutions</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-4-3" data-skill="2.4.3">
+      <h3 id="o-2-4-3">2.4.3 Extract information from audio and video by using Content Understanding</h3>
+      <div class="concept"><p>Content Understanding can analyze audio-only and video media, returning structured audiovisual elements while preserving temporal relationships. This is useful when an application needs to search, summarize, or locate content in a recording rather than only store the original media.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>AudioVisual analysis accepts supported audio and video types; check service limits for allowed formats and sizes.</li><li>Results can include transcript phrases, time ranges, and video-related details such as key-frame timing.</li><li>Choose an analyzer and requested fields based on the media and the downstream task.</li><li>Use timestamps to relate extracted transcript or visual information to positions in the source media.</li></ul></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 255' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Content Understanding turns supported media into structured output' font-family='Segoe UI,Arial,sans-serif'><title>Content Understanding turns supported media into structured output</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='255' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Content Understanding turns supported media into structured output</text><rect x='38' y='72' width='196' height='74' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='136.0' y='106.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Document / image</text><text x='136.0' y='126.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>text, layout, fields</text><rect x='302' y='72' width='196' height='74' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='400.0' y='106.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Audio / video</text><text x='400.0' y='126.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>speech, events, timeline</text><rect x='565' y='84' width='196' height='62' rx='10' fill='#123c5a' stroke='#b9cad8' stroke-width='1.2'/><text x='663.0' y='112.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Analyzer</text><text x='663.0' y='132.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>schema-guided extraction</text><line x1='234' y1='107' x2='565' y2='107' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='498' y1='120' x2='565' y2='120' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='665' y1='146' x2='665' y2='183' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='530' y='183' width='270' height='46' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='665.0' y='211.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Structured fields and content</text><text x='400' y='237' text-anchor='middle' fill='#617485' font-size='12' font-weight='500'>Match the analyzer and schema to the media and extraction task.</text></svg>
+<figcaption>Audio and video analysis yields structured information tied to media time.</figcaption></figure>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>For “when did this happen?” prioritize time-aligned results, not just a plain transcript.</li><li>Audio and video share an AudioVisual result kind, but available elements depend on the input media type.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A reviewer needs to locate a spoken phrase in a long recording. Which extraction result is particularly useful?</summary><div class="answer"><b>Answer:</b> Transcript phrases with their time positions. <em>Why:</em> Temporal information helps locate the phrase in the source media.</div></details>
+        <details class="q"><summary><b>Q2.</b> An application expects identical video key-frame data from an audio-only file. What should the developer account for?</summary><div class="answer"><b>Answer:</b> The available elements depend on whether the input is audio or video. <em>Why:</em> The AudioVisual result structure varies with the input type.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/ai-services/content-understanding/video/elements#audiovisual-elements">AudioVisual analysis: extracting structured content</a></li></ul></div>
+    </section>
+
+    <section class="objective" id="obj-2-4-4" data-skill="2.4.4">
+      <h3 id="o-2-4-4">2.4.4 Build a lightweight application with information extraction capabilities by using Content Understanding</h3>
+      <div class="concept"><p>A lightweight Content Understanding client sends supported media to an analyzer and consumes the structured response. The REST quickstart outlines resource setup, default model deployments, analyzer selection, and a request flow that can be used from a small application.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul><li>Create a Foundry resource in a supported region and configure the model deployments required by the analyzer.</li><li>Use the documented API version: the local quickstart identifies <code>2025-11-01</code> as the GA version and describes <code>2026-06-01-preview</code> as preview.</li><li>For a prebuilt analyzer, submit the file through the API and process the returned analysis result; customize an analyzer when a specific schema is required.</li><li>Keep the resource key out of source code and use a secure credential store or appropriate identity controls.</li></ul></div>
+      <div class="code"><pre><code class="lang-bash">curl -X POST <span class="tok-str">&quot;{endpoint}/contentunderstanding/analyzers/{analyzer}:analyze?api-version=2025-11-01&quot;</span> \
+  -H <span class="tok-str">&quot;Ocp-Apim-Subscription-Key: {key}&quot;</span> \
+  -H <span class="tok-str">&quot;Content-Type: application/json&quot;</span> \
+  -d <span class="tok-str">&#x27;{&quot;inputs&quot;:[{&quot;url&quot;:&quot;{media-url}&quot;}]}&#x27;</span></code></pre></div>
+      <figure class="diagram">
+<svg viewBox='0 0 800 255' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Content Understanding turns supported media into structured output' font-family='Segoe UI,Arial,sans-serif'><title>Content Understanding turns supported media into structured output</title><defs><marker id='arrow' markerWidth='9' markerHeight='9' refX='7' refY='3' orient='auto'><path d='M0,0 L7,3 L0,6 Z' fill='#617485'/></marker></defs><rect width='800' height='255' fill='#ffffff'/><text x='400.0' y='27' text-anchor='middle' fill='#123c5a' font-size='18' font-weight='700'>Content Understanding turns supported media into structured output</text><rect x='38' y='72' width='196' height='74' rx='10' fill='#1769aa' stroke='#b9cad8' stroke-width='1.2'/><text x='136.0' y='106.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Document / image</text><text x='136.0' y='126.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>text, layout, fields</text><rect x='302' y='72' width='196' height='74' rx='10' fill='#6941a5' stroke='#b9cad8' stroke-width='1.2'/><text x='400.0' y='106.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Audio / video</text><text x='400.0' y='126.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>speech, events, timeline</text><rect x='565' y='84' width='196' height='62' rx='10' fill='#123c5a' stroke='#b9cad8' stroke-width='1.2'/><text x='663.0' y='112.0' text-anchor='middle' fill='#ffffff' font-size='14' font-weight='700'>Analyzer</text><text x='663.0' y='132.0' text-anchor='middle' fill='#ffffff' font-size='11' font-weight='500'>schema-guided extraction</text><line x1='234' y1='107' x2='565' y2='107' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='498' y1='120' x2='565' y2='120' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><line x1='665' y1='146' x2='665' y2='183' stroke='#617485' stroke-width='2' marker-end='url(#arrow)'/><rect x='530' y='183' width='270' height='46' rx='10' fill='#227a52' stroke='#b9cad8' stroke-width='1.2'/><text x='665.0' y='211.0' text-anchor='middle' fill='#ffffff' font-size='13' font-weight='700'>Structured fields and content</text><text x='400' y='237' text-anchor='middle' fill='#617485' font-size='12' font-weight='500'>Match the analyzer and schema to the media and extraction task.</text></svg>
+<figcaption>A client submits source media to an analyzer and consumes its structured output.</figcaption></figure>
+      <div class="callout warn"><b>Gotcha:</b> Use the exact request shape and analyzer operation in the current API reference; preview features can change and are not recommended for production workloads.</div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Resource/model setup is a prerequisite to analysis; creating a request alone does not configure the service.</li><li>Choose the API version and analyzer based on required features and the service's current support.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A small application must analyze user-submitted documents using a prebuilt analyzer. What needs to be configured before it sends its request?</summary><div class="answer"><b>Answer:</b> A Foundry resource in a supported region and the model deployments required by the analyzer. <em>Why:</em> The Content Understanding quickstart lists these as prerequisites.</div></details>
+        <details class="q"><summary><b>Q2.</b> An implementation needs a generally available REST version, but a developer copied a preview API version from an example. What should they do?</summary><div class="answer"><b>Answer:</b> Use the GA version <code>2025-11-01</code> unless a required feature specifically needs the preview. <em>Why:</em> The source quickstart recommends GA by default and cautions that preview is not for production workloads.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/ai-services/content-understanding/quickstart/use-rest-api">Quickstart: Use Azure Content Understanding in Foundry Tools</a></li></ul></div>
+    </section>
+  </section>
+</section>
+
+<section class="appendix" id="appendices">
+  <h1 id="appendix-reference">Quick reference and glossary</h1>
+  <p>Use these comparisons to distinguish workloads by the input, output, and job performed. Select a service or model only after matching the requirement to its capability and the official documentation.</p>
+
+  <h2 id="appendix-decisions">Which one when?</h2>
+  <table>
+    <thead><tr><th>Need</th><th>Choose / recognize</th><th>Distinguishing result</th></tr></thead>
+    <tbody>
+      <tr><td>Generate a response from instructions and context</td><td>Generative model</td><td>Creates new text or other media; output needs evaluation.</td></tr>
+      <tr><td>Let a model decide when to call tools to complete a task</td><td>Agent</td><td>Combines a model and instructions with configured tools and an execution loop.</td></tr>
+      <tr><td>Label or extract structure from existing text</td><td>Text analysis</td><td>Returns classifications, entities, key phrases, or summaries rather than an open-ended completion.</td></tr>
+      <tr><td>Convert speech to text or text to spoken audio</td><td>Speech recognition / synthesis</td><td>Recognition consumes audio; synthesis produces audio from text.</td></tr>
+      <tr><td>Describe image content in a chat response</td><td>Multimodal vision model</td><td>Image and prompt are supplied to a model capable of visual input.</td></tr>
+      <tr><td>Return schema-shaped fields from documents or media</td><td>Content Understanding</td><td>Analyzer processes supported content and produces structured extraction output.</td></tr>
+      <tr><td>Generate a new image from a description</td><td>Image-generation model</td><td>Creates a visual output; it is different from image analysis.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="appendix-tuning">Model and prompt reminders</h2>
+  <ul>
+    <li>Model choice is task fit: modality, capability, context, latency, throughput, and cost are all relevant constraints.</li>
+    <li>Deployment type controls how model capacity is provisioned or shared; model parameters control aspects of a request or generation.</li>
+    <li>Temperature affects sampling variability; output-token limits constrain completion length. Check the selected model's supported parameters instead of assuming every model behaves identically.</li>
+    <li>Give the system message stable role, policy, and output expectations; put the immediate task and untrusted input in user content.</li>
+    <li>Use representative tests, human review where appropriate, and monitoring to check quality, safety, and changing behavior.</li>
+  </ul>
+
+  <h2 id="appendix-glossary">Glossary</h2>
+  <dl>
+    <dt>Agent</dt><dd>A model-driven solution that follows instructions and can use configured tools to carry out work.</dd>
+    <dt>Embedding</dt><dd>A numerical representation used to encode semantic relationships between items such as text.</dd>
+    <dt>Entity detection</dt><dd>Identifies named entities and other supported entity categories in text.</dd>
+    <dt>Generative AI</dt><dd>AI that produces new content, such as text, images, or audio, in response to input.</dd>
+    <dt>Multimodal model</dt><dd>A model that can process or generate more than one type of data, such as text and images or audio.</dd>
+    <dt>Prompt</dt><dd>Input instructions and context that guide a generative model's response.</dd>
+    <dt>Speech recognition</dt><dd>Converts spoken audio into text or other recognized output.</dd>
+    <dt>Speech synthesis</dt><dd>Generates spoken audio from text.</dd>
+    <dt>Token</dt><dd>A unit in a model's encoded input or output; a token can be a word, part of a word, or punctuation.</dd>
+  </dl>
+</section>
+</div><div id="noresults">No matches. Try another keyword.</div></div></main>
+<script>/* ===== DP-600 Study Guide — interactive app ===== */
+(function(){
+  "use strict";
+  var content = document.getElementById("content");
+  var toc = document.getElementById("toc");
+  var STORE = "dp600-progress-v1";
+  var THEME_KEY = "msg-theme";
+  var OLD_THEME_KEY = "dp600-theme";
+  var SCALE_KEY = "msg-textscale";
+  var SCALE_MIN = -2, SCALE_MAX = 3, SCALE_DEFAULT = 0;
+
+  function safeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function safeSet(k,v){ try{ localStorage.setItem(k, v); }catch(e){} }
+  function clampScale(v){
+    v = parseInt(v, 10);
+    if(isNaN(v)) v = SCALE_DEFAULT;
+    return Math.max(SCALE_MIN, Math.min(SCALE_MAX, v));
+  }
+  function savedTheme(){
+    var theme = safeGet(THEME_KEY);
+    if(theme !== "light" && theme !== "dark"){
+      var old = safeGet(OLD_THEME_KEY);
+      if(old === "light" || old === "dark"){
+        theme = old;
+        safeSet(THEME_KEY, theme);
+      }
+    }
+    return theme === "dark" ? "dark" : "light";
+  }
+  function applyTheme(theme){
+    document.documentElement.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
+  }
+  function applyTextScale(step){
+    step = clampScale(step);
+    document.documentElement.setAttribute("data-textscale", String(step));
+    return step;
+  }
+  var textScale = applyTextScale(safeGet(SCALE_KEY));
+  applyTheme(savedTheme());
+
+  /* ---------- Build Table of Contents ---------- */
+  function slug(el, fb){ return el.id || fb; }
+  var tocHtml = ['<div class="toc-h">Contents</div>','<ul>'];
+  var objectives = [];
+  content.querySelectorAll("h1, h2, section.objective > h3").forEach(function(h){
+    if(h.tagName === "H1"){
+      tocHtml.push('<li><a class="t1" href="#'+h.id+'">'+h.textContent.replace(/\s+/g," ").trim()+'</a></li>');
+    } else if(h.tagName === "H2"){
+      tocHtml.push('<li><a class="t2" href="#'+h.id+'">'+h.textContent.trim()+'</a></li>');
+    } else { /* objective h3 */
+      var sec = h.parentElement;
+      var id = sec.id || h.id;
+      objectives.push(id);
+      tocHtml.push('<li class="obj" data-obj="'+id+'">'+
+        '<input type="checkbox" title="Mark complete" data-check="'+id+'">'+
+        '<a href="#'+id+'">'+h.textContent.trim()+'</a></li>');
+    }
+  });
+  tocHtml.push('</ul>');
+  toc.innerHTML = tocHtml.join("");
+
+  /* ---------- Progress (localStorage) ---------- */
+  var done = {};
+  try{ done = JSON.parse(localStorage.getItem(STORE)) || {}; }catch(e){ done = {}; }
+  var indicator = document.getElementById("progress-indicator");
+  function refreshProgress(){
+    var c = 0;
+    objectives.forEach(function(id){ if(done[id]) c++; });
+    if(indicator) indicator.textContent = "Progress: " + c + " / " + objectives.length;
+  }
+  toc.querySelectorAll("input[data-check]").forEach(function(cb){
+    var id = cb.getAttribute("data-check");
+    cb.checked = !!done[id];
+    cb.closest(".obj").classList.toggle("done", !!done[id]);
+    cb.addEventListener("change", function(){
+      done[id] = cb.checked;
+      cb.closest(".obj").classList.toggle("done", cb.checked);
+      try{ localStorage.setItem(STORE, JSON.stringify(done)); }catch(e){}
+      refreshProgress();
+    });
+  });
+  refreshProgress();
+
+  /* ---------- Collapsible objectives ---------- */
+  content.querySelectorAll("section.objective > h3").forEach(function(h){
+    h.addEventListener("click", function(){ h.parentElement.classList.toggle("collapsed"); });
+  });
+  var collapsed = false;
+  var caBtn = document.getElementById("collapse-btn");
+  if(caBtn) caBtn.addEventListener("click", function(){
+    collapsed = !collapsed;
+    content.querySelectorAll("section.objective").forEach(function(s){ s.classList.toggle("collapsed", collapsed); });
+    caBtn.textContent = collapsed ? "Expand all" : "Collapse all";
+  });
+
+  /* ---------- Copy buttons ---------- */
+  content.querySelectorAll("div.code").forEach(function(box){
+    var code = box.querySelector("code"); if(!code) return;
+    var btn = document.createElement("button");
+    btn.className = "copy-btn"; btn.textContent = "Copy";
+    btn.addEventListener("click", function(){
+      var txt = code.innerText;
+      navigator.clipboard.writeText(txt).then(function(){
+        btn.textContent = "Copied"; btn.classList.add("copied");
+        setTimeout(function(){ btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1400);
+      });
+    });
+    box.appendChild(btn);
+  });
+
+  /* ---------- Search / filter ---------- */
+  var search = document.getElementById("search");
+  var noresults = document.getElementById("noresults");
+  function clearMarks(root){
+    root.querySelectorAll("mark").forEach(function(m){
+      var p = m.parentNode; p.replaceChild(document.createTextNode(m.textContent), m); p.normalize();
+    });
+  }
+  var searchT;
+  if(search) search.addEventListener("input", function(){
+    clearTimeout(searchT); searchT = setTimeout(runSearch, 140);
+  });
+  function runSearch(){
+    var q = search.value.trim().toLowerCase();
+    clearMarks(content);
+    var objs = content.querySelectorAll("section.objective");
+    var anyVisible = false;
+    if(!q){
+      content.querySelectorAll(".hidden").forEach(function(e){ e.classList.remove("hidden"); });
+      objs.forEach(function(o){ o.classList.remove("collapsed"); });
+      noresults.style.display = "none"; return;
+    }
+    objs.forEach(function(o){
+      var hit = o.textContent.toLowerCase().indexOf(q) !== -1;
+      o.classList.toggle("hidden", !hit);
+      o.classList.remove("collapsed");
+      if(hit) anyVisible = true;
+    });
+    /* hide empty skillgroups / domains */
+    content.querySelectorAll("section.skillgroup").forEach(function(g){
+      var vis = g.querySelector("section.objective:not(.hidden)");
+      var hasNonObj = g.querySelectorAll("table.cmp, .code").length && g.textContent.toLowerCase().indexOf(q)!==-1 && !g.querySelector("section.objective");
+      g.classList.toggle("hidden", !vis && !hasNonObj);
+      if(vis||hasNonObj) anyVisible = true;
+    });
+    content.querySelectorAll("section.domain").forEach(function(d){
+      var vis = d.querySelector("section.objective:not(.hidden), section.skillgroup:not(.hidden)");
+      d.classList.toggle("hidden", !vis);
+    });
+    noresults.style.display = anyVisible ? "none" : "block";
+  }
+
+  /* ---------- Scroll-spy ---------- */
+  var links = {};
+  toc.querySelectorAll("a").forEach(function(a){ links[a.getAttribute("href").slice(1)] = a; });
+  var spyTargets = [].slice.call(content.querySelectorAll("h1, h2, section.objective"));
+  var spyT;
+  function spy(){
+    var pos = window.scrollY + 120, cur = null;
+    for(var i=0;i<spyTargets.length;i++){ if(spyTargets[i].offsetTop <= pos) cur = spyTargets[i]; }
+    toc.querySelectorAll("a.active").forEach(function(a){ a.classList.remove("active"); });
+    if(cur){
+      var id = cur.id || (cur.querySelector("[id]") && cur.querySelector("[id]").id);
+      if(links[id]){ links[id].classList.add("active");
+        if(links[id].getBoundingClientRect){} }
+    }
+  }
+  window.addEventListener("scroll", function(){ clearTimeout(spyT); spyT = setTimeout(spy, 80); });
+  spy();
+
+  /* ---------- Appearance controls ---------- */
+  var tb = document.getElementById("theme-btn");
+  if(tb) tb.addEventListener("click", function(){
+    var dark = document.documentElement.getAttribute("data-theme")==="dark";
+    var next = dark ? "light" : "dark";
+    applyTheme(next);
+    safeSet(THEME_KEY, next);
+  });
+  var dec = document.getElementById("textdec");
+  var inc = document.getElementById("textinc");
+  if(dec) dec.addEventListener("click", function(){
+    textScale = applyTextScale(textScale - 1);
+    safeSet(SCALE_KEY, String(textScale));
+  });
+  if(inc) inc.addEventListener("click", function(){
+    textScale = applyTextScale(textScale + 1);
+    safeSet(SCALE_KEY, String(textScale));
+  });
+
+  /* ---------- Mobile menu + print ---------- */
+  var mb = document.getElementById("menu-btn");
+  if(mb) mb.addEventListener("click", function(){ toc.classList.toggle("open"); });
+  toc.addEventListener("click", function(e){ if(e.target.tagName==="A") toc.classList.remove("open"); });
+  var pb = document.getElementById("print-btn");
+  if(pb) pb.addEventListener("click", function(){ window.print(); });
+})();
+</script></body></html>

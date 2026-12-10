@@ -1,0 +1,455 @@
+{
+  "domain": 4,
+  "domain_title": "Secure, monitor, troubleshoot Azure solutions",
+  "questions": [
+    {
+      "id": "q4-001",
+      "objective": "4.1.1",
+      "type": "single",
+      "stem": "An App Service Key Vault reference includes a specific secret version. A new version is created during rotation. What happens to the reference?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It remains pinned to the specified version"
+        },
+        {
+          "id": "b",
+          "text": "It immediately uses the new version"
+        },
+        {
+          "id": "c",
+          "text": "It deletes the old version"
+        },
+        {
+          "id": "d",
+          "text": "It automatically rotates the downstream credential"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A versioned reference pins its version. An unversioned reference follows the latest version subject to App Service's caching behavior; neither form rotates the underlying service credential for you.",
+      "refs": [
+        "https://learn.microsoft.com/azure/app-service/app-service-key-vault-references"
+      ]
+    },
+    {
+      "id": "q4-002",
+      "objective": "4.1.1",
+      "type": "multi",
+      "stem": "A managed-identity application receives a forbidden response when reading a Key Vault secret. Which two checks are relevant? Select two.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The identity's secret-read authorization"
+        },
+        {
+          "id": "b",
+          "text": "The vault's network restrictions and application connectivity"
+        },
+        {
+          "id": "c",
+          "text": "Whether the application logs the secret value"
+        },
+        {
+          "id": "d",
+          "text": "Whether a vector index exists"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": "The caller needs both authorization and network access. Logging a secret is unsafe and doesn't grant access; vector indexes are unrelated.",
+      "refs": [
+        "https://learn.microsoft.com/azure/app-service/app-service-key-vault-references"
+      ]
+    },
+    {
+      "id": "q4-003",
+      "objective": "4.1.2",
+      "type": "single",
+      "stem": "A Python application loads settings using the App Configuration provider and enables refresh. It never calls refresh. How should the application obtain updated configuration without restarting?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Call the provider's refresh method during application activity"
+        },
+        {
+          "id": "b",
+          "text": "Wait for an automatic background refresh"
+        },
+        {
+          "id": "c",
+          "text": "Add the secrets to the application source code"
+        },
+        {
+          "id": "d",
+          "text": "Change the Cosmos DB consistency level"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The Python provider uses activity-driven refresh. It must be called, and the configured interval controls whether the call checks for updates. The other actions do not implement this refresh pattern.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-app-configuration/reference-python-provider"
+      ]
+    },
+    {
+      "id": "q4-004",
+      "objective": "4.1.2",
+      "type": "single",
+      "stem": "A configuration setting contains a Key Vault reference. The application can read App Configuration but cannot resolve the secret. Which additional access should be checked?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Read access to the referenced Key Vault secret"
+        },
+        {
+          "id": "b",
+          "text": "Write access to every configuration key"
+        },
+        {
+          "id": "c",
+          "text": "Permission to delete the vault"
+        },
+        {
+          "id": "d",
+          "text": "Administrator rights on the subscription"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The provider resolves the reference by connecting to Key Vault, so the application's identity needs access there as well. The other permissions are excessive or unrelated.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-app-configuration/reference-python-provider"
+      ]
+    },
+    {
+      "id": "q4-005",
+      "objective": "4.2.1",
+      "type": "single",
+      "stem": "An API request and its downstream calls appear as separate traces even though all services export telemetry. What should the team investigate first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Propagation of trace context between services"
+        },
+        {
+          "id": "b",
+          "text": "Whether all services share a container image"
+        },
+        {
+          "id": "c",
+          "text": "The database index policy"
+        },
+        {
+          "id": "d",
+          "text": "Whether application secrets are logged"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Trace context links spans across service boundaries. A common image or database policy cannot create the parent-child relationship; secrets should not be logged.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-enable"
+      ]
+    },
+    {
+      "id": "q4-006",
+      "objective": "4.2.1",
+      "type": "tf",
+      "stem": "A new Python application should initialize both the Microsoft OpenTelemetry Distro and Azure Monitor OpenTelemetry Distro in the same process.",
+      "answer": "false",
+      "explanation": "Microsoft recommends its distro for new Python instrumentation and explicitly advises against initializing both distros together.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-configuration"
+      ]
+    },
+    {
+      "id": "q4-007",
+      "objective": "4.2.2",
+      "type": "single",
+      "stem": "A team wants request counts per hour in an Application Insights resource-context query. Which KQL construct provides the time grouping?",
+      "options": [
+        {
+          "id": "a",
+          "text": "summarize count() by bin(timestamp, 1h)"
+        },
+        {
+          "id": "b",
+          "text": "project timestamp only"
+        },
+        {
+          "id": "c",
+          "text": "where timestamp == 1h"
+        },
+        {
+          "id": "d",
+          "text": "order by duration without aggregation"
+        }
+      ],
+      "answer": "a",
+      "explanation": "summarize counts requests grouped into hourly timestamp bins. Projecting or ordering alone does not compute counts per interval.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-monitor/visualize/workbooks-chart-visualizations"
+      ]
+    },
+    {
+      "id": "q4-008",
+      "objective": "4.2.2",
+      "type": "single",
+      "stem": "Average request latency looks healthy but some users report unusually slow responses. Which additional aggregation is most useful for investigating the slow tail?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A high percentile of request duration, such as p95"
+        },
+        {
+          "id": "b",
+          "text": "The total number of configuration keys"
+        },
+        {
+          "id": "c",
+          "text": "The first timestamp in an unrelated table"
+        },
+        {
+          "id": "d",
+          "text": "The name of the container image"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A high duration percentile exposes slower requests that an average can conceal. The other values do not characterize the latency distribution.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-functions/migration/migrate-plan-consumption-to-flex"
+      ]
+    },
+    {
+      "id": "q4-009",
+      "objective": "4.1.1",
+      "type": "single",
+      "stem": "An application needs an updated Key Vault secret soon after rotation. Its App Service reference has no explicit version. What affects when the new value appears?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The reference permanently pins the initial secret"
+        },
+        {
+          "id": "b",
+          "text": "All new versions are ignored unless the vault is deleted"
+        },
+        {
+          "id": "c",
+          "text": "Only the database index determines refresh"
+        },
+        {
+          "id": "d",
+          "text": "App Service caches the reference and normally refreshes it within 24 hours"
+        }
+      ],
+      "answer": "d",
+      "explanation": "A versionless reference follows the latest version but is cached. An application configuration change triggers a refetch.",
+      "refs": [
+        "https://learn.microsoft.com/azure/app-service/app-service-key-vault-references"
+      ]
+    },
+    {
+      "id": "q4-010",
+      "objective": "4.1.1",
+      "type": "single",
+      "stem": "An app uses DefaultAzureCredential to retrieve a Key Vault secret. Which statement about access is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "No network path to the vault is needed"
+        },
+        {
+          "id": "b",
+          "text": "The secret must be printed to validate authentication"
+        },
+        {
+          "id": "c",
+          "text": "The resolved identity still needs permission to read the secret"
+        },
+        {
+          "id": "d",
+          "text": "Authentication automatically grants every vault permission"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Authentication identifies the caller; Key Vault authorization and connectivity are still required.",
+      "refs": [
+        "https://learn.microsoft.com/azure/key-vault/secrets/quick-create-python"
+      ]
+    },
+    {
+      "id": "q4-011",
+      "objective": "4.1.2",
+      "type": "single",
+      "stem": "A Python configuration provider watches a sentinel key. After the application calls refresh and the sentinel changes, what happens?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It rewrites application source files"
+        },
+        {
+          "id": "b",
+          "text": "The provider refreshes the selected configuration values"
+        },
+        {
+          "id": "c",
+          "text": "It deletes the App Configuration store"
+        },
+        {
+          "id": "d",
+          "text": "It permanently disables all future changes"
+        }
+      ],
+      "answer": "b",
+      "explanation": "A watched key can trigger a full provider refresh. Calling refresh remains necessary for activity-driven refresh.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-app-configuration/reference-python-provider"
+      ]
+    },
+    {
+      "id": "q4-012",
+      "objective": "4.1.2",
+      "type": "single",
+      "stem": "A team wants separate production and test settings with the same configuration key. Which App Configuration feature helps select the right variant?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Labels"
+        },
+        {
+          "id": "b",
+          "text": "Dead-letter reasons"
+        },
+        {
+          "id": "c",
+          "text": "Container image digests"
+        },
+        {
+          "id": "d",
+          "text": "PgBouncer pool size"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Labels distinguish variants of a key, such as settings for different environments.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-app-configuration/howto-best-practices"
+      ]
+    },
+    {
+      "id": "q4-013",
+      "objective": "4.2.1",
+      "type": "single",
+      "stem": "A distributed trace misses some operations after trace sampling is enabled. Which interpretation is appropriate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Every operation must always be retained"
+        },
+        {
+          "id": "b",
+          "text": "A Redis TTL controls trace sampling"
+        },
+        {
+          "id": "c",
+          "text": "The missing spans prove every request failed"
+        },
+        {
+          "id": "d",
+          "text": "Sampling can exclude traces, so inspect the sampling configuration"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Sampling intentionally limits retained traces; missing telemetry needs investigation rather than assuming a request failed.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-configuration"
+      ]
+    },
+    {
+      "id": "q4-014",
+      "objective": "4.2.1",
+      "type": "single",
+      "stem": "A team wants to correlate an incoming request with an outgoing dependency call across services. What is needed?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Identical image tags only"
+        },
+        {
+          "id": "b",
+          "text": "A longer Key Vault secret name"
+        },
+        {
+          "id": "c",
+          "text": "Propagated trace context and instrumented operations"
+        },
+        {
+          "id": "d",
+          "text": "Matching application display names only"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Context propagation links the spans belonging to the same distributed operation.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-enable"
+      ]
+    },
+    {
+      "id": "q4-015",
+      "objective": "4.2.2",
+      "type": "single",
+      "stem": "A Log Analytics workspace query needs Application Insights incoming-request telemetry. Which workspace table is appropriate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The application's local settings file"
+        },
+        {
+          "id": "b",
+          "text": "AppRequests"
+        },
+        {
+          "id": "c",
+          "text": "A container registry repository"
+        },
+        {
+          "id": "d",
+          "text": "A Service Bus dead-letter queue"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Application Insights maps incoming request telemetry to AppRequests in the workspace schema.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-filter"
+      ]
+    },
+    {
+      "id": "q4-016",
+      "objective": "4.2.2",
+      "type": "single",
+      "stem": "An operator wants to chart request latency over time rather than inspect raw rows. What combination is appropriate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Filter by time, then summarize a duration percentile by time bins"
+        },
+        {
+          "id": "b",
+          "text": "Sort unrelated secret names"
+        },
+        {
+          "id": "c",
+          "text": "Delete all requests before querying"
+        },
+        {
+          "id": "d",
+          "text": "Select only the application name without aggregation"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Time filtering and percentile aggregation by bin reveal latency trends and slow-tail behavior.",
+      "refs": [
+        "https://learn.microsoft.com/azure/azure-functions/migration/migrate-plan-consumption-to-flex"
+      ]
+    }
+  ]
+}

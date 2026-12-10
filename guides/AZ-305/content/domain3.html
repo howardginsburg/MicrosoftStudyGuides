@@ -1,0 +1,122 @@
+<section class="domain" id="domain3" data-domain="3">
+<h1 id="d3">Domain 3 — Design business continuity solutions <span class="weight">15–20%</span></h1>
+<p class="domain-intro">This domain tests architecture recommendations based on business and technical constraints. Begin with required behavior, then select services and configurations that satisfy it without adding unnecessary complexity.</p>
+<section class="skillgroup" id="sg-3-1">
+<h2 id="g-3-1">3.1 Design solutions for backup and disaster recovery</h2>
+<section class="objective" id="obj-3-1-1" data-skill="Recommend a recovery solution for Azure and hybrid workloads that meets recovery objectives">
+<h3 id="o-3-1-1">3.1.1 Recommend a recovery solution for Azure and hybrid workloads that meets recovery objectives</h3>
+<div class="concept"><p>A multi-tier service spans Azure and a datacenter with separate recovery-time and recovery-point requirements. A sound recommendation states the target behavior, operational boundary, and failure or access assumptions before naming a service. Use Azure Site Recovery for supported machine replication and orchestrated failover; use Azure Backup for recoverable backup points.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>RTO is acceptable recovery time; RPO is acceptable data loss.</li><li>Replication supports continuity but can replicate corruption; backups provide a separate recovery path.</li><li>Use Azure Site Recovery for supported machine replication and orchestrated failover; use Azure Backup for recoverable backup points.</li></ul></div>
+<figure class="diagram" data-svg="recovery-architecture"><figcaption>Use this design view to compare the decision boundaries relevant to this objective.</figcaption></figure>
+<div class="callout key"><b>Key:</b> Match the solution to the stated requirement; service names alone do not prove that the design meets its RTO, security, scale, or compatibility target.</div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Translate business impact into explicit RTO, RPO, retention, and restore-granularity requirements.</li><li>Use backup for point-in-time recovery and replication for continuity; many workloads need both.</li><li>Include dependencies, network settings, and runbooks in recovery tests.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A multi-tier service spans Azure and a datacenter with separate recovery-time and recovery-point requirements. Which recommendation best addresses the stated need?</summary><div class="answer"><b>Answer:</b> Use Azure Site Recovery for supported machine replication and orchestrated failover; use Azure Backup for recoverable backup points. <em>Why:</em> It addresses the requirement at the correct service boundary.</div></details>
+<details class="q"><summary><b>Q2.</b> Which design fact should you verify first when applying this objective to a real workload?</summary><div class="answer"><b>Answer:</b> RTO is acceptable recovery time; RPO is acceptable data loss. <em>Why:</em> This is the decisive constraint to confirm before selecting or sizing the target.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/site-recovery/site-recovery-overview">About Site Recovery</a></li>
+<li><a href="https://learn.microsoft.com/azure/backup/backup-overview">What is the Azure Backup service?</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-3-1-2" data-skill="Recommend a backup and recovery solution for compute">
+<h3 id="o-3-1-2">3.1.2 Recommend a backup and recovery solution for compute</h3>
+<div class="concept"><p>Virtual machines need independent recovery points and consistent retention managed centrally. A sound recommendation states the target behavior, operational boundary, and failure or access assumptions before naming a service. Use Azure Backup for supported Azure VMs with a Recovery Services vault and a policy matched to recovery and retention requirements.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>VM backup creates recovery points managed through the vault and policy.</li><li>A managed disk&#x27;s platform redundancy alone is not a point-in-time backup.</li><li>Use Azure Backup for supported Azure VMs with a Recovery Services vault and a policy matched to recovery and retention requirements.</li></ul></div>
+<figure class="diagram" data-svg="recovery-architecture"><figcaption>Use this design view to compare the decision boundaries relevant to this objective.</figcaption></figure>
+<div class="callout key"><b>Key:</b> Match the solution to the stated requirement; service names alone do not prove that the design meets its RTO, security, scale, or compatibility target.</div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Translate business impact into explicit RTO, RPO, retention, and restore-granularity requirements.</li><li>Use backup for point-in-time recovery and replication for continuity; many workloads need both.</li><li>Include dependencies, network settings, and runbooks in recovery tests.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Virtual machines need independent recovery points and consistent retention managed centrally. Which recommendation best addresses the stated need?</summary><div class="answer"><b>Answer:</b> Use Azure Backup for supported Azure VMs with a Recovery Services vault and a policy matched to recovery and retention requirements. <em>Why:</em> It addresses the requirement at the correct service boundary.</div></details>
+<details class="q"><summary><b>Q2.</b> Which design fact should you verify first when applying this objective to a real workload?</summary><div class="answer"><b>Answer:</b> VM backup creates recovery points managed through the vault and policy. <em>Why:</em> This is the decisive constraint to confirm before selecting or sizing the target.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/backup/backup-azure-vms-introduction">An overview of Azure VM backup</a></li>
+<li><a href="https://learn.microsoft.com/azure/backup/backup-overview">What is the Azure Backup service?</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-3-1-3" data-skill="Recommend a backup and recovery solution for databases">
+<h3 id="o-3-1-3">3.1.3 Recommend a backup and recovery solution for databases</h3>
+<div class="concept"><p>A database needs workload-aware backups, point-in-time restore, and a long retention period. A sound recommendation states the target behavior, operational boundary, and failure or access assumptions before naming a service. Use native managed-database backups or Azure Backup workload protection according to the database deployment model.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>SQL Server on Azure VMs can use Azure Backup for database-aware protection.</li><li>VM-level backup alone may not satisfy database-level restore granularity or retention needs.</li><li>Use native managed-database backups or Azure Backup workload protection according to the database deployment model.</li></ul></div>
+<figure class="diagram" data-svg="recovery-architecture"><figcaption>Use this design view to compare the decision boundaries relevant to this objective.</figcaption></figure>
+<div class="callout key"><b>Key:</b> Match the solution to the stated requirement; service names alone do not prove that the design meets its RTO, security, scale, or compatibility target.</div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Translate business impact into explicit RTO, RPO, retention, and restore-granularity requirements.</li><li>Use backup for point-in-time recovery and replication for continuity; many workloads need both.</li><li>Include dependencies, network settings, and runbooks in recovery tests.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A database needs workload-aware backups, point-in-time restore, and a long retention period. Which recommendation best addresses the stated need?</summary><div class="answer"><b>Answer:</b> Use native managed-database backups or Azure Backup workload protection according to the database deployment model. <em>Why:</em> It addresses the requirement at the correct service boundary.</div></details>
+<details class="q"><summary><b>Q2.</b> Which design fact should you verify first when applying this objective to a real workload?</summary><div class="answer"><b>Answer:</b> SQL Server on Azure VMs can use Azure Backup for database-aware protection. <em>Why:</em> This is the decisive constraint to confirm before selecting or sizing the target.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/backup/backup-azure-sql-database">Back up SQL Server databases to Azure</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-sql/database/business-continuity-high-availability-disaster-recover-hadr-overview">Business continuity in Azure SQL Database</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-3-1-4" data-skill="Recommend a backup and recovery solution for unstructured data">
+<h3 id="o-3-1-4">3.1.4 Recommend a backup and recovery solution for unstructured data</h3>
+<div class="concept"><p>File shares and blob data need protection from deletion, corruption, and retention-policy mistakes. A sound recommendation states the target behavior, operational boundary, and failure or access assumptions before naming a service. Use the supported Azure Backup offering plus storage-native protection such as soft delete or versioning where appropriate.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Azure Backup supports Azure Files and Blob workloads with service-specific options.</li><li>Redundancy keeps copies across failure boundaries but does not restore a prior logical version by itself.</li><li>Use the supported Azure Backup offering plus storage-native protection such as soft delete or versioning where appropriate.</li></ul></div>
+<figure class="diagram" data-svg="recovery-architecture"><figcaption>Use this design view to compare the decision boundaries relevant to this objective.</figcaption></figure>
+<div class="callout key"><b>Key:</b> Match the solution to the stated requirement; service names alone do not prove that the design meets its RTO, security, scale, or compatibility target.</div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Translate business impact into explicit RTO, RPO, retention, and restore-granularity requirements.</li><li>Use backup for point-in-time recovery and replication for continuity; many workloads need both.</li><li>Include dependencies, network settings, and runbooks in recovery tests.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> File shares and blob data need protection from deletion, corruption, and retention-policy mistakes. Which recommendation best addresses the stated need?</summary><div class="answer"><b>Answer:</b> Use the supported Azure Backup offering plus storage-native protection such as soft delete or versioning where appropriate. <em>Why:</em> It addresses the requirement at the correct service boundary.</div></details>
+<details class="q"><summary><b>Q2.</b> Which design fact should you verify first when applying this objective to a real workload?</summary><div class="answer"><b>Answer:</b> Azure Backup supports Azure Files and Blob workloads with service-specific options. <em>Why:</em> This is the decisive constraint to confirm before selecting or sizing the target.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/backup/backup-overview">What is the Azure Backup service?</a></li>
+<li><a href="https://learn.microsoft.com/azure/storage/blobs/data-protection-overview">Data protection overview for Azure Blob Storage</a></li>
+</ul></div>
+</section>
+</section>
+<section class="skillgroup" id="sg-3-2">
+<h2 id="g-3-2">3.2 Design for high availability</h2>
+<section class="objective" id="obj-3-2-1" data-skill="Recommend a high availability solution for compute">
+<h3 id="o-3-2-1">3.2.1 Recommend a high availability solution for compute</h3>
+<div class="concept"><p>A stateless compute tier must remain available during host or datacenter failure within a region. A sound recommendation states the target behavior, operational boundary, and failure or access assumptions before naming a service. Deploy redundant instances across availability zones or fault/update domains as supported, and distribute requests through an appropriate load balancer.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Availability zones are separate datacenter groups within a region.</li><li>A single VM or a scale set constrained to one failure domain does not provide zonal resilience.</li><li>Deploy redundant instances across availability zones or fault/update domains as supported, and distribute requests through an appropriate load balancer.</li></ul></div>
+<figure class="diagram" data-svg="recovery-architecture"><figcaption>Use this design view to compare the decision boundaries relevant to this objective.</figcaption></figure>
+<div class="callout key"><b>Key:</b> Match the solution to the stated requirement; service names alone do not prove that the design meets its RTO, security, scale, or compatibility target.</div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Design for the failure scope in the requirement: host, zone, or region.</li><li>A load balancer routes traffic; it does not make a singleton backend highly available.</li><li>Validate failover behavior and data consistency from the application&#x27;s perspective.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A stateless compute tier must remain available during host or datacenter failure within a region. Which recommendation best addresses the stated need?</summary><div class="answer"><b>Answer:</b> Deploy redundant instances across availability zones or fault/update domains as supported, and distribute requests through an appropriate load balancer. <em>Why:</em> It addresses the requirement at the correct service boundary.</div></details>
+<details class="q"><summary><b>Q2.</b> Which design fact should you verify first when applying this objective to a real workload?</summary><div class="answer"><b>Answer:</b> Availability zones are separate datacenter groups within a region. <em>Why:</em> This is the decisive constraint to confirm before selecting or sizing the target.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/reliability/availability-zones-overview">What are availability zones?</a></li>
+<li><a href="https://learn.microsoft.com/azure/well-architected/reliability/">Reliability quick links</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-3-2-2" data-skill="Recommend a high availability solution for relational data">
+<h3 id="o-3-2-2">3.2.2 Recommend a high availability solution for relational data</h3>
+<div class="concept"><p>A relational database must remain available through local failures and provide a regional recovery path. A sound recommendation states the target behavior, operational boundary, and failure or access assumptions before naming a service. Use the database service&#x27;s built-in HA and zone-redundancy option, adding failover groups or geo-replication for regional recovery.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Zone redundancy protects against zonal failure; geo-replication protects across regions.</li><li>HA and DR address different failure scopes and can have different RPO/RTO.</li><li>Use the database service&#x27;s built-in HA and zone-redundancy option, adding failover groups or geo-replication for regional recovery.</li></ul></div>
+<figure class="diagram" data-svg="recovery-architecture"><figcaption>Use this design view to compare the decision boundaries relevant to this objective.</figcaption></figure>
+<div class="callout key"><b>Key:</b> Match the solution to the stated requirement; service names alone do not prove that the design meets its RTO, security, scale, or compatibility target.</div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Design for the failure scope in the requirement: host, zone, or region.</li><li>A load balancer routes traffic; it does not make a singleton backend highly available.</li><li>Validate failover behavior and data consistency from the application&#x27;s perspective.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A relational database must remain available through local failures and provide a regional recovery path. Which recommendation best addresses the stated need?</summary><div class="answer"><b>Answer:</b> Use the database service&#x27;s built-in HA and zone-redundancy option, adding failover groups or geo-replication for regional recovery. <em>Why:</em> It addresses the requirement at the correct service boundary.</div></details>
+<details class="q"><summary><b>Q2.</b> Which design fact should you verify first when applying this objective to a real workload?</summary><div class="answer"><b>Answer:</b> Zone redundancy protects against zonal failure; geo-replication protects across regions. <em>Why:</em> This is the decisive constraint to confirm before selecting or sizing the target.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/azure-sql/database/business-continuity-high-availability-disaster-recover-hadr-overview">Business continuity in Azure SQL Database</a></li>
+<li><a href="https://learn.microsoft.com/azure/reliability/availability-zones-overview">What are availability zones?</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-3-2-3" data-skill="Recommend a high availability solution for semi-structured and unstructured data">
+<h3 id="o-3-2-3">3.2.3 Recommend a high availability solution for semi-structured and unstructured data</h3>
+<div class="concept"><p>A data service must tolerate local storage failures and provide access after a region-level disruption. A sound recommendation states the target behavior, operational boundary, and failure or access assumptions before naming a service. Select a service&#x27;s zone or geo-redundant configuration and failover/read-access behavior to match the application.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Azure Storage redundancy options vary by local, zone, and geo scope.</li><li>For Cosmos DB, configure regional distribution and consistency deliberately; storage replication does not replace client retry design.</li><li>Select a service&#x27;s zone or geo-redundant configuration and failover/read-access behavior to match the application.</li></ul></div>
+<figure class="diagram" data-svg="recovery-architecture"><figcaption>Use this design view to compare the decision boundaries relevant to this objective.</figcaption></figure>
+<div class="callout key"><b>Key:</b> Match the solution to the stated requirement; service names alone do not prove that the design meets its RTO, security, scale, or compatibility target.</div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Design for the failure scope in the requirement: host, zone, or region.</li><li>A load balancer routes traffic; it does not make a singleton backend highly available.</li><li>Validate failover behavior and data consistency from the application&#x27;s perspective.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A data service must tolerate local storage failures and provide access after a region-level disruption. Which recommendation best addresses the stated need?</summary><div class="answer"><b>Answer:</b> Select a service&#x27;s zone or geo-redundant configuration and failover/read-access behavior to match the application. <em>Why:</em> It addresses the requirement at the correct service boundary.</div></details>
+<details class="q"><summary><b>Q2.</b> Which design fact should you verify first when applying this objective to a real workload?</summary><div class="answer"><b>Answer:</b> Azure Storage redundancy options vary by local, zone, and geo scope. <em>Why:</em> This is the decisive constraint to confirm before selecting or sizing the target.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/storage/common/storage-redundancy">Azure Storage redundancy</a></li>
+<li><a href="https://learn.microsoft.com/azure/cosmos-db/overview">Introduction to Azure Cosmos DB</a></li>
+</ul></div>
+</section>
+</section>
+</section>

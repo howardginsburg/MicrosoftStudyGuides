@@ -1,0 +1,1287 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-200 Study Guide (Community Edition) — Azure AI Cloud Solutions</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script>(function(){var r=document.documentElement,T="msg-theme",O="dp600-theme",S="msg-textscale";function g(k){try{return localStorage.getItem(k)}catch(e){return null}}function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}var theme=g(T);if(theme!=="light"&&theme!=="dark"){var old=g(O);if(old==="light"||old==="dark"){theme=old;s(T,theme)}}if(theme==="light"||theme==="dark")r.setAttribute("data-theme",theme);var step=parseInt(g(S),10);if(isNaN(step))step=0;if(step<-2)step=-2;if(step>3)step=3;r.setAttribute("data-textscale",String(step));})();</script>
+<style>/* ===== DP-600 Study Guide — screen styles ===== */
+:root{
+  --navy:#0b3d63; --blue:#0f6cbd; --blue-light:#3a9bdc; --blue-bg:#eaf3fb;
+  --ink:#1b2733; --muted:#5b6b7a; --line:#dde5ec; --bg:#f4f7fa; --card:#ffffff;
+  --code-bg:#f6f8fa; --code-ink:#1b2733; --ok:#107c41; --warn:#b45309; --key:#0f6cbd;
+  --sidebar-w:320px; --top-h:56px; --maxw:900px;
+  --kw:#0000c0; --str:#0a7d3c; --com:#6a737d; --num:#b45309; --fn:#6f42c1;
+  --ui-scale:1;
+}
+:root[data-textscale="-2"]{--ui-scale:.88}
+:root[data-textscale="-1"]{--ui-scale:.94}
+:root[data-textscale="0"]{--ui-scale:1}
+:root[data-textscale="1"]{--ui-scale:1.08}
+:root[data-textscale="2"]{--ui-scale:1.18}
+:root[data-textscale="3"]{--ui-scale:1.3}
+:root[data-theme="dark"]{
+  --navy:#0a2a44; --blue:#4aa8e0; --blue-light:#5fb3e6; --blue-bg:#12242f;
+  --ink:#e7edf3; --muted:#9fb0bf; --line:#25323d; --bg:#0d1519; --card:#121c22;
+  --code-bg:#0f1a20; --code-ink:#e7edf3; --kw:#79b8ff; --str:#7ee787; --com:#8b949e; --num:#ffab70; --fn:#d2a8ff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.6 "Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* Top bar */
+.topbar{position:fixed;top:0;left:0;right:0;min-height:var(--top-h);z-index:40;
+  display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:0 18px;
+  background:var(--navy);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.topbar .brand{font-weight:700;letter-spacing:.2px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.topbar .brand small{font-weight:400;opacity:.8;margin-left:8px}
+.topbar .home-link{color:#fff;text-decoration:none;font-size:13px;white-space:nowrap;
+  background:rgba(255,255,255,.14);border-radius:6px;padding:7px 12px}
+.topbar .home-link:hover{background:rgba(255,255,255,.28)}
+.topbar .spacer{flex:1 1 auto}
+#search{width:min(360px,40vw);min-width:180px;flex:0 1 360px;padding:8px 12px;border-radius:20px;border:none;
+  background:rgba(255,255,255,.15);color:#fff;font-size:14px}
+#search::placeholder{color:rgba(255,255,255,.7)}
+#search:focus{outline:2px solid var(--blue-light);background:rgba(255,255,255,.25)}
+.topbar button{background:rgba(255,255,255,.14);color:#fff;border:none;border-radius:6px;
+  padding:7px 12px;font-size:13px;cursor:pointer}
+.topbar button:hover{background:rgba(255,255,255,.28)}
+#progress-indicator{font-size:13px;opacity:.9;white-space:nowrap}
+
+/* Sidebar TOC */
+.sidebar{position:fixed;top:var(--top-h);left:0;bottom:0;width:var(--sidebar-w);
+  overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:14px 10px 60px}
+.sidebar .toc-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+  padding:10px 10px 4px}
+.sidebar ul{list-style:none;margin:0;padding:0}
+.sidebar li{margin:0}
+.sidebar a.t1{display:block;font-weight:700;color:var(--navy);padding:8px 10px;margin-top:6px;
+  border-radius:6px;font-size:14px}
+:root[data-theme="dark"] .sidebar a.t1{color:var(--blue-light)}
+.sidebar a.t2{display:block;color:var(--ink);padding:5px 10px 5px 18px;font-size:13.5px;border-radius:6px}
+.sidebar .obj{display:flex;align-items:flex-start;gap:7px;padding:3px 8px 3px 22px}
+.sidebar .obj input{margin-top:4px;flex:none;accent-color:var(--ok);cursor:pointer}
+.sidebar .obj a{display:block;color:var(--muted);font-size:12.7px;flex:1;border-radius:5px}
+.sidebar a:hover{background:var(--blue-bg);text-decoration:none}
+.sidebar a.active{background:var(--blue-bg);color:var(--blue)}
+.sidebar .obj.done a{color:var(--ok);text-decoration:line-through;opacity:.75}
+
+/* Main content */
+main{margin-left:var(--sidebar-w);padding:calc(var(--top-h) + 26px) 40px 120px;
+  max-width:calc(var(--maxw) + var(--sidebar-w));}
+.wrap{max-width:var(--maxw);margin:0 auto}
+section.domain{margin-bottom:40px}
+h1{font-size:30px;color:var(--navy);border-bottom:3px solid var(--blue);padding-bottom:10px;margin:38px 0 6px}
+:root[data-theme="dark"] h1{color:var(--blue-light)}
+h2{font-size:23px;color:var(--navy);margin:34px 0 4px}
+:root[data-theme="dark"] h2{color:#cfe6f7}
+h3{font-size:18.5px;color:var(--ink);margin:0;cursor:pointer;user-select:none;
+  display:flex;align-items:center;gap:9px}
+h3::before{content:"\25be";color:var(--blue);font-size:14px;transition:transform .15s;flex:none}
+.objective.collapsed h3::before{transform:rotate(-90deg)}
+h4{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--blue);margin:16px 0 6px}
+
+.domain-intro{color:var(--muted);font-size:15px;margin:6px 0 10px}
+.weight{font-size:14px;background:var(--blue);color:#fff;border-radius:20px;padding:2px 12px;
+  vertical-align:middle;margin-left:10px;font-weight:600}
+p.note{color:var(--muted);font-size:14px;font-style:italic}
+
+/* Skill group + objective cards */
+section.skillgroup{margin:22px 0 26px}
+section.objective{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:16px 20px;margin:16px 0;box-shadow:0 1px 3px rgba(16,40,64,.05)}
+section.objective > *:not(h3){margin-top:10px}
+.objective.collapsed > *:not(h3){display:none}
+
+.concept p{margin:8px 0}
+.facts ul,.tips ul{margin:6px 0;padding-left:22px}
+.facts li,.tips li{margin:5px 0}
+.tips{background:var(--blue-bg);border-radius:8px;padding:2px 16px 12px}
+:root[data-theme="dark"] .tips{background:#13232e}
+
+/* Callouts */
+.callout{border-radius:8px;padding:11px 14px;margin:12px 0;font-size:14.5px;border-left:4px solid}
+.callout.key{background:rgba(15,108,189,.08);border-color:var(--key)}
+.callout.tip{background:rgba(16,124,65,.08);border-color:var(--ok)}
+.callout.warn{background:rgba(180,83,9,.09);border-color:var(--warn)}
+.callout b{color:inherit}
+
+/* Diagrams */
+figure.diagram{margin:16px 0;text-align:center;background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:12px}
+figure.diagram img{max-width:100%;height:auto;border-radius:6px}
+figure.diagram figcaption{color:var(--muted);font-size:13px;margin-top:8px;font-style:italic}
+
+/* Code */
+.code{position:relative;margin:14px 0}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow:auto;margin:0}
+code{font-family:"Cascadia Code","Consolas","SF Mono",Menlo,monospace;font-size:13.3px}
+:not(pre) > code{background:var(--code-bg);padding:1px 6px;border-radius:5px;font-size:13px;
+  border:1px solid var(--line)}
+pre code{color:var(--code-ink);display:block;line-height:1.55}
+.copy-btn{position:absolute;top:8px;right:8px;background:var(--card);border:1px solid var(--line);
+  color:var(--muted);border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer;opacity:0;transition:opacity .12s}
+.code:hover .copy-btn{opacity:1}
+.copy-btn:hover{color:var(--blue);border-color:var(--blue)}
+.copy-btn.copied{color:var(--ok);border-color:var(--ok)}
+.tok-kw{color:var(--kw);font-weight:600}
+.tok-str{color:var(--str)}
+.tok-com{color:var(--com);font-style:italic}
+.tok-num{color:var(--num)}
+.tok-fn{color:var(--fn)}
+
+/* Practice */
+.practice{margin-top:16px;border-top:1px dashed var(--line);padding-top:8px}
+details.q{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;
+  padding:8px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-size:14.5px;list-style:none}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary::before{content:"\2753 ";color:var(--blue)}
+details.q[open] summary::before{content:"\2705 "}
+details.q .answer{margin-top:9px;padding-top:9px;border-top:1px solid var(--line);font-size:14.5px}
+details.q .answer em{color:var(--warn);font-style:normal;font-weight:600}
+
+/* Tables */
+table.cmp{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.7px}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.cmp thead th{background:var(--navy);color:#fff;font-weight:600}
+table.cmp tbody tr:nth-child(even){background:var(--blue-bg)}
+:root[data-theme="dark"] table.cmp tbody tr:nth-child(even){background:#13232e}
+table.cmp td:first-child{font-weight:600;color:var(--navy);background:var(--card)}
+:root[data-theme="dark"] table.cmp td:first-child{color:var(--blue-light)}
+
+/* Cover */
+.cover{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;border-radius:16px;
+  padding:44px 40px;margin:6px 0 24px;text-align:center}
+.cover h1{color:#fff;border:none;font-size:34px;margin:10px 0}
+.cover-badge{display:inline-block;background:rgba(255,255,255,.2);border-radius:20px;
+  padding:4px 16px;font-weight:700;letter-spacing:.05em}
+.cover-sub{font-size:19px;opacity:.95;margin:6px 0}
+.cover-meta{font-size:14px;opacity:.85;max-width:620px;margin:14px auto 0}
+
+/* search no-results + hidden */
+.hidden{display:none !important}
+#noresults{display:none;color:var(--muted);padding:20px;font-style:italic}
+mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 2px}
+
+/* Text scaling targets readable content without stretching fixed UI chrome */
+#content{font-size:calc(16px * var(--ui-scale));overflow-wrap:anywhere}
+#content h1{font-size:calc(30px * var(--ui-scale));line-height:1.25}
+#content h2{font-size:calc(23px * var(--ui-scale));line-height:1.3}
+#content h3{font-size:calc(18.5px * var(--ui-scale));line-height:1.35;align-items:flex-start}
+#content h4{font-size:calc(14px * var(--ui-scale));line-height:1.35}
+#content p,#content li,.concept p,.facts li,.tips li{font-size:calc(16px * var(--ui-scale))}
+.domain-intro{font-size:calc(15px * var(--ui-scale));line-height:1.55}
+p.note{font-size:calc(14px * var(--ui-scale));line-height:1.5}
+.callout{font-size:calc(14.5px * var(--ui-scale));line-height:1.5}
+details.q summary,details.q .answer{font-size:calc(14.5px * var(--ui-scale));line-height:1.5}
+.learn-more{font-size:calc(13.5px * var(--ui-scale));line-height:1.45}
+.disclaimer{font-size:calc(13.8px * var(--ui-scale));line-height:1.5}
+table.cmp{font-size:calc(13.7px * var(--ui-scale))}
+section.objective,details.q,.callout,.tips{overflow-wrap:anywhere}
+
+@media(max-width:1100px){
+  :root{--top-h:106px}
+  .topbar{align-content:center}
+  #search{order:10;flex:1 1 100%;width:auto}
+}
+
+@media(max-width:1000px){
+  :root{--sidebar-w:0px}
+  .sidebar{transform:translateX(-100%);transition:transform .2s;width:300px;z-index:45;box-shadow:4px 0 16px rgba(0,0,0,.2)}
+  .sidebar.open{transform:none}
+  main{margin-left:0;padding-left:20px;padding-right:20px}
+  #menu-btn{display:inline-block}
+}
+#menu-btn{display:none}
+
+/* ===== Public edition: inline SVG diagrams + citations ===== */
+figure.diagram svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.learn-more{margin:12px 0 2px;font-size:13.5px;color:var(--muted)}
+.learn-more b{color:var(--blue);text-transform:uppercase;font-size:11.5px;letter-spacing:.05em}
+.learn-more ul{margin:4px 0 0;padding-left:20px}
+.learn-more li{margin:2px 0}
+.learn-more a{color:var(--blue)}
+.disclaimer{background:rgba(180,83,9,.07);border:1px solid var(--line);border-left:4px solid var(--warn);
+  border-radius:8px;padding:14px 18px;margin:16px 0;font-size:13.8px}
+.disclaimer h4{color:var(--warn);margin-top:0}
+</style></head><body>
+<header class="topbar">
+  <button id="menu-btn" title="Menu">&#9776;</button>
+  <a class="home-link" href="index.html" title="Back to all study guides">&#8592; All guides</a>
+  <div class="brand">AI-200<small>Azure AI Cloud Solutions — Study Guide</small></div>
+  <div class="spacer"></div>
+  <input id="search" type="search" placeholder="Search the guide&hellip;" autocomplete="off">
+  <span id="progress-indicator"></span>
+  <button id="collapse-btn">Collapse all</button>
+  <button id="theme-btn" title="Toggle light/dark">&#9681;</button>
+  <button id="textdec" title="Decrease text size">A&minus;</button>
+  <button id="textinc" title="Increase text size">A+</button>
+  <button id="print-btn" title="Print / Save as PDF">Print</button>
+</header>
+<nav id="toc" class="sidebar"></nav>
+<main><div class="wrap"><div id="content"><section class="domain frontmatter" id="front" data-domain="0">
+  <div class="cover">
+    <div class="cover-badge">Exam AI-200 &middot; Community Study Guide</div>
+    <h1 id="d0">Developing AI Cloud Solutions on Azure</h1>
+    <p class="cover-sub">An independent, exam-focused study aid</p>
+    <p class="cover-meta">Blueprint checked December 10, 2026. Product behavior changes; verify details against the linked Microsoft Learn pages.</p>
+  </div>
+  <section class="skillgroup" id="fm-disclaimer">
+    <h2 id="g-0-0">Disclaimer &amp; attribution</h2>
+    <div class="disclaimer">
+      <p>This independent, unofficial guide is not affiliated with, authorized, sponsored, or endorsed by Microsoft. It is not official exam material and contains no real exam questions.</p>
+      <p>Product descriptions and practice questions are original and grounded in publicly available Microsoft Learn documentation. Objective titles quote the public blueprint for identification.</p>
+      <p>Microsoft and Azure are trademarks of Microsoft Corporation, used nominatively. No ownership is claimed. This material is provided without warranty; check current documentation and the official study guide.</p>
+    </div>
+  </section>
+  <section class="skillgroup" id="fm-how">
+    <h2 id="g-0-1">How to use this guide</h2>
+    <div class="concept"><p>Use the sidebar to select an objective, read its Learn references, then answer the original practice questions before revealing their explanations. Use the separate practice-exam bank to review mixed scenarios.</p></div>
+  </section>
+  <section class="skillgroup" id="fm-blueprint">
+    <h2 id="g-0-2">Skills measured</h2>
+    <div class="facts"><h4>Official weighting</h4>
+      <table class="cmp"><thead><tr><th>Domain</th><th>Weight</th></tr></thead><tbody>
+        <tr><td>Develop containerized solutions on Azure</td><td>20–25%</td></tr>
+        <tr><td>Develop AI solutions by using Azure data management services</td><td>25–30%</td></tr>
+        <tr><td>Connect to and consume Azure services</td><td>20–25%</td></tr>
+        <tr><td>Secure, monitor, troubleshoot Azure solutions</td><td>20–25%</td></tr>
+      </tbody></table>
+      <p>A scaled score of 700 is required to pass; a percentage correct on these questions is not an official score prediction.</p>
+    </div>
+    <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-200">Official study guide</a></li></ul></div>
+  </section>
+</section>
+
+<section class="domain" id="domain1" data-domain="1">
+<h1 id="d1">Domain 1 — Develop containerized solutions on Azure <span class="weight">20–25%</span></h1>
+<p class="domain-intro">Apply the service behaviors and tradeoffs to realistic deployment scenarios.</p>
+<section class="skillgroup" id="sg-1-1">
+<h2 id="g-1-1">1.1 Implement container application hosting</h2>
+<section class="objective" id="obj-1-1-1" data-skill="1.1.1">
+<h3 id="o-1-1-1">1.1.1 Build, store, version, and manage container images by using Azure Container Registry</h3>
+<div class="concept"><p>Azure Container Registry (ACR) stores image repositories for deployment. Tags identify convenient versions, while a digest identifies a specific image manifest.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>A stable tag can move to a newer manifest; a build-specific tag makes deployments traceable.</li>
+<li>A manifest digest identifies the image content; image locking protects deployed artifacts from accidental changes or deletion.</li>
+<li>Ensure the runtime can authenticate and reach the registry before deploying the image.</li>
+</ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>A digest selects a particular manifest; mutable tags can be reassigned.</li>
+<li>Unique tags distinguish builds, and locking helps prevent accidental changes.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A release must pull exactly the tested image even when a shared tag moves. What should the deployment identify?</summary><div class="answer"><b>Answer:</b> The image manifest digest. <em>Why:</em> A digest selects a particular manifest; mutable tags can be reassigned.</div></details>
+<details class="q"><summary><b>Q2.</b> A team wants traceable builds without accidental tag overwrites. Which approach is appropriate?</summary><div class="answer"><b>Answer:</b> Use a unique build tag and lock deployed images. <em>Why:</em> Unique tags distinguish builds, and locking helps prevent accidental changes.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/container-registry/container-registry-image-tag-version">Microsoft Learn reference 1</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-1-1-2" data-skill="1.1.2">
+<h3 id="o-1-1-2">1.1.2 Build and run images by using Azure Container Registry Tasks</h3>
+<div class="concept"><p>ACR Tasks offloads container build and run steps to Azure. A quick task can build from a context and push the resulting image to the registry.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>A quick build can use a local directory as its source context without a local Docker engine.</li>
+<li>Triggered tasks can respond to source changes, base-image updates, or schedules.</li>
+<li>Multi-step task definitions can build, run, and test containers; avoid placing secrets in command lines or build contexts.</li>
+</ul></div>
+<div class="code"><pre><code class="lang-bash">az acr build --registry myregistry --image support-api:build42 .</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>A quick ACR task builds from the supplied context and pushes by default.</li>
+<li>ACR Tasks can track a base image and trigger a rebuild.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A developer needs a cloud build and push from the current directory without local Docker. Which command fits?</summary><div class="answer"><b>Answer:</b> az acr build. <em>Why:</em> A quick ACR task builds from the supplied context and pushes by default.</div></details>
+<details class="q"><summary><b>Q2.</b> A team wants to rebuild its application when the base image is patched. What should it configure?</summary><div class="answer"><b>Answer:</b> An ACR task with a base-image trigger. <em>Why:</em> ACR Tasks can track a base image and trigger a rebuild.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/container-registry/container-registry-tasks-overview">Microsoft Learn reference 1</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-1-1-3" data-skill="1.1.3">
+<h3 id="o-1-1-3">1.1.3 Deploy containers to Azure App Service, including configuring App Service to supply environment variables and secrets</h3>
+<div class="concept"><p>App Service runs a configured custom image and supplies app settings to the process as environment variables. Keep secret values outside the image.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>The image must be available to App Service with appropriate registry access; configure the container listening port as needed.</li>
+<li>App settings expose configuration to the app; Key Vault references let an app use vault secrets as settings.</li>
+<li>The reference identity needs secret-read permission and network reachability; versionless references are cached before refresh.</li>
+</ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>A Key Vault reference keeps the secret separate from the container image.</li>
+<li>The reference identity must be authorized and able to reach the vault.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A container needs a database secret without embedding it in the image. What is an appropriate approach?</summary><div class="answer"><b>Answer:</b> Use an app setting backed by a Key Vault reference. <em>Why:</em> A Key Vault reference keeps the secret separate from the container image.</div></details>
+<details class="q"><summary><b>Q2.</b> An App Service Key Vault reference remains unresolved. Which two prerequisites should be checked first?</summary><div class="answer"><b>Answer:</b> Identity authorization and vault network access. <em>Why:</em> The reference identity must be authorized and able to reach the vault.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/app-service/configure-custom-container">Microsoft Learn reference 1</a></li>
+<li><a href="https://learn.microsoft.com/azure/app-service/app-service-key-vault-references">Microsoft Learn reference 2</a></li>
+</ul></div>
+</section>
+</section>
+<section class="skillgroup" id="sg-1-2">
+<h2 id="g-1-2">1.2 Implement container-orchestrated solutions</h2>
+<section class="objective" id="obj-1-2-1" data-skill="1.2.1">
+<h3 id="o-1-2-1">1.2.1 Deploy applications to Azure Container Apps, including environment configuration and revision management</h3>
+<div class="concept"><p>A Container Apps environment provides a shared boundary for container apps. A revision is an immutable snapshot of revision-scoped application configuration.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>Changes under the revision template, such as a container image or scale rule, produce a new revision.</li>
+<li>In single revision mode, traffic moves after the new revision is ready; multiple mode supports simultaneous revisions and traffic splitting.</li>
+<li>Secret values are application-scoped; revisions consuming changed secrets must be restarted to recognize the new value.</li>
+</ul></div>
+<figure class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 150" role="img" aria-label="container-release">
+<rect width="960" height="150" rx="14" fill="#f3f7fc"/>
+<rect x="20" y="35" width="205" height="80" rx="10" fill="#ffffff" stroke="#22648d" stroke-width="2"/>
+<text x="122" y="66" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#163a54">Build image</text>
+<text x="122" y="90" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#36586e">ACR</text>
+<path d="M 228 75 h 18 m -6 -5 6 5 -6 5" fill="none" stroke="#22648d" stroke-width="2"/>
+<rect x="255" y="35" width="205" height="80" rx="10" fill="#ffffff" stroke="#22648d" stroke-width="2"/>
+<text x="357" y="66" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#163a54">Deploy revision</text>
+<text x="357" y="90" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#36586e">immutable snapshot</text>
+<path d="M 463 75 h 18 m -6 -5 6 5 -6 5" fill="none" stroke="#22648d" stroke-width="2"/>
+<rect x="490" y="35" width="205" height="80" rx="10" fill="#ffffff" stroke="#22648d" stroke-width="2"/>
+<text x="592" y="66" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#163a54">Check readiness</text>
+<text x="592" y="90" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#36586e">probes + logs</text>
+<path d="M 698 75 h 18 m -6 -5 6 5 -6 5" fill="none" stroke="#22648d" stroke-width="2"/>
+<rect x="725" y="35" width="205" height="80" rx="10" fill="#ffffff" stroke="#22648d" stroke-width="2"/>
+<text x="827" y="66" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#163a54">Route traffic</text>
+<text x="827" y="90" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#36586e">single or multiple</text>
+</svg>
+<figcaption>Deploy applications to Azure Container Apps, including environment configuration and revision management</figcaption></figure>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>Multiple mode permits simultaneous revisions and traffic splitting.</li>
+<li>Secret values are application-scope; a consuming revision must restart to see updated values.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team needs to split ingress traffic between two app versions. Which revision mode should it use?</summary><div class="answer"><b>Answer:</b> Multiple revision mode. <em>Why:</em> Multiple mode permits simultaneous revisions and traffic splitting.</div></details>
+<details class="q"><summary><b>Q2.</b> A secret used by a running revision changes. What must be considered?</summary><div class="answer"><b>Answer:</b> Restart the revision to pick up the changed secret value. <em>Why:</em> Secret values are application-scope; a consuming revision must restart to see updated values.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/container-apps/revisions">Microsoft Learn reference 1</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-1-2-2" data-skill="1.2.2">
+<h3 id="o-1-2-2">1.2.2 Implement event-driven scaling by using Kubernetes Event‑driven Autoscaling (KEDA) in Container Apps</h3>
+<div class="concept"><p>Container Apps uses KEDA-backed declarative rules to scale replicas according to demand or supported event sources.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>Rules can use HTTP, queue, and other supported metrics; define a source, trigger metadata, and authentication where required.</li>
+<li>Minimum and maximum replicas bound scaling; scale-to-zero behavior depends on the selected rule and configuration.</li>
+<li>Changing a scale rule creates a new revision; inspect source connectivity and scaler credentials when expected scaling fails.</li>
+</ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>A queue-backed rule evaluates the event source and scales replicas.</li>
+<li>Scale rules are revision-scoped changes.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A worker should add replicas as a Service Bus backlog grows. What should drive scaling?</summary><div class="answer"><b>Answer:</b> A KEDA-backed Service Bus scale rule. <em>Why:</em> A queue-backed rule evaluates the event source and scales replicas.</div></details>
+<details class="q"><summary><b>Q2.</b> After a scale rule change, what Container Apps artifact is created?</summary><div class="answer"><b>Answer:</b> A new revision. <em>Why:</em> Scale rules are revision-scoped changes.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/container-apps/scale-app">Microsoft Learn reference 1</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-1-2-3" data-skill="1.2.3">
+<h3 id="o-1-2-3">1.2.3 Deploy and manage applications to Azure Kubernetes Service (AKS) by using manifest files</h3>
+<div class="concept"><p>Kubernetes manifests describe desired resources such as Deployments and Services. Apply them to an AKS cluster and observe the resulting workloads.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>A Deployment declares the desired pod template and replica count; a Service exposes selected pods.</li>
+<li>Use kubectl apply against a manifest, then inspect pods, rollout status, and service endpoints.</li>
+<li>Registry authorization, image path, labels, ports, and probes must match the runtime configuration.</li>
+</ul></div>
+<div class="code"><pre><code class="lang-bash">kubectl apply -f app.yaml
+kubectl get deployments,pods,services
+kubectl rollout status deployment/support-api</code></pre></div>
+<div class="code"><pre><code class="lang-yaml">apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: support-api
+spec:
+  replicas: <span class="tok-num">2</span>
+  selector:
+    matchLabels: {app: support-api}
+  template:
+    metadata:
+      labels: {app: support-api}
+    spec:
+      containers:
+        - name: api
+          image: myregistry.azurecr.io/support-api:build42
+          ports:
+            - containerPort: <span class="tok-num">8080</span>
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: support-api
+spec:
+  selector: {app: support-api}
+  ports:
+    - port: <span class="tok-num">80</span>
+      targetPort: <span class="tok-num">8080</span></code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>kubectl apply reconciles the desired resource definitions from the file.</li>
+<li>The Service selector must match labels on the intended pods.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A YAML file defines a Deployment and Service. Which command creates or updates the declared resources?</summary><div class="answer"><b>Answer:</b> kubectl apply -f app.yaml. <em>Why:</em> kubectl apply reconciles the desired resource definitions from the file.</div></details>
+<details class="q"><summary><b>Q2.</b> A Service has no endpoints even though pods run. What should be compared?</summary><div class="answer"><b>Answer:</b> The Service selector and pod labels. <em>Why:</em> The Service selector must match labels on the intended pods.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/aks/tutorial-kubernetes-deploy-application">Microsoft Learn reference 1</a></li>
+<li><a href="https://learn.microsoft.com/azure/aks/app-routing-default-domain">Microsoft Learn reference 2</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-1-2-4" data-skill="1.2.4">
+<h3 id="o-1-2-4">1.2.4 Monitor and troubleshoot solutions on AKS and Container Apps by inspecting logs, events, and end-to-end connectivity</h3>
+<div class="concept"><p>Troubleshoot from the failing request through ingress, workload readiness, service discovery, and dependencies rather than assuming a single cause.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>Container Apps console logs capture stdout and stderr; system logs expose platform events.</li>
+<li>On AKS inspect pod status, events, descriptions, and container logs for image pulls, startup failures, and probe errors.</li>
+<li>Verify DNS, ports, routing, authentication, and dependency reachability from the appropriate network context.</li>
+</ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>Console logs show application output; system logs report platform events.</li>
+<li>Pod events surface image-pull failures; registry access may be missing.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A Container App revision is unhealthy after deployment. Which evidence distinguishes app errors from platform events?</summary><div class="answer"><b>Answer:</b> Inspect both console and system logs. <em>Why:</em> Console logs show application output; system logs report platform events.</div></details>
+<details class="q"><summary><b>Q2.</b> An AKS pod cannot pull its private image. Which evidence is most useful first?</summary><div class="answer"><b>Answer:</b> Pod events and registry authorization. <em>Why:</em> Pod events surface image-pull failures; registry access may be missing.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/container-apps/troubleshooting">Microsoft Learn reference 1</a></li>
+<li><a href="https://learn.microsoft.com/azure/aks/tutorial-kubernetes-deploy-application">Microsoft Learn reference 2</a></li>
+</ul></div>
+</section>
+</section>
+</section>
+
+<section class="domain" id="domain2" data-domain="2">
+  <h1 id="d2">Domain 2 — Develop AI solutions by using Azure data management services <span class="weight">25–30%</span></h1>
+  <p class="domain-intro">Choose data storage, retrieval, and caching approaches for AI workloads.</p>
+  <section class="skillgroup" id="sg-2-1">
+    <h2 id="g-2-1">2.1 Develop AI solutions by using Azure Cosmos DB for NoSQL</h2>
+    <section class="objective" id="obj-2-1-1" data-skill="2.1.1">
+      <h3 id="o-2-1-1">2.1.1 Connect to Azure Cosmos DB for NoSQL by using the SDK and run queries</h3>
+      <div class="concept"><p>A client accesses a database and container, then reads an individual item or queries a collection of items. Authenticate the client and grant its identity the required data-plane permissions.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Supply the item ID and partition key to perform a point read. A SQL query with the same filters is still a query, not a point read.</li>
+        <li>Parameterize input values and iterate the query result to retrieve pages. Cross-partition queries may fan out across partitions.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-python"><span class="tok-com"># container is an authenticated ContainerProxy</span>
+results = container.<span class="tok-fn">query_items</span>(
+    query=<span class="tok-str">&quot;SELECT c.id, c.title FROM c WHERE c.category = @category&quot;</span>,
+    parameters=[{<span class="tok-str">&quot;name&quot;</span>: <span class="tok-str">&quot;@category&quot;</span>, <span class="tok-str">&quot;value&quot;</span>: <span class="tok-str">&quot;manual&quot;</span>}],
+    enable_cross_partition_query=<span class="tok-kw">True</span>,
+)
+<span class="tok-kw">for</span> item <span class="tok-kw">in</span> results:
+    <span class="tok-fn">print</span>(item[<span class="tok-str">&quot;id&quot;</span>], item[<span class="tok-str">&quot;title&quot;</span>])</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>When both ID and partition key are known, consider a point read before a query.</li><li>A client credential is not itself a grant of data-plane access.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A lookup has both the item ID and partition key. What should the application try first?</summary><div class="answer"><b>Answer:</b> An SDK point read. <em>Why:</em> It retrieves the identified item directly and normally costs fewer RUs than a query.</div></details>
+        <details class="q"><summary><b>Q2.</b> A user supplies a category value for a query. How should the app supply it?</summary><div class="answer"><b>Answer:</b> As a query parameter. <em>Why:</em> Parameters keep data separate from query text.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/python/api/overview/azure/cosmos-readme?view=azure-python">Python SDK overview</a></li><li><a href="https://learn.microsoft.com/azure/cosmos-db/optimize-cost-reads-writes">Optimize request cost</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-2-1-2" data-skill="2.1.2">
+      <h3 id="o-2-1-2">2.1.2 Optimize query performance and Request Units (RUs) consumption by using indexing policies and consistency levels</h3>
+      <div class="concept"><p>Request units normalize the cost of database operations. Index only what the workload needs, then assess read consistency against both correctness and cost.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Excluding unqueried properties from indexing can reduce write RU and index storage; validate query plans and costs before excluding paths used by filters.</li>
+        <li>Strong and bounded-staleness reads cost approximately twice the RUs of reads at the more relaxed consistency levels.</li>
+        <li>Measure request charges and query metrics using representative workloads; an identical query on unchanged data has the same RU cost.</li>
+      </ul></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Less indexing can improve writes but harm read queries.</li><li>Do not weaken consistency unless application correctness permits it.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A large property is written frequently but never filtered or ordered. What index change might reduce write cost?</summary><div class="answer"><b>Answer:</b> Exclude its path after verifying workload requirements. <em>Why:</em> The service then avoids maintaining that index path.</div></details>
+        <details class="q"><summary><b>Q2.</b> A team wants lower read RU at any price. Is changing from strong to eventual consistency automatically safe?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> The change weakens read guarantees and must satisfy correctness requirements.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/cosmos-db/request-units">Request units</a></li><li><a href="https://learn.microsoft.com/azure/cosmos-db/consistency-levels">Consistency levels</a></li><li><a href="https://learn.microsoft.com/cosmos-db/sample-indexing-policies">Index policy examples</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-2-1-3" data-skill="2.1.3">
+      <h3 id="o-2-1-3">2.1.3 Store and retrieve embeddings and execute vector similarity search for semantic retrieval</h3>
+      <div class="concept"><p>Represent content as an embedding, store it with its source and metadata, and compare it with a query embedding to retrieve semantically related items.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>A container vector policy specifies a path, data type, dimension, and distance function. Configure an appropriate vector index for the workload.</li>
+        <li>Use the same compatible embedding model for indexed and query vectors. Metadata predicates can narrow the candidate set.</li>
+        <li>The cited Python quickstart treats its vector policy and vector index as immutable and recreates the container to change them.</li>
+      </ul></div>
+      <figure class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 150" role="img" aria-labelledby="title desc">
+<title id="title">Cosmos DB semantic retrieval</title>
+<desc id="desc">Records are embedded, stored in a vector-enabled container, and searched using a query vector and metadata.</desc>
+<rect width="960" height="150" rx="14" fill="#f3f7fc"/>
+<rect x="20" y="35" width="205" height="80" rx="10" fill="#ffffff" stroke="#22648d" stroke-width="2"/>
+<text x="122" y="66" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#163a54">Source records</text>
+<text x="122" y="90" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#36586e">text + metadata</text>
+<path d="M 228 75 h 18 m -6 -5 6 5 -6 5" fill="none" stroke="#22648d" stroke-width="2"/>
+<rect x="255" y="35" width="205" height="80" rx="10" fill="#ffffff" stroke="#22648d" stroke-width="2"/>
+<text x="357" y="66" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#163a54">Embedding model</text>
+<text x="357" y="90" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#36586e">consistent dimensions</text>
+<path d="M 463 75 h 18 m -6 -5 6 5 -6 5" fill="none" stroke="#22648d" stroke-width="2"/>
+<rect x="490" y="35" width="205" height="80" rx="10" fill="#ffffff" stroke="#22648d" stroke-width="2"/>
+<text x="592" y="66" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#163a54">Cosmos container</text>
+<text x="592" y="90" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#36586e">vectors + policy</text>
+<path d="M 698 75 h 18 m -6 -5 6 5 -6 5" fill="none" stroke="#22648d" stroke-width="2"/>
+<rect x="725" y="35" width="205" height="80" rx="10" fill="#ffffff" stroke="#22648d" stroke-width="2"/>
+<text x="827" y="66" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#163a54">Similarity query</text>
+<text x="827" y="90" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#36586e">metadata + distance</text>
+</svg>
+<figcaption>Embedding and metadata enable filtered semantic retrieval.</figcaption></figure>
+      <div class="code"><pre><code class="lang-python"><span class="tok-com"># query_vector must match the configured vector dimensions and model.</span>
+results = container.<span class="tok-fn">query_items</span>(
+    query=(<span class="tok-str">&quot;SELECT TOP 5 c.id, c.title FROM c &quot;</span>
+           <span class="tok-str">&quot;WHERE c.category = @category &quot;</span>
+           <span class="tok-str">&quot;ORDER BY VectorDistance(c.embedding, @vector)&quot;</span>),
+    parameters=[
+        {<span class="tok-str">&quot;name&quot;</span>: <span class="tok-str">&quot;@category&quot;</span>, <span class="tok-str">&quot;value&quot;</span>: <span class="tok-str">&quot;manual&quot;</span>},
+        {<span class="tok-str">&quot;name&quot;</span>: <span class="tok-str">&quot;@vector&quot;</span>, <span class="tok-str">&quot;value&quot;</span>: query_vector},
+    ],
+    enable_cross_partition_query=<span class="tok-kw">True</span>,
+)
+<span class="tok-kw">for</span> item <span class="tok-kw">in</span> results:
+    <span class="tok-fn">print</span>(item[<span class="tok-str">&quot;id&quot;</span>], item[<span class="tok-str">&quot;title&quot;</span>])</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Vector similarity is not a substitute for authorization: enforce access and tenant boundaries.</li><li>Compare index choices with representative recall, latency, and RU measurements.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A team changes embedding dimensions but retains the old container policy. What should it investigate?</summary><div class="answer"><b>Answer:</b> A compatible container and vector policy. <em>Why:</em> Stored vectors and the query must conform to the configured dimensions.</div></details>
+        <details class="q"><summary><b>Q2.</b> A retrieval app needs only manuals of a given category. How can it narrow the search?</summary><div class="answer"><b>Answer:</b> Combine vector similarity with a metadata predicate. <em>Why:</em> Metadata restricts candidates to the relevant category.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/training/modules/implement-vector-search-azure-cosmos-db/">Implement vector search</a></li><li><a href="https://learn.microsoft.com/azure/cosmos-db/quickstart-create-vector-index-python">Python vector index quickstart</a></li><li><a href="https://learn.microsoft.com/azure/cosmos-db/quickstart-vector-store-python">Python similarity queries</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-2-1-4" data-skill="2.1.4">
+      <h3 id="o-2-1-4">2.1.4 Implement a change feed processor to detect and handle new or updated items</h3>
+      <div class="concept"><p>A change feed processor distributes changes from a monitored container among workers, using leases to coordinate processing and checkpoints.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Delivery is at least once. Make downstream updates idempotent and tolerate a batch being delivered again.</li>
+        <li>The processor library is provided by the .NET v3 and Java v4 SDKs. Python and Node.js can use the pull model with application-managed checkpoints.</li>
+        <li>A processor can update a search index or refresh embeddings as items change; downstream copies are eventually consistent.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-csharp"><span class="tok-com">// source and leases are initialized Cosmos Container objects.</span>
+<span class="tok-com">// HandleChangesAsync performs idempotent processing of each batch.</span>
+ChangeFeedProcessor processor = source
+    .GetChangeFeedProcessorBuilder&lt;Document&gt;(<span class="tok-str">&quot;index-refresh&quot;</span>, HandleChangesAsync)
+    .<span class="tok-fn">WithInstanceName</span>(<span class="tok-str">&quot;worker-1&quot;</span>)
+    .<span class="tok-fn">WithLeaseContainer</span>(leases)
+    .<span class="tok-fn">Build</span>();
+<span class="tok-kw">await</span> processor.<span class="tok-fn">StartAsync</span>();
+<span class="tok-com">// On shutdown:</span>
+<span class="tok-kw">await</span> processor.<span class="tok-fn">StopAsync</span>();</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>At-least-once is not exactly-once processing.</li><li>Do not assume the processor library exists in every SDK.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An external index sometimes receives the same item twice after a worker restarts. How should the handler be designed?</summary><div class="answer"><b>Answer:</b> Make updates idempotent. <em>Why:</em> At-least-once delivery allows repeated processing.</div></details>
+        <details class="q"><summary><b>Q2.</b> A Python service must read the change feed. Can it use the .NET change feed processor library directly?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> Use the Python pull model and manage checkpoints, or run the processor in a supported SDK.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/cosmos-db/change-feed-processor">Change feed processor</a></li><li><a href="https://learn.microsoft.com/azure/cosmos-db/change-feed-design-patterns">Change feed patterns</a></li></ul></div>
+    </section>
+  </section>
+<section class="skillgroup" id="sg-2-2">
+<h2 id="g-2-2">2.2 Develop AI solutions by using Azure Database for PostgreSQL</h2>
+<section class="objective" id="obj-2-2-1" data-skill="2.2.1">
+<h3 id="o-2-2-1">2.2.1 Connect and query Azure Database for PostgreSQL by using SDKs</h3>
+<div class="concept"><p>Use a PostgreSQL driver such as psycopg to connect to the flexible server and execute parameterized SQL with an authenticated database principal.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>Set the server, database, user, and TLS options; store credentials securely or use supported Microsoft Entra authentication.</li>
+<li>Use query parameters rather than string concatenation for values.</li>
+<li>Close or return connections to the pool and verify firewall or private network connectivity.</li>
+</ul></div>
+<div class="code"><pre><code class="lang-python"><span class="tok-kw">import</span> os
+<span class="tok-kw">import</span> psycopg
+
+<span class="tok-kw">with</span> psycopg.<span class="tok-fn">connect</span>(os.environ[<span class="tok-str">&quot;PG_CONNECTION_STRING&quot;</span>]) <span class="tok-kw">as</span> conn:
+    <span class="tok-kw">with</span> conn.<span class="tok-fn">cursor</span>() <span class="tok-kw">as</span> cur:
+        cur.<span class="tok-fn">execute</span>(<span class="tok-str">&quot;SELECT id FROM documents WHERE category = %s&quot;</span>, (<span class="tok-str">&quot;guide&quot;</span>,))
+        rows = cur.<span class="tok-fn">fetchall</span>()</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>Parameter binding separates values from SQL code.</li>
+<li>Connectivity must work before the server can authenticate and run a query.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A Python service passes a user-selected category to PostgreSQL. How should it supply the value?</summary><div class="answer"><b>Answer:</b> Use a parameterized query. <em>Why:</em> Parameter binding separates values from SQL code.</div></details>
+<details class="q"><summary><b>Q2.</b> A connection times out before authentication. What should be investigated?</summary><div class="answer"><b>Answer:</b> Network routing, firewall rules, and server endpoint. <em>Why:</em> Connectivity must work before the server can authenticate and run a query.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/postgresql/connectivity/connect-python">Microsoft Learn reference 1</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-2-2-2" data-skill="2.2.2">
+<h3 id="o-2-2-2">2.2.2 Model schemas and implement indexing strategies, including designing tables and choosing appropriate data types</h3>
+<div class="concept"><p>Model source text, identifiers, metadata, and embeddings with types and constraints suited to the application&#x27;s access patterns.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>Allowlist the extension named vector and create it in each database before using vector types.</li>
+<li>A vector(n) column enforces an embedding dimension; choose relational types and keys for metadata and identities.</li>
+<li>Use appropriate metadata indexes for selective filters and measure the resulting plans and write overhead.</li>
+</ul></div>
+<div class="code"><pre><code class="lang-sql"><span class="tok-kw">CREATE</span> EXTENSION IF <span class="tok-kw">NOT</span> <span class="tok-kw">EXISTS</span> vector;
+<span class="tok-kw">CREATE</span> <span class="tok-kw">TABLE</span> documents (
+  id bigint <span class="tok-kw">PRIMARY</span> <span class="tok-kw">KEY</span>,
+  category text <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+  content text <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>,
+  embedding <span class="tok-fn">vector</span>(<span class="tok-num">3</span>) <span class="tok-kw">NOT</span> <span class="tok-kw">NULL</span>
+);
+<span class="tok-kw">CREATE</span> INDEX documents_category_idx <span class="tok-kw">ON</span> documents (category);</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>vector(3) stores vectors of the specified dimension.</li>
+<li>The extension&#x27;s SQL and allowlist name is vector.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A table must store three-dimensional embeddings. Which PostgreSQL column type fits?</summary><div class="answer"><b>Answer:</b> vector(3). <em>Why:</em> vector(3) stores vectors of the specified dimension.</div></details>
+<details class="q"><summary><b>Q2.</b> Which extension name must be allowlisted and created for pgvector?</summary><div class="answer"><b>Answer:</b> vector. <em>Why:</em> The extension&#x27;s SQL and allowlist name is vector.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/postgresql/extensions/how-to-use-pgvector">Microsoft Learn reference 1</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-2-2-3" data-skill="2.2.3">
+<h3 id="o-2-2-3">2.2.3 Implement indexing strategies, including optimizing query latency and reducing pgvector compute overhead</h3>
+<div class="concept"><p>Approximate vector indexes trade some recall for lower search effort. Choose and test index type, operator class, and search settings against the workload.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>HNSW and IVFFlat are approximate search options; compare build cost, memory, latency, and recall on representative data.</li>
+<li>Match the index operator class to the distance operator used by the query.</li>
+<li>Use EXPLAIN to verify plan selection; tune search effort and assess recall rather than optimizing latency alone.</li>
+</ul></div>
+<div class="code"><pre><code class="lang-sql"><span class="tok-kw">CREATE</span> INDEX documents_embedding_cos_idx
+<span class="tok-kw">ON</span> documents <span class="tok-kw">USING</span> hnsw (embedding vector_cosine_ops);
+EXPLAIN <span class="tok-kw">SELECT</span> id <span class="tok-kw">FROM</span> documents
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> embedding &lt;=&gt; <span class="tok-str">&#x27;[0.1,0.2,0.3]&#x27;</span> LIMIT <span class="tok-num">5</span>;</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>The cosine operator class matches the cosine distance query.</li>
+<li>EXPLAIN reveals the selected execution plan.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A pgvector query orders by cosine distance. Which index operator class matches it?</summary><div class="answer"><b>Answer:</b> vector_cosine_ops. <em>Why:</em> The cosine operator class matches the cosine distance query.</div></details>
+<details class="q"><summary><b>Q2.</b> After creating a vector index, how should a team verify whether the planner uses it?</summary><div class="answer"><b>Answer:</b> Inspect the query with EXPLAIN. <em>Why:</em> EXPLAIN reveals the selected execution plan.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/postgresql/extensions/how-to-optimize-performance-pgvector">Microsoft Learn reference 1</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-2-2-4" data-skill="2.2.4">
+<h3 id="o-2-2-4">2.2.4 Configure compute, memory, and storage resources to support vector workloads</h3>
+<div class="concept"><p>Vector ingestion, index building, and similarity search consume different amounts of CPU, memory, and storage. Size the server against measured workload phases.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>Plan memory for vector indexes and query execution, and storage for the table, index, and operational growth.</li>
+<li>Index construction can be resource-intensive; observe CPU, memory, I/O, and build duration under representative load.</li>
+<li>Tune server configuration within the chosen compute tier and remeasure latency, throughput, and recall after changes.</li>
+</ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>Vector indexing uses CPU, memory, and storage; sizing must reflect observed workload.</li>
+<li>Both table data and indexes consume storage and grow over time.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A vector index build causes memory pressure and slow ingestion. What is the best next step?</summary><div class="answer"><b>Answer:</b> Measure resource use and size or tune for the build workload. <em>Why:</em> Vector indexing uses CPU, memory, and storage; sizing must reflect observed workload.</div></details>
+<details class="q"><summary><b>Q2.</b> What should be included when planning storage for vector search?</summary><div class="answer"><b>Answer:</b> Source rows, vector indexes, and growth. <em>Why:</em> Both table data and indexes consume storage and grow over time.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/postgresql/extensions/how-to-optimize-performance-pgvector">Microsoft Learn reference 1</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-2-2-5" data-skill="2.2.5">
+<h3 id="o-2-2-5">2.2.5 Run vector similarity search, including storing embeddings, semantic retrieval, and implementing retrieval-augmented generation (RAG) patterns by using metadata filter</h3>
+<div class="concept"><p>Store document chunks and embeddings, filter candidate rows by metadata, and retrieve nearest vectors as grounded context for generation.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>Use compatible embeddings and dimensions for source chunks and user queries.</li>
+<li>pgvector uses &lt;=&gt; for cosine distance and &lt;-&gt; for Euclidean distance; ascending distance returns nearer vectors.</li>
+<li>Use metadata filters to restrict candidate documents and enforce authorization separately from semantic relevance.</li>
+</ul></div>
+<figure class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 150" role="img" aria-label="retrieval-flow">
+<rect width="960" height="150" rx="14" fill="#f3f7fc"/>
+<rect x="20" y="35" width="205" height="80" rx="10" fill="#ffffff" stroke="#22648d" stroke-width="2"/>
+<text x="122" y="66" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#163a54">Document chunks</text>
+<text x="122" y="90" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#36586e">text + metadata</text>
+<path d="M 228 75 h 18 m -6 -5 6 5 -6 5" fill="none" stroke="#22648d" stroke-width="2"/>
+<rect x="255" y="35" width="205" height="80" rx="10" fill="#ffffff" stroke="#22648d" stroke-width="2"/>
+<text x="357" y="66" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#163a54">Embed</text>
+<text x="357" y="90" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#36586e">consistent model</text>
+<path d="M 463 75 h 18 m -6 -5 6 5 -6 5" fill="none" stroke="#22648d" stroke-width="2"/>
+<rect x="490" y="35" width="205" height="80" rx="10" fill="#ffffff" stroke="#22648d" stroke-width="2"/>
+<text x="592" y="66" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#163a54">Filter + rank</text>
+<text x="592" y="90" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#36586e">PostgreSQL vectors</text>
+<path d="M 698 75 h 18 m -6 -5 6 5 -6 5" fill="none" stroke="#22648d" stroke-width="2"/>
+<rect x="725" y="35" width="205" height="80" rx="10" fill="#ffffff" stroke="#22648d" stroke-width="2"/>
+<text x="827" y="66" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#163a54">Ground response</text>
+<text x="827" y="90" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#36586e">retrieved context</text>
+</svg>
+<figcaption>Run vector similarity search, including storing embeddings, semantic retrieval, and implementing retrieval-augmented generation (RAG) patterns by using metadata filter</figcaption></figure>
+<div class="code"><pre><code class="lang-sql"><span class="tok-kw">SELECT</span> id, content <span class="tok-kw">FROM</span> documents
+<span class="tok-kw">WHERE</span> category = <span class="tok-str">&#x27;guide&#x27;</span>
+<span class="tok-kw">ORDER</span> <span class="tok-kw">BY</span> embedding &lt;=&gt; <span class="tok-str">&#x27;[0.1,0.2,0.3]&#x27;</span> LIMIT <span class="tok-num">5</span>;</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>A metadata predicate narrows candidates and distance ordering ranks them.</li>
+<li>&lt;=&gt; is cosine distance; &lt;-&gt; is Euclidean distance.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A RAG application must retrieve semantically similar chunks for one category. Which query shape fits?</summary><div class="answer"><b>Answer:</b> Filter category and order by vector distance with a limit. <em>Why:</em> A metadata predicate narrows candidates and distance ordering ranks them.</div></details>
+<details class="q"><summary><b>Q2.</b> Which pgvector operator computes cosine distance?</summary><div class="answer"><b>Answer:</b> &lt;=&gt;. <em>Why:</em> &lt;=&gt; is cosine distance; &lt;-&gt; is Euclidean distance.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/postgresql/extensions/how-to-use-pgvector">Microsoft Learn reference 1</a></li>
+<li><a href="https://learn.microsoft.com/azure/postgresql/extensions/how-to-optimize-performance-pgvector">Microsoft Learn reference 2</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-2-2-6" data-skill="2.2.6">
+<h3 id="o-2-2-6">2.2.6 Implement connection optimization to improve throughput and minimize latency</h3>
+<div class="concept"><p>Connection pooling reuses database connections across requests, reducing the cost of repeatedly creating PostgreSQL sessions.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>The built-in PgBouncer feature uses port 6432; direct PostgreSQL connections typically use 5432.</li>
+<li>Pool mode affects when a server connection can be reused; test session-dependent behavior before adopting transaction pooling.</li>
+<li>Monitor waiting clients and pool saturation; size application and server pools rather than multiplying connections across replicas.</li>
+</ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>Pooling reuses server connections for many client requests.</li>
+<li>Transaction pooling can reuse server connections across clients, affecting session assumptions.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A serverless application creates many short-lived database connections. Which feature can reduce connection churn?</summary><div class="answer"><b>Answer:</b> PgBouncer connection pooling. <em>Why:</em> Pooling reuses server connections for many client requests.</div></details>
+<details class="q"><summary><b>Q2.</b> Before changing an application from direct connections to transaction pooling, what should be tested?</summary><div class="answer"><b>Answer:</b> Compatibility with session-dependent behavior. <em>Why:</em> Transaction pooling can reuse server connections across clients, affecting session assumptions.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/postgresql/flexible-server/concepts-pgbouncer">Microsoft Learn reference 1</a></li>
+</ul></div>
+</section>
+</section>
+<section class="skillgroup" id="sg-2-3">
+<h2 id="g-2-3">2.3 Integrate Azure Managed Redis in AI solutions</h2>
+<section class="objective" id="obj-2-3-1" data-skill="2.3.1">
+<h3 id="o-2-3-1">2.3.1 Implement Azure Managed Redis data operations, including caching, expiration, and invalidation</h3>
+<div class="concept"><p>Use a cache-aside pattern to check Redis first, obtain data from the source on a miss, and store a bounded-lifetime result.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>Configure secure client connections and authenticate; avoid hard-coded credentials.</li>
+<li>A TTL limits how long cached data can remain without a refresh, while explicit invalidation can remove stale entries after source updates.</li>
+<li>Partition and version cached results by tenant and model or prompt version where necessary to avoid inappropriate reuse.</li>
+</ul></div>
+<div class="code"><pre><code class="lang-python"><span class="tok-com"># cache is an authenticated Redis client</span>
+value = cache.<span class="tok-fn">get</span>(<span class="tok-str">&quot;product:42&quot;</span>)
+<span class="tok-kw">if</span> value <span class="tok-kw">is</span> <span class="tok-kw">None</span>:
+    value = <span class="tok-fn">load_product_from_database</span>(<span class="tok-num">42</span>)
+    cache.<span class="tok-fn">set</span>(<span class="tok-str">&quot;product:42&quot;</span>, value, ex=<span class="tok-num">60</span>)
+<span class="tok-com"># On an authoritative update, invalidate the cached entry:</span>
+cache.<span class="tok-fn">delete</span>(<span class="tok-str">&quot;product:42&quot;</span>)</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>Invalidation removes the stale cached value; expiration alone may leave a stale interval.</li>
+<li>Volatile data generally needs a shorter lifetime to limit staleness.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A product price changes and an old value is cached. What action addresses stale reads promptly?</summary><div class="answer"><b>Answer:</b> Invalidate or update the affected cache entry. <em>Why:</em> Invalidation removes the stale cached value; expiration alone may leave a stale interval.</div></details>
+<details class="q"><summary><b>Q2.</b> A team caches volatile inventory responses. How should the TTL compare with stable documentation?</summary><div class="answer"><b>Answer:</b> Use a shorter TTL suited to the data freshness requirement. <em>Why:</em> Volatile data generally needs a shorter lifetime to limit staleness.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/redis/tutorial-semantic-cache">Microsoft Learn reference 1</a></li>
+<li><a href="https://learn.microsoft.com/azure/redis/python-get-started">Microsoft Learn reference 2</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-2-3-2" data-skill="2.3.2">
+<h3 id="o-2-3-2">2.3.2 Implement vector indexing to enable similarity search</h3>
+<div class="concept"><p>Azure Managed Redis uses RediSearch to index vector fields in hashes or JSON documents for similarity search.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>Plan module, tier, and clustering policy during provisioning; RediSearch cannot be added after instance creation.</li>
+<li>FLAT provides exact search; HNSW is approximate and can reduce latency for larger datasets at a recall and memory tradeoff.</li>
+<li>Match dimensions and distance metric to the embedding model; use metadata filters and tenant boundaries.</li>
+</ul></div>
+<div class="code"><pre><code class="lang-python"><span class="tok-kw">from</span> redis.commands.search.field <span class="tok-kw">import</span> TagField, VectorField
+<span class="tok-kw">from</span> redis.commands.search.index_definition <span class="tok-kw">import</span> IndexDefinition, IndexType
+
+<span class="tok-com"># cache is an authenticated Redis client with RediSearch enabled.</span>
+cache.<span class="tok-fn">ft</span>(<span class="tok-str">&quot;idx:documents&quot;</span>).<span class="tok-fn">create_index</span>(
+    fields=[
+        <span class="tok-fn">TagField</span>(<span class="tok-str">&quot;category&quot;</span>),
+        <span class="tok-fn">VectorField</span>(<span class="tok-str">&quot;embedding&quot;</span>, <span class="tok-str">&quot;HNSW&quot;</span>, {
+            <span class="tok-str">&quot;TYPE&quot;</span>: <span class="tok-str">&quot;FLOAT32&quot;</span>, <span class="tok-str">&quot;DIM&quot;</span>: <span class="tok-num">3</span>, <span class="tok-str">&quot;DISTANCE_METRIC&quot;</span>: <span class="tok-str">&quot;COSINE&quot;</span>
+        }),
+    ],
+    definition=<span class="tok-fn">IndexDefinition</span>(prefix=[<span class="tok-str">&quot;doc:&quot;</span>], index_type=IndexType.HASH),
+)</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>FLAT performs exhaustive exact vector search.</li>
+<li>Select the required module and supported configuration when provisioning.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A Redis vector search requires exact exhaustive nearest-neighbor results for a small collection. Which index approach fits?</summary><div class="answer"><b>Answer:</b> FLAT. <em>Why:</em> FLAT performs exhaustive exact vector search.</div></details>
+<details class="q"><summary><b>Q2.</b> An existing Redis instance lacks the RediSearch module. What provisioning limitation matters?</summary><div class="answer"><b>Answer:</b> Modules cannot be added to that instance after creation. <em>Why:</em> Select the required module and supported configuration when provisioning.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/redis/overview-vector-similarity">Microsoft Learn reference 1</a></li>
+<li><a href="https://learn.microsoft.com/azure/redis/tutorial-agent-memory">Microsoft Learn reference 2</a></li>
+</ul></div>
+</section>
+</section>
+</section>
+
+<section class="domain" id="domain3" data-domain="3">
+<h1 id="d3">Domain 3 — Connect to and consume Azure services <span class="weight">20–25%</span></h1>
+<p class="domain-intro">Apply the service behaviors and tradeoffs to realistic deployment scenarios.</p>
+<section class="skillgroup" id="sg-3-1">
+<h2 id="g-3-1">3.1 Develop event- and message-based AI solutions</h2>
+<section class="objective" id="obj-3-1-1" data-skill="3.1.1">
+<h3 id="o-3-1-1">3.1.1 Queue and process back-end operations by using Azure Service Bus, including dead-letter queue handling, messages, topics, and subscriptions</h3>
+<div class="concept"><p>Service Bus decouples producers and consumers with durable queues and publish-subscribe topics. Receivers process and settle messages.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>A queue supports competing consumers; a topic has independent subscriptions and optional filtering rules.</li>
+<li>In peek-lock mode complete a successfully processed message before closing the receiver; abandoned or expired locks allow redelivery.</li>
+<li>Each queue and subscription has a dead-letter subqueue. Inspect reason and description, remediate, and explicitly complete or resubmit messages.</li>
+</ul></div>
+<figure class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 150" role="img" aria-label="message-delivery">
+<rect width="960" height="150" rx="14" fill="#f3f7fc"/>
+<rect x="20" y="35" width="205" height="80" rx="10" fill="#ffffff" stroke="#22648d" stroke-width="2"/>
+<text x="122" y="66" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#163a54">Producer</text>
+<text x="122" y="90" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#36586e">send message</text>
+<path d="M 228 75 h 18 m -6 -5 6 5 -6 5" fill="none" stroke="#22648d" stroke-width="2"/>
+<rect x="255" y="35" width="205" height="80" rx="10" fill="#ffffff" stroke="#22648d" stroke-width="2"/>
+<text x="357" y="66" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#163a54">Topic</text>
+<text x="357" y="90" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#36586e">publish</text>
+<path d="M 463 75 h 18 m -6 -5 6 5 -6 5" fill="none" stroke="#22648d" stroke-width="2"/>
+<rect x="490" y="35" width="205" height="80" rx="10" fill="#ffffff" stroke="#22648d" stroke-width="2"/>
+<text x="592" y="66" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#163a54">Subscriptions</text>
+<text x="592" y="90" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#36586e">independent copies</text>
+<path d="M 698 75 h 18 m -6 -5 6 5 -6 5" fill="none" stroke="#22648d" stroke-width="2"/>
+<rect x="725" y="35" width="205" height="80" rx="10" fill="#ffffff" stroke="#22648d" stroke-width="2"/>
+<text x="827" y="66" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#163a54">Workers + DLQ</text>
+<text x="827" y="90" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#36586e">settle or inspect</text>
+</svg>
+<figcaption>Queue and process back-end operations by using Azure Service Bus, including dead-letter queue handling, messages, topics, and subscriptions</figcaption></figure>
+<div class="code"><pre><code class="lang-python"><span class="tok-kw">import</span> os
+<span class="tok-kw">from</span> azure.identity <span class="tok-kw">import</span> DefaultAzureCredential
+<span class="tok-kw">from</span> azure.servicebus <span class="tok-kw">import</span> ServiceBusClient
+
+<span class="tok-kw">with</span> <span class="tok-fn">ServiceBusClient</span>(os.environ[<span class="tok-str">&quot;SERVICEBUS_NAMESPACE&quot;</span>],
+                      <span class="tok-fn">DefaultAzureCredential</span>()) <span class="tok-kw">as</span> client:
+    <span class="tok-kw">with</span> client.<span class="tok-fn">get_queue_receiver</span>(<span class="tok-str">&quot;jobs&quot;</span>) <span class="tok-kw">as</span> receiver:
+        <span class="tok-kw">for</span> message <span class="tok-kw">in</span> receiver.<span class="tok-fn">receive_messages</span>(max_message_count=<span class="tok-num">5</span>, max_wait_time=<span class="tok-num">5</span>):
+            <span class="tok-fn">process_idempotently</span>(message)  <span class="tok-com"># Application-defined handler.</span>
+            receiver.<span class="tok-fn">complete_message</span>(message)</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>Each subscription receives its own matching topic messages.</li>
+<li>Exceeded delivery count moves a message to the entity&#x27;s dead-letter subqueue.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A producer must fan out work to two independent processing teams. Which Service Bus entity should it publish to?</summary><div class="answer"><b>Answer:</b> A topic with two subscriptions. <em>Why:</em> Each subscription receives its own matching topic messages.</div></details>
+<details class="q"><summary><b>Q2.</b> A message repeatedly exceeds its delivery count. Where should an operator investigate it?</summary><div class="answer"><b>Answer:</b> The queue or subscription dead-letter subqueue. <em>Why:</em> Exceeded delivery count moves a message to the entity&#x27;s dead-letter subqueue.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/service-bus-messaging/service-bus-messaging-overview">Microsoft Learn reference 1</a></li>
+<li><a href="https://learn.microsoft.com/azure/service-bus-messaging/service-bus-dead-letter-queues">Microsoft Learn reference 2</a></li>
+<li><a href="https://learn.microsoft.com/python/api/overview/azure/servicebus-readme?view=azure-python">Microsoft Learn reference 3</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-3-1-2" data-skill="3.1.2">
+<h3 id="o-3-1-2">3.1.2 Implement event-driven workflows by using Azure Event Grid, including filters, custom events, and retries</h3>
+<div class="concept"><p>Event Grid routes events to subscriptions. A publisher can emit custom events, and subscriptions select and deliver matching events to handlers.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>Subscriptions can filter by event type, subject prefix or suffix, and advanced fields.</li>
+<li>Delivery is at least once and ordering isn&#x27;t guaranteed; make handlers idempotent and tolerate reordering.</li>
+<li>Retry limits and event TTL bound delivery attempts. Configure a dead-letter destination if failed deliveries must be retained.</li>
+</ul></div>
+<div class="code"><pre><code class="lang-python"><span class="tok-kw">import</span> os
+<span class="tok-kw">from</span> azure.core.messaging <span class="tok-kw">import</span> CloudEvent
+<span class="tok-kw">from</span> azure.eventgrid <span class="tok-kw">import</span> EventGridPublisherClient
+<span class="tok-kw">from</span> azure.identity <span class="tok-kw">import</span> DefaultAzureCredential
+
+event = <span class="tok-fn">CloudEvent</span>(source=<span class="tok-str">&quot;/manuals&quot;</span>, type=<span class="tok-str">&quot;Manual.Updated&quot;</span>,
+                   subject=<span class="tok-str">&quot;guide/42&quot;</span>, data={<span class="tok-str">&quot;documentId&quot;</span>: <span class="tok-str">&quot;42&quot;</span>})
+client = <span class="tok-fn">EventGridPublisherClient</span>(os.environ[<span class="tok-str">&quot;EVENTGRID_TOPIC_ENDPOINT&quot;</span>],
+                                  <span class="tok-fn">DefaultAzureCredential</span>())
+client.<span class="tok-fn">send</span>(event)</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>Subscription filters control which events are delivered to the endpoint.</li>
+<li>At-least-once delivery permits duplicates and ordering is not guaranteed.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An event handler should receive only events for a particular subject prefix. Where should the filter be configured?</summary><div class="answer"><b>Answer:</b> On the Event Grid subscription. <em>Why:</em> Subscription filters control which events are delivered to the endpoint.</div></details>
+<details class="q"><summary><b>Q2.</b> A webhook receives the same event twice. What design is appropriate?</summary><div class="answer"><b>Answer:</b> Make processing idempotent using an event identifier. <em>Why:</em> At-least-once delivery permits duplicates and ordering is not guaranteed.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/event-grid/event-filtering">Microsoft Learn reference 1</a></li>
+<li><a href="https://learn.microsoft.com/azure/event-grid/delivery-and-retry">Microsoft Learn reference 2</a></li>
+<li><a href="https://learn.microsoft.com/python/api/overview/azure/eventgrid-readme?view=azure-python">Microsoft Learn reference 3</a></li>
+</ul></div>
+</section>
+</section>
+<section class="skillgroup" id="sg-3-2">
+<h2 id="g-3-2">3.2 Develop and implement Azure Functions</h2>
+<section class="objective" id="obj-3-2-1" data-skill="3.2.1">
+<h3 id="o-3-2-1">3.2.1 Build serverless APIs, including implementing triggers and bindings</h3>
+<div class="concept"><p>A function runs when its single trigger fires; bindings declaratively provide inputs or outputs for associated services.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>An HTTP trigger exposes an endpoint and supplies the request to function code.</li>
+<li>Each function has exactly one trigger but may use additional input and output bindings.</li>
+<li>The Python v2 model uses decorators to define routes and bindings; select an appropriate authentication level.</li>
+</ul></div>
+<div class="code"><pre><code class="lang-python"><span class="tok-kw">import</span> azure.functions <span class="tok-kw">as</span> func
+
+app = func.<span class="tok-fn">FunctionApp</span>(http_auth_level=func.AuthLevel.FUNCTION)
+
+@app.<span class="tok-fn">route</span>(route=<span class="tok-str">&quot;health&quot;</span>, methods=[<span class="tok-str">&quot;GET&quot;</span>])
+<span class="tok-kw">def</span> <span class="tok-fn">health</span>(req: func.HttpRequest) -&gt; func.HttpResponse:
+    <span class="tok-kw">return</span> func.<span class="tok-fn">HttpResponse</span>(<span class="tok-str">&quot;ready&quot;</span>, status_code=<span class="tok-num">200</span>)</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>The HTTP trigger invokes the function; an output binding writes to the queue.</li>
+<li>Every function has exactly one trigger; bindings are separate.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An HTTP function should also write a queue message. What combination fits?</summary><div class="answer"><b>Answer:</b> One HTTP trigger and a queue output binding. <em>Why:</em> The HTTP trigger invokes the function; an output binding writes to the queue.</div></details>
+<details class="q"><summary><b>Q2.</b> How many triggers can invoke one Azure Function?</summary><div class="answer"><b>Answer:</b> Exactly one. <em>Why:</em> Every function has exactly one trigger; bindings are separate.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/azure-functions/functions-triggers-bindings">Microsoft Learn reference 1</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-functions/functions-reference-python">Microsoft Learn reference 2</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-3-2-2" data-skill="3.2.2">
+<h3 id="o-3-2-2">3.2.2 Configure and deploy function apps</h3>
+<div class="concept"><p>A function app groups functions under shared runtime and application settings. Develop locally, then deploy code and configure the cloud environment separately.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>Local settings can hold sensitive values and are not automatically published with a normal project deployment.</li>
+<li>Configure required connection settings and runtime settings in the Azure function app; protect secrets using appropriate secret-management mechanisms.</li>
+<li>Verify deployed functions, trigger configuration, dependencies, and logs after publishing.</li>
+</ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>Local settings are not automatically the cloud app&#x27;s configuration.</li>
+<li>Keep secrets out of source control and use protected configuration.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A function works locally but its storage binding fails after deployment. Which configuration should be checked?</summary><div class="answer"><b>Answer:</b> The function app&#x27;s Azure-side connection setting. <em>Why:</em> Local settings are not automatically the cloud app&#x27;s configuration.</div></details>
+<details class="q"><summary><b>Q2.</b> Where should a team keep a real production connection secret?</summary><div class="answer"><b>Answer:</b> A protected application setting or Key Vault reference. <em>Why:</em> Keep secrets out of source control and use protected configuration.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/azure-functions/functions-develop-local">Microsoft Learn reference 1</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-functions/functions-reference-python">Microsoft Learn reference 2</a></li>
+</ul></div>
+</section>
+</section>
+</section>
+
+<section class="domain" id="domain4" data-domain="4">
+  <h1 id="d4">Domain 4 — Secure, monitor, troubleshoot Azure solutions <span class="weight">20–25%</span></h1>
+  <p class="domain-intro">Protect configuration and investigate operations across service boundaries.</p>
+  <section class="skillgroup" id="sg-4-1">
+    <h2 id="g-4-1">4.1 Implement secure Azure solutions</h2>
+    <section class="objective" id="obj-4-1-1" data-skill="4.1.1">
+      <h3 id="o-4-1-1">4.1.1 Secure secrets by using Azure Key Vault, including rotation and retrieval</h3>
+      <div class="concept"><p>Key Vault centralizes secret storage. Authenticate the application identity and authorize it to retrieve only the secrets it needs. Where supported, managed identity can eliminate application-held credentials.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Give the application identity secret-read access under the vault's permissions model and ensure network access.</li>
+        <li>An unversioned App Service reference follows the latest version, normally within 24 hours; a versioned reference pins the value. Configuration changes cause a refetch.</li>
+        <li>Rotation must update the underlying credential and coordinate consumers, not just create a new vault value.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-python"><span class="tok-kw">import</span> os
+<span class="tok-kw">from</span> azure.identity <span class="tok-kw">import</span> DefaultAzureCredential
+<span class="tok-kw">from</span> azure.keyvault.secrets <span class="tok-kw">import</span> SecretClient
+
+client = <span class="tok-fn">SecretClient</span>(
+    vault_url=os.environ[<span class="tok-str">&quot;KEY_VAULT_URL&quot;</span>],
+    credential=<span class="tok-fn">DefaultAzureCredential</span>(),
+)
+credential_value = client.<span class="tok-fn">get_secret</span>(<span class="tok-str">&quot;backend-credential&quot;</span>).value
+<span class="tok-com"># Pass credential_value to the intended client; never log it.</span></code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>An identity alone does not grant secret access.</li><li>Account for reference caching when planning rotation.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A Key Vault reference includes a secret version. Will it automatically follow a new version?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> The versioned reference pins a particular version.</div></details>
+        <details class="q"><summary><b>Q2.</b> An app has a managed identity but secret retrieval returns forbidden. What should you check?</summary><div class="answer"><b>Answer:</b> Vault permissions and network access. <em>Why:</em> Identity, authorization, and connectivity are separate requirements.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/key-vault/secrets/quick-create-python">Python secret client</a></li><li><a href="https://learn.microsoft.com/azure/app-service/app-service-key-vault-references">App Service Key Vault references</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-4-1-2" data-skill="4.1.2">
+      <h3 id="o-4-1-2">4.1.2 Store and retrieve app configuration information by using Azure App Configuration</h3>
+      <div class="concept"><p>App Configuration centralizes application settings as key-values. Labels let clients select settings for an environment, while Key Vault references keep secret values in the vault.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>The application needs permission to App Configuration and, when resolving a Key Vault reference, permission to the vault as well.</li>
+        <li>For the Python provider, configure refresh and call <code>refresh()</code> during activity; it does not refresh automatically in the background.</li>
+        <li>A watched sentinel can trigger a full configuration refresh after related changes are ready.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-python"><span class="tok-kw">import</span> os
+<span class="tok-kw">from</span> azure.appconfiguration.provider <span class="tok-kw">import</span> load, WatchKey
+<span class="tok-kw">from</span> azure.identity <span class="tok-kw">import</span> DefaultAzureCredential
+
+config = <span class="tok-fn">load</span>(
+    endpoint=os.environ[<span class="tok-str">&quot;APPCONFIG_ENDPOINT&quot;</span>],
+    credential=<span class="tok-fn">DefaultAzureCredential</span>(),
+    refresh_on=[<span class="tok-fn">WatchKey</span>(<span class="tok-str">&quot;settings:sentinel&quot;</span>)],
+)
+config.<span class="tok-fn">refresh</span>()
+timeout = config[<span class="tok-str">&quot;settings:timeout&quot;</span>]</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A Key Vault reference is not a copy of the secret value in the configuration store.</li><li>Refresh timing and application activity determine when updated values are observed.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A Python app enables refresh but never calls the provider's refresh method. Will configuration update in the background?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> The provider uses activity-driven refresh.</div></details>
+        <details class="q"><summary><b>Q2.</b> A referenced secret fails to resolve although the app can read App Configuration. What additional permission matters?</summary><div class="answer"><b>Answer:</b> Permission to read the referenced Key Vault secret. <em>Why:</em> The app resolves the reference against the vault.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/azure-app-configuration/reference-python-provider">Python configuration provider</a></li><li><a href="https://learn.microsoft.com/azure/azure-app-configuration/howto-best-practices">Configuration best practices</a></li></ul></div>
+    </section>
+  </section>
+  <section class="skillgroup" id="sg-4-2">
+    <h2 id="g-4-2">4.2 Monitor and troubleshoot Azure solutions</h2>
+    <section class="objective" id="obj-4-2-1" data-skill="4.2.1">
+      <h3 id="o-4-2-1">4.2.1 Trace distributed systems by using OpenTelemetry SDKs</h3>
+      <div class="concept"><p>A distributed trace links spans for work across components. Propagated context allows downstream operations to be correlated with the initiating request.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Instrument requests and dependencies, propagate trace context, and export telemetry to Azure Monitor Application Insights.</li>
+        <li>Microsoft recommends its OpenTelemetry Distro for newly instrumented Python applications. Do not initialize both Microsoft and Azure Monitor distros in the same process.</li>
+        <li>Sampling changes which traces are retained; avoid recording secrets or sensitive payloads as attributes.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-python"><span class="tok-kw">import</span> os
+<span class="tok-kw">from</span> microsoft.opentelemetry <span class="tok-kw">import</span> use_microsoft_opentelemetry
+<span class="tok-kw">from</span> opentelemetry <span class="tok-kw">import</span> trace
+
+<span class="tok-fn">use_microsoft_opentelemetry</span>(
+    enable_azure_monitor=<span class="tok-kw">True</span>,
+    azure_monitor_connection_string=os.environ[<span class="tok-str">&quot;APPLICATIONINSIGHTS_CONNECTION_STRING&quot;</span>],
+)
+tracer = trace.<span class="tok-fn">get_tracer</span>(__name__)
+<span class="tok-kw">with</span> tracer.<span class="tok-fn">start_as_current_span</span>(<span class="tok-str">&quot;retrieve-documents&quot;</span>):
+    <span class="tok-kw">pass</span>  <span class="tok-com"># Perform the retrieval operation here.</span></code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Telemetry export and instrumentation are distinct steps.</li><li>Missing spans can result from sampling or broken context propagation.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> Requests and downstream calls appear as unrelated traces. What should be checked?</summary><div class="answer"><b>Answer:</b> Trace-context propagation. <em>Why:</em> It links operations across service boundaries.</div></details>
+        <details class="q"><summary><b>Q2.</b> Should an access token be included in a span attribute for troubleshooting?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> Telemetry must not disclose secrets.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-configuration">OpenTelemetry configuration</a></li><li><a href="https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-enable">Enable OpenTelemetry</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-4-2-2" data-skill="4.2.2">
+      <h3 id="o-4-2-2">4.2.2 Write KQL queries to analyze logs and metrics</h3>
+      <div class="concept"><p>KQL filters and aggregates telemetry to expose patterns such as error spikes and latency trends. Choose the correct table and columns for the query scope.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Filter by time before aggregation and use <code>bin()</code> to group timestamps into intervals.</li>
+        <li>Workspace Application Insights tables include AppRequests, AppDependencies, and AppMetrics; resource-context names can differ.</li>
+        <li>Counts and latency percentiles answer different questions; examine both volume and slow-tail behavior.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-kql">requests
+| <span class="tok-kw">where</span> timestamp &gt; <span class="tok-kw">ago</span>(1d)
+| <span class="tok-kw">summarize</span> total=<span class="tok-kw">count</span>(), p95=<span class="tok-fn">percentile</span>(duration, <span class="tok-num">95</span>)
+    <span class="tok-kw">by</span> <span class="tok-kw">bin</span>(timestamp, 1h)
+| <span class="tok-kw">order</span> <span class="tok-kw">by</span> timestamp <span class="tok-kw">asc</span></code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Check table and field names when switching query scopes.</li><li>A mean alone can hide a slow tail; inspect percentiles.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> How can a query group request counts into hourly intervals?</summary><div class="answer"><b>Answer:</b> Use <code>summarize count() by bin(timestamp, 1h)</code>. <em>Why:</em> Binning groups timestamps into fixed intervals.</div></details>
+        <details class="q"><summary><b>Q2.</b> What can reveal a slow tail that average latency hides?</summary><div class="answer"><b>Answer:</b> A high percentile such as p95. <em>Why:</em> It describes latency near the slower end of the distribution.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/azure-monitor/visualize/workbooks-chart-visualizations">Log chart queries</a></li><li><a href="https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-filter">Telemetry tables</a></li></ul></div>
+    </section>
+  </section>
+</section>
+
+<section class="domain" id="appendices" data-domain="5">
+  <h1 id="d5">Appendix — Decision tables and glossary</h1>
+  <section class="skillgroup" id="sg-5-1">
+    <h2 id="g-5-1">Choose an approach</h2>
+    <div class="facts"><table class="cmp">
+      <thead><tr><th>Need</th><th>Consider</th><th>Tradeoff</th></tr></thead>
+      <tbody>
+        <tr><td>Retrieve one known item</td><td>Point read with ID and partition key</td><td>Both identifiers are required.</td></tr>
+        <tr><td>Reduce write index maintenance</td><td>Exclude genuinely unused index paths</td><td>Verify the effect on read queries.</td></tr>
+        <tr><td>Find related content</td><td>VectorDistance plus metadata filtering</td><td>Match model, dimensions, and vector policy.</td></tr>
+        <tr><td>React to changes</td><td>Change feed processor</td><td>At-least-once delivery requires retry-safe handlers.</td></tr>
+        <tr><td>Reproduce a container release</td><td>Image manifest digest or unique locked tag</td><td>Stable tags may move to a newer manifest.</td></tr>
+        <tr><td>Split traffic across versions</td><td>Container Apps multiple revision mode</td><td>Manage active revisions and routing explicitly.</td></tr>
+        <tr><td>Relational RAG data</td><td>PostgreSQL and pgvector</td><td>Match the distance operator and index; measure recall.</td></tr>
+        <tr><td>Low-latency semantic cache</td><td>Azure Managed Redis with RediSearch</td><td>Plan module, tenant partitioning and TTL at provisioning.</td></tr>
+        <tr><td>Durable work or fan-out</td><td>Service Bus queue or topic subscriptions</td><td>Settle messages and handle dead letters.</td></tr>
+        <tr><td>Event notifications</td><td>Event Grid subscription</td><td>Handlers must tolerate retries and duplicates.</td></tr>
+        <tr><td>Protect a secret</td><td>Key Vault with an authorized identity</td><td>Plan rotation and cached-reference refresh.</td></tr>
+        <tr><td>Correlate distributed operations</td><td>OpenTelemetry traces</td><td>Propagate context and account for sampling.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/cosmos-db/optimize-cost-reads-writes">Request cost</a></li><li><a href="https://learn.microsoft.com/azure/cosmos-db/change-feed-processor">Change feed processor</a></li><li><a href="https://learn.microsoft.com/azure/service-bus-messaging/service-bus-messaging-overview">Service Bus overview</a></li></ul></div>
+  </section>
+  <section class="skillgroup" id="sg-5-2">
+    <h2 id="g-5-2">Rapid-fire and glossary</h2>
+    <div class="facts"><h4>Which one when?</h4><ul>
+      <li><b>Point read or query?</b> If the item ID and partition key are both known, first consider an SDK point read.</li>
+      <li><b>FLAT or HNSW?</b> FLAT is exhaustive; HNSW trades exactness for approximate search performance.</li>
+      <li><b>Queue or topic?</b> Use a queue for competing workers; use topic subscriptions for independent fan-out.</li>
+      <li><b>Event Grid or Service Bus?</b> Route event notifications with Event Grid; use Service Bus for brokered work and message settlement.</li>
+    </ul></div>
+    <div class="facts"><h4>Glossary</h4><ul>
+      <li><b>Revision:</b> immutable snapshot of Container Apps revision-scoped configuration.</li>
+      <li><b>RU:</b> Cosmos DB request unit, a normalized measure of database operation cost.</li>
+      <li><b>Embedding:</b> numeric representation used to compare semantic similarity.</li>
+      <li><b>RAG:</b> retrieval-augmented generation; retrieved source content grounds generation.</li>
+      <li><b>DLQ:</b> dead-letter queue for messages requiring inspection or remediation.</li>
+      <li><b>Span:</b> a timed operation in a distributed trace.</li>
+    </ul></div>
+    <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/redis/overview-vector-similarity">Vector search</a></li><li><a href="https://learn.microsoft.com/azure/container-apps/revisions">Revisions</a></li></ul></div>
+  </section>
+</section>
+</div><div id="noresults">No matches. Try another keyword.</div></div></main>
+<script>/* ===== DP-600 Study Guide — interactive app ===== */
+(function(){
+  "use strict";
+  var content = document.getElementById("content");
+  var toc = document.getElementById("toc");
+  var STORE = "dp600-progress-v1";
+  var THEME_KEY = "msg-theme";
+  var OLD_THEME_KEY = "dp600-theme";
+  var SCALE_KEY = "msg-textscale";
+  var SCALE_MIN = -2, SCALE_MAX = 3, SCALE_DEFAULT = 0;
+
+  function safeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function safeSet(k,v){ try{ localStorage.setItem(k, v); }catch(e){} }
+  function clampScale(v){
+    v = parseInt(v, 10);
+    if(isNaN(v)) v = SCALE_DEFAULT;
+    return Math.max(SCALE_MIN, Math.min(SCALE_MAX, v));
+  }
+  function savedTheme(){
+    var theme = safeGet(THEME_KEY);
+    if(theme !== "light" && theme !== "dark"){
+      var old = safeGet(OLD_THEME_KEY);
+      if(old === "light" || old === "dark"){
+        theme = old;
+        safeSet(THEME_KEY, theme);
+      }
+    }
+    return theme === "dark" ? "dark" : "light";
+  }
+  function applyTheme(theme){
+    document.documentElement.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
+  }
+  function applyTextScale(step){
+    step = clampScale(step);
+    document.documentElement.setAttribute("data-textscale", String(step));
+    return step;
+  }
+  var textScale = applyTextScale(safeGet(SCALE_KEY));
+  applyTheme(savedTheme());
+
+  /* ---------- Build Table of Contents ---------- */
+  function slug(el, fb){ return el.id || fb; }
+  var tocHtml = ['<div class="toc-h">Contents</div>','<ul>'];
+  var objectives = [];
+  content.querySelectorAll("h1, h2, section.objective > h3").forEach(function(h){
+    if(h.tagName === "H1"){
+      tocHtml.push('<li><a class="t1" href="#'+h.id+'">'+h.textContent.replace(/\s+/g," ").trim()+'</a></li>');
+    } else if(h.tagName === "H2"){
+      tocHtml.push('<li><a class="t2" href="#'+h.id+'">'+h.textContent.trim()+'</a></li>');
+    } else { /* objective h3 */
+      var sec = h.parentElement;
+      var id = sec.id || h.id;
+      objectives.push(id);
+      tocHtml.push('<li class="obj" data-obj="'+id+'">'+
+        '<input type="checkbox" title="Mark complete" data-check="'+id+'">'+
+        '<a href="#'+id+'">'+h.textContent.trim()+'</a></li>');
+    }
+  });
+  tocHtml.push('</ul>');
+  toc.innerHTML = tocHtml.join("");
+
+  /* ---------- Progress (localStorage) ---------- */
+  var done = {};
+  try{ done = JSON.parse(localStorage.getItem(STORE)) || {}; }catch(e){ done = {}; }
+  var indicator = document.getElementById("progress-indicator");
+  function refreshProgress(){
+    var c = 0;
+    objectives.forEach(function(id){ if(done[id]) c++; });
+    if(indicator) indicator.textContent = "Progress: " + c + " / " + objectives.length;
+  }
+  toc.querySelectorAll("input[data-check]").forEach(function(cb){
+    var id = cb.getAttribute("data-check");
+    cb.checked = !!done[id];
+    cb.closest(".obj").classList.toggle("done", !!done[id]);
+    cb.addEventListener("change", function(){
+      done[id] = cb.checked;
+      cb.closest(".obj").classList.toggle("done", cb.checked);
+      try{ localStorage.setItem(STORE, JSON.stringify(done)); }catch(e){}
+      refreshProgress();
+    });
+  });
+  refreshProgress();
+
+  /* ---------- Collapsible objectives ---------- */
+  content.querySelectorAll("section.objective > h3").forEach(function(h){
+    h.addEventListener("click", function(){ h.parentElement.classList.toggle("collapsed"); });
+  });
+  var collapsed = false;
+  var caBtn = document.getElementById("collapse-btn");
+  if(caBtn) caBtn.addEventListener("click", function(){
+    collapsed = !collapsed;
+    content.querySelectorAll("section.objective").forEach(function(s){ s.classList.toggle("collapsed", collapsed); });
+    caBtn.textContent = collapsed ? "Expand all" : "Collapse all";
+  });
+
+  /* ---------- Copy buttons ---------- */
+  content.querySelectorAll("div.code").forEach(function(box){
+    var code = box.querySelector("code"); if(!code) return;
+    var btn = document.createElement("button");
+    btn.className = "copy-btn"; btn.textContent = "Copy";
+    btn.addEventListener("click", function(){
+      var txt = code.innerText;
+      navigator.clipboard.writeText(txt).then(function(){
+        btn.textContent = "Copied"; btn.classList.add("copied");
+        setTimeout(function(){ btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1400);
+      });
+    });
+    box.appendChild(btn);
+  });
+
+  /* ---------- Search / filter ---------- */
+  var search = document.getElementById("search");
+  var noresults = document.getElementById("noresults");
+  function clearMarks(root){
+    root.querySelectorAll("mark").forEach(function(m){
+      var p = m.parentNode; p.replaceChild(document.createTextNode(m.textContent), m); p.normalize();
+    });
+  }
+  var searchT;
+  if(search) search.addEventListener("input", function(){
+    clearTimeout(searchT); searchT = setTimeout(runSearch, 140);
+  });
+  function runSearch(){
+    var q = search.value.trim().toLowerCase();
+    clearMarks(content);
+    var objs = content.querySelectorAll("section.objective");
+    var anyVisible = false;
+    if(!q){
+      content.querySelectorAll(".hidden").forEach(function(e){ e.classList.remove("hidden"); });
+      objs.forEach(function(o){ o.classList.remove("collapsed"); });
+      noresults.style.display = "none"; return;
+    }
+    objs.forEach(function(o){
+      var hit = o.textContent.toLowerCase().indexOf(q) !== -1;
+      o.classList.toggle("hidden", !hit);
+      o.classList.remove("collapsed");
+      if(hit) anyVisible = true;
+    });
+    /* hide empty skillgroups / domains */
+    content.querySelectorAll("section.skillgroup").forEach(function(g){
+      var vis = g.querySelector("section.objective:not(.hidden)");
+      var hasNonObj = g.querySelectorAll("table.cmp, .code").length && g.textContent.toLowerCase().indexOf(q)!==-1 && !g.querySelector("section.objective");
+      g.classList.toggle("hidden", !vis && !hasNonObj);
+      if(vis||hasNonObj) anyVisible = true;
+    });
+    content.querySelectorAll("section.domain").forEach(function(d){
+      var vis = d.querySelector("section.objective:not(.hidden), section.skillgroup:not(.hidden)");
+      d.classList.toggle("hidden", !vis);
+    });
+    noresults.style.display = anyVisible ? "none" : "block";
+  }
+
+  /* ---------- Scroll-spy ---------- */
+  var links = {};
+  toc.querySelectorAll("a").forEach(function(a){ links[a.getAttribute("href").slice(1)] = a; });
+  var spyTargets = [].slice.call(content.querySelectorAll("h1, h2, section.objective"));
+  var spyT;
+  function spy(){
+    var pos = window.scrollY + 120, cur = null;
+    for(var i=0;i<spyTargets.length;i++){ if(spyTargets[i].offsetTop <= pos) cur = spyTargets[i]; }
+    toc.querySelectorAll("a.active").forEach(function(a){ a.classList.remove("active"); });
+    if(cur){
+      var id = cur.id || (cur.querySelector("[id]") && cur.querySelector("[id]").id);
+      if(links[id]){ links[id].classList.add("active");
+        if(links[id].getBoundingClientRect){} }
+    }
+  }
+  window.addEventListener("scroll", function(){ clearTimeout(spyT); spyT = setTimeout(spy, 80); });
+  spy();
+
+  /* ---------- Appearance controls ---------- */
+  var tb = document.getElementById("theme-btn");
+  if(tb) tb.addEventListener("click", function(){
+    var dark = document.documentElement.getAttribute("data-theme")==="dark";
+    var next = dark ? "light" : "dark";
+    applyTheme(next);
+    safeSet(THEME_KEY, next);
+  });
+  var dec = document.getElementById("textdec");
+  var inc = document.getElementById("textinc");
+  if(dec) dec.addEventListener("click", function(){
+    textScale = applyTextScale(textScale - 1);
+    safeSet(SCALE_KEY, String(textScale));
+  });
+  if(inc) inc.addEventListener("click", function(){
+    textScale = applyTextScale(textScale + 1);
+    safeSet(SCALE_KEY, String(textScale));
+  });
+
+  /* ---------- Mobile menu + print ---------- */
+  var mb = document.getElementById("menu-btn");
+  if(mb) mb.addEventListener("click", function(){ toc.classList.toggle("open"); });
+  toc.addEventListener("click", function(e){ if(e.target.tagName==="A") toc.classList.remove("open"); });
+  var pb = document.getElementById("print-btn");
+  if(pb) pb.addEventListener("click", function(){ window.print(); });
+})();
+</script></body></html>

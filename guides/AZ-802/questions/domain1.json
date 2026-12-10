@@ -1,0 +1,1851 @@
+{
+  "domain": 1,
+  "domain_title": "Deploy and manage AD DS",
+  "questions": [
+    {
+      "id": "q1-001",
+      "objective": "1.1.5",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A forest administrator plans a schema change. Which forest-wide role must be available?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Schema master"
+        },
+        {
+          "id": "b",
+          "text": "RID master"
+        },
+        {
+          "id": "c",
+          "text": "PDC emulator"
+        },
+        {
+          "id": "d",
+          "text": "Infrastructure master"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The schema master governs schema changes across the forest; the other three roles are domain-wide.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-fsmo-roles"
+      ]
+    },
+    {
+      "id": "q1-002",
+      "objective": "1.1.5",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "New principals cannot be created after domain controllers exhaust their identifier pools. Which role should be investigated?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Domain naming master"
+        },
+        {
+          "id": "b",
+          "text": "RID master"
+        },
+        {
+          "id": "c",
+          "text": "Schema master"
+        },
+        {
+          "id": "d",
+          "text": "Infrastructure master"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The RID master allocates RID pools to domain controllers; the other roles have different responsibilities.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-fsmo-roles"
+      ]
+    },
+    {
+      "id": "q1-003",
+      "objective": "1.1.1",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A server has the AD DS role installed but does not yet authenticate users as a DC. What must an administrator do next?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Install a DHCP reservation"
+        },
+        {
+          "id": "b",
+          "text": "Promote the server to a domain controller"
+        },
+        {
+          "id": "c",
+          "text": "Create an SMB share"
+        },
+        {
+          "id": "d",
+          "text": "Enable Hyper-V Replica"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Adding the role precedes promotion; the unrelated services do not create a domain controller.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-"
+      ]
+    },
+    {
+      "id": "q1-004",
+      "objective": "1.1.1",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A second DC is required for an existing domain. Which promotion option matches the requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a domain controller to an existing domain"
+        },
+        {
+          "id": "b",
+          "text": "Add a new forest instead"
+        },
+        {
+          "id": "c",
+          "text": "Create a standalone workgroup"
+        },
+        {
+          "id": "d",
+          "text": "Configure a DNS forwarder only"
+        }
+      ],
+      "answer": "a",
+      "explanation": "An additional DC is promoted into the existing domain rather than creating a separate forest.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-"
+      ]
+    },
+    {
+      "id": "q1-005",
+      "objective": "1.1.2",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "An Azure VM must join an existing on-premises directory as a DC. What is essential before promotion?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A public IP on every user device"
+        },
+        {
+          "id": "b",
+          "text": "A DHCP scope hosted on the new DC"
+        },
+        {
+          "id": "c",
+          "text": "GPU partitioning"
+        },
+        {
+          "id": "d",
+          "text": "DNS resolution and connectivity to the existing directory"
+        }
+      ],
+      "answer": "d",
+      "explanation": "A new DC must locate and communicate with the existing directory; public client addresses and GPUs are irrelevant.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/virtual-dc/adds-on-azure-vm"
+      ]
+    },
+    {
+      "id": "q1-006",
+      "objective": "1.1.2",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "Where does Microsoft's Azure DC example assign the VM's fixed private IP?",
+      "options": [
+        {
+          "id": "a",
+          "text": "In the DSRM password policy"
+        },
+        {
+          "id": "b",
+          "text": "In a Group Policy preference"
+        },
+        {
+          "id": "c",
+          "text": "At the Azure virtual network layer"
+        },
+        {
+          "id": "d",
+          "text": "In an external DNS TXT record"
+        }
+      ],
+      "answer": "c",
+      "explanation": "The example reserves the address in Azure networking; the other options do not assign the VM address.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/virtual-dc/adds-on-azure-vm"
+      ]
+    },
+    {
+      "id": "q1-007",
+      "objective": "1.1.3",
+      "type": "single",
+      "scenario_id": "case-branch-rodc",
+      "stem": "A branch location has limited physical security and needs local AD authentication. Which DC type is appropriate to evaluate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Azure Bastion host"
+        },
+        {
+          "id": "b",
+          "text": "Read-only domain controller"
+        },
+        {
+          "id": "c",
+          "text": "Writable DC with every credential cached"
+        },
+        {
+          "id": "d",
+          "text": "A DNS client alone"
+        }
+      ],
+      "answer": "b",
+      "explanation": "An RODC limits the exposed writable directory footprint; the alternatives do not satisfy the same need.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-"
+      ]
+    },
+    {
+      "id": "q1-008",
+      "objective": "1.1.3",
+      "type": "single",
+      "scenario_id": "case-branch-rodc",
+      "stem": "A central team prepares the account, then a branch technician attaches a server to it. Which installation pattern is this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Staged RODC installation"
+        },
+        {
+          "id": "b",
+          "text": "FSMO seizure"
+        },
+        {
+          "id": "c",
+          "text": "Group Policy loopback"
+        },
+        {
+          "id": "d",
+          "text": "DNS zone transfer"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Staged deployment separates creation of the RODC account from attachment of the server.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-"
+      ]
+    },
+    {
+      "id": "q1-009",
+      "objective": "1.1.4",
+      "type": "single",
+      "scenario_id": "case-branch-rodc",
+      "stem": "A branch RODC has allow and deny policy entries that both match a user. Which outcome is expected?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Allow always overrides deny"
+        },
+        {
+          "id": "b",
+          "text": "The RODC becomes writable"
+        },
+        {
+          "id": "c",
+          "text": "The user is deleted from AD"
+        },
+        {
+          "id": "d",
+          "text": "The deny entry prevents credential caching"
+        }
+      ],
+      "answer": "d",
+      "explanation": "A deny rule prevents caching; neither the RODC role nor the account is changed.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-"
+      ]
+    },
+    {
+      "id": "q1-010",
+      "objective": "1.1.4",
+      "type": "single",
+      "scenario_id": "case-branch-rodc",
+      "stem": "A permitted branch user must be able to authenticate locally during a WAN interruption. What should the administrator consider before the outage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Remove all DNS zones"
+        },
+        {
+          "id": "b",
+          "text": "Promote a DNS forwarder"
+        },
+        {
+          "id": "c",
+          "text": "Prepopulate the permitted credential on the RODC"
+        },
+        {
+          "id": "d",
+          "text": "Delete the RODC account"
+        }
+      ],
+      "answer": "c",
+      "explanation": "A permitted credential can be populated in advance; permission alone does not establish that it is cached.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-"
+      ]
+    },
+    {
+      "id": "q1-011",
+      "objective": "1.2.1",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "Users from one forest need access to a shared resource in another forest. Is creating an appropriate trust alone sufficient to grant access?",
+      "options": [
+        {
+          "id": "a",
+          "text": "No; trusts replace DNS zones"
+        },
+        {
+          "id": "b",
+          "text": "No; the resource must also authorize the users"
+        },
+        {
+          "id": "c",
+          "text": "Yes; every user automatically receives full control"
+        },
+        {
+          "id": "d",
+          "text": "Yes; a trust disables all ACLs"
+        }
+      ],
+      "answer": "b",
+      "explanation": "A trust establishes an authentication relationship, not permissions on each target resource.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/entra/identity/domain-services/concepts-forest-trust"
+      ]
+    },
+    {
+      "id": "q1-012",
+      "objective": "1.2.1",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "Two organizations need an authentication relationship in only one direction. Which trust direction matches that requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "One-way"
+        },
+        {
+          "id": "b",
+          "text": "Two-way mandatory"
+        },
+        {
+          "id": "c",
+          "text": "No trust"
+        },
+        {
+          "id": "d",
+          "text": "A replication connection"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A one-way trust has different trusting and trusted sides; a replication connection is not a trust.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/entra/identity/domain-services/concepts-forest-trust"
+      ]
+    },
+    {
+      "id": "q1-013",
+      "objective": "1.2.2",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "Clients in a new branch consistently use a remote site. Which AD DS configuration should be checked first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The GPU driver version"
+        },
+        {
+          "id": "b",
+          "text": "The VM checkpoint type"
+        },
+        {
+          "id": "c",
+          "text": "The local file quota"
+        },
+        {
+          "id": "d",
+          "text": "The branch subnet-to-site mapping"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Subnet objects map client IP networks to AD DS sites.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/replication/active-directory-replication-concepts"
+      ]
+    },
+    {
+      "id": "q1-014",
+      "objective": "1.2.2",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "Must each AD DS site correspond to exactly one domain?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes; one domain cannot span sites"
+        },
+        {
+          "id": "b",
+          "text": "No; a site cannot contain any domain controllers"
+        },
+        {
+          "id": "c",
+          "text": "No; sites and domains can overlap in both directions"
+        },
+        {
+          "id": "d",
+          "text": "Yes; every site requires its own forest"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Sites represent network topology, whereas domains define a different directory boundary.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/replication/active-directory-replication-concepts"
+      ]
+    },
+    {
+      "id": "q1-015",
+      "objective": "1.2.3",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "An administrator sees an inbound connection object on DC-B. What does it represent?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A user logon script"
+        },
+        {
+          "id": "b",
+          "text": "A replication connection from a source DC to DC-B"
+        },
+        {
+          "id": "c",
+          "text": "An outbound-only DNS query"
+        },
+        {
+          "id": "d",
+          "text": "A DHCP reservation"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Connection objects are stored on the destination and identify the source of inbound replication.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/replication/active-directory-replication-concepts"
+      ]
+    },
+    {
+      "id": "q1-016",
+      "objective": "1.2.3",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "Two AD sites have a site link but replication cannot cross the network. What distinction matters?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A site link describes a logical path but does not create physical connectivity"
+        },
+        {
+          "id": "b",
+          "text": "A site link creates a VPN automatically"
+        },
+        {
+          "id": "c",
+          "text": "Site links replace the KCC"
+        },
+        {
+          "id": "d",
+          "text": "Site links are file shares"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The logical AD topology relies on actual network connectivity.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/replication/active-directory-replication-concepts"
+      ]
+    },
+    {
+      "id": "q1-017",
+      "objective": "1.3.1",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A file owner wants to grant the same access to several users through one AD group. Which group type should be used?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Distribution-only group"
+        },
+        {
+          "id": "b",
+          "text": "DNS zone"
+        },
+        {
+          "id": "c",
+          "text": "Site link"
+        },
+        {
+          "id": "d",
+          "text": "Security group"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Security groups can be assigned permissions, unlike distribution-only groups.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups"
+      ]
+    },
+    {
+      "id": "q1-018",
+      "objective": "1.3.1",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "An email distribution list must be used directly in an access control list, but it is distribution-only. What is the problem?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ACLs apply only to DNS servers"
+        },
+        {
+          "id": "b",
+          "text": "A distribution group forces replication to stop"
+        },
+        {
+          "id": "c",
+          "text": "A distribution group is not security-enabled"
+        },
+        {
+          "id": "d",
+          "text": "Distribution groups are domain controllers"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Distribution-only groups do not provide the security principal behavior needed for access control.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups"
+      ]
+    },
+    {
+      "id": "q1-019",
+      "objective": "1.3.2",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A resource domain needs a group for permissions on its own file servers, containing groups from trusted domains. Which scope fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A site link"
+        },
+        {
+          "id": "b",
+          "text": "Domain local"
+        },
+        {
+          "id": "c",
+          "text": "A DNS zone"
+        },
+        {
+          "id": "d",
+          "text": "An RODC password policy"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Domain local groups can contain principals from trusted domains and grant permissions in the resource domain.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups"
+      ]
+    },
+    {
+      "id": "q1-020",
+      "objective": "1.3.2",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A group must combine suitable members from several domains in the same forest. Which scope should be evaluated?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Universal"
+        },
+        {
+          "id": "b",
+          "text": "Local machine account"
+        },
+        {
+          "id": "c",
+          "text": "RODC-only"
+        },
+        {
+          "id": "d",
+          "text": "DNS conditional forwarder"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Universal groups support membership across domains within a forest.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups"
+      ]
+    },
+    {
+      "id": "q1-021",
+      "objective": "1.3.3",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A load-balanced service runs on several servers and needs one automatically managed domain identity. Which account type fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A shared manually rotated user password"
+        },
+        {
+          "id": "b",
+          "text": "A DNS forwarder"
+        },
+        {
+          "id": "c",
+          "text": "A local-only virtual account on one host"
+        },
+        {
+          "id": "d",
+          "text": "gMSA"
+        }
+      ],
+      "answer": "d",
+      "explanation": "A gMSA supports a shared identity and managed password across authorized servers.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts"
+      ]
+    },
+    {
+      "id": "q1-022",
+      "objective": "1.3.3",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "An administrator wants to change an existing gMSA's password change interval. What does the documentation specify?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Disable all domain controllers"
+        },
+        {
+          "id": "b",
+          "text": "Change a site link cost"
+        },
+        {
+          "id": "c",
+          "text": "Create a new gMSA with the desired interval"
+        },
+        {
+          "id": "d",
+          "text": "Edit the existing interval at any time"
+        }
+      ],
+      "answer": "c",
+      "explanation": "The interval is set at creation, not changed on an existing gMSA.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts"
+      ]
+    },
+    {
+      "id": "q1-023",
+      "objective": "1.4.1",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A new GPO must apply to computers in one OU. What must the administrator configure in addition to the GPO settings?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An RODC password"
+        },
+        {
+          "id": "b",
+          "text": "An applicable link to the OU"
+        },
+        {
+          "id": "c",
+          "text": "A DHCP reservation for each user"
+        },
+        {
+          "id": "d",
+          "text": "An Azure availability zone"
+        }
+      ],
+      "answer": "b",
+      "explanation": "A GPO needs an applicable scope and link for its settings to be processed.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview"
+      ]
+    },
+    {
+      "id": "q1-024",
+      "objective": "1.4.1",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A GPO's directory container has replicated, but its template files are stale on one DC. Where are those template files stored?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SYSVOL"
+        },
+        {
+          "id": "b",
+          "text": "The Azure VM network interface"
+        },
+        {
+          "id": "c",
+          "text": "The DHCP lease database"
+        },
+        {
+          "id": "d",
+          "text": "The local recycle bin"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The Group Policy template resides in SYSVOL, separate from the AD container.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview"
+      ]
+    },
+    {
+      "id": "q1-025",
+      "objective": "1.4.2",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A drive mapping should apply only to users in a particular security group within an otherwise applicable GPO. What should be configured?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An FSMO transfer"
+        },
+        {
+          "id": "b",
+          "text": "A domain rename"
+        },
+        {
+          "id": "c",
+          "text": "A VM checkpoint"
+        },
+        {
+          "id": "d",
+          "text": "Item-level targeting on the preference"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Item-level targeting narrows an individual preference item to matching users or computers.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences"
+      ]
+    },
+    {
+      "id": "q1-026",
+      "objective": "1.4.2",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A preference should set an initial value but preserve later user changes. Which option is appropriate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Delete the entire domain"
+        },
+        {
+          "id": "b",
+          "text": "Disable DNS recursion"
+        },
+        {
+          "id": "c",
+          "text": "Apply once and do not reapply"
+        },
+        {
+          "id": "d",
+          "text": "Reapply the item at every refresh"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Apply-once prevents future Group Policy refreshes from reapplying that item.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences"
+      ]
+    },
+    {
+      "id": "q1-027",
+      "objective": "1.1.1",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A member server has the AD DS role installed but does not yet authenticate users as a DC. What remains?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable client DNS caching"
+        },
+        {
+          "id": "b",
+          "text": "Promote the server to a domain controller"
+        },
+        {
+          "id": "c",
+          "text": "Add a DHCP reservation"
+        },
+        {
+          "id": "d",
+          "text": "Create a local security group"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Installing the role is separate from promoting the server.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-"
+      ]
+    },
+    {
+      "id": "q1-028",
+      "objective": "1.1.1",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "During a new DC deployment, which credential should be planned for offline directory recovery?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Directory Services Restore Mode password"
+        },
+        {
+          "id": "b",
+          "text": "The DHCP failover shared secret"
+        },
+        {
+          "id": "c",
+          "text": "The SMB share password"
+        },
+        {
+          "id": "d",
+          "text": "The user's cached PIN"
+        }
+      ],
+      "answer": "a",
+      "explanation": "DSRM has its own recovery credentials.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-"
+      ]
+    },
+    {
+      "id": "q1-029",
+      "objective": "1.1.1",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A new DC is meant to join an existing domain rather than create a separate forest. Which promotion option is appropriate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a new forest with the same DNS name"
+        },
+        {
+          "id": "b",
+          "text": "Install only the DNS client"
+        },
+        {
+          "id": "c",
+          "text": "Create an unrelated workgroup"
+        },
+        {
+          "id": "d",
+          "text": "Add a domain controller to an existing domain"
+        }
+      ],
+      "answer": "d",
+      "explanation": "The additional-domain-controller option joins the existing domain.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-"
+      ]
+    },
+    {
+      "id": "q1-030",
+      "objective": "1.1.2",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "An Azure VM must be promoted into an existing on-premises domain. What must it resolve first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only its own local hosts file"
+        },
+        {
+          "id": "b",
+          "text": "Only the Azure subscription display name"
+        },
+        {
+          "id": "c",
+          "text": "The existing domain's directory and DNS resources"
+        },
+        {
+          "id": "d",
+          "text": "Only public web hostnames"
+        }
+      ],
+      "answer": "c",
+      "explanation": "The new DC needs DNS and connectivity to the existing directory.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/virtual-dc/adds-on-azure-vm"
+      ]
+    },
+    {
+      "id": "q1-031",
+      "objective": "1.1.2",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "An administrator configures the Azure DC's address only inside the guest. Where should the stable private IP also be configured?",
+      "options": [
+        {
+          "id": "a",
+          "text": "In a VM checkpoint"
+        },
+        {
+          "id": "b",
+          "text": "On the Azure virtual network interface"
+        },
+        {
+          "id": "c",
+          "text": "In a DHCP reservation on the unrelated branch LAN"
+        },
+        {
+          "id": "d",
+          "text": "In a DNS CNAME only"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The Azure virtual-network configuration controls the NIC's assigned private address.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/virtual-dc/adds-on-azure-vm"
+      ]
+    },
+    {
+      "id": "q1-032",
+      "objective": "1.1.2",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "What disk caching setting does Microsoft's Azure AD DS DC deployment example use for the directory data disk?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Disabled"
+        },
+        {
+          "id": "b",
+          "text": "Read-write"
+        },
+        {
+          "id": "c",
+          "text": "Read-only"
+        },
+        {
+          "id": "d",
+          "text": "An SMB cache policy"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The documented deployment example disables host caching on the AD DS data disk.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/virtual-dc/adds-on-azure-vm"
+      ]
+    },
+    {
+      "id": "q1-033",
+      "objective": "1.1.3",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A branch DC must not accept direct directory writes. Which deployment choice fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An additional writable DC"
+        },
+        {
+          "id": "b",
+          "text": "A global catalog on a writable DC only"
+        },
+        {
+          "id": "c",
+          "text": "A DNS secondary server without AD DS"
+        },
+        {
+          "id": "d",
+          "text": "A read-only domain controller"
+        }
+      ],
+      "answer": "d",
+      "explanation": "An RODC hosts a read-only directory replica.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-"
+      ]
+    },
+    {
+      "id": "q1-034",
+      "objective": "1.1.3",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A central team creates a placeholder for a branch DC before a local technician attaches the server. What deployment model is this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A DNS zone transfer"
+        },
+        {
+          "id": "b",
+          "text": "An AD trust shortcut"
+        },
+        {
+          "id": "c",
+          "text": "Staged RODC installation"
+        },
+        {
+          "id": "d",
+          "text": "Forest recovery"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Staged installation creates the RODC account before attaching the server.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-"
+      ]
+    },
+    {
+      "id": "q1-035",
+      "objective": "1.1.3",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "What is the normal direction of AD replication for an RODC?",
+      "options": [
+        {
+          "id": "a",
+          "text": "No directory replication"
+        },
+        {
+          "id": "b",
+          "text": "Inbound from writable domain controllers"
+        },
+        {
+          "id": "c",
+          "text": "Outbound to all writable DCs"
+        },
+        {
+          "id": "d",
+          "text": "Bidirectional writable replication"
+        }
+      ],
+      "answer": "b",
+      "explanation": "An RODC receives directory updates from writable DCs.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-"
+      ]
+    },
+    {
+      "id": "q1-036",
+      "objective": "1.1.4",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A branch user is in both an allowed and a denied RODC password replication policy group. Can that user's password be cached?",
+      "options": [
+        {
+          "id": "a",
+          "text": "No; the deny policy takes precedence"
+        },
+        {
+          "id": "b",
+          "text": "Yes; allow always takes precedence"
+        },
+        {
+          "id": "c",
+          "text": "Yes; all branch users are cached automatically"
+        },
+        {
+          "id": "d",
+          "text": "Only if the user's password never expires"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A deny prevents password caching despite an allow membership.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-"
+      ]
+    },
+    {
+      "id": "q1-037",
+      "objective": "1.1.4",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "What does RODC password prepopulation accomplish for permitted users?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Makes the RODC a writable DC"
+        },
+        {
+          "id": "b",
+          "text": "Grants the users Domain Admin rights"
+        },
+        {
+          "id": "c",
+          "text": "Replicates every domain password automatically"
+        },
+        {
+          "id": "d",
+          "text": "Caches their credentials before they first authenticate at that RODC"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Prepopulation caches permitted credentials in advance.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-"
+      ]
+    },
+    {
+      "id": "q1-038",
+      "objective": "1.1.4",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "An account is allowed by the password replication policy. Does this prove its password is already cached?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes; the allow entry is itself the password"
+        },
+        {
+          "id": "b",
+          "text": "No; permitted accounts can never be cached"
+        },
+        {
+          "id": "c",
+          "text": "No; permission to cache and actual caching are different"
+        },
+        {
+          "id": "d",
+          "text": "Yes; every allowed account is cached immediately"
+        }
+      ],
+      "answer": "c",
+      "explanation": "The policy determines eligibility, not whether caching has already occurred.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-"
+      ]
+    },
+    {
+      "id": "q1-039",
+      "objective": "1.1.5",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "Which FSMO role allocates RID pools to domain controllers?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Infrastructure master"
+        },
+        {
+          "id": "b",
+          "text": "RID master"
+        },
+        {
+          "id": "c",
+          "text": "Schema master"
+        },
+        {
+          "id": "d",
+          "text": "Domain naming master"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The RID master allocates pools used to create unique security principals.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-fsmo-roles"
+      ]
+    },
+    {
+      "id": "q1-040",
+      "objective": "1.1.5",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A team is planning a forest schema extension. Which role holder is relevant?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Schema master"
+        },
+        {
+          "id": "b",
+          "text": "PDC emulator in every child domain"
+        },
+        {
+          "id": "c",
+          "text": "RID master in every domain"
+        },
+        {
+          "id": "d",
+          "text": "Infrastructure master only"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The schema master is the forest-wide role for schema changes.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-fsmo-roles"
+      ]
+    },
+    {
+      "id": "q1-041",
+      "objective": "1.1.5",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "Which domain FSMO role receives preferential replication of password changes and handles account lockout coordination?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Domain naming master"
+        },
+        {
+          "id": "b",
+          "text": "Schema master"
+        },
+        {
+          "id": "c",
+          "text": "RID master"
+        },
+        {
+          "id": "d",
+          "text": "PDC emulator"
+        }
+      ],
+      "answer": "d",
+      "explanation": "The PDC emulator has password and lockout responsibilities.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-fsmo-roles"
+      ]
+    },
+    {
+      "id": "q1-042",
+      "objective": "1.2.1",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A trust allows authentication from another forest. What must still grant access to a file share?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The user's DNS suffix alone"
+        },
+        {
+          "id": "b",
+          "text": "The source forest's DHCP lease"
+        },
+        {
+          "id": "c",
+          "text": "Permissions on the target resource"
+        },
+        {
+          "id": "d",
+          "text": "The trust alone always grants access"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Authentication across a trust and authorization are separate.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/entra/identity/domain-services/concepts-forest-trust"
+      ]
+    },
+    {
+      "id": "q1-043",
+      "objective": "1.2.1",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A one-way trust is being designed. Which distinction is essential?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Which user last changed a password"
+        },
+        {
+          "id": "b",
+          "text": "Which domain trusts and which domain is trusted"
+        },
+        {
+          "id": "c",
+          "text": "Which server has the larger disk"
+        },
+        {
+          "id": "d",
+          "text": "Which DNS zone was created first"
+        }
+      ],
+      "answer": "b",
+      "explanation": "A one-way trust has distinct trusting and trusted sides.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/entra/identity/domain-services/concepts-forest-trust"
+      ]
+    },
+    {
+      "id": "q1-044",
+      "objective": "1.2.2",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A client selects a distant DC even though a local DC is available. What site configuration should be inspected?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The client's IP subnet mapping to an AD site"
+        },
+        {
+          "id": "b",
+          "text": "The file server's quota template"
+        },
+        {
+          "id": "c",
+          "text": "The VM's GPU partition"
+        },
+        {
+          "id": "d",
+          "text": "The DNS record's display name"
+        }
+      ],
+      "answer": "a",
+      "explanation": "AD subnet objects map client IP ranges to sites.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/replication/active-directory-replication-concepts"
+      ]
+    },
+    {
+      "id": "q1-045",
+      "objective": "1.2.2",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "One company domain spans several slow WAN-connected offices. Must each office become a separate domain?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes; every site must be a separate forest"
+        },
+        {
+          "id": "b",
+          "text": "Yes; each subnet requires a new domain"
+        },
+        {
+          "id": "c",
+          "text": "No; sites cannot contain domain controllers"
+        },
+        {
+          "id": "d",
+          "text": "No; one domain can span multiple AD sites"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Sites describe network topology independently of domain boundaries.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/replication/active-directory-replication-concepts"
+      ]
+    },
+    {
+      "id": "q1-046",
+      "objective": "1.2.3",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "An intersite link is configured with a low cost, but replication still cannot cross the WAN. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Site links replace DNS entirely"
+        },
+        {
+          "id": "b",
+          "text": "The link forces every DC to become an RODC"
+        },
+        {
+          "id": "c",
+          "text": "A site link does not create underlying network connectivity"
+        },
+        {
+          "id": "d",
+          "text": "A site link automatically installs a router"
+        }
+      ],
+      "answer": "c",
+      "explanation": "A logical site link still relies on an operational network path.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/replication/active-directory-replication-concepts"
+      ]
+    },
+    {
+      "id": "q1-047",
+      "objective": "1.2.3",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "In AD replication, what does a connection object describe?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Azure storage account"
+        },
+        {
+          "id": "b",
+          "text": "An inbound replication relationship from a source to a destination DC"
+        },
+        {
+          "id": "c",
+          "text": "A user's file share permissions"
+        },
+        {
+          "id": "d",
+          "text": "A DHCP address reservation"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Connection objects represent inbound replication relationships.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/replication/active-directory-replication-concepts"
+      ]
+    },
+    {
+      "id": "q1-048",
+      "objective": "1.3.1",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A group must appear on an access control list for a folder. Which kind is suitable?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A security group"
+        },
+        {
+          "id": "b",
+          "text": "A distribution-only group"
+        },
+        {
+          "id": "c",
+          "text": "A DNS zone scope"
+        },
+        {
+          "id": "d",
+          "text": "An AD site link"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Security-enabled groups can be used as access-control principals.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups"
+      ]
+    },
+    {
+      "id": "q1-049",
+      "objective": "1.3.1",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "An administrator needs an email distribution list that is not used for authorization. Which group type fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A security group required for every distribution list"
+        },
+        {
+          "id": "b",
+          "text": "A computer account"
+        },
+        {
+          "id": "c",
+          "text": "A managed service account"
+        },
+        {
+          "id": "d",
+          "text": "A distribution group"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Distribution groups are intended for email distribution rather than access control.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups"
+      ]
+    },
+    {
+      "id": "q1-050",
+      "objective": "1.3.2",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A resource-domain administrator wants to collect users from several trusted domains into a group granted local resource permissions. Which scope is designed for that purpose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A local computer-only account"
+        },
+        {
+          "id": "b",
+          "text": "A distribution-only group"
+        },
+        {
+          "id": "c",
+          "text": "Domain local"
+        },
+        {
+          "id": "d",
+          "text": "Global limited to the resource domain's accounts only"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Domain local groups can include principals from trusted domains and grant permissions in their domain.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups"
+      ]
+    },
+    {
+      "id": "q1-051",
+      "objective": "1.3.2",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A team needs to combine accounts from multiple domains in one forest before assigning permissions. Which group scope supports this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A DNS delegation"
+        },
+        {
+          "id": "b",
+          "text": "Universal"
+        },
+        {
+          "id": "c",
+          "text": "A global group that only accepts accounts from a different domain"
+        },
+        {
+          "id": "d",
+          "text": "A local machine account"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Universal groups can contain principals from multiple domains in the forest.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups"
+      ]
+    },
+    {
+      "id": "q1-052",
+      "objective": "1.3.3",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "Several authorized servers run the same service and need an automatically managed domain identity. Which account type fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A group managed service account"
+        },
+        {
+          "id": "b",
+          "text": "A shared human administrator account"
+        },
+        {
+          "id": "c",
+          "text": "A local guest account on every server"
+        },
+        {
+          "id": "d",
+          "text": "A static DNS record"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A gMSA can be used by authorized hosts with managed credentials.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts"
+      ]
+    },
+    {
+      "id": "q1-053",
+      "objective": "1.3.3",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A new host cannot retrieve a gMSA password. What should be reviewed?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The DNS record TTL only"
+        },
+        {
+          "id": "b",
+          "text": "The VM's display resolution"
+        },
+        {
+          "id": "c",
+          "text": "The user's browser history"
+        },
+        {
+          "id": "d",
+          "text": "Whether the host is authorized to retrieve the managed password"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Only authorized hosts can retrieve the managed password.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts"
+      ]
+    },
+    {
+      "id": "q1-054",
+      "objective": "1.4.1",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A GPO exists in AD but is not linked to any applicable container. What is the likely result for that OU?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The GPO becomes an RODC"
+        },
+        {
+          "id": "b",
+          "text": "The GPO replaces the OU's DNS settings"
+        },
+        {
+          "id": "c",
+          "text": "The GPO does not apply through that unlinked OU"
+        },
+        {
+          "id": "d",
+          "text": "The GPO automatically applies to every forest object"
+        }
+      ],
+      "answer": "c",
+      "explanation": "A GPO must be linked to an applicable site, domain, or OU.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview"
+      ]
+    },
+    {
+      "id": "q1-055",
+      "objective": "1.4.1",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A GPO's directory object has replicated but clients receive an old template. Which separate component should be checked?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Azure disk tier"
+        },
+        {
+          "id": "b",
+          "text": "SYSVOL replication"
+        },
+        {
+          "id": "c",
+          "text": "The DHCP lease database only"
+        },
+        {
+          "id": "d",
+          "text": "The client GPU driver"
+        }
+      ],
+      "answer": "b",
+      "explanation": "A GPO includes a directory container and a SYSVOL template.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview"
+      ]
+    },
+    {
+      "id": "q1-056",
+      "objective": "1.4.2",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A drive mapping preference should apply only to users in a particular security group. What capability provides item-specific conditions?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Item-level targeting"
+        },
+        {
+          "id": "b",
+          "text": "Changing the forest functional level"
+        },
+        {
+          "id": "c",
+          "text": "A DNS conditional forwarder"
+        },
+        {
+          "id": "d",
+          "text": "A DHCP exclusion"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Item-level targeting evaluates conditions for an individual preference item.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences"
+      ]
+    },
+    {
+      "id": "q1-057",
+      "objective": "1.4.2",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A preference should be applied once without being reapplied during later policy refreshes. Which option fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enforce every refresh"
+        },
+        {
+          "id": "b",
+          "text": "Disable the user's DNS client"
+        },
+        {
+          "id": "c",
+          "text": "Block all OU inheritance"
+        },
+        {
+          "id": "d",
+          "text": "Apply once and do not reapply"
+        }
+      ],
+      "answer": "d",
+      "explanation": "The apply-once option avoids subsequent reapplication.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences"
+      ]
+    },
+    {
+      "id": "q1-058",
+      "objective": "1.2.3",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "An intersite connection should avoid a congested WAN during business hours. What site-link setting should be considered?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The file-screen template"
+        },
+        {
+          "id": "b",
+          "text": "The VM processor count"
+        },
+        {
+          "id": "c",
+          "text": "The replication schedule"
+        },
+        {
+          "id": "d",
+          "text": "The password replication policy"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Site-link schedules govern when intersite replication can occur.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/replication/active-directory-replication-concepts"
+      ]
+    },
+    {
+      "id": "q1-059",
+      "objective": "1.3.3",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A gMSA's password-change interval must be changed after creation. What is required?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Convert the gMSA into a DNS zone"
+        },
+        {
+          "id": "b",
+          "text": "Create a new gMSA with the desired interval"
+        },
+        {
+          "id": "c",
+          "text": "Change the existing gMSA interval in place"
+        },
+        {
+          "id": "d",
+          "text": "Disable the KDS root key"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The password change interval is specified at creation and changing it requires a new gMSA.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts"
+      ]
+    },
+    {
+      "id": "q1-060",
+      "objective": "1.4.2",
+      "type": "single",
+      "scenario_id": "s-1",
+      "stem": "A preference item has two targeting conditions joined by AND. When does it apply?",
+      "options": [
+        {
+          "id": "a",
+          "text": "When both conditions are satisfied"
+        },
+        {
+          "id": "b",
+          "text": "When either condition alone is satisfied"
+        },
+        {
+          "id": "c",
+          "text": "When neither condition is satisfied"
+        },
+        {
+          "id": "d",
+          "text": "Only after an AD forest recovery"
+        }
+      ],
+      "answer": "a",
+      "explanation": "AND targeting requires both item-level conditions to be true.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences"
+      ]
+    },
+    {
+      "id": "q1-061",
+      "objective": "1.1.5",
+      "type": "multi",
+      "scenario_id": "s-1",
+      "stem": "Which two FSMO roles are forest-wide? Select two.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Schema master"
+        },
+        {
+          "id": "b",
+          "text": "Domain naming master"
+        },
+        {
+          "id": "c",
+          "text": "RID master"
+        },
+        {
+          "id": "d",
+          "text": "PDC emulator"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": "Schema master and domain naming master are forest-wide; RID master and PDC emulator are domain-wide.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-fsmo-roles"
+      ]
+    },
+    {
+      "id": "q1-062",
+      "objective": "1.1.4",
+      "type": "tf",
+      "scenario_id": "s-1",
+      "stem": "True or false: An RODC password replication policy that permits an account proves that its password is already cached.",
+      "answer": "false",
+      "explanation": "Permission to cache does not mean the credential has already been cached.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/rodc/install-a-windows-server-2012-active-directory-read-only-domain-controller--rodc---level-200-"
+      ]
+    }
+  ]
+}

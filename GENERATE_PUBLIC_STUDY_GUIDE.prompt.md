@@ -138,25 +138,29 @@ The simulator reads one JSON file per domain from `guides/<EXAM>/questions/`. Au
 
 ### 8. Build + publish the site
 ```powershell
-python engine\build_all.py                    # builds every guide + every quiz bank + manifest
+python engine/build_all.py                    # builds every guide + every quiz bank + manifest
 ```
+On macOS/Linux, use `python3` in place of `python`.
 Or build just this exam:
 ```powershell
-python engine\build_public.py guides\<EXAM>   # -> docs\<EXAM>.html   (must print CLEAN-ROOM: PASS)
-python engine\build_quiz.py   guides\<EXAM>   # -> docs\quiz\<EXAM>.json + docs\quiz\exams.json (CLEAN-ROOM: PASS)
-python engine\build_index.py                  # -> docs\guides.json  (catalog picks up the new guide)
+python engine/build_public.py guides/<EXAM>   # -> docs/<EXAM>.html   (must print CLEAN-ROOM: PASS)
+python engine/build_quiz.py   guides/<EXAM>   # -> docs/quiz/<EXAM>.json + docs/quiz/exams.json (CLEAN-ROOM: PASS)
+python engine/build_index.py                  # -> docs/guides.json  (catalog picks up the new guide)
 ```
 Fix and rebuild until both builds print CLEAN-ROOM: PASS and the guide build shows `missing=[]`.
 
 ### 9. QA, then commit
 - Coverage: `build_public.py` prints `objectives=` — confirm it matches the blueprint's objective
   count; `build_quiz.py` prints per-domain and per-type question counts — confirm they look sane.
-- Render `docs\index.html` **via a local web server** (JS `fetch` needs http, not file://):
+- Render `docs/index.html` **via a local web server** (JS `fetch` needs http, not file://):
   `python -m http.server` in `docs/`, open `http://localhost:8000/`, confirm the new card renders with
   **both** an "Open guide" and a "Practice exam" link, and that each opens correctly with **0 console
   errors**. The practice-exam link is deep-linked (`exam.html?exam=<EXAM>`) — verify it lands on the
   right exam pre-selected. Run a few questions to confirm scoring + the per-domain readiness report.
 - Commit + push. Pages redeploys automatically; the new card + its practice exam appear on the site.
+- When multiple exam PRs are based on the same branch, their generated catalog manifests may omit
+  guides merged after their branch point. After each merge, rebuild the manifests from the updated
+  branch with `build_all.py` before merging the next PR.
 
 ---
 
@@ -184,12 +188,14 @@ catalog), so the landing page and the simulator stay in sync automatically.
 
 ---
 
-## Environment notes (this machine)
-- Windows; backslash paths. CDN access is blocked → the engine **inlines all CSS/JS/SVG** so guides are
+## Environment notes
+- Use forward-slash paths in commands; they work on Windows, macOS, and Linux. Use `python` on Windows
+  and `python3` on macOS/Linux. CDN access may be blocked → the engine **inlines all CSS/JS/SVG** so guides are
   fully offline. Never add a CDN `<script src>`/`<link href>`. (The landing page's `fetch` is same-origin
   and works on Pages / a local server.)
-- PowerShell: fresh process per call; `&&` only chains native commands; no heredocs (pipe a
-  single-quoted here-string to `python -`). Python 3 standard library only.
+- The site build uses only the Python 3 standard library.
+- In GitHub Copilot cloud-agent sessions, the Microsoft Learn MCP tools may be exposed with the
+  `microsoft-learn-` prefix; use the configured Microsoft Learn search, fetch, and code-sample tools.
 - Preferred models: use a strong model (Opus/GPT-5-class) for the most technically nuanced domain; a
   fast Sonnet-class model is fine for the rest and for research.
 - Track the pipeline as todos; run the two parallel phases (research, then authoring) as background

@@ -1,0 +1,170 @@
+<section class="domain" id="domain6" data-domain="6"><h1 id="d6">Domain 6 — Secure Windows Server infrastructure (10–15%)</h1>
+<p class="domain-intro">Protect the server operating system and Active Directory with layered controls, least privilege, and tested administrative procedures.</p>
+<section class="skillgroup" id="sg-6-1"><h2 id="g-6-1">6.1 Secure Windows Server operating system</h2>
+<section class="objective" id="obj-6-1-1" data-skill="Configure and manage exploit protection"><h3 id="o-6-1-1">6.1.1 Configure and manage exploit protection</h3>
+<div class="concept"><p>Exploit protection applies system-wide and application-specific mitigations against exploit techniques.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Some mitigations offer audit mode to assess compatibility without enforcing the mitigation.</li><li>Mitigation settings can be exported to XML and deployed with Group Policy.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Test applications before broad enforcement because mitigations can affect compatibility.</li><li>An application-specific override can differ from the system setting.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants to evaluate an available exploit mitigation without enforcing it on a test app. What should it use?</summary><div class="answer"><b>Answer:</b> Audit mode. <em>Why:</em> Audit mode records potential effects without enforcing the supported mitigation.</div></details>
+<details class="q"><summary><b>Q2.</b> How can an administrator distribute a tested exploit protection configuration?</summary><div class="answer"><b>Answer:</b> Deploy the exported XML using Group Policy. <em>Why:</em> Exploit protection settings can be exported and deployed as XML.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/defender-endpoint/enable-exploit-protection">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-6-1-2" data-skill="Configure and manage Application Control for Windows"><h3 id="o-6-1-2">6.1.2 Configure and manage Application Control for Windows</h3>
+<div class="concept"><p>App Control for Business restricts the code that can run according to policy.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Audit mode records untrusted code while allowing it to run; enforcement mode blocks it.</li><li>OSConfig can deploy Windows Server 2025 App Control policies and maintain them against drift.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Use audit events to identify required software before enforcement.</li><li>Removing an OSConfig-managed policy outside OSConfig can result in drift control restoring it.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Administrators want to identify untrusted applications without blocking them during testing. Which mode fits?</summary><div class="answer"><b>Answer:</b> Audit mode. <em>Why:</em> Audit records the event while allowing the code to run.</div></details>
+<details class="q"><summary><b>Q2.</b> A validated application control policy must prevent untrusted code from executing. Which mode fits?</summary><div class="answer"><b>Answer:</b> Enforcement mode. <em>Why:</em> Enforcement blocks untrusted code and records events.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/security/osconfig/osconfig-how-to-configure-app-control-for-business">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-6-1-3" data-skill="Configure and manage Credential Guard"><h3 id="o-6-1-3">6.1.3 Configure and manage Credential Guard</h3>
+<div class="concept"><p>Credential Guard uses virtualization-based security to isolate selected authentication secrets from the operating system.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>It protects secrets including NTLM hashes and Kerberos ticket-granting tickets.</li><li>Windows Server 2025 can enable it by default on qualifying domain-joined non-domain-controller systems.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Test legacy authentication and delegation compatibility before deployment.</li><li>Credential Guard does not protect the AD database or defend a VM against a privileged host attack.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A server must reduce exposure of Kerberos TGTs to malware running in the operating system. Which feature should be evaluated?</summary><div class="answer"><b>Answer:</b> Credential Guard. <em>Why:</em> Credential Guard isolates certain secrets using virtualization-based security.</div></details>
+<details class="q"><summary><b>Q2.</b> Does Credential Guard protect a guest VM&#x27;s secrets from a privileged attack originating on its Hyper-V host?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> The documented VM protection addresses attacks within the guest, not privileged host attacks.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-6-1-4" data-skill="Configure Microsoft Defender SmartScreen"><h3 id="o-6-1-4">6.1.4 Configure Microsoft Defender SmartScreen</h3>
+<div class="concept"><p>Microsoft Defender SmartScreen evaluates reputation and helps warn about phishing sites and potentially malicious downloaded files.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>SmartScreen can check site and application reputation and present warnings.</li><li>It does not protect against malicious files on internal locations such as SMB network shares.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Reputation checks complement rather than replace application control or malware protection.</li><li>Do not assume SmartScreen covers files accessed solely over an internal share.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A browser user visits a known phishing site. Which feature can provide a reputation-based warning?</summary><div class="answer"><b>Answer:</b> Microsoft Defender SmartScreen. <em>Why:</em> SmartScreen checks reputation for reported phishing and malware sites.</div></details>
+<details class="q"><summary><b>Q2.</b> Does SmartScreen protect malicious files accessed solely through an internal SMB share?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> The documented protection excludes internal locations and network shares.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-6-1-5" data-skill="Implement operating system security by using Group Policies"><h3 id="o-6-1-5">6.1.5 Implement operating system security by using Group Policies</h3>
+<div class="concept"><p>Domain Group Policy centrally applies security and other settings to users and computers within the applicable scope.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>A GPO has an Active Directory container and a template in SYSVOL.</li><li>Links to sites, domains, and organizational units determine where GPOs can apply.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Check both link scope and filtering when a computer does not receive a policy.</li><li>Keep both AD and SYSVOL replication healthy.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A security GPO exists but is not linked to any applicable scope. What should be corrected?</summary><div class="answer"><b>Answer:</b> Link the GPO to the intended scope. <em>Why:</em> A GPO needs an applicable link and scope for processing.</div></details>
+<details class="q"><summary><b>Q2.</b> Which two storage locations should be checked when a GPO differs across domain controllers?</summary><div class="answer"><b>Answer:</b> The AD container and SYSVOL template. <em>Why:</em> A domain GPO is represented in AD and SYSVOL.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-6-1-6" data-skill="Manage Windows Server security baseline by using OSConfig"><h3 id="o-6-1-6">6.1.6 Manage Windows Server security baseline by using OSConfig</h3>
+<div class="concept"><p>OSConfig uses predefined scenarios to apply and maintain security configuration on Windows Server.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Windows Server 2025 scenarios include role-aware security baselines and App Control for Business.</li><li>Drift control can detect and correct deviations from the desired state.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Choose the baseline matching the server&#x27;s role.</li><li>Account for other configuration authorities and precedence when diagnosing changes.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A server repeatedly drifts from its desired OSConfig security state. What feature can restore it?</summary><div class="answer"><b>Answer:</b> Drift control. <em>Why:</em> OSConfig drift control detects and corrects deviations.</div></details>
+<details class="q"><summary><b>Q2.</b> A team wants a predefined security configuration appropriate to a Windows Server role. What OSConfig construct should it select?</summary><div class="answer"><b>Answer:</b> A role-aware scenario. <em>Why:</em> OSConfig scenarios group settings, including role-aware baseline configurations.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/security/osconfig/osconfig-overview">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-6-1-7" data-skill="Implement Windows Local Administrator Password Solution"><h3 id="o-6-1-7">6.1.7 Implement Windows Local Administrator Password Solution</h3>
+<div class="concept"><p>Windows LAPS rotates and backs up local administrator passwords, reducing the risk of a shared password enabling lateral movement.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>A device joined only to AD DS can back up to AD DS; a device joined only to Microsoft Entra ID can back up to Entra ID.</li><li>A hybrid-joined device can use either destination, but not both simultaneously.</li><li>Windows LAPS can also manage the Directory Services Restore Mode password on AD DS domain controllers.</li></ul></div>
+<figure class="diagram" data-svg="domain6"><figcaption>Implement Windows Local Administrator Password Solution: conceptual relationship.</figcaption></figure>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Limit who can retrieve backed-up passwords; management is not a substitute for access control.</li><li>Native Windows LAPS is distinct from the deprecated legacy LAPS product.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An organization wants distinct, regularly rotated local administrator passwords on domain-joined servers. Which feature is designed for this?</summary><div class="answer"><b>Answer:</b> Windows LAPS. <em>Why:</em> Windows LAPS manages and backs up local administrator passwords; the other features solve different problems.</div></details>
+<details class="q"><summary><b>Q2.</b> A hybrid-joined server uses Windows LAPS. Can it back up its managed password to both Entra ID and AD DS at the same time?</summary><div class="answer"><b>Answer:</b> No; select one supported destination. <em>Why:</em> A hybrid-joined device may back up to either supported directory, but not both simultaneously.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-6-1-8" data-skill="Configure and manage Defender for Servers"><h3 id="o-6-1-8">6.1.8 Configure and manage Defender for Servers</h3>
+<div class="concept"><p>Microsoft Defender for Servers offers threat protection and security recommendations for supported servers in hybrid and cloud environments.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>On-premises machines can be onboarded as Arc-enabled servers for full Defender for Servers functionality.</li><li>Plans and deployment scopes differ; review support, permissions, and costs before enabling coverage.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Defender for Servers is part of Defender for Cloud; its capabilities differ by plan.</li><li>Inventory coverage and agent health after onboarding.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An organization wants full Defender for Servers functionality for on-premises servers. What onboarding path should it evaluate?</summary><div class="answer"><b>Answer:</b> Azure Arc-enabled servers. <em>Why:</em> Microsoft documents Arc onboarding for full on-premises Defender for Servers functionality.</div></details>
+<details class="q"><summary><b>Q2.</b> Before enabling Defender for Servers across a subscription, what should be reviewed?</summary><div class="answer"><b>Answer:</b> Plan features, deployment scope, support, permissions, and cost. <em>Why:</em> Defender plans have different features and prerequisites, and may incur costs.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/defender-for-cloud/tutorial-enable-servers-plan">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-6-1-9" data-skill="Manage Windows Firewall, including connection security rules"><h3 id="o-6-1-9">6.1.9 Manage Windows Firewall, including connection security rules</h3>
+<div class="concept"><p>Windows Firewall controls network traffic by profile and rules; connection security rules can use IPsec to secure communications.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Windows Firewall supports domain, private, and public profiles.</li><li>IPsec and firewall rules have different roles: IPsec establishes connection security, while firewall rules control permitted traffic.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Identify the active profile before diagnosing a blocked flow.</li><li>Ensure the firewall rules permit the intended authenticated traffic in addition to the IPsec configuration.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A server is on a public network and a rule is configured only for the domain profile. What should be reviewed?</summary><div class="answer"><b>Answer:</b> The active firewall profile and rule scope. <em>Why:</em> Firewall settings are profile-specific, so the active profile matters.</div></details>
+<details class="q"><summary><b>Q2.</b> A team needs IPsec authentication between servers. What type of rule should it evaluate?</summary><div class="answer"><b>Answer:</b> A connection security rule. <em>Why:</em> Connection security rules configure IPsec-based protections.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/configure-with-command-line">Microsoft Learn documentation</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-6-2"><h2 id="g-6-2">6.2 Secure AD DS</h2>
+<section class="objective" id="obj-6-2-1" data-skill="Configure password policies"><h3 id="o-6-2-1">6.2.1 Configure password policies</h3>
+<div class="concept"><p>Fine-grained password policies enable different password and lockout settings for users within one AD DS domain.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Fine-grained policies apply to users and global security groups.</li><li>Administrators can inspect the resultant password settings for a user to determine the effective fine-grained policy.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Do not assume that assigning multiple password policies makes all of their settings cumulative.</li><li>Review the resultant policy for the actual user.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Privileged users need stricter password settings than other users in the same domain. What should be evaluated?</summary><div class="answer"><b>Answer:</b> A fine-grained password policy. <em>Why:</em> Fine-grained policies allow different password requirements within a domain.</div></details>
+<details class="q"><summary><b>Q2.</b> An administrator needs to determine which fine-grained password policy applies to a user. What should be inspected?</summary><div class="answer"><b>Answer:</b> The user&#x27;s resultant password settings. <em>Why:</em> The resultant settings identify the effective policy for the user.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/fine-grained-password-policies">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-6-2-2" data-skill="Implement Microsoft Entra Password Protection for AD DS"><h3 id="o-6-2-2">6.2.2 Implement Microsoft Entra Password Protection for AD DS</h3>
+<div class="concept"><p>Microsoft Entra Password Protection checks proposed AD DS passwords against global and tenant-specific banned-password lists.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>A domain controller agent validates password changes on the DC where it is installed; a proxy obtains policy from Microsoft Entra ID.</li><li>For consistent enforcement, deploy the DC agent to all domain controllers in the domain.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>This feature supplements rather than replaces existing AD DS password policy.</li><li>A partial deployment is suitable for testing but cannot enforce checks for changes processed by unprotected DCs.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A user changes a password through a DC without the Entra Password Protection agent. Does that DC perform the agent&#x27;s validation?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> The agent validates password changes only on the DCs where it is installed.</div></details>
+<details class="q"><summary><b>Q2.</b> What is the proxy&#x27;s role in on-premises Microsoft Entra Password Protection?</summary><div class="answer"><b>Answer:</b> Forward policy download requests between DC agents and Microsoft Entra ID. <em>Why:</em> The proxy relays password policy download requests and responses.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-password-ban-bad-on-premises">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-6-2-3" data-skill="Manage protected users"><h3 id="o-6-2-3">6.2.3 Manage protected users</h3>
+<div class="concept"><p>The Protected Users security group applies additional credential protections to eligible user accounts.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Domain-side protections include restrictions on NTLM, DES or RC4 Kerberos preauthentication, and delegation.</li><li>Kerberos AES support and the required domain functional level are prerequisites for full protections.</li><li>Test privileged accounts before adding them; service and computer accounts should not be added.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Protected Users members may not be able to sign in offline using cached credentials.</li><li>Test application and delegation compatibility to avoid administrative lockout.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An administrator added to Protected Users can no longer use an NTLM-only application. Why?</summary><div class="answer"><b>Answer:</b> Domain-side Protected Users restrictions prohibit NTLM authentication. <em>Why:</em> Protected Users prevents NTLM authentication under the documented domain protections.</div></details>
+<details class="q"><summary><b>Q2.</b> Which account type should not be added to Protected Users?</summary><div class="answer"><b>Answer:</b> A service account. <em>Why:</em> Microsoft advises against adding service and computer accounts.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/protected-users-security-group">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-6-2-4" data-skill="Harden domain controllers"><h3 id="o-6-2-4">6.2.4 Harden domain controllers</h3>
+<div class="concept"><p>Domain controller hardening reduces the attack surface of systems that hold and authenticate directory identities.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Limit installed software and server roles to those required for the domain controller.</li><li>Keep operating systems updated and apply tested security baselines and audit policies.</li><li>Protect administrative credentials, backups, and physical or virtualization-host access.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A domain controller is a high-value identity system, not a general application host.</li><li>Test policy changes and maintain a documented recovery path.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants to reduce the attack surface of domain controllers. Which change is appropriate?</summary><div class="answer"><b>Answer:</b> Remove unnecessary applications and restrict administration. <em>Why:</em> Reducing unnecessary software and privileged access reduces exposure.</div></details>
+<details class="q"><summary><b>Q2.</b> Why must the virtualization host of a domain controller also be protected?</summary><div class="answer"><b>Answer:</b> A privileged host compromise can affect the DC VM. <em>Why:</em> The host controls the VM and its storage and is therefore part of the trust boundary.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/reducing-the-active-directory-attack-surface">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-6-2-5" data-skill="Restrict access to domain controllers"><h3 id="o-6-2-5">6.2.5 Restrict access to domain controllers</h3>
+<div class="concept"><p>Domain controller access should be limited to necessary users, management paths, services, and network flows.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Use separate privileged accounts and controlled administrative workstations for sensitive administration.</li><li>Apply least-privilege rights and restrict interactive and remote logon according to operational needs.</li><li>Restrict network access while retaining required AD, DNS, authentication, and replication paths.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Blocking required replication or DNS traffic can break the domain.</li><li>Validate emergency administrative access before enforcing restrictive policies.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Administrators need to manage DCs without permitting general user remote logon. What is the preferred approach?</summary><div class="answer"><b>Answer:</b> Restrict remote logon to authorized administrative principals and paths. <em>Why:</em> Limit privileged access to authorized administrators while maintaining required services.</div></details>
+<details class="q"><summary><b>Q2.</b> A firewall change blocks replication between DCs. What should the administrator reconsider?</summary><div class="answer"><b>Answer:</b> Allowing the required directory replication and related service traffic. <em>Why:</em> DC security controls must preserve required directory communication.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/reducing-the-active-directory-attack-surface">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-6-2-6" data-skill="Configure security options for user accounts"><h3 id="o-6-2-6">6.2.6 Configure security options for user accounts</h3>
+<div class="concept"><p>Account options and policy can reduce credential exposure while preserving the access each user needs.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Separate routine and privileged identities and grant only necessary group memberships.</li><li>The sensitive-and-cannot-be-delegated account option prevents delegation of that account&#x27;s credentials through Kerberos delegation.</li><li>Disable or remove unused accounts using an approved lifecycle and protect emergency accounts.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Sensitive-account restrictions can break workflows that rely on delegation; test them.</li><li>Account settings do not replace MFA, monitoring, and secure administrative endpoints.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A privileged human account must not be used in Kerberos delegation. Which account option fits?</summary><div class="answer"><b>Answer:</b> Account is sensitive and cannot be delegated. <em>Why:</em> The sensitive-account flag restricts delegation of the account.</div></details>
+<details class="q"><summary><b>Q2.</b> An administrator uses one privileged account for browsing and domain administration. What reduces exposure?</summary><div class="answer"><b>Answer:</b> Use separate standard and privileged accounts. <em>Why:</em> Separating daily use from administration limits exposure of privileged credentials.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/reducing-the-active-directory-attack-surface">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-6-2-7" data-skill="Configure security options for built-in administrative groups"><h3 id="o-6-2-7">6.2.7 Configure security options for built-in administrative groups</h3>
+<div class="concept"><p>Built-in privileged groups grant powerful rights and should be tightly controlled and monitored.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Review membership of Domain Admins, Enterprise Admins, and built-in Administrators against actual duties.</li><li>AdminSDHolder protects permissions on designated privileged accounts and groups; inherited OU delegation may not apply to protected objects.</li><li>Use narrowly delegated groups for routine tasks rather than broad privileged membership.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Changing membership can affect protected-object permissions and operational access.</li><li>Emergency access must be protected and periodically tested.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A help-desk operator only needs password reset rights in one OU. What is preferable to Domain Admins membership?</summary><div class="answer"><b>Answer:</b> Delegate the required reset right on that OU. <em>Why:</em> OU-scoped delegation follows least privilege.</div></details>
+<details class="q"><summary><b>Q2.</b> An OU delegation does not apply to a protected privileged user. What mechanism should be considered?</summary><div class="answer"><b>Answer:</b> AdminSDHolder protection of privileged objects. <em>Why:</em> Protected objects can have inheritance disabled and permissions maintained by AdminSDHolder.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/reducing-the-active-directory-attack-surface">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-6-2-8" data-skill="Manage AD delegation"><h3 id="o-6-2-8">6.2.8 Manage AD delegation</h3>
+<div class="concept"><p>AD delegation assigns selected directory permissions to principals over a defined scope.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Delegation can target an OU and a specific task such as resetting passwords or managing group membership.</li><li>Use groups rather than individual assignments where practical and review effective permissions.</li><li>Protected accounts and groups can have permissions governed separately by AdminSDHolder.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Delegation of administration is different from Kerberos credential delegation.</li><li>Use the narrowest scope and rights that support the operational task.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A regional team must reset passwords only for users in its OU. What should be configured?</summary><div class="answer"><b>Answer:</b> Delegate password-reset permissions on that OU to a regional group. <em>Why:</em> OU-scoped rights delegate only the needed task.</div></details>
+<details class="q"><summary><b>Q2.</b> A delegated permission appears absent on a protected administrative account. What should be checked?</summary><div class="answer"><b>Answer:</b> Protected-object ACLs and AdminSDHolder behavior. <em>Why:</em> Protected objects can have permissions controlled separately from inherited OU delegation.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/reducing-the-active-directory-attack-surface">Microsoft Learn documentation</a></li><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/delegation-control-wizard">Microsoft Learn documentation</a></li></ul></div></section>
+<section class="objective" id="obj-6-2-9" data-skill="Manage authentication protocols and methods for AD DS"><h3 id="o-6-2-9">6.2.9 Manage authentication protocols and methods for AD DS</h3>
+<div class="concept"><p>AD DS authentication commonly uses Kerberos, with NTLM still relevant to some legacy scenarios.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Kerberos uses a Key Distribution Center and tickets; service principal names identify service instances.</li><li>NTLM compatibility needs should be assessed and audited before restrictions are enforced.</li><li>Protected Users impose stronger restrictions, including requiring Kerberos AES rather than NTLM.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Correct DNS, time synchronization, and SPN registration are important for Kerberos.</li><li>Authentication verifies identity; authorization determines what that identity may do.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A service&#x27;s Kerberos authentication fails after it moves to a new service account. What should be checked?</summary><div class="answer"><b>Answer:</b> The service principal name registration. <em>Why:</em> The service SPN must identify the account running that service.</div></details>
+<details class="q"><summary><b>Q2.</b> Before restricting NTLM across an organization, what is a prudent step?</summary><div class="answer"><b>Answer:</b> Audit and test dependent applications. <em>Why:</em> Auditing and testing identify compatibility impacts before enforcement.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-authentication-overview">Microsoft Learn documentation</a></li><li><a href="https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/protected-users-security-group">Microsoft Learn documentation</a></li></ul></div></section>
+</section>
+</section>

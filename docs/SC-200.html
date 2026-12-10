@@ -1,0 +1,1161 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SC-200 Study Guide — Community Edition</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script>(function(){var r=document.documentElement,T="msg-theme",O="dp600-theme",S="msg-textscale";function g(k){try{return localStorage.getItem(k)}catch(e){return null}}function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}var theme=g(T);if(theme!=="light"&&theme!=="dark"){var old=g(O);if(old==="light"||old==="dark"){theme=old;s(T,theme)}}if(theme==="light"||theme==="dark")r.setAttribute("data-theme",theme);var step=parseInt(g(S),10);if(isNaN(step))step=0;if(step<-2)step=-2;if(step>3)step=3;r.setAttribute("data-textscale",String(step));})();</script>
+<style>/* ===== DP-600 Study Guide — screen styles ===== */
+:root{
+  --navy:#0b3d63; --blue:#0f6cbd; --blue-light:#3a9bdc; --blue-bg:#eaf3fb;
+  --ink:#1b2733; --muted:#5b6b7a; --line:#dde5ec; --bg:#f4f7fa; --card:#ffffff;
+  --code-bg:#f6f8fa; --code-ink:#1b2733; --ok:#107c41; --warn:#b45309; --key:#0f6cbd;
+  --sidebar-w:320px; --top-h:56px; --maxw:900px;
+  --kw:#0000c0; --str:#0a7d3c; --com:#6a737d; --num:#b45309; --fn:#6f42c1;
+  --ui-scale:1;
+}
+:root[data-textscale="-2"]{--ui-scale:.88}
+:root[data-textscale="-1"]{--ui-scale:.94}
+:root[data-textscale="0"]{--ui-scale:1}
+:root[data-textscale="1"]{--ui-scale:1.08}
+:root[data-textscale="2"]{--ui-scale:1.18}
+:root[data-textscale="3"]{--ui-scale:1.3}
+:root[data-theme="dark"]{
+  --navy:#0a2a44; --blue:#4aa8e0; --blue-light:#5fb3e6; --blue-bg:#12242f;
+  --ink:#e7edf3; --muted:#9fb0bf; --line:#25323d; --bg:#0d1519; --card:#121c22;
+  --code-bg:#0f1a20; --code-ink:#e7edf3; --kw:#79b8ff; --str:#7ee787; --com:#8b949e; --num:#ffab70; --fn:#d2a8ff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.6 "Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* Top bar */
+.topbar{position:fixed;top:0;left:0;right:0;min-height:var(--top-h);z-index:40;
+  display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:0 18px;
+  background:var(--navy);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.topbar .brand{font-weight:700;letter-spacing:.2px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.topbar .brand small{font-weight:400;opacity:.8;margin-left:8px}
+.topbar .home-link{color:#fff;text-decoration:none;font-size:13px;white-space:nowrap;
+  background:rgba(255,255,255,.14);border-radius:6px;padding:7px 12px}
+.topbar .home-link:hover{background:rgba(255,255,255,.28)}
+.topbar .spacer{flex:1 1 auto}
+#search{width:min(360px,40vw);min-width:180px;flex:0 1 360px;padding:8px 12px;border-radius:20px;border:none;
+  background:rgba(255,255,255,.15);color:#fff;font-size:14px}
+#search::placeholder{color:rgba(255,255,255,.7)}
+#search:focus{outline:2px solid var(--blue-light);background:rgba(255,255,255,.25)}
+.topbar button{background:rgba(255,255,255,.14);color:#fff;border:none;border-radius:6px;
+  padding:7px 12px;font-size:13px;cursor:pointer}
+.topbar button:hover{background:rgba(255,255,255,.28)}
+#progress-indicator{font-size:13px;opacity:.9;white-space:nowrap}
+
+/* Sidebar TOC */
+.sidebar{position:fixed;top:var(--top-h);left:0;bottom:0;width:var(--sidebar-w);
+  overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:14px 10px 60px}
+.sidebar .toc-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+  padding:10px 10px 4px}
+.sidebar ul{list-style:none;margin:0;padding:0}
+.sidebar li{margin:0}
+.sidebar a.t1{display:block;font-weight:700;color:var(--navy);padding:8px 10px;margin-top:6px;
+  border-radius:6px;font-size:14px}
+:root[data-theme="dark"] .sidebar a.t1{color:var(--blue-light)}
+.sidebar a.t2{display:block;color:var(--ink);padding:5px 10px 5px 18px;font-size:13.5px;border-radius:6px}
+.sidebar .obj{display:flex;align-items:flex-start;gap:7px;padding:3px 8px 3px 22px}
+.sidebar .obj input{margin-top:4px;flex:none;accent-color:var(--ok);cursor:pointer}
+.sidebar .obj a{display:block;color:var(--muted);font-size:12.7px;flex:1;border-radius:5px}
+.sidebar a:hover{background:var(--blue-bg);text-decoration:none}
+.sidebar a.active{background:var(--blue-bg);color:var(--blue)}
+.sidebar .obj.done a{color:var(--ok);text-decoration:line-through;opacity:.75}
+
+/* Main content */
+main{margin-left:var(--sidebar-w);padding:calc(var(--top-h) + 26px) 40px 120px;
+  max-width:calc(var(--maxw) + var(--sidebar-w));}
+.wrap{max-width:var(--maxw);margin:0 auto}
+section.domain{margin-bottom:40px}
+h1{font-size:30px;color:var(--navy);border-bottom:3px solid var(--blue);padding-bottom:10px;margin:38px 0 6px}
+:root[data-theme="dark"] h1{color:var(--blue-light)}
+h2{font-size:23px;color:var(--navy);margin:34px 0 4px}
+:root[data-theme="dark"] h2{color:#cfe6f7}
+h3{font-size:18.5px;color:var(--ink);margin:0;cursor:pointer;user-select:none;
+  display:flex;align-items:center;gap:9px}
+h3::before{content:"\25be";color:var(--blue);font-size:14px;transition:transform .15s;flex:none}
+.objective.collapsed h3::before{transform:rotate(-90deg)}
+h4{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--blue);margin:16px 0 6px}
+
+.domain-intro{color:var(--muted);font-size:15px;margin:6px 0 10px}
+.weight{font-size:14px;background:var(--blue);color:#fff;border-radius:20px;padding:2px 12px;
+  vertical-align:middle;margin-left:10px;font-weight:600}
+p.note{color:var(--muted);font-size:14px;font-style:italic}
+
+/* Skill group + objective cards */
+section.skillgroup{margin:22px 0 26px}
+section.objective{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:16px 20px;margin:16px 0;box-shadow:0 1px 3px rgba(16,40,64,.05)}
+section.objective > *:not(h3){margin-top:10px}
+.objective.collapsed > *:not(h3){display:none}
+
+.concept p{margin:8px 0}
+.facts ul,.tips ul{margin:6px 0;padding-left:22px}
+.facts li,.tips li{margin:5px 0}
+.tips{background:var(--blue-bg);border-radius:8px;padding:2px 16px 12px}
+:root[data-theme="dark"] .tips{background:#13232e}
+
+/* Callouts */
+.callout{border-radius:8px;padding:11px 14px;margin:12px 0;font-size:14.5px;border-left:4px solid}
+.callout.key{background:rgba(15,108,189,.08);border-color:var(--key)}
+.callout.tip{background:rgba(16,124,65,.08);border-color:var(--ok)}
+.callout.warn{background:rgba(180,83,9,.09);border-color:var(--warn)}
+.callout b{color:inherit}
+
+/* Diagrams */
+figure.diagram{margin:16px 0;text-align:center;background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:12px}
+figure.diagram img{max-width:100%;height:auto;border-radius:6px}
+figure.diagram figcaption{color:var(--muted);font-size:13px;margin-top:8px;font-style:italic}
+
+/* Code */
+.code{position:relative;margin:14px 0}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow:auto;margin:0}
+code{font-family:"Cascadia Code","Consolas","SF Mono",Menlo,monospace;font-size:13.3px}
+:not(pre) > code{background:var(--code-bg);padding:1px 6px;border-radius:5px;font-size:13px;
+  border:1px solid var(--line)}
+pre code{color:var(--code-ink);display:block;line-height:1.55}
+.copy-btn{position:absolute;top:8px;right:8px;background:var(--card);border:1px solid var(--line);
+  color:var(--muted);border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer;opacity:0;transition:opacity .12s}
+.code:hover .copy-btn{opacity:1}
+.copy-btn:hover{color:var(--blue);border-color:var(--blue)}
+.copy-btn.copied{color:var(--ok);border-color:var(--ok)}
+.tok-kw{color:var(--kw);font-weight:600}
+.tok-str{color:var(--str)}
+.tok-com{color:var(--com);font-style:italic}
+.tok-num{color:var(--num)}
+.tok-fn{color:var(--fn)}
+
+/* Practice */
+.practice{margin-top:16px;border-top:1px dashed var(--line);padding-top:8px}
+details.q{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;
+  padding:8px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-size:14.5px;list-style:none}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary::before{content:"\2753 ";color:var(--blue)}
+details.q[open] summary::before{content:"\2705 "}
+details.q .answer{margin-top:9px;padding-top:9px;border-top:1px solid var(--line);font-size:14.5px}
+details.q .answer em{color:var(--warn);font-style:normal;font-weight:600}
+
+/* Tables */
+table.cmp{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.7px}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.cmp thead th{background:var(--navy);color:#fff;font-weight:600}
+table.cmp tbody tr:nth-child(even){background:var(--blue-bg)}
+:root[data-theme="dark"] table.cmp tbody tr:nth-child(even){background:#13232e}
+table.cmp td:first-child{font-weight:600;color:var(--navy);background:var(--card)}
+:root[data-theme="dark"] table.cmp td:first-child{color:var(--blue-light)}
+
+/* Cover */
+.cover{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;border-radius:16px;
+  padding:44px 40px;margin:6px 0 24px;text-align:center}
+.cover h1{color:#fff;border:none;font-size:34px;margin:10px 0}
+.cover-badge{display:inline-block;background:rgba(255,255,255,.2);border-radius:20px;
+  padding:4px 16px;font-weight:700;letter-spacing:.05em}
+.cover-sub{font-size:19px;opacity:.95;margin:6px 0}
+.cover-meta{font-size:14px;opacity:.85;max-width:620px;margin:14px auto 0}
+
+/* search no-results + hidden */
+.hidden{display:none !important}
+#noresults{display:none;color:var(--muted);padding:20px;font-style:italic}
+mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 2px}
+
+/* Text scaling targets readable content without stretching fixed UI chrome */
+#content{font-size:calc(16px * var(--ui-scale));overflow-wrap:anywhere}
+#content h1{font-size:calc(30px * var(--ui-scale));line-height:1.25}
+#content h2{font-size:calc(23px * var(--ui-scale));line-height:1.3}
+#content h3{font-size:calc(18.5px * var(--ui-scale));line-height:1.35;align-items:flex-start}
+#content h4{font-size:calc(14px * var(--ui-scale));line-height:1.35}
+#content p,#content li,.concept p,.facts li,.tips li{font-size:calc(16px * var(--ui-scale))}
+.domain-intro{font-size:calc(15px * var(--ui-scale));line-height:1.55}
+p.note{font-size:calc(14px * var(--ui-scale));line-height:1.5}
+.callout{font-size:calc(14.5px * var(--ui-scale));line-height:1.5}
+details.q summary,details.q .answer{font-size:calc(14.5px * var(--ui-scale));line-height:1.5}
+.learn-more{font-size:calc(13.5px * var(--ui-scale));line-height:1.45}
+.disclaimer{font-size:calc(13.8px * var(--ui-scale));line-height:1.5}
+table.cmp{font-size:calc(13.7px * var(--ui-scale))}
+section.objective,details.q,.callout,.tips{overflow-wrap:anywhere}
+
+@media(max-width:1100px){
+  :root{--top-h:106px}
+  .topbar{align-content:center}
+  #search{order:10;flex:1 1 100%;width:auto}
+}
+
+@media(max-width:1000px){
+  :root{--sidebar-w:0px}
+  .sidebar{transform:translateX(-100%);transition:transform .2s;width:300px;z-index:45;box-shadow:4px 0 16px rgba(0,0,0,.2)}
+  .sidebar.open{transform:none}
+  main{margin-left:0;padding-left:20px;padding-right:20px}
+  #menu-btn{display:inline-block}
+}
+#menu-btn{display:none}
+
+/* ===== Public edition: inline SVG diagrams + citations ===== */
+figure.diagram svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.learn-more{margin:12px 0 2px;font-size:13.5px;color:var(--muted)}
+.learn-more b{color:var(--blue);text-transform:uppercase;font-size:11.5px;letter-spacing:.05em}
+.learn-more ul{margin:4px 0 0;padding-left:20px}
+.learn-more li{margin:2px 0}
+.learn-more a{color:var(--blue)}
+.disclaimer{background:rgba(180,83,9,.07);border:1px solid var(--line);border-left:4px solid var(--warn);
+  border-radius:8px;padding:14px 18px;margin:16px 0;font-size:13.8px}
+.disclaimer h4{color:var(--warn);margin-top:0}
+</style></head><body>
+<header class="topbar">
+  <button id="menu-btn" title="Menu">&#9776;</button>
+  <a class="home-link" href="index.html" title="Back to all study guides">&#8592; All guides</a>
+  <div class="brand">SC-200<small>Unofficial study guide</small></div>
+  <div class="spacer"></div>
+  <input id="search" type="search" placeholder="Search the guide&hellip;" autocomplete="off">
+  <span id="progress-indicator"></span>
+  <button id="collapse-btn">Collapse all</button>
+  <button id="theme-btn" title="Toggle light/dark">&#9681;</button>
+  <button id="textdec" title="Decrease text size">A&minus;</button>
+  <button id="textinc" title="Increase text size">A+</button>
+  <button id="print-btn" title="Print / Save as PDF">Print</button>
+</header>
+<nav id="toc" class="sidebar"></nav>
+<main><div class="wrap"><div id="content"><section class="frontmatter">
+  <h1 id="cover">SC-200 Security Operations Analyst — study guide</h1>
+  <p>Work through each objective and practice question, then use the cited Microsoft Learn pages and hands-on labs to reinforce the material and verify current product behavior.</p>
+  <p>The English skills measured are effective October 21, 2026. Microsoft states that a score of 700 is required to pass; a percent-correct practice result is not an official scaled score.</p>
+  <h2 id="blueprint">Blueprint</h2>
+  <table><thead><tr><th>Domain</th><th>Weight</th></tr></thead><tbody>
+    <tr><td>Manage a security operations environment</td><td>40–45%</td></tr>
+    <tr><td>Respond to security incidents</td><td>35–40%</td></tr>
+    <tr><td>Perform threat hunting</td><td>20–25%</td></tr>
+  </tbody></table>
+  <p><a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200">Official study guide and complete skills measured</a></p>
+  <h2 id="disclaimer">Disclaimer &amp; attribution</h2>
+  <p>This independent, unofficial guide is not affiliated with or endorsed by Microsoft. Product names are trademarks used nominatively. The material and practice questions are original and grounded in public Microsoft Learn documentation; objective titles quote the public blueprint. Provided without warranty.</p>
+</section>
+
+<section class="domain" id="domain1" data-domain="1">
+<h1 id="d1">Domain 1 — Manage a security operations environment <span class="weight">40–45%</span></h1>
+<p class="domain-intro">Review the objectives, practice questions, and linked Microsoft Learn references for this domain.</p>
+<section class="skillgroup" id="sg-1-1">
+<h2 id="g-1-1">1.1 Configure automation for Microsoft Defender XDR and Microsoft Sentinel</h2>
+<section class="objective" id="obj-1-1-1" data-skill="1.1.1">
+<h3 id="o-1-1-1">1.1.1 Configure email notifications in Microsoft Defender XDR, including incidents, actions, and threat analytics</h3>
+<div class="concept"><p>Defender XDR email notification rules let the SOC route incidents, response action updates, and threat analytics updates to appropriate recipients.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Incident rules can filter by severity, detection source, and device group; recipients can be tested before saving.</li><li>Response action notifications can filter manual or automated actions, action type, status, and device groups.</li><li>Threat analytics notifications cover newly published or updated reports. Notification permissions and scope must be reviewed.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Incident, action, and threat analytics notifications address different events; one rule type is not a substitute for another.</li><li>Distinguish configuring a policy or rule from actually executing an authorized response.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A SOC wants email when an automated response action fails. Which notification category should it configure?</summary><div class="answer"><b>Answer:</b> Actions. <em>Why:</em> Action notifications support filtering by action status and source.</div></details>
+<details class="q"><summary><b>Q2.</b> A threat intelligence analyst wants email when a new threat report is published. Which category fits?</summary><div class="answer"><b>Answer:</b> Threat analytics. <em>Why:</em> Threat analytics notifications cover new and updated reports.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/m365d-notifications-incidents">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/defender-xdr/m365d-response-actions-notifications">Microsoft Learn: objective reference 2</a></li><li><a href="https://learn.microsoft.com/defender-xdr/m365d-threat-analytics-notifications">Microsoft Learn: objective reference 3</a></li></ul></div></section>
+<section class="objective" id="obj-1-1-2" data-skill="1.1.2">
+<h3 id="o-1-1-2">1.1.2 Configure alert notifications in Microsoft Defender XDR, including tuning, suppression, and correlation</h3>
+<div class="concept"><p>Alert tuning reduces repeated benign alerts while preserving useful signals; incident correlation groups related alerts into a broader investigation.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Scope a tuning or suppression rule to a known benign pattern rather than silencing a broad detection without analysis.</li><li>Alert email notification rules select severities, device scope, and recipients; send a test email and verify role and device-group scope.</li><li>Review rule effects, investigation results, and recurrence as the environment changes.</li><li>Restricting correlation to scoped device groups affects future correlations and can split what would otherwise be one cross-group incident.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>An alert notification sends email; tuning changes alert handling and is not an email routing rule.</li><li>Distinguish configuring a policy or rule from actually executing an authorized response.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A documented administrative tool repeatedly causes the same benign alert on one device group. What is the most targeted response?</summary><div class="answer"><b>Answer:</b> Create a narrowly scoped alert tuning rule. <em>Why:</em> Narrow tuning addresses the known benign pattern without suppressing unrelated activity.</div></details>
+<details class="q"><summary><b>Q2.</b> What is a consequence of restricting correlation to device groups?</summary><div class="answer"><b>Answer:</b> Related alerts across groups can appear in separate incidents. <em>Why:</em> Scoped correlation can split future cross-group incidents.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/alert-tuning">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/defender-endpoint/manage-suppression-rules">Microsoft Learn: objective reference 2</a></li><li><a href="https://learn.microsoft.com/defender-endpoint/advanced-features">Microsoft Learn: objective reference 3</a></li><li><a href="https://learn.microsoft.com/defender-xdr/configure-email-notifications">Microsoft Learn: objective reference 4</a></li></ul></div></section>
+<section class="objective" id="obj-1-1-3" data-skill="1.1.3">
+<h3 id="o-1-1-3">1.1.3 Configure Microsoft Defender for Endpoint advanced features</h3>
+<div class="concept"><p>Endpoint advanced features control optional capabilities in the Defender portal. Enable only capabilities supported by the deployment and required for the operational workflow.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Live response must be enabled before permitted analysts can initiate sessions.</li><li>EDR in block mode can remediate malicious artifacts even when Microsoft Defender Antivirus is passive, subject to prerequisites.</li><li>Device discovery can use onboarded devices to discover unmanaged devices on the network.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A feature toggle does not replace licensing, onboarding, device compatibility, or role permissions.</li><li>Distinguish configuring a policy or rule from actually executing an authorized response.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An analyst with the correct role cannot initiate live response because the tenant capability is disabled. What must an administrator review?</summary><div class="answer"><b>Answer:</b> Endpoint advanced feature settings. <em>Why:</em> Live response must be enabled in advanced features.</div></details>
+<details class="q"><summary><b>Q2.</b> Which capability helps identify unmanaged devices through onboarded devices?</summary><div class="answer"><b>Answer:</b> Device discovery. <em>Why:</em> Device discovery uses onboarded devices to help find unmanaged network devices.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-endpoint/advanced-features">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+<section class="objective" id="obj-1-1-4" data-skill="1.1.4">
+<h3 id="o-1-1-4">1.1.4 Configure rules settings in Microsoft Defender for Endpoint</h3>
+<div class="concept"><p>Endpoint rules and settings include indicators and exclusions with different scopes and effects. Select the narrow mechanism that addresses the documented operational need.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Indicators can specify response to supported files, certificates, IP addresses, or URLs and domains, subject to capability prerequisites.</li><li>Antivirus exclusions and automation folder exclusions affect different protection or investigation behavior.</li><li>Review scope, justification, and expiration where supported; broad exceptions can hide real threats.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Do not treat an antivirus exclusion as interchangeable with a suppression rule or an indicator.</li><li>Distinguish configuring a policy or rule from actually executing an authorized response.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants to allow or block a supported file hash for endpoints. Which mechanism should it evaluate?</summary><div class="answer"><b>Answer:</b> A file indicator. <em>Why:</em> File indicators are intended to govern supported file-related response.</div></details>
+<details class="q"><summary><b>Q2.</b> A team needs to omit a folder from automated investigation rather than disable antivirus scanning. What should it review?</summary><div class="answer"><b>Answer:</b> Automation folder exclusions. <em>Why:</em> Automation folder exclusions affect automated investigation scope and differ from antivirus exclusions.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-endpoint/indicator-manage">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/defender-endpoint/defender-endpoint-exclusions-overview">Microsoft Learn: objective reference 2</a></li><li><a href="https://learn.microsoft.com/defender-endpoint/automation-folder-exclusions-configure">Microsoft Learn: objective reference 3</a></li></ul></div></section>
+<section class="objective" id="obj-1-1-5" data-skill="1.1.5">
+<h3 id="o-1-1-5">1.1.5 Configure custom data collection in Microsoft Defender for Endpoint</h3>
+<div class="concept"><p>Custom data collection adds targeted endpoint telemetry for specialized investigations; it does not replace the default Defender for Endpoint collection.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Create dynamic device tags in Asset Rule Management before configuring a rule; manual tags cannot target this feature.</li><li>A connected Sentinel workspace is required, and filters can target event properties to limit noise.</li><li>Custom tables include DeviceCustomProcessEvents, DeviceCustomFileEvents, and DeviceCustomNetworkEvents.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Validate that the targeted devices actually emit matching events and that the custom table receives them.</li><li>Distinguish configuring a policy or rule from actually executing an authorized response.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A collection rule must follow changes in a device population automatically. What targeting mechanism is required?</summary><div class="answer"><b>Answer:</b> Dynamic device tags. <em>Why:</em> Custom data collection requires dynamic tags for device targeting.</div></details>
+<details class="q"><summary><b>Q2.</b> A team adds a custom file collection rule. What happens to default endpoint telemetry?</summary><div class="answer"><b>Answer:</b> It continues alongside the custom collection. <em>Why:</em> Custom rules add to rather than replace the default collection.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-endpoint/custom-data-collection">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+<section class="objective" id="obj-1-1-6" data-skill="1.1.6">
+<h3 id="o-1-1-6">1.1.6 Configure security policies for Microsoft Defender for Endpoint, including attack surface reduction (ASR) rules</h3>
+<div class="concept"><p>Attack surface reduction (ASR) rules limit behaviors frequently abused in attacks. Deploy a policy to appropriate devices and evaluate operational impact before broad enforcement.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>ASR rule configuration can use Intune endpoint security policies for supported devices.</li><li>Audit mode helps measure activity that would be affected before moving a rule to block.</li><li>Test exclusions narrowly and monitor events after deployment; an exclusion is a security trade-off.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Audit mode observes rather than enforcing the same prevention as block mode.</li><li>Distinguish configuring a policy or rule from actually executing an authorized response.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Before enforcing a new ASR rule widely, a team wants to measure potential disruption. Which mode is appropriate?</summary><div class="answer"><b>Answer:</b> Audit. <em>Why:</em> Audit mode records relevant activity without imposing the block action.</div></details>
+<details class="q"><summary><b>Q2.</b> A legitimate application conflicts with an ASR rule on a small device subset. What is the safer response?</summary><div class="answer"><b>Answer:</b> Investigate and apply a justified narrow exception if needed. <em>Why:</em> A narrow, reviewed exception limits exposure while addressing a verified conflict.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-configure">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-overview">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-1-1-7" data-skill="1.1.7">
+<h3 id="o-1-1-7">1.1.7 Manage automated investigation and response capabilities in Microsoft Defender XDR</h3>
+<div class="concept"><p>Automated investigation and response (AIR) investigates supported alerts and proposes or applies remediation. Device group automation settings influence whether device actions require approval.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Review the remediation level for each device group and the service, licensing, and permissions prerequisites.</li><li>Action center is used to review and manage remediation actions, including actions pending approval.</li><li>For email and email content, AIR remediation actions await approval, even though some Office 365 alerts can trigger an automated investigation.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Do not assume that a single automation setting governs all workloads or all response features.</li><li>Distinguish configuring a policy or rule from actually executing an authorized response.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An automated investigation proposes an email remediation. Where should the team review its pending action?</summary><div class="answer"><b>Answer:</b> Action center. <em>Why:</em> Email and content remediation actions await approval in Action center.</div></details>
+<details class="q"><summary><b>Q2.</b> An endpoint action is waiting for approval although the team expected automatic remediation. What should the administrator check?</summary><div class="answer"><b>Answer:</b> The device group&#x27;s remediation level. <em>Why:</em> The device group&#x27;s automation level influences whether device remediation needs approval.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/m365d-configure-auto-investigation-response">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+<section class="objective" id="obj-1-1-8" data-skill="1.1.8">
+<h3 id="o-1-1-8">1.1.8 Configure automatic attack disruption in Microsoft Defender XDR</h3>
+<div class="concept"><p>Automatic attack disruption uses signals from deployed Defender products to contain supported high-impact attacks. Effective coverage depends on the necessary workloads, permissions, and configuration.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Review containment actions in the incident and Action center.</li><li>Defender for Endpoint must be deployed to perform its supported device actions; Standard discovery is required for automatic Contain device.</li><li>Device group settings affect automatic disruption; Microsoft documents that semi automation can permit disruption without manual approval.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Distinguish attack disruption from the approval behavior of AIR remediation; confirm prerequisites for the actual action.</li><li>Distinguish configuring a policy or rule from actually executing an authorized response.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Automatic Contain device is required for supported attacks. Which discovery setting must be checked?</summary><div class="answer"><b>Answer:</b> Standard discovery in Defender for Endpoint. <em>Why:</em> Microsoft documents Standard discovery as a prerequisite for automatic Contain device.</div></details>
+<details class="q"><summary><b>Q2.</b> An operator needs to review containment already applied by attack disruption. Where should they look?</summary><div class="answer"><b>Answer:</b> The incident and Action center. <em>Why:</em> Disruption containment actions can be reviewed and managed in incidents and Action center.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/configure-attack-disruption">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+<section class="objective" id="obj-1-1-9" data-skill="1.1.9">
+<h3 id="o-1-1-9">1.1.9 Configure and manage device groups, permissions, and automation levels in Microsoft Defender for Endpoint</h3>
+<div class="concept"><p>Device groups organize endpoint scope for operational access and remediation settings. A group can associate matching devices with an automation level and appropriate permissions.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Review group membership and role scope together when troubleshooting missing devices or actions.</li><li>Matching uses device attributes; when a device matches more than one group, it is assigned to the highest-ranked group.</li><li>A group without an assigned Entra user group is accessible to users with portal access; explicitly review the resulting scope.</li><li>The remediation level determines whether supported device actions proceed automatically or require approval.</li><li>Use least privilege for analysts and verify that the intended devices match the group definition.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Automation level controls response behavior; membership alone does not grant an analyst permission to perform every action.</li><li>Distinguish configuring a policy or rule from actually executing an authorized response.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An analyst cannot see a device assigned to another operational team. Which configuration should be reviewed?</summary><div class="answer"><b>Answer:</b> The analyst&#x27;s role and device-group scope. <em>Why:</em> Device-group scope and role permissions govern operational access.</div></details>
+<details class="q"><summary><b>Q2.</b> The SOC wants endpoint remediation to require approval for a particular group. What should it review?</summary><div class="answer"><b>Answer:</b> The group&#x27;s automation or remediation level. <em>Why:</em> Device group remediation settings influence the approval behavior of supported actions.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/m365d-configure-auto-investigation-response">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/defender-endpoint/devices-overview">Microsoft Learn: objective reference 2</a></li><li><a href="https://learn.microsoft.com/defender-endpoint/machine-groups">Microsoft Learn: objective reference 3</a></li></ul></div></section>
+<section class="objective" id="obj-1-1-10" data-skill="1.1.10">
+<h3 id="o-1-1-10">1.1.10 Create and configure automation rules in Microsoft Sentinel</h3>
+<div class="concept"><p>Sentinel automation rules apply conditions and ordered actions to supported incident or alert triggers, reducing repetitive triage work.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Rules can update incident properties and invoke an appropriate playbook when trigger and conditions match.</li><li>Execution order and expiration are operational settings; test conditions on representative incidents.</li><li>Incident updates can trigger automation, so design conditions carefully to avoid unintended repeated actions.</li></ul></div>
+<figure class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 150" role="img" aria-labelledby="automation-title">
+<title id="automation-title">Incident automation</title>
+<rect width="920" height="150" rx="14" fill="#eef5fb"/>
+<rect x="20" y="45" width="195" height="60" rx="10" fill="#fff" stroke="#146394" stroke-width="2"/>
+<text x="117" y="80" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#102f45">Incident trigger</text>
+<path d="M215 75h25m-7 -6 7 6 -7 6" fill="none" stroke="#146394" stroke-width="3"/>
+<rect x="245" y="45" width="195" height="60" rx="10" fill="#fff" stroke="#146394" stroke-width="2"/>
+<text x="342" y="80" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#102f45">Rule conditions</text>
+<path d="M440 75h25m-7 -6 7 6 -7 6" fill="none" stroke="#146394" stroke-width="3"/>
+<rect x="470" y="45" width="195" height="60" rx="10" fill="#fff" stroke="#146394" stroke-width="2"/>
+<text x="567" y="80" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#102f45">Update or playbook</text>
+<path d="M665 75h25m-7 -6 7 6 -7 6" fill="none" stroke="#146394" stroke-width="3"/>
+<rect x="695" y="45" width="195" height="60" rx="10" fill="#fff" stroke="#146394" stroke-width="2"/>
+<text x="792" y="80" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#102f45">Review outcome</text>
+</svg>
+<figcaption>Incident automation invokes a workflow.</figcaption></figure>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>An automation rule orchestrates when actions run; a playbook implements the workflow.</li><li>Distinguish configuring a policy or rule from actually executing an authorized response.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A SOC wants new matching incidents assigned to its phishing queue. What should it configure?</summary><div class="answer"><b>Answer:</b> An incident automation rule with a matching condition and assignment action. <em>Why:</em> An automation rule can assign incidents when configured conditions match.</div></details>
+<details class="q"><summary><b>Q2.</b> An automation rule unexpectedly acts on too many incidents. What is the first configuration to review?</summary><div class="answer"><b>Answer:</b> Its trigger and conditions. <em>Why:</em> Trigger and conditions determine when the rule applies.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/automate-incident-handling-with-automation-rules">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/create-manage-use-automation-rules">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-1-1-11" data-skill="1.1.11">
+<h3 id="o-1-1-11">1.1.11 Create and configure Microsoft Sentinel playbooks</h3>
+<div class="concept"><p>A Sentinel playbook is a workflow built on Azure Logic Apps that can automate enrichment, notification, or response to supported Sentinel events.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Choose the trigger appropriate to the incident, alert, or entity workflow and connect the required services.</li><li>Incident-triggered playbooks require appropriate permissions for the Sentinel service account in addition to the author&#x27;s permissions.</li><li>Playbooks can be run manually where supported or invoked through automation rules.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Validate connector credentials, permissions, and trigger compatibility before relying on automation during an incident.</li><li>Distinguish configuring a policy or rule from actually executing an authorized response.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An automation rule should invoke a multi-step enrichment workflow. What implements the workflow?</summary><div class="answer"><b>Answer:</b> A Sentinel playbook. <em>Why:</em> A playbook implements the Logic Apps workflow; the automation rule can invoke it.</div></details>
+<details class="q"><summary><b>Q2.</b> An incident-triggered playbook fails because Sentinel cannot access its resource group. What should be reviewed?</summary><div class="answer"><b>Answer:</b> The Sentinel service account&#x27;s playbook permissions. <em>Why:</em> Incident-triggered execution requires the Sentinel service account to have the necessary permissions.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/automation/automate-responses-with-playbooks">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/automation/run-playbooks">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-1-2">
+<h2 id="g-1-2">1.2 Configure the Microsoft Sentinel SIEM and platform</h2>
+<section class="objective" id="obj-1-2-1" data-skill="1.2.1">
+<h3 id="o-1-2-1">1.2.1 Specify Microsoft Sentinel roles</h3>
+<div class="concept"><p>Sentinel access combines workspace-scoped roles and, in the Defender portal, unified RBAC capabilities. Choose permissions for the action and the data scope.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Reader permissions support viewing; responder permissions support investigation and incident response; contributor permissions support wider configuration.</li><li>Data lake tasks and playbook execution can require additional permissions.</li><li>Assign the least privilege needed at the appropriate scope and test access using the intended user.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A role that permits viewing an incident does not automatically grant every remediation action.</li><li>Check the relevant portal, workspace scope, and role before assuming a setting or permission applies.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team needs to investigate and manage incidents without administering all Sentinel resources. Which role should be evaluated?</summary><div class="answer"><b>Answer:</b> Microsoft Sentinel Responder. <em>Why:</em> Responder is designed for incident investigation and response, whereas broad ownership exceeds that need.</div></details>
+<details class="q"><summary><b>Q2.</b> An analyst can see an incident but cannot run a particular response action. What is the correct next step?</summary><div class="answer"><b>Answer:</b> Check action-specific permissions and scope. <em>Why:</em> Action permissions and resource scope can differ from incident read access.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/roles">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+<section class="objective" id="obj-1-2-2" data-skill="1.2.2">
+<h3 id="o-1-2-2">1.2.2 Manage data retention for XDR and Microsoft Sentinel tables, including Analytics, Data lake, and XDR tiers</h3>
+<div class="concept"><p>Retention and tier choices trade real-time capability against long-term storage and cost. Review table-specific eligibility and the effect on dependent content before changing settings.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Analytics supports interactive detection and hunting; Data Lake tier supports historical analysis such as KQL jobs but not the full set of real-time features.</li><li>Analytics retention and total retention are separate settings for applicable tables.</li><li>XDR default retention and ISOC-specific benefits differ; consult current table and billing guidance rather than applying one generic assumption.</li></ul></div>
+<figure class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 150" role="img" aria-labelledby="tiers-title">
+<title id="tiers-title">Data tier decisions</title>
+<rect width="920" height="150" rx="14" fill="#eef5fb"/>
+<rect x="20" y="45" width="195" height="60" rx="10" fill="#fff" stroke="#146394" stroke-width="2"/>
+<text x="117" y="80" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#102f45">Source data</text>
+<path d="M215 75h25m-7 -6 7 6 -7 6" fill="none" stroke="#146394" stroke-width="3"/>
+<rect x="245" y="45" width="195" height="60" rx="10" fill="#fff" stroke="#146394" stroke-width="2"/>
+<text x="342" y="80" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#102f45">Analytics tier</text>
+<path d="M440 75h25m-7 -6 7 6 -7 6" fill="none" stroke="#146394" stroke-width="3"/>
+<rect x="470" y="45" width="195" height="60" rx="10" fill="#fff" stroke="#146394" stroke-width="2"/>
+<text x="567" y="80" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#102f45">Lake retention</text>
+<path d="M665 75h25m-7 -6 7 6 -7 6" fill="none" stroke="#146394" stroke-width="3"/>
+<rect x="695" y="45" width="195" height="60" rx="10" fill="#fff" stroke="#146394" stroke-width="2"/>
+<text x="792" y="80" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#102f45">Historical KQL job</text>
+</svg>
+<figcaption>Choose data tier according to analysis requirements.</figcaption></figure>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Moving data out of Analytics can break rules, workbooks, or hunting that depend on interactive data.</li><li>Check the relevant portal, workspace scope, and role before assuming a setting or permission applies.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A detection requires low-latency analytics on a table. Which tier is appropriate?</summary><div class="answer"><b>Answer:</b> Analytics tier. <em>Why:</em> The Analytics tier supports real-time detection and interactive analysis.</div></details>
+<details class="q"><summary><b>Q2.</b> Before switching a table to Data Lake-only, what should the team check?</summary><div class="answer"><b>Answer:</b> Dependencies on real-time analytics and hunting. <em>Why:</em> A tier change can prevent real-time dependent content from working.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/manage-table-tiers-retention">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+<section class="objective" id="obj-1-2-3" data-skill="1.2.3">
+<h3 id="o-1-2-3">1.2.3 Create and configure Microsoft Sentinel workbooks</h3>
+<div class="concept"><p>Sentinel workbooks combine queries, parameters, and visualizations to monitor and communicate operational trends.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Start with an appropriate template or create a workbook, then configure data sources, queries, and visualizations.</li><li>Parameters such as time range and workspace help users reuse a view for different scopes.</li><li>A workbook visualizes data; it is not itself an analytics detection rule.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Check the underlying query, time range, access permissions, and source table if a chart appears empty.</li><li>Check the relevant portal, workspace scope, and role before assuming a setting or permission applies.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A SOC manager wants an interactive dashboard of incident trends. What should the team create?</summary><div class="answer"><b>Answer:</b> A Sentinel workbook. <em>Why:</em> A workbook presents query results as interactive visualizations.</div></details>
+<details class="q"><summary><b>Q2.</b> A workbook shows no data even though incidents exist. What should be checked first?</summary><div class="answer"><b>Answer:</b> The query, time range, workspace, and permissions. <em>Why:</em> An incorrect query or scope can produce an empty visualization.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/monitor-your-data">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+<section class="objective" id="obj-1-2-4" data-skill="1.2.4">
+<h3 id="o-1-2-4">1.2.4 Optimize the Microsoft Sentinel platform, including SOC optimization recommendations</h3>
+<div class="concept"><p>SOC optimization surfaces recommendations about coverage gaps and data value so teams can prioritize platform improvements.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Recommendations are tailored to environment data and coverage; review supporting details and dependencies.</li><li>Reducing duplicate Defender data ingestion requires updating and validating dependent content before changing ingestion.</li><li>Track recommendations through their lifecycle and measure the result rather than treating a recommendation as an automatic change.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Cost savings must not come at the expense of necessary detection, retention, or compliance coverage.</li><li>Check the relevant portal, workspace scope, and role before assuming a setting or permission applies.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A recommendation suggests reducing duplicate Defender data ingestion. What should happen before changing ingestion?</summary><div class="answer"><b>Answer:</b> Inventory and validate dependent rules, workbooks, and other content. <em>Why:</em> Dependencies must be updated and validated to avoid coverage gaps.</div></details>
+<details class="q"><summary><b>Q2.</b> What is the purpose of SOC optimization recommendations?</summary><div class="answer"><b>Answer:</b> Identify opportunities to improve coverage and data value. <em>Why:</em> Recommendations help prioritize coverage and cost improvements; they are not proof of complete protection.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/soc-optimization/soc-optimization-access">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-1-3">
+<h2 id="g-1-3">1.3 Ingest data into the Microsoft Sentinel SIEM and platform</h2>
+<section class="objective" id="obj-1-3-1" data-skill="1.3.1">
+<h3 id="o-1-3-1">1.3.1 Select data connectors based on data source requirements, including Windows logs and security events</h3>
+<div class="concept"><p>A connector brings a supported source into Sentinel. Choose it by source, format, collection mechanism, destination, and prerequisites rather than by a familiar name alone.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Windows event collection can use an agent-based connector and a data collection rule.</li><li>Appliance logs may use Syslog or CEF through a Linux forwarder and Azure Monitor Agent.</li><li>Check required permissions, deployment, ingestion latency, volume, and licensing before enabling a connector.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>After setup, query the expected table to verify actual ingestion rather than relying solely on a connected label.</li><li>Verify the entire path from source generation through collection and routing to the expected table.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A security appliance emits CEF. Which collection approach should be evaluated?</summary><div class="answer"><b>Answer:</b> CEF via AMA using a suitable Linux forwarder. <em>Why:</em> The CEF via AMA connector collects CEF from supported sources through a Linux agent or forwarder.</div></details>
+<details class="q"><summary><b>Q2.</b> How can an analyst verify that a configured connector is actually delivering useful data?</summary><div class="answer"><b>Answer:</b> Query the expected table for recent source records. <em>Why:</em> Recent expected records validate the data path more directly than configuration alone.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/connect-data-sources">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/connect-services-windows-based">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-1-3-2" data-skill="1.3.2">
+<h3 id="o-1-3-2">1.3.2 Configure collection of Windows Security events by using Windows Security Events via AMA, including data collection rules</h3>
+<div class="concept"><p>Windows Security Events via AMA uses agent and DCR configuration to select and route security events from the targeted Windows hosts.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Choose the relevant Windows event channels and event sets or XPath filters in the collection rule.</li><li>Associate the DCR with the intended agent-enabled machines; non-Azure systems can require Azure Arc.</li><li>Validate recent events and tune collection to retain security value without unnecessary volume.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A DCR describes collection; an unassociated or unhealthy agent cannot deliver the expected data.</li><li>Verify the entire path from source generation through collection and routing to the expected table.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A DCR is created but no events arrive from a server. Which association should be checked?</summary><div class="answer"><b>Answer:</b> The rule&#x27;s association with the agent-enabled server. <em>Why:</em> The DCR must apply to the machine collecting the events.</div></details>
+<details class="q"><summary><b>Q2.</b> A SOC wants to reduce unnecessary Windows events while keeping selected events. What should it configure?</summary><div class="answer"><b>Answer:</b> Appropriate event selection or XPath in the DCR. <em>Why:</em> The DCR selects which Windows events the agent collects.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/azure-monitor/vm/data-collection-windows-events">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/windows-security-event-id-reference">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-1-3-3" data-skill="1.3.3">
+<h3 id="o-1-3-3">1.3.3 Plan and configure collection of Windows Security events by using Windows Event Forwarding (WEF)</h3>
+<div class="concept"><p>Windows Event Forwarding (WEF) forwards selected events from Windows sources to a Windows Event Collector. The collector can then provide forwarded events to the monitoring pipeline.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Subscriptions define which events are forwarded and which machines participate.</li><li>Configure forwarding and collector access, then configure the supported agent and DCR on the collection path.</li><li>Validate both source-to-collector forwarding and collector-to-workspace ingestion.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A working collector does not prove that the correct forwarded event channel is selected for ingestion.</li><li>Verify the entire path from source generation through collection and routing to the expected table.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A SOC wants Windows hosts to forward selected events to a central Windows collector. What capability provides this?</summary><div class="answer"><b>Answer:</b> Windows Event Forwarding subscriptions. <em>Why:</em> WEF subscriptions control the collection of selected Windows events at the collector.</div></details>
+<details class="q"><summary><b>Q2.</b> Events reach the Windows collector but are absent in Sentinel. What part of the path should be checked next?</summary><div class="answer"><b>Answer:</b> The collector agent, DCR, and forwarded-event selection. <em>Why:</em> The collector-to-workspace path needs its own agent and collection configuration.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/windows/security/operating-system-security/device-management/use-windows-event-forwarding-to-assist-in-intrusion-detection">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/connect-services-windows-based">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-1-3-4" data-skill="1.3.4">
+<h3 id="o-1-3-4">1.3.4 Plan and configure Syslog via AMA and Common Event Format (CEF) via AMA connectors</h3>
+<div class="concept"><p>Syslog and CEF connectors use Azure Monitor Agent (AMA) and data collection rules (DCRs) to collect security messages. An agent can run on a Linux source or on a Linux forwarder receiving messages from appliances.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>The forwarder&#x27;s syslog daemon receives messages and passes them to AMA; the DCR selects facilities and severities.</li><li>Plain Syslog lands in the Syslog table; CEF lands in CommonSecurityLog.</li><li>Overlapping facility selections can duplicate CEF messages. Separate facilities or filter the Syslog stream with an ingestion-time transformation.</li></ul></div>
+<figure class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 180" role="img" aria-labelledby="title desc">
+<title id="title">Syslog and CEF collection</title>
+<desc id="desc">Devices send logs to a Linux forwarder and agent; the data collection rule selects the messages, which enter the corresponding tables.</desc>
+<rect width="900" height="180" rx="14" fill="#eef5fb"/>
+<g fill="#fff" stroke="#146394" stroke-width="2">
+<rect x="20" y="52" width="160" height="70" rx="9"/>
+<rect x="240" y="52" width="180" height="70" rx="9"/>
+<rect x="480" y="52" width="160" height="70" rx="9"/>
+<rect x="700" y="20" width="180" height="57" rx="9"/>
+<rect x="700" y="103" width="180" height="57" rx="9"/>
+</g>
+<g stroke="#146394" stroke-width="3" fill="none">
+<path d="M180 87h60M420 87h60M640 87h25v-39h35M665 87v44h35"/>
+</g>
+<g font-family="sans-serif" text-anchor="middle" fill="#102f45" font-size="16">
+<text x="100" y="83">Sources</text><text x="100" y="104">Syslog / CEF</text>
+<text x="330" y="83">Linux forwarder</text><text x="330" y="104">daemon + AMA</text>
+<text x="560" y="83">DCR filters</text><text x="560" y="104">facility / severity</text>
+<text x="790" y="53">Syslog table</text><text x="790" y="136">CommonSecurityLog</text>
+</g></svg>
+<figcaption>Example collection path and destination tables.</figcaption></figure>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Verify source-to-forwarder delivery, agent health, DCR association, and resulting table independently.</li><li>Verify the entire path from source generation through collection and routing to the expected table.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A firewall sends CEF to a Linux collector. Which table should an analyst query for those CEF records?</summary><div class="answer"><b>Answer:</b> CommonSecurityLog. <em>Why:</em> CEF via AMA writes CEF records to CommonSecurityLog; plain syslog uses Syslog.</div></details>
+<details class="q"><summary><b>Q2.</b> A collector ingests the same CEF messages into both CommonSecurityLog and Syslog. What change addresses the duplication?</summary><div class="answer"><b>Answer:</b> Separate facilities or filter CEF from the Syslog stream. <em>Why:</em> Avoid overlapping CEF and Syslog facility collection or filter CEF out of the Syslog stream.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/cef-syslog-ama-overview">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+<section class="objective" id="obj-1-3-5" data-skill="1.3.5">
+<h3 id="o-1-3-5">1.3.5 Configure collection of Azure activity logs by using Azure Policy and resource diagnostic settings</h3>
+<div class="concept"><p>Azure activity logs record subscription-level control-plane activity. Diagnostic settings route the selected logs to a destination, and Azure Policy can deploy or audit the configuration across scope.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>The Azure Activity connector uses subscription diagnostic settings to send activity logs to the workspace.</li><li>Policy-based deployment can help apply the setting consistently to subscriptions within the assigned scope.</li><li>Resource diagnostic settings cover resource logs and differ from the subscription activity log.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Check both policy assignment/remediation and the actual diagnostic setting and destination when logs are missing.</li><li>Verify the entire path from source generation through collection and routing to the expected table.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants subscription activity logs from many subscriptions delivered consistently. What is the suitable approach?</summary><div class="answer"><b>Answer:</b> Assign the Azure Activity connector policy at the intended scope. <em>Why:</em> Azure Policy can deploy the subscription diagnostic settings used by the connector.</div></details>
+<details class="q"><summary><b>Q2.</b> An engineer configures resource logs but still lacks subscription control-plane activity. What is missing?</summary><div class="answer"><b>Answer:</b> A subscription activity log diagnostic setting. <em>Why:</em> Resource diagnostic settings and subscription activity log export are distinct configurations.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/connect-services-diagnostic-setting-based">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/troubleshoot/azure/azure-monitor/activity-logs/config-export/push-subscription-activity-logs-to-sentinel">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-1-3-6" data-skill="1.3.6">
+<h3 id="o-1-3-6">1.3.6 Ingest threat indicators into Microsoft Sentinel</h3>
+<div class="concept"><p>Threat intelligence supplies indicators and context that can enrich investigations or be correlated with events.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Sentinel supports importing or connecting intelligence from supported sources, including standards-based feeds.</li><li>Review indicator validity, expiration, confidence, and source before using it as a detection signal.</li><li>Ingested indicators are not proof that a matching event is malicious; investigate the surrounding behavior.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Ensure the feed, relevant tables, and detection content are all configured; ingestion alone does not guarantee an alert.</li><li>Verify the entire path from source generation through collection and routing to the expected table.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A SOC wants a standards-based feed of threat indicators in Sentinel. What type of integration should it assess?</summary><div class="answer"><b>Answer:</b> A supported threat intelligence connector. <em>Why:</em> Threat intelligence connectors import supported indicators and context.</div></details>
+<details class="q"><summary><b>Q2.</b> A new event matches an indicator that has expired. What should the analyst do?</summary><div class="answer"><b>Answer:</b> Evaluate the indicator&#x27;s validity and event context before acting. <em>Why:</em> Expiration and context affect the reliability of an indicator match.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/understand-threat-intelligence">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/work-with-stix-objects-indicators">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-1-3-7" data-skill="1.3.7">
+<h3 id="o-1-3-7">1.3.7 Create custom log tables in the workspace to store ingested data</h3>
+<div class="concept"><p>Custom log tables store data not covered by a suitable built-in table. Define the schema and collection path so incoming records map to useful fields.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Custom data can arrive through supported mechanisms such as the Logs Ingestion API or custom logs via AMA.</li><li>A data collection rule maps or transforms incoming records into the destination schema.</li><li>Test sample records and query the resulting table to verify timestamp, field names, and parsing.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Creating a table is not sufficient: the source, collection rule, destination, and access must all be configured.</li><li>Verify the entire path from source generation through collection and routing to the expected table.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A proprietary application writes a text log for which no built-in table is suitable. What can store its records?</summary><div class="answer"><b>Answer:</b> A custom table populated through a supported ingestion path. <em>Why:</em> A custom table and supported collection route can store proprietary application events.</div></details>
+<details class="q"><summary><b>Q2.</b> A custom table exists but remains empty. What should be investigated?</summary><div class="answer"><b>Answer:</b> The source, collection rule, mapping, and destination. <em>Why:</em> A table alone does not configure or validate the ingestion pipeline.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/data-transformation">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/connect-custom-logs-ama">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-1-4">
+<h2 id="g-1-4">1.4 Configure detections</h2>
+<section class="objective" id="obj-1-4-1" data-skill="1.4.1">
+<h3 id="o-1-4-1">1.4.1 Create custom detection rules by using Advanced Hunting in Microsoft Defender XDR</h3>
+<div class="concept"><p>Custom detections use advanced hunting queries to identify events or states and can generate alerts and supported response actions.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Build and test a query against the appropriate schema before creating the detection.</li><li>Microsoft recommends retaining event identifiers such as Timestamp, DeviceId, and ReportId for endpoint events; actions and asset mapping can require specific identifiers.</li><li>Configure rule details, frequency, affected entities, and actions according to the supported data and scenario.</li></ul></div>
+<div class="code"><pre><code class="lang-kql">DeviceNetworkEvents
+| <span class="tok-kw">where</span> RemotePort == <span class="tok-num">3389</span>
+| <span class="tok-kw">project</span> Timestamp, DeviceId, ReportId, DeviceName, RemoteIP</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A useful hunting query may need additional required fields before it is valid as a custom detection.</li><li>Validate detection coverage against actual telemetry; a rule or technique mapping alone does not prove effective detection.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A tested hunting query should alert repeatedly when matching events appear. What should the analyst create?</summary><div class="answer"><b>Answer:</b> A custom detection rule. <em>Why:</em> Custom detections run query logic to generate alerts and potentially supported actions.</div></details>
+<details class="q"><summary><b>Q2.</b> A detection alert lacks the expected endpoint scope. What query output should be reviewed?</summary><div class="answer"><b>Answer:</b> DeviceId and ReportId from the relevant event. <em>Why:</em> Microsoft recommends retaining endpoint event identifiers for correct device-group scope and event enrichment.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/custom-detection-rules">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+<section class="objective" id="obj-1-4-2" data-skill="1.4.2">
+<h3 id="o-1-4-2">1.4.2 Manage custom detection rules in Microsoft Defender XDR</h3>
+<div class="concept"><p>Managing custom detections includes reviewing rule status, query logic, alert behavior, response actions, and permissions throughout the rule lifecycle.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Inspect rule results and alert quality after deployment; adjust query conditions when the environment changes.</li><li>Review the scope and effect of automated response actions before enabling them.</li><li>Disable, edit, or retire a rule through the supported management experience when it is no longer appropriate.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Changing a rule should be accompanied by a check that expected alerts and entity mappings still work.</li><li>Validate detection coverage against actual telemetry; a rule or technique mapping alone does not prove effective detection.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A detection creates excessive false positives after a software rollout. What should the owner do?</summary><div class="answer"><b>Answer:</b> Review and tune its query with representative results. <em>Why:</em> Rule tuning should address the source of noise while preserving coverage.</div></details>
+<details class="q"><summary><b>Q2.</b> Before enabling an automatic action in a custom detection, what should the team verify?</summary><div class="answer"><b>Answer:</b> Action scope, permissions, and operational impact. <em>Why:</em> Response actions can affect production entities and require validation.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/custom-detection-rules">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+<section class="objective" id="obj-1-4-3" data-skill="1.4.3">
+<h3 id="o-1-4-3">1.4.3 Configure and manage analytics rules in Microsoft Sentinel SIEM, including scheduled, near-real time (NRT), threat intelligence, and machine learning</h3>
+<div class="concept"><p>Sentinel analytics rules turn relevant data into alerts. Choose a rule type based on detection logic and response latency, and configure the entities and incident behavior analysts need.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Scheduled rules use a configurable frequency, lookback, and threshold; NRT has a fixed one-minute frequency.</li><li>Near-real-time (NRT) query rules run once per minute with a one-minute lookback; scheduling is not configurable.</li><li>NRT rules support multiple tables and watchlists, entity mapping, and automation, subject to their documented limitations.</li><li>The Microsoft Threat Intelligence Analytics rule matches Microsoft indicators against supported logs; ML behavior analytics rules address specific anomalous login patterns and have limited customization.</li><li>Microsoft recommends custom detections for new unified detections across Sentinel and Defender XDR; existing NRT rules remain a measured exam topic.</li></ul></div>
+<div class="code"><pre><code class="lang-kql">SecurityEvent
+| <span class="tok-kw">where</span> EventID == <span class="tok-num">4625</span>
+| <span class="tok-kw">summarize</span> Failures = <span class="tok-kw">count</span>() <span class="tok-kw">by</span> Computer, <span class="tok-kw">bin</span>(TimeGenerated, 1h)
+| <span class="tok-kw">where</span> Failures &gt; <span class="tok-num">20</span></code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A rule returning data is not automatically a useful detection: validate its alert output, entity mappings, incident grouping, and response.</li><li>Validate detection coverage against actual telemetry; a rule or technique mapping alone does not prove effective detection.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An analyst wants to set an NRT rule to run every 15 minutes. What is the correct response?</summary><div class="answer"><b>Answer:</b> NRT runs once per minute; its schedule is not configurable. <em>Why:</em> NRT has a fixed one-minute frequency and lookback; choose another appropriate rule type if that schedule is unsuitable.</div></details>
+<details class="q"><summary><b>Q2.</b> An alert lacks the account entity needed for investigation. What configuration should the analyst review?</summary><div class="answer"><b>Answer:</b> Entity mapping in the analytics rule. <em>Why:</em> Entity mapping connects query result fields to entities surfaced in alerts.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/create-nrt-rules">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/threat-detection">Microsoft Learn: objective reference 2</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/migration-splunk-detection-rules#map-and-compare-rule-samples">Microsoft Learn: objective reference 3</a></li></ul></div></section>
+<section class="objective" id="obj-1-4-4" data-skill="1.4.4">
+<h3 id="o-1-4-4">1.4.4 Analyze attack vector coverage by using the MITRE ATT&amp;CK matrix</h3>
+<div class="concept"><p>The MITRE ATT&amp;CK coverage matrix relates enabled detections to adversary tactics and techniques. It helps prioritize investigation of coverage gaps rather than proving that a control blocks every implementation of a technique.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>The default view includes active scheduled and NRT detections.</li><li>Simulated coverage represents available detections that are not currently configured; it is not the same as active coverage.</li><li>A technique selected in the matrix exposes associated content, such as hunting queries and active detections.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A mapped detection is an indication of configured coverage, not a substitute for testing telemetry and detection efficacy.</li><li>Validate detection coverage against actual telemetry; a rule or technique mapping alone does not prove effective detection.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> The matrix shows a technique only when simulated rules are displayed. What does this establish?</summary><div class="answer"><b>Answer:</b> A relevant detection is available but not currently configured. <em>Why:</em> Simulated rules describe potential rather than active coverage.</div></details>
+<details class="q"><summary><b>Q2.</b> A team wants to find hunting queries mapped to a technique. Where can it start?</summary><div class="answer"><b>Answer:</b> Select the technique in the coverage matrix and follow its hunting-query link. <em>Why:</em> The technique details link to related hunting content.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/mitre-coverage">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+<section class="objective" id="obj-1-4-5" data-skill="1.4.5">
+<h3 id="o-1-4-5">1.4.5 Configure anomalies in Microsoft Sentinel</h3>
+<div class="concept"><p>Sentinel customizable anomaly templates detect unusual behavior using machine learning. An anomaly is context for investigation, not conclusive evidence of an attack.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Adjust supported thresholds and parameters through the analytics rule interface.</li><li>Compare tuned behavior with the original during a testing or flighting phase before promoting changes to production.</li><li>UEBA anomalies compare activity with historical behavior of the entity, peers, and organization.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A single unusual event can be benign; correlate it with other evidence and tune for local conditions.</li><li>Validate detection coverage against actual telemetry; a rule or technique mapping alone does not prove effective detection.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants to compare a tuned anomaly against its existing production behavior before rollout. What should it use?</summary><div class="answer"><b>Answer:</b> A flighting or testing phase. <em>Why:</em> Flighting allows comparison of tuned and original anomaly behavior.</div></details>
+<details class="q"><summary><b>Q2.</b> An unusual sign-in is marked anomalous. What conclusion is justified?</summary><div class="answer"><b>Answer:</b> It is a lead to correlate with other evidence. <em>Why:</em> An anomaly indicates deviation, which can have benign explanations.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/soc-ml-anomalies">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+</section>
+</section>
+
+<section class="domain" id="domain2" data-domain="2">
+<h1 id="d2">Domain 2 — Respond to security incidents <span class="weight">35–40%</span></h1>
+<p class="domain-intro">Review the objectives, practice questions, and linked Microsoft Learn references for this domain.</p>
+<section class="skillgroup" id="sg-2-1">
+<h2 id="g-2-1">2.1 Respond to alerts and incidents in Microsoft Defender XDR</h2>
+<section class="objective" id="obj-2-1-1" data-skill="2.1.1">
+<h3 id="o-2-1-1">2.1.1 Investigate and remediate threats by using Microsoft Defender for Office 365, including automatic attack disruption</h3>
+<div class="concept"><p>Defender for Office 365 helps investigators trace suspicious messages, recipients, URLs, and attachments and take supported remediation actions.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Use message and delivery details to identify affected recipients and post-delivery events.</li><li>Supported remediation can move messages to junk or deleted items, or perform soft or hard deletion; review permissions and action status.</li><li>Remediation of delivered mail requires appropriate permissions and an action appropriate to the investigation.</li><li>A high-confidence cross-workload incident can trigger attack disruption actions such as disabling a compromised user or revoking a session; verify the action and its impact.</li><li>Automatic attack disruption is a separate capability with workload-specific prerequisites; review its actions in the incident and Action center.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A message that was delivered may later be remediated; distinguish delivery status from subsequent action.</li><li>Separate observed evidence from hypotheses, and document response actions for the next analyst.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A malicious message reached several mailboxes. What should the analyst establish before remediation?</summary><div class="answer"><b>Answer:</b> The affected messages and recipients. <em>Why:</em> Identify the delivered messages and recipients to scope a targeted action.</div></details>
+<details class="q"><summary><b>Q2.</b> A response action was applied automatically to contain an attack. Where should the team review it?</summary><div class="answer"><b>Answer:</b> The incident and Action center. <em>Why:</em> Disruption actions can be reviewed in incident and Action center views.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-office-365/threat-explorer-investigate-delivered-malicious-email">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/defender-office-365/remediate-malicious-email-delivered-office-365">Microsoft Learn: objective reference 2</a></li><li><a href="https://learn.microsoft.com/defender-xdr/configure-attack-disruption">Microsoft Learn: objective reference 3</a></li><li><a href="https://learn.microsoft.com/defender-xdr/automatic-attack-disruption">Microsoft Learn: objective reference 4</a></li></ul></div></section>
+<section class="objective" id="obj-2-1-2" data-skill="2.1.2">
+<h3 id="o-2-1-2">2.1.2 Investigate and remediate threats or compromised entities identified by Microsoft Purview</h3>
+<div class="concept"><p>Purview signals can expose suspicious handling of sensitive data. Investigate the user, data, activity, and policy context before taking an authorized response.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>DLP alerts provide a starting point for examining potentially policy-violating activity.</li><li>Data Security Investigations connects evidence and context about data access and movement.</li><li>Restrict access to sensitive investigation evidence and coordinate remediation with the data owner.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A policy match identifies an event for review; it does not automatically establish malicious intent.</li><li>Separate observed evidence from hypotheses, and document response actions for the next analyst.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An alert flags sensitive data sent externally. What should the investigator examine?</summary><div class="answer"><b>Answer:</b> The user, content, policy match, and activity context. <em>Why:</em> Data and activity context help distinguish authorized use from exfiltration.</div></details>
+<details class="q"><summary><b>Q2.</b> Why should access to Purview investigation evidence be limited?</summary><div class="answer"><b>Answer:</b> It can contain sensitive organizational data. <em>Why:</em> Investigation evidence can itself be sensitive and requires appropriate access controls.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/purview/data-security-investigations">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/purview/dlp-alert-investigation-learn">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-2-1-3" data-skill="2.1.3">
+<h3 id="o-2-1-3">2.1.3 Investigate and remediate alerts and incidents identified by Microsoft Defender for Cloud workload protections</h3>
+<div class="concept"><p>Defender for Cloud workload protections identify threats involving protected cloud resources. Examine the affected resource, alert evidence, and recommended response in the broader incident context.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Alerts identify suspicious activity and include context about affected resources and severity.</li><li>Cloud alerts can contribute to incidents in Defender XDR when the integration applies.</li><li>Contain and remediate using actions appropriate to the workload after assessing operational impact.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A cloud resource alert should be investigated along with identity and endpoint signals where the attack crosses domains.</li><li>Separate observed evidence from hypotheses, and document response actions for the next analyst.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A container workload alert appears in an XDR incident. What should be reviewed first?</summary><div class="answer"><b>Answer:</b> The affected resource and alert evidence. <em>Why:</em> Resource and alert evidence establish the scope of the cloud workload issue.</div></details>
+<details class="q"><summary><b>Q2.</b> Why correlate a cloud alert with identity evidence?</summary><div class="answer"><b>Answer:</b> The same attack can span resources and compromised identities. <em>Why:</em> Cross-domain context can connect an identity compromise to cloud activity.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/defender-for-cloud/alerts-overview">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/azure/defender-for-cloud/concept-integration-365">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-2-1-4" data-skill="2.1.4">
+<h3 id="o-2-1-4">2.1.4 Investigate and remediate security risks identified by Microsoft Defender for Cloud Apps</h3>
+<div class="concept"><p>Defender for Cloud Apps provides visibility into cloud app activity and risk. Investigate suspicious sessions, users, apps, and files, then use supported governance actions.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Connected app data and policies provide context for suspicious cloud activities.</li><li>Review the affected account, application, action, and timing before choosing a response.</li><li>Governance actions depend on the app connector, permissions, and available integration.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Cloud app actions and policies are distinct from endpoint ASR settings.</li><li>Separate observed evidence from hypotheses, and document response actions for the next analyst.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An account downloads an unusual volume of data from a connected cloud application. Which signal should be examined?</summary><div class="answer"><b>Answer:</b> Cloud app activity and account context. <em>Why:</em> Cloud app activity provides evidence about the user, application, and action.</div></details>
+<details class="q"><summary><b>Q2.</b> A requested governance action is unavailable for an app. What should be checked?</summary><div class="answer"><b>Answer:</b> Connector capabilities and permissions. <em>Why:</em> Available governance actions vary with the connector and granted permissions.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-cloud-apps/protect-office-365">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/defender-cloud-apps/microsoft-365-security-center-defender-cloud-apps">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-2-1-5" data-skill="2.1.5">
+<h3 id="o-2-1-5">2.1.5 Investigate and remediate compromised identities that are identified by Microsoft Entra ID</h3>
+<div class="concept"><p>Identity investigation uses Entra risk detections and sign-in context to assess whether an account is compromised and to choose appropriate containment and recovery.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Compare sign-in time, location, client, risk, and other evidence with normal behavior.</li><li>Use supported identity remediation such as securing credentials or blocking access according to organizational process.</li><li>Verify that remediation succeeded and investigate linked devices or sessions.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>An unfamiliar location alone can have a benign explanation; correlate rather than relying on one attribute.</li><li>Separate observed evidence from hypotheses, and document response actions for the next analyst.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A risky sign-in is reported for a privileged identity. What should the responder correlate?</summary><div class="answer"><b>Answer:</b> Sign-in context and related account activity. <em>Why:</em> Context and related activities help determine whether the sign-in represents compromise.</div></details>
+<details class="q"><summary><b>Q2.</b> After securing a suspected compromised account, what is an important follow-up?</summary><div class="answer"><b>Answer:</b> Verify the action and investigate related sessions and devices. <em>Why:</em> Account remediation does not by itself establish the full scope of the attack.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/entra/architecture/id-protection-guide-investigate">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+<section class="objective" id="obj-2-1-6" data-skill="2.1.6">
+<h3 id="o-2-1-6">2.1.6 Investigate and remediate security alerts from Microsoft Defender for Identity</h3>
+<div class="concept"><p>Defender for Identity detects suspicious identity-related activity using signals from the on-premises identity environment and presents alerts for investigation.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Inspect the alert&#x27;s involved accounts, devices, evidence, and sequence of events.</li><li>Correlate identity alerts with endpoint and cloud evidence when lateral movement is suspected.</li><li>Use authorized account and device response actions appropriate to the finding.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Validate sensor deployment and required auditing when expected identity events are missing.</li><li>Separate observed evidence from hypotheses, and document response actions for the next analyst.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A Defender for Identity alert suggests lateral movement. What is the next useful step?</summary><div class="answer"><b>Answer:</b> Correlate the involved accounts and devices with endpoint evidence. <em>Why:</em> Identity and endpoint evidence together can establish movement and scope.</div></details>
+<details class="q"><summary><b>Q2.</b> Identity telemetry is unexpectedly absent from a monitored domain controller. What should be checked?</summary><div class="answer"><b>Answer:</b> Sensor deployment and required auditing. <em>Why:</em> Identity detection depends on the relevant sensor and event collection prerequisites.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-for-identity/what-is">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/defender-for-identity/alerts-xdr">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-2-1-7" data-skill="2.1.7">
+<h3 id="o-2-1-7">2.1.7 Investigate and remediate alerts and incidents identified by Microsoft Sentinel</h3>
+<div class="concept"><p>Sentinel alerts and incidents can be investigated in the Defender portal in an integrated deployment. Review related alerts, entities, evidence, and action history in the case.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Check source, severity, timestamps, entity mappings, and related activities.</li><li>Use incident context to decide whether to contain, remediate, or escalate.</li><li>Document ownership, classification, and outcome so other analysts can continue the investigation.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Portal integration affects where incidents are managed; do not assume two independently created incidents represent two unrelated attacks.</li><li>Separate observed evidence from hypotheses, and document response actions for the next analyst.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A Sentinel detection appears in an integrated Defender incident. What should the investigator inspect?</summary><div class="answer"><b>Answer:</b> Related alerts, entities, and evidence in the incident case. <em>Why:</em> The incident case aggregates investigation context and correlated alerts.</div></details>
+<details class="q"><summary><b>Q2.</b> What supports a reliable handoff during an incident investigation?</summary><div class="answer"><b>Answer:</b> Record ownership, evidence, actions, and classification. <em>Why:</em> Documented case context lets another analyst understand and continue the work.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/investigate-incident-cases">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/microsoft-365-defender-sentinel-integration">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-2-1-8" data-skill="2.1.8">
+<h3 id="o-2-1-8">2.1.8 Investigate incidents by using agentic AI, including embedded Microsoft Security Copilot</h3>
+<div class="concept"><p>Embedded Security Copilot can summarize incident and entity context to help analysts orient themselves and investigate faster.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Use available summaries to identify key alerts, affected entities, and potential next steps.</li><li>The Dynamic Threat Detection Agent correlates signals to uncover potential detection gaps and can produce dynamic alerts with explanations and remediation context.</li><li>Verify AI-generated statements against the actual evidence, timestamps, and source alerts.</li><li>Availability, data access, and actions depend on product setup, permissions, and service configuration.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>An AI summary is an aid to analyst judgment, not a substitute for validating evidence or authorizing response.</li><li>Separate observed evidence from hypotheses, and document response actions for the next analyst.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An AI-generated summary claims an account was compromised. What should the analyst do?</summary><div class="answer"><b>Answer:</b> Verify the claim against underlying alerts and evidence. <em>Why:</em> Generated summaries can be incomplete or incorrect and require evidence-based review.</div></details>
+<details class="q"><summary><b>Q2.</b> What is an appropriate use of an embedded incident summary?</summary><div class="answer"><b>Answer:</b> Quickly orient the analyst to relevant context. <em>Why:</em> A summary helps orient investigation but does not replace controls or validation.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/security-copilot-m365d-incident-summary">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/defender-xdr/security-copilot-in-microsoft-365-defender">Microsoft Learn: objective reference 2</a></li><li><a href="https://learn.microsoft.com/defender-xdr/investigate-alerts#use-dynamic-threat-detection-agent-to-triage-alerts">Microsoft Learn: objective reference 3</a></li></ul></div></section>
+<section class="objective" id="obj-2-1-9" data-skill="2.1.9">
+<h3 id="o-2-1-9">2.1.9 Investigate complex attacks, such as multi-stage, multi-domain, and lateral movement</h3>
+<div class="concept"><p>Complex attacks can cross email, identities, endpoints, and cloud resources. Reconstruct the sequence and relationships among alerts to identify the likely entry point and lateral movement.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Use the attack graph, alert timestamps, and impacted entities to build a timeline.</li><li>Separate observed evidence from hypothesized paths and investigate missing links.</li><li>Contain confirmed compromised entities in a coordinated order that considers business impact.</li></ul></div>
+<figure class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 150" role="img" aria-labelledby="incident-path-title">
+<title id="incident-path-title">Cross-domain incident</title>
+<rect width="920" height="150" rx="14" fill="#eef5fb"/>
+<rect x="20" y="45" width="195" height="60" rx="10" fill="#fff" stroke="#146394" stroke-width="2"/>
+<text x="117" y="80" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#102f45">Suspicious email</text>
+<path d="M215 75h25m-7 -6 7 6 -7 6" fill="none" stroke="#146394" stroke-width="3"/>
+<rect x="245" y="45" width="195" height="60" rx="10" fill="#fff" stroke="#146394" stroke-width="2"/>
+<text x="342" y="80" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#102f45">Identity activity</text>
+<path d="M440 75h25m-7 -6 7 6 -7 6" fill="none" stroke="#146394" stroke-width="3"/>
+<rect x="470" y="45" width="195" height="60" rx="10" fill="#fff" stroke="#146394" stroke-width="2"/>
+<text x="567" y="80" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#102f45">Endpoint evidence</text>
+<path d="M665 75h25m-7 -6 7 6 -7 6" fill="none" stroke="#146394" stroke-width="3"/>
+<rect x="695" y="45" width="195" height="60" rx="10" fill="#fff" stroke="#146394" stroke-width="2"/>
+<text x="792" y="80" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#102f45">Cloud resource</text>
+</svg>
+<figcaption>Evidence can connect multiple stages of an incident.</figcaption></figure>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A correlated incident is a starting hypothesis: examine the underlying events and sequence.</li><li>Separate observed evidence from hypotheses, and document response actions for the next analyst.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An incident contains a phishing alert, a risky identity, and a suspicious endpoint process. What approach best assesses scope?</summary><div class="answer"><b>Answer:</b> Trace the alerts and entities chronologically across workloads. <em>Why:</em> A cross-workload timeline can reveal attack stages and lateral movement.</div></details>
+<details class="q"><summary><b>Q2.</b> A graph suggests a potential path to a critical asset. How should it be treated?</summary><div class="answer"><b>Answer:</b> As a possible path to validate against observed evidence. <em>Why:</em> A potential path describes exposure, not necessarily observed exploitation.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/investigate-incident-cases">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/copilot/security/use-case-incident-response-remediation">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-2-1-10" data-skill="2.1.10">
+<h3 id="o-2-1-10">2.1.10 Manage security incidents by using case management</h3>
+<div class="concept"><p>Incident cases keep investigation artifacts and workflow together, helping teams assign work and preserve the rationale behind actions.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Review case summary, alerts, assets, evidence, activity, comments, and attachments.</li><li>Use appropriate permissions to assign ownership, update status, and manage the case.</li><li>Document classification, determination, and the response outcome before closure.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Closing a case is a workflow action, not proof that all underlying vulnerabilities have been fixed.</li><li>Separate observed evidence from hypotheses, and document response actions for the next analyst.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A shift change requires another analyst to continue work. What case information supports the handoff?</summary><div class="answer"><b>Answer:</b> Ownership, evidence, activities, and comments. <em>Why:</em> Case artifacts and activity history preserve context and ownership.</div></details>
+<details class="q"><summary><b>Q2.</b> An analyst can view a case but cannot update its status. What should be checked?</summary><div class="answer"><b>Answer:</b> The analyst&#x27;s case-management permissions. <em>Why:</em> Managing cases requires appropriate permissions beyond read access.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/investigate-incident-cases">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-2-2">
+<h2 id="g-2-2">2.2 Respond to alerts and incidents in Microsoft Defender for Endpoint</h2>
+<section class="objective" id="obj-2-2-1" data-skill="2.2.1">
+<h3 id="o-2-2-1">2.2.1 Investigate device timelines</h3>
+<div class="concept"><p>The device timeline orders observed events and associated alerts, helping an analyst reconstruct what happened on one endpoint and move from an event to related evidence.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Filter the timeline by event type and time to narrow a noisy investigation.</li><li>Inspect event details and process relationships to understand how activity developed.</li><li>The timeline is evidence observed by the service; missing events should not be treated as proof that an action did not occur.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Correlate the device timeline with the incident and other available identity or network evidence before concluding scope.</li><li>Device response actions have platform, access, and operational-impact considerations.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An investigator needs the order of process and network events on one device. What view is the best starting point?</summary><div class="answer"><b>Answer:</b> The device timeline. <em>Why:</em> The timeline presents device events and related alerts chronologically.</div></details>
+<details class="q"><summary><b>Q2.</b> A timeline has thousands of unrelated events. What should the analyst do first to focus the investigation?</summary><div class="answer"><b>Answer:</b> Filter by relevant time and event type. <em>Why:</em> Time and event filters reduce noise without destroying the evidence.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-endpoint/investigate-machines">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+<section class="objective" id="obj-2-2-2" data-skill="2.2.2">
+<h3 id="o-2-2-2">2.2.2 Perform actions on the device, including live response and collecting investigation packages</h3>
+<div class="concept"><p>Device response actions support collection and containment. Live response provides an interactive remote shell for authorized analysts; device actions and available commands depend on platform and permissions.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Enable live response and grant appropriate role permissions before initiating a session on a supported device.</li><li>Use getfile to retrieve a file; scripts must be uploaded to the library before run can execute them.</li><li>Collect investigation package is a device response action that gathers supporting device information for analysis.</li><li>Ctrl+C cancels the command in the portal but does not guarantee that the operation stops on the device.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Choose a response action only after considering business impact and preserving evidence. Verify completion in the action or command log.</li><li>Device response actions have platform, access, and operational-impact considerations.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A permitted analyst needs to retrieve a suspicious file during live response. Which command is intended for this?</summary><div class="answer"><b>Answer:</b> getfile. <em>Why:</em> getfile downloads a file from the investigated device.</div></details>
+<details class="q"><summary><b>Q2.</b> An analyst cancels a remediation command in the portal with Ctrl+C. What should they assume?</summary><div class="answer"><b>Answer:</b> The operation might continue on the device. <em>Why:</em> Portal cancellation does not guarantee cancellation on the agent.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-endpoint/live-response">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/defender-endpoint/investigate-machines">Microsoft Learn: objective reference 2</a></li><li><a href="https://learn.microsoft.com/defender-endpoint/respond-machine-alerts#collect-investigation-package-from-devices">Microsoft Learn: objective reference 3</a></li></ul></div></section>
+<section class="objective" id="obj-2-2-3" data-skill="2.2.3">
+<h3 id="o-2-2-3">2.2.3 Perform evidence and entity investigation</h3>
+<div class="concept"><p>Investigate the evidence and entities linked to an endpoint incident to understand what happened and which other assets may be affected.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Evidence can include files, processes, users, devices, IP addresses, and related activity.</li><li>Review each item&#x27;s verdict, remediation state, and relationships instead of relying on its name alone.</li><li>Use timelines and related events to validate the sequence and scope.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>An associated entity is not automatically malicious; check the role it played and the supporting evidence.</li><li>Device response actions have platform, access, and operational-impact considerations.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A suspicious file is associated with multiple devices. What should the investigator examine?</summary><div class="answer"><b>Answer:</b> Its verdict, related devices, and associated activity. <em>Why:</em> The verdict and relationships help establish scope and context.</div></details>
+<details class="q"><summary><b>Q2.</b> A user appears in an incident&#x27;s evidence list. What conclusion is appropriate?</summary><div class="answer"><b>Answer:</b> Investigate the user&#x27;s involvement and related events. <em>Why:</em> Association requires investigation and does not by itself prove malicious behavior.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-endpoint/investigate-incidents">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/defender-xdr/investigate-incident-cases">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-2-2-4" data-skill="2.2.4">
+<h3 id="o-2-2-4">2.2.4 Investigate and remediate incidents identified by automatic attack disruption</h3>
+<div class="concept"><p>When attack disruption applies an endpoint containment action, review the incident and action status, assess impact, and continue investigation and recovery.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Disruption can use supported endpoint actions to contain an attack, subject to prerequisites.</li><li>Automatic device isolation is documented as preview and applies to supported onboarded workstations.</li><li>Authorized operators can review the action and release an isolated device when appropriate.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Releasing containment without eliminating the underlying threat can allow activity to resume.</li><li>Device response actions have platform, access, and operational-impact considerations.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An automatically isolated workstation is needed for business operations. What should an authorized responder do before releasing it?</summary><div class="answer"><b>Answer:</b> Review the incident and confirm a safe recovery plan. <em>Why:</em> Containment should be released in the context of investigation and recovery.</div></details>
+<details class="q"><summary><b>Q2.</b> Where can an analyst review an attack disruption containment action?</summary><div class="answer"><b>Answer:</b> The incident and Action center. <em>Why:</em> The incident and Action center expose containment actions and their status.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/configure-attack-disruption">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/defender-endpoint/respond-machine-alerts#isolate-device---automatic-attack-disruption-preview">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-2-3">
+<h2 id="g-2-3">2.3 Investigate Microsoft 365 activities to identify threats</h2>
+<section class="objective" id="obj-2-3-1" data-skill="2.3.1">
+<h3 id="o-2-3-1">2.3.1 Investigate threats by using Microsoft Purview Audit</h3>
+<div class="concept"><p>Microsoft Purview Audit records supported user and administrator activities for investigation and compliance. Search the audit log using an appropriate time window and filters.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Audit record availability depends on the service, activity, licensing, and retention.</li><li>Filter by relevant users, activities, and time range, then examine record details.</li><li>Export and preserve results according to the organization&#x27;s investigation process.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>An absent result is not proof that an activity never occurred: check auditing, retention, scope, and ingestion delay.</li><li>Check search scope, permissions, data availability, and retention before interpreting missing results.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An analyst needs to investigate a user&#x27;s audited Microsoft 365 activities. Where should they start?</summary><div class="answer"><b>Answer:</b> Purview Audit search. <em>Why:</em> Audit search retrieves supported activity records for investigation.</div></details>
+<details class="q"><summary><b>Q2.</b> A search returns no audit records. What should be checked before concluding no activity occurred?</summary><div class="answer"><b>Answer:</b> Auditing, search scope, time range, and retention. <em>Why:</em> Audit availability and query scope determine whether a relevant record can be returned.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/purview/audit-solutions-overview">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+<section class="objective" id="obj-2-3-2" data-skill="2.3.2">
+<h3 id="o-2-3-2">2.3.2 Investigate threats by using Content search in Microsoft Purview eDiscovery</h3>
+<div class="concept"><p>Purview eDiscovery searches content in supported locations using keywords and conditions. Use a case and appropriately scoped search for investigative or legal needs.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Select relevant locations and construct a query with suitable keywords and conditions.</li><li>Review and refine results, preserving permissions and handling requirements for sensitive content.</li><li>Content search finds matching items; Audit instead focuses on records of activities.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A content result can establish that an item exists but does not by itself establish who accessed it.</li><li>Check search scope, permissions, data availability, and retention before interpreting missing results.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Investigators need to locate messages containing a specific project term. What tool fits?</summary><div class="answer"><b>Answer:</b> An eDiscovery content search. <em>Why:</em> eDiscovery searches supported content locations using terms and conditions.</div></details>
+<details class="q"><summary><b>Q2.</b> A team needs records of actions rather than copies of matching content. What should it also use?</summary><div class="answer"><b>Answer:</b> Purview Audit. <em>Why:</em> Audit records activities, while eDiscovery search targets content.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/purview/edisc-search-query">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/purview/edisc">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-2-3-3" data-skill="2.3.3">
+<h3 id="o-2-3-3">2.3.3 Investigate threats by using Microsoft Graph activity logs</h3>
+<div class="concept"><p>Microsoft Graph activity logs help investigators examine Graph API requests made against tenant resources.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Configure a supported diagnostic destination before analyzing the logs.</li><li>Investigate request time, application or identity, requested resource, and response context.</li><li>Correlate with sign-in and other identity telemetry; not every API request implies malicious use.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Graph activity logs record API request activity and are distinct from a mailbox content search.</li><li>Check search scope, permissions, data availability, and retention before interpreting missing results.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A security team suspects an application used Microsoft Graph to access tenant resources. What telemetry should it examine?</summary><div class="answer"><b>Answer:</b> Microsoft Graph activity logs. <em>Why:</em> Graph activity logs provide information about Graph API requests.</div></details>
+<details class="q"><summary><b>Q2.</b> A Graph request looks unusual. What should the investigator correlate?</summary><div class="answer"><b>Answer:</b> Application and identity context with the request and sign-in activity. <em>Why:</em> Application, identity, request, and sign-in context help determine whether activity was authorized.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/graph/microsoft-graph-activity-logs-overview">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+</section>
+</section>
+
+<section class="domain" id="domain3" data-domain="3">
+<h1 id="d3">Domain 3 — Perform threat hunting <span class="weight">20–25%</span></h1>
+<p class="domain-intro">Review the objectives, practice questions, and linked Microsoft Learn references for this domain.</p>
+<section class="skillgroup" id="sg-3-1">
+<h2 id="g-3-1">3.1 Detect threats by using Microsoft Defender XDR</h2>
+<section class="objective" id="obj-3-1-1" data-skill="3.1.1">
+<h3 id="o-3-1-1">3.1.1 Identify the appropriate table to use in a KQL query</h3>
+<div class="concept"><p>Advanced hunting organizes different telemetry and entity records into tables. Start with the event or entity you need, then use the built-in schema reference to verify fields and available action types.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>DeviceProcessEvents contains process creation and related events; DeviceNetworkEvents contains network connection and related events.</li><li>EmailEvents contains mail delivery and blocking events; AlertEvidence contains entities associated with alerts.</li><li>Availability depends on the deployed services and collected telemetry.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Choose the table by the underlying event, not merely by the product named in a question.</li><li>A query match or graph path is a lead to investigate, not proof of malicious activity.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A hunter needs endpoint process-creation events. Which table is the best starting point?</summary><div class="answer"><b>Answer:</b> DeviceProcessEvents. <em>Why:</em> DeviceProcessEvents is the schema table for process creation and related activity.</div></details>
+<details class="q"><summary><b>Q2.</b> Where can an analyst check a table&#x27;s columns and supported event action types?</summary><div class="answer"><b>Answer:</b> The advanced hunting schema reference. <em>Why:</em> The built-in schema reference describes tables, columns, and action types.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-tables">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-2" data-skill="3.1.2">
+<h3 id="o-3-1-2">3.1.2 Identify threats by using Kusto Query Language (KQL)</h3>
+<div class="concept"><p>KQL pipelines filter, transform, aggregate, and present security events. A query result is a hunting lead that needs contextual validation, not an automatic finding of malicious behavior.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Use where to filter early, including a bounded Timestamp range, and project to return needed columns.</li><li>summarize aggregates rows; count() counts events in each group and dcount() estimates distinct values.</li><li>join correlates records across tables using suitable keys; time-bound both sides to avoid excessive scans.</li></ul></div>
+<div class="code"><pre><code class="lang-kql">DeviceNetworkEvents
+| <span class="tok-kw">where</span> Timestamp &gt; <span class="tok-kw">ago</span>(1d)
+| <span class="tok-kw">summarize</span> Connections = <span class="tok-kw">count</span>() <span class="tok-kw">by</span> DeviceName, RemoteIP
+| <span class="tok-kw">where</span> Connections &gt; <span class="tok-num">50</span>
+| <span class="tok-kw">order</span> <span class="tok-kw">by</span> Connections <span class="tok-kw">desc</span></code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A high connection count can be legitimate; assess expected service behavior and whether the chosen fields and time range fit the hypothesis.</li><li>A query match or graph path is a lead to investigate, not proof of malicious activity.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Which KQL operator groups events and computes counts per device?</summary><div class="answer"><b>Answer:</b> summarize. <em>Why:</em> summarize groups rows and evaluates aggregations such as count().</div></details>
+<details class="q"><summary><b>Q2.</b> A hunter joins two high-volume event tables. Which change usually narrows the scan?</summary><div class="answer"><b>Answer:</b> Apply a relevant time filter to each input before the join. <em>Why:</em> Filtering each input before a join reduces the amount of data being correlated.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices#query-scenarios">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-tables">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-3" data-skill="3.1.3">
+<h3 id="o-3-1-3">3.1.3 Create Advanced Hunting queries</h3>
+<div class="concept"><p>Advanced hunting queries use KQL against Defender telemetry to test a hypothesis. Select the correct table, filter a relevant time window, and inspect results before extending the query.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>The schema reference documents tables and columns available for a query.</li><li>Filter early and return fields needed for analysis; use aggregation and joins deliberately.</li><li>Save useful queries and review data availability, permissions, and result limits when troubleshooting.</li></ul></div>
+<div class="code"><pre><code class="lang-kql">DeviceProcessEvents
+| <span class="tok-kw">where</span> Timestamp &gt; <span class="tok-kw">ago</span>(1d)
+| <span class="tok-kw">summarize</span> ProcessEvents = <span class="tok-kw">count</span>() <span class="tok-kw">by</span> DeviceName
+| <span class="tok-kw">order</span> <span class="tok-kw">by</span> ProcessEvents <span class="tok-kw">desc</span></code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A broad query that returns many rows may need a narrower time range and a more selective hypothesis.</li><li>A query match or graph path is a lead to investigate, not proof of malicious activity.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A hunter wants to find endpoint network events from the past day. Which initial table fits?</summary><div class="answer"><b>Answer:</b> DeviceNetworkEvents. <em>Why:</em> DeviceNetworkEvents contains endpoint network connection and related events.</div></details>
+<details class="q"><summary><b>Q2.</b> A query scans too much data and returns irrelevant results. What is a useful first improvement?</summary><div class="answer"><b>Answer:</b> Narrow the time range and add hypothesis-specific filters. <em>Why:</em> Time and selective filters reduce noise and the amount scanned.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-tables">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices#query-scenarios">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-4" data-skill="3.1.4">
+<h3 id="o-3-1-4">3.1.4 Interpret threat analytics in Microsoft Defender XDR</h3>
+<div class="concept"><p>Threat analytics provides reports about tracked threats, relevant intelligence, and the organization&#x27;s exposure and detection context.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Review the analyst report and linked indicators to understand adversary behavior and potential impact.</li><li>Use affected assets and mitigation information to prioritize investigation and defensive work.</li><li>Report information is contextual intelligence; validate whether the described activity appears in the tenant.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A published report is not evidence that the threat has successfully compromised the organization.</li><li>A query match or graph path is a lead to investigate, not proof of malicious activity.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A new report describes a campaign relevant to the organization. What should the analyst examine?</summary><div class="answer"><b>Answer:</b> Affected assets, mitigations, and the report&#x27;s technical context. <em>Why:</em> Threat analytics combines threat context with organizational exposure and detection information.</div></details>
+<details class="q"><summary><b>Q2.</b> Does the existence of a threat analytics report prove the tenant is compromised?</summary><div class="answer"><b>Answer:</b> No; investigate tenant evidence and exposure. <em>Why:</em> A report provides intelligence and exposure context, not proof of compromise.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/threat-analytics">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/defender-xdr/threat-analytics-analyst-reports">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-5" data-skill="3.1.5">
+<h3 id="o-3-1-5">3.1.5 Create hunting graphs, including blast radius</h3>
+<div class="concept"><p>The hunting graph visualizes nodes and edges representing entities and their relationships. A predefined scenario and filters can surface paths to critical assets.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Choose a predefined scenario, provide required source or target entities, set filters, and run it.</li><li>Nodes represent entities; edges describe relationships such as permissions or connectivity.</li><li>Blast radius in the incident graph shows possible paths from breached entities to target assets; available paths require validation.</li></ul></div>
+<figure class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 150" role="img" aria-labelledby="hunting-graph-title">
+<title id="hunting-graph-title">Relationship paths</title>
+<rect width="920" height="150" rx="14" fill="#eef5fb"/>
+<rect x="20" y="45" width="195" height="60" rx="10" fill="#fff" stroke="#146394" stroke-width="2"/>
+<text x="117" y="80" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#102f45">Identity</text>
+<path d="M215 75h25m-7 -6 7 6 -7 6" fill="none" stroke="#146394" stroke-width="3"/>
+<rect x="245" y="45" width="195" height="60" rx="10" fill="#fff" stroke="#146394" stroke-width="2"/>
+<text x="342" y="80" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#102f45">Device</text>
+<path d="M440 75h25m-7 -6 7 6 -7 6" fill="none" stroke="#146394" stroke-width="3"/>
+<rect x="470" y="45" width="195" height="60" rx="10" fill="#fff" stroke="#146394" stroke-width="2"/>
+<text x="567" y="80" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#102f45">Service account</text>
+<path d="M665 75h25m-7 -6 7 6 -7 6" fill="none" stroke="#146394" stroke-width="3"/>
+<rect x="695" y="45" width="195" height="60" rx="10" fill="#fff" stroke="#146394" stroke-width="2"/>
+<text x="792" y="80" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#102f45">Critical asset</text>
+</svg>
+<figcaption>A graph expresses possible relationships between entities.</figcaption></figure>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Potential reach is not the same as confirmed attacker movement.</li><li>A query match or graph path is a lead to investigate, not proof of malicious activity.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A hunter needs paths between a compromised identity and a critical asset. What should they explore?</summary><div class="answer"><b>Answer:</b> A hunting graph scenario connecting the entities. <em>Why:</em> A hunting graph can visualize relationship paths between entities.</div></details>
+<details class="q"><summary><b>Q2.</b> A blast-radius graph displays a possible path to a server. What does it prove?</summary><div class="answer"><b>Answer:</b> A potential path exists in the available graph data, not necessarily that it was used. <em>Why:</em> Blast-radius paths represent possible impact and must be checked against observed evidence.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/defender-xdr/advanced-hunting-graph">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/defender-xdr/investigate-incident-cases">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-6" data-skill="3.1.6">
+<h3 id="o-3-1-6">3.1.6 Analyze relationships between entities by using Sentinel Graph</h3>
+<div class="concept"><p>Sentinel graph models relationships among assets, identities, activities, and intelligence. Its graph-backed experiences help analysts follow connections that are difficult to see in isolated rows.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Nodes represent entities and edges represent relationships; evaluate the meaning and direction of each relationship.</li><li>Graph capabilities support both exposure analysis before a breach and incident investigation after one.</li><li>Custom graphs are documented as preview and can be authored in a notebook and published with graph jobs.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Graph completeness depends on available and current data; missing edges are not proof that no relationship exists.</li><li>A query match or graph path is a lead to investigate, not proof of malicious activity.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A hunter needs to understand indirect relationships between an account and sensitive storage. What representation helps?</summary><div class="answer"><b>Answer:</b> A graph of entity nodes and relationship edges. <em>Why:</em> Graph relationships can reveal multi-step paths between entities.</div></details>
+<details class="q"><summary><b>Q2.</b> A graph does not display a relationship that the analyst expected. What is a sound interpretation?</summary><div class="answer"><b>Answer:</b> Check source coverage and data freshness before concluding it does not exist. <em>Why:</em> Graph output reflects available data and may not include every real relationship.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/datalake/sentinel-graph-overview">Microsoft Learn: objective reference 1</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-3-2">
+<h2 id="g-3-2">3.2 Detect threats by using the Microsoft Sentinel platform</h2>
+<section class="objective" id="obj-3-2-1" data-skill="3.2.1">
+<h3 id="o-3-2-1">3.2.1 Create and monitor hunting queries</h3>
+<div class="concept"><p>Sentinel hunting queries support proactive exploration of security data for a hypothesis, including queries supplied with solutions or written by analysts.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Select or author a query, scope it to relevant data and time, and run it.</li><li>Review results, bookmark noteworthy evidence, and connect findings to an investigation when warranted.</li><li>Monitor query execution and data availability; an empty result may reflect the time window or missing sources.</li></ul></div>
+<div class="code"><pre><code class="lang-kql">SecurityEvent
+| <span class="tok-kw">where</span> TimeGenerated &gt; <span class="tok-kw">ago</span>(1d)
+| <span class="tok-kw">summarize</span> Events = <span class="tok-kw">count</span>() <span class="tok-kw">by</span> Computer
+| <span class="tok-kw">order</span> <span class="tok-kw">by</span> Events <span class="tok-kw">desc</span></code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A hunting query is an analyst-driven investigation tool; an analytics rule is configured to create alerts automatically.</li><li>Choose the hunting method based on data tier, permissions, scale, and whether results must recur.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A hunter finds a suspicious event worth tracking during a hunt. What should they use?</summary><div class="answer"><b>Answer:</b> A hunting bookmark. <em>Why:</em> Bookmarks preserve noteworthy hunting results for investigation.</div></details>
+<details class="q"><summary><b>Q2.</b> A hunting query returns no results. What should the analyst check first?</summary><div class="answer"><b>Answer:</b> Time range, data availability, and query filters. <em>Why:</em> Query scope and source availability affect whether matches can be returned.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/hunting">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/migration-splunk-detection-rules#map-and-compare-rule-samples">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-3-2-2" data-skill="3.2.2">
+<h3 id="o-3-2-2">3.2.2 Create and manage KQL jobs in Data lake</h3>
+<div class="concept"><p>KQL jobs run asynchronous queries against the Sentinel data lake for historical investigations and other large-scale analysis. They can be run on demand or on a schedule.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>KQL jobs require onboarding to the Sentinel data lake and can query across multiple tables, including joins and unions.</li><li>The documented schedule choices include daily, weekly, and monthly, in addition to on-demand execution.</li><li>A search job instead hydrates results from one table into an analytics-tier custom table; it is a distinct tool.</li></ul></div>
+<div class="code"><pre><code class="lang-kql">SecurityEvent
+| <span class="tok-kw">where</span> TimeGenerated &gt; <span class="tok-kw">ago</span>(7d)
+| <span class="tok-kw">summarize</span> Events = <span class="tok-kw">count</span>() <span class="tok-kw">by</span> Computer</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Choose based on source tier, query scope, timing, and output needs; check the current documented permissions and limits.</li><li>Choose the hunting method based on data tier, permissions, scale, and whether results must recur.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An investigator needs a scheduled, asynchronous historical query joining multiple lake tables. What fits?</summary><div class="answer"><b>Answer:</b> A KQL job. <em>Why:</em> KQL jobs support scheduled lake queries across multiple tables and joins.</div></details>
+<details class="q"><summary><b>Q2.</b> What prerequisite applies to KQL jobs?</summary><div class="answer"><b>Answer:</b> Onboard to the Microsoft Sentinel data lake. <em>Why:</em> KQL jobs require a workspace onboarded to the Sentinel data lake.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/datalake/kql-jobs-summary-rules-search-jobs">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/migration-splunk-detection-rules#map-and-compare-rule-samples">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-3-2-3" data-skill="3.2.3">
+<h3 id="o-3-2-3">3.2.3 Create and manage Summary rule tables for querying</h3>
+<div class="concept"><p>Summary rules periodically aggregate high-volume telemetry into custom analytics-tier tables. Querying the summarized table can make recurring analysis more practical than repeatedly scanning all raw events.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Summary rules run in the background and store their output in custom analytics-tier tables.</li><li>The documented scheduling range is 20 minutes to 24 hours; supported operators and joins depend on source tier.</li><li>A summary does not preserve every raw event unless the aggregation is explicitly designed to do so.</li></ul></div>
+<div class="code"><pre><code class="lang-kql">SecurityEvent
+| <span class="tok-kw">summarize</span> Events = <span class="tok-kw">count</span>() <span class="tok-kw">by</span> Computer, <span class="tok-kw">bin</span>(TimeGenerated, 1h)</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Choose grouping keys and aggregation windows to preserve the detail needed for the planned investigation.</li><li>Choose the hunting method based on data tier, permissions, scale, and whether results must recur.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A SOC needs recurring aggregates of high-volume firewall events in an analytics-tier custom table. What should it use?</summary><div class="answer"><b>Answer:</b> A summary rule. <em>Why:</em> Summary rules periodically aggregate data and write results to custom analytics-tier tables.</div></details>
+<details class="q"><summary><b>Q2.</b> An analyst needs every original event after a rule grouped them into hourly counts. What is the key limitation?</summary><div class="answer"><b>Answer:</b> The aggregated output does not necessarily retain the original individual events. <em>Why:</em> Aggregation loses individual-event detail unless specifically retained; use the underlying source when that detail is needed.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/datalake/kql-jobs-summary-rules-search-jobs">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/migration-splunk-detection-rules#map-and-compare-rule-samples">Microsoft Learn: objective reference 2</a></li></ul></div></section>
+<section class="objective" id="obj-3-2-4" data-skill="3.2.4">
+<h3 id="o-3-2-4">3.2.4 Hunt for threats by using Notebooks, including connection to the Sentinel MCP Server</h3>
+<div class="concept"><p>Jupyter notebooks combine queries, code, visualizations, and narrative to explore security data. Sentinel MCP exposes a collection of security tools to supported AI clients.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Configure notebook compute, workspace access, and any required libraries; MSTICPy supports security investigation and enrichment.</li><li>Most Sentinel MCP tools require Sentinel data lake onboarding; Security Reader is needed to list and invoke the collection, with tool-specific permissions also applying.</li><li>Use a supported MCP client and authenticated identity to call permitted tools; validate results and protect credentials and sensitive outputs.</li><li>In Visual Studio Code, use MCP: Add Server, choose HTTP, enter the current collection URL, choose a server ID and scope, and authenticate with an authorized account. In Agent chat, verify the collection under Configure Tools. This MCP connection is separate from the notebook data provider.</li></ul></div>
+<div class="code"><pre><code class="lang-python"><span class="tok-kw">from</span> sentinel_lake.providers <span class="tok-kw">import</span> MicrosoftSentinelProvider
+lake = <span class="tok-fn">MicrosoftSentinelProvider</span>(spark)
+events = lake.<span class="tok-fn">read_table</span>(<span class="tok-str">&quot;DeviceNetworkEvents&quot;</span>, <span class="tok-str">&quot;YOUR_WORKSPACE&quot;</span>)
+events.<span class="tok-fn">select</span>(<span class="tok-str">&quot;DeviceName&quot;</span>, <span class="tok-str">&quot;RemoteIP&quot;</span>).<span class="tok-fn">show</span>(<span class="tok-num">20</span>, truncate=<span class="tok-kw">False</span>)</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A notebook&#x27;s data connection and an MCP client&#x27;s tool access have distinct configuration and permission requirements.</li><li>Choose the hunting method based on data tier, permissions, scale, and whether results must recur.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An analyst needs reusable Python enrichment and visualization for a complex hunt. What is a suitable tool?</summary><div class="answer"><b>Answer:</b> A Sentinel Jupyter notebook. <em>Why:</em> Notebooks combine code and visualizations for investigation and hunting.</div></details>
+<details class="q"><summary><b>Q2.</b> An MCP client cannot list Sentinel tools. What should be reviewed?</summary><div class="answer"><b>Answer:</b> Security Reader access and the relevant onboarding prerequisites. <em>Why:</em> Sentinel MCP requires Security Reader to list and invoke the collection and may require data lake onboarding.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/sentinel/notebook-get-started">Microsoft Learn: objective reference 1</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/datalake/notebooks-overview#lake-exploration-scenarios-for-notebooks">Microsoft Learn: objective reference 2</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/datalake/sentinel-mcp-get-started">Microsoft Learn: objective reference 3</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/datalake/notebook-examples">Microsoft Learn: objective reference 4</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/datalake/sentinel-mcp-overview">Microsoft Learn: objective reference 5</a></li><li><a href="https://learn.microsoft.com/azure/sentinel/datalake/sentinel-mcp-use-tool-visual-studio-code">Microsoft Learn: objective reference 6</a></li></ul></div></section>
+</section>
+</section>
+
+<section class="appendix">
+  <h1 id="appendix">Quick comparisons</h1>
+  <table><thead><tr><th>Need</th><th>Starting point</th></tr></thead><tbody>
+    <tr><td>Investigate device events in time order</td><td>Device timeline</td></tr>
+    <tr><td>Retrieve a file during live response</td><td>getfile</td></tr>
+    <tr><td>Repeated aggregate results in an analytics-tier table</td><td>Summary rule</td></tr>
+    <tr><td>Asynchronous, multi-table historical lake query</td><td>KQL job</td></tr>
+    <tr><td>Route a matching incident to an automated workflow</td><td>Automation rule and playbook</td></tr>
+    <tr><td>Assess a potentially compromised account</td><td>Entra risk and sign-in context</td></tr>
+    <tr><td>Find email or documents by content</td><td>Purview eDiscovery search</td></tr>
+    <tr><td>Investigate recorded user activity</td><td>Purview Audit</td></tr>
+  </tbody></table>
+  <h2 id="glossary">Glossary and rapid review</h2>
+  <dl>
+    <dt>AMA</dt><dd>Azure Monitor Agent, used with data collection rules to collect supported telemetry.</dd>
+    <dt>DCR</dt><dd>Data collection rule, which defines collection, routing, and applicable transformations.</dd>
+    <dt>ASR</dt><dd>Attack surface reduction rules constrain behaviors that can be abused in attacks.</dd>
+    <dt>AIR</dt><dd>Automated investigation and response, which investigates supported alerts and manages remediation actions.</dd>
+    <dt>KQL</dt><dd>Kusto Query Language, used to filter, correlate, and summarize security telemetry.</dd>
+    <dt>Blast radius</dt><dd>Potential reach from a breached entity to other assets; validate proposed paths with evidence.</dd>
+  </dl>
+  <p>Which one when? Use a timeline for chronological device events, a hunting query for hypothesis-driven exploration, a custom detection for recurring alerts, and a workbook for visualization. Validate current permissions and product limits in the linked documentation.</p>
+</section>
+</div><div id="noresults">No matches. Try another keyword.</div></div></main>
+<script>/* ===== DP-600 Study Guide — interactive app ===== */
+(function(){
+  "use strict";
+  var content = document.getElementById("content");
+  var toc = document.getElementById("toc");
+  var STORE = "dp600-progress-v1";
+  var THEME_KEY = "msg-theme";
+  var OLD_THEME_KEY = "dp600-theme";
+  var SCALE_KEY = "msg-textscale";
+  var SCALE_MIN = -2, SCALE_MAX = 3, SCALE_DEFAULT = 0;
+
+  function safeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function safeSet(k,v){ try{ localStorage.setItem(k, v); }catch(e){} }
+  function clampScale(v){
+    v = parseInt(v, 10);
+    if(isNaN(v)) v = SCALE_DEFAULT;
+    return Math.max(SCALE_MIN, Math.min(SCALE_MAX, v));
+  }
+  function savedTheme(){
+    var theme = safeGet(THEME_KEY);
+    if(theme !== "light" && theme !== "dark"){
+      var old = safeGet(OLD_THEME_KEY);
+      if(old === "light" || old === "dark"){
+        theme = old;
+        safeSet(THEME_KEY, theme);
+      }
+    }
+    return theme === "dark" ? "dark" : "light";
+  }
+  function applyTheme(theme){
+    document.documentElement.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
+  }
+  function applyTextScale(step){
+    step = clampScale(step);
+    document.documentElement.setAttribute("data-textscale", String(step));
+    return step;
+  }
+  var textScale = applyTextScale(safeGet(SCALE_KEY));
+  applyTheme(savedTheme());
+
+  /* ---------- Build Table of Contents ---------- */
+  function slug(el, fb){ return el.id || fb; }
+  var tocHtml = ['<div class="toc-h">Contents</div>','<ul>'];
+  var objectives = [];
+  content.querySelectorAll("h1, h2, section.objective > h3").forEach(function(h){
+    if(h.tagName === "H1"){
+      tocHtml.push('<li><a class="t1" href="#'+h.id+'">'+h.textContent.replace(/\s+/g," ").trim()+'</a></li>');
+    } else if(h.tagName === "H2"){
+      tocHtml.push('<li><a class="t2" href="#'+h.id+'">'+h.textContent.trim()+'</a></li>');
+    } else { /* objective h3 */
+      var sec = h.parentElement;
+      var id = sec.id || h.id;
+      objectives.push(id);
+      tocHtml.push('<li class="obj" data-obj="'+id+'">'+
+        '<input type="checkbox" title="Mark complete" data-check="'+id+'">'+
+        '<a href="#'+id+'">'+h.textContent.trim()+'</a></li>');
+    }
+  });
+  tocHtml.push('</ul>');
+  toc.innerHTML = tocHtml.join("");
+
+  /* ---------- Progress (localStorage) ---------- */
+  var done = {};
+  try{ done = JSON.parse(localStorage.getItem(STORE)) || {}; }catch(e){ done = {}; }
+  var indicator = document.getElementById("progress-indicator");
+  function refreshProgress(){
+    var c = 0;
+    objectives.forEach(function(id){ if(done[id]) c++; });
+    if(indicator) indicator.textContent = "Progress: " + c + " / " + objectives.length;
+  }
+  toc.querySelectorAll("input[data-check]").forEach(function(cb){
+    var id = cb.getAttribute("data-check");
+    cb.checked = !!done[id];
+    cb.closest(".obj").classList.toggle("done", !!done[id]);
+    cb.addEventListener("change", function(){
+      done[id] = cb.checked;
+      cb.closest(".obj").classList.toggle("done", cb.checked);
+      try{ localStorage.setItem(STORE, JSON.stringify(done)); }catch(e){}
+      refreshProgress();
+    });
+  });
+  refreshProgress();
+
+  /* ---------- Collapsible objectives ---------- */
+  content.querySelectorAll("section.objective > h3").forEach(function(h){
+    h.addEventListener("click", function(){ h.parentElement.classList.toggle("collapsed"); });
+  });
+  var collapsed = false;
+  var caBtn = document.getElementById("collapse-btn");
+  if(caBtn) caBtn.addEventListener("click", function(){
+    collapsed = !collapsed;
+    content.querySelectorAll("section.objective").forEach(function(s){ s.classList.toggle("collapsed", collapsed); });
+    caBtn.textContent = collapsed ? "Expand all" : "Collapse all";
+  });
+
+  /* ---------- Copy buttons ---------- */
+  content.querySelectorAll("div.code").forEach(function(box){
+    var code = box.querySelector("code"); if(!code) return;
+    var btn = document.createElement("button");
+    btn.className = "copy-btn"; btn.textContent = "Copy";
+    btn.addEventListener("click", function(){
+      var txt = code.innerText;
+      navigator.clipboard.writeText(txt).then(function(){
+        btn.textContent = "Copied"; btn.classList.add("copied");
+        setTimeout(function(){ btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1400);
+      });
+    });
+    box.appendChild(btn);
+  });
+
+  /* ---------- Search / filter ---------- */
+  var search = document.getElementById("search");
+  var noresults = document.getElementById("noresults");
+  function clearMarks(root){
+    root.querySelectorAll("mark").forEach(function(m){
+      var p = m.parentNode; p.replaceChild(document.createTextNode(m.textContent), m); p.normalize();
+    });
+  }
+  var searchT;
+  if(search) search.addEventListener("input", function(){
+    clearTimeout(searchT); searchT = setTimeout(runSearch, 140);
+  });
+  function runSearch(){
+    var q = search.value.trim().toLowerCase();
+    clearMarks(content);
+    var objs = content.querySelectorAll("section.objective");
+    var anyVisible = false;
+    if(!q){
+      content.querySelectorAll(".hidden").forEach(function(e){ e.classList.remove("hidden"); });
+      objs.forEach(function(o){ o.classList.remove("collapsed"); });
+      noresults.style.display = "none"; return;
+    }
+    objs.forEach(function(o){
+      var hit = o.textContent.toLowerCase().indexOf(q) !== -1;
+      o.classList.toggle("hidden", !hit);
+      o.classList.remove("collapsed");
+      if(hit) anyVisible = true;
+    });
+    /* hide empty skillgroups / domains */
+    content.querySelectorAll("section.skillgroup").forEach(function(g){
+      var vis = g.querySelector("section.objective:not(.hidden)");
+      var hasNonObj = g.querySelectorAll("table.cmp, .code").length && g.textContent.toLowerCase().indexOf(q)!==-1 && !g.querySelector("section.objective");
+      g.classList.toggle("hidden", !vis && !hasNonObj);
+      if(vis||hasNonObj) anyVisible = true;
+    });
+    content.querySelectorAll("section.domain").forEach(function(d){
+      var vis = d.querySelector("section.objective:not(.hidden), section.skillgroup:not(.hidden)");
+      d.classList.toggle("hidden", !vis);
+    });
+    noresults.style.display = anyVisible ? "none" : "block";
+  }
+
+  /* ---------- Scroll-spy ---------- */
+  var links = {};
+  toc.querySelectorAll("a").forEach(function(a){ links[a.getAttribute("href").slice(1)] = a; });
+  var spyTargets = [].slice.call(content.querySelectorAll("h1, h2, section.objective"));
+  var spyT;
+  function spy(){
+    var pos = window.scrollY + 120, cur = null;
+    for(var i=0;i<spyTargets.length;i++){ if(spyTargets[i].offsetTop <= pos) cur = spyTargets[i]; }
+    toc.querySelectorAll("a.active").forEach(function(a){ a.classList.remove("active"); });
+    if(cur){
+      var id = cur.id || (cur.querySelector("[id]") && cur.querySelector("[id]").id);
+      if(links[id]){ links[id].classList.add("active");
+        if(links[id].getBoundingClientRect){} }
+    }
+  }
+  window.addEventListener("scroll", function(){ clearTimeout(spyT); spyT = setTimeout(spy, 80); });
+  spy();
+
+  /* ---------- Appearance controls ---------- */
+  var tb = document.getElementById("theme-btn");
+  if(tb) tb.addEventListener("click", function(){
+    var dark = document.documentElement.getAttribute("data-theme")==="dark";
+    var next = dark ? "light" : "dark";
+    applyTheme(next);
+    safeSet(THEME_KEY, next);
+  });
+  var dec = document.getElementById("textdec");
+  var inc = document.getElementById("textinc");
+  if(dec) dec.addEventListener("click", function(){
+    textScale = applyTextScale(textScale - 1);
+    safeSet(SCALE_KEY, String(textScale));
+  });
+  if(inc) inc.addEventListener("click", function(){
+    textScale = applyTextScale(textScale + 1);
+    safeSet(SCALE_KEY, String(textScale));
+  });
+
+  /* ---------- Mobile menu + print ---------- */
+  var mb = document.getElementById("menu-btn");
+  if(mb) mb.addEventListener("click", function(){ toc.classList.toggle("open"); });
+  toc.addEventListener("click", function(e){ if(e.target.tagName==="A") toc.classList.remove("open"); });
+  var pb = document.getElementById("print-btn");
+  if(pb) pb.addEventListener("click", function(){ window.print(); });
+})();
+</script></body></html>

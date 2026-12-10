@@ -1,0 +1,61 @@
+<section class="domain appendix" id="appendices" data-domain="0">
+<h1 id="appendix-title">Appendices — Azure networking decision checkpoints</h1>
+<section class="skillgroup"><h2 id="appendix-service-selection">Choose the service by its boundary</h2>
+<div class="facts"><h4>Rapid comparison</h4><table class="cmp"><thead><tr><th>Need</th><th>Start with</th><th>Key distinction</th></tr></thead><tbody>
+<tr><td>Private address space and workload segmentation</td><td>Virtual Network and subnets</td><td>Regional private network boundary; plan non-overlapping prefixes and service-specific subnet constraints.</td></tr>
+<tr><td>Encrypted connectivity over the public internet</td><td>VPN Gateway</td><td>IPsec/IKE site-to-site or individual-client point-to-site connectivity.</td></tr>
+<tr><td>Private provider connectivity to Microsoft cloud</td><td>ExpressRoute</td><td>Provider/direct connectivity with BGP; traffic doesn't traverse the public internet.</td></tr>
+<tr><td>Managed global branch, user, VNet, and hub connectivity</td><td>Virtual WAN</td><td>Managed virtual hubs with integrated gateways and routing; Standard enables transit scenarios.</td></tr>
+<tr><td>Regional TCP/UDP distribution</td><td>Load Balancer</td><td>Layer 4 frontend, health probes, backend pools, and rules.</td></tr>
+<tr><td>Regional HTTP(S) routing and WAF integration</td><td>Application Gateway</td><td>Layer 7 listener, host/path routing, HTTP settings, and regional deployment.</td></tr>
+<tr><td>Global web routing, edge acceleration, and caching</td><td>Front Door</td><td>Global edge service that routes to healthy origins; Premium supports Private Link origins.</td></tr>
+<tr><td>DNS-based global endpoint selection</td><td>Traffic Manager</td><td>DNS responses direct clients; it doesn't proxy HTTP requests.</td></tr>
+<tr><td>Private IP access to a specific Azure service resource</td><td>Private Endpoint</td><td>NIC in a VNet mapped to one resource; private DNS and approval/authorization still matter.</td></tr>
+<tr><td>Allow a subnet to access supported service over backbone with VNet identity</td><td>Service Endpoint</td><td>Service public endpoint remains; service applies a VNet/subnet rule.</td></tr>
+<tr><td>Central stateful L3–L7 network inspection</td><td>Azure Firewall</td><td>Managed firewall; routes must steer traffic through it for inspection.</td></tr>
+<tr><td>HTTP application attack filtering</td><td>Web Application Firewall</td><td>WAF policy filters web requests; complements network-layer rules and DDoS controls.</td></tr>
+</tbody></table></div></section>
+<section class="skillgroup"><h2 id="appendix-troubleshooting">Troubleshooting sequence</h2>
+<div class="facts"><h4>Follow the packet and the name</h4><ol>
+<li>Confirm the source and destination IPs, ports, protocol, and intended name resolution.</li>
+<li>Check effective routes and the next hop; look for overlapping prefixes, missing propagation, or an unintended forced-tunnel route.</li>
+<li>Check effective security rules at both NIC and subnet scopes; use IP flow verify to identify the matching NSG rule.</li>
+<li>For a service endpoint, validate the subnet endpoint and target service network rule. For a private endpoint, confirm private DNS resolution, route reachability, and connection approval.</li>
+<li>For an application gateway or load balancer, validate frontend/listener/rule configuration, backend settings, and health-probe status.</li>
+<li>Use Connection Monitor for ongoing end-to-end testing, Connection Troubleshoot for a point-in-time test, and packet capture when packet-level evidence is needed.</li>
+<li>Correlate service metrics, diagnostics, flow logs, and alerts; apply a targeted change and verify the same flow again.</li>
+</ol></div></section>
+<section class="skillgroup"><h2 id="appendix-security">Security control layers</h2>
+<div class="facts"><h4>Defense in depth</h4><ul>
+<li><b>NSG / ASG:</b> stateful IP, port, and protocol filtering at subnet or NIC boundaries.</li>
+<li><b>Azure Firewall:</b> centralized stateful network traffic inspection and policy management.</li>
+<li><b>WAF:</b> application-layer HTTP(S) rule inspection for common web exploits.</li>
+<li><b>DDoS Protection:</b> network-level DDoS mitigation for protected public-facing resources.</li>
+<li><b>Private Link:</b> reduce public exposure by using private endpoint paths to supported services.</li>
+<li><b>Network Watcher / Azure Monitor:</b> observe effective behavior and surface failures; monitoring complements, but does not replace, preventive controls.</li>
+</ul></div></section>
+<section class="skillgroup"><h2 id="appendix-glossary">Quick glossary</h2><div class="facts"><ul>
+<li><b>ASG:</b> Application Security Group; groups network interfaces for use in NSG rules.</li>
+<li><b>BGP:</b> Border Gateway Protocol; exchanges routes between networks and supported Azure gateways/appliances.</li>
+<li><b>BYOIP:</b> Bring your own IP; an organization's public address range is validated and brought into Azure as a Custom IP Prefix.</li>
+<li><b>FQDN:</b> Fully qualified domain name; DNS resolution must direct clients to the intended service endpoint.</li>
+<li><b>NSG:</b> Network Security Group; stateful allow/deny rules at subnet or network-interface scope.</li>
+<li><b>NVA:</b> Network Virtual Appliance; a virtualized network function such as a third-party firewall or router.</li>
+<li><b>Private endpoint:</b> A network interface with a private IP that privately maps to a supported service resource.</li>
+<li><b>UDR:</b> User-defined route; custom route that influences the next hop for subnet traffic.</li>
+<li><b>VNet:</b> Azure Virtual Network; a logical private network spanning availability zones in a region.</li>
+<li><b>WAF:</b> Web Application Firewall; HTTP(S)-aware protection against common web exploits.</li>
+</ul></div></section>
+<section class="skillgroup"><h2 id="appendix-sources">Microsoft Learn references</h2><div class="learn-more"><ul>
+<li><a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-700">Official AZ-700 Skills Measured blueprint</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview">Azure Virtual Network overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpngateways">Azure VPN Gateway overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction">Azure ExpressRoute overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about">Azure Virtual WAN overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-overview">Azure Load Balancer overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/application-gateway/overview">Azure Application Gateway overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview">Azure Front Door overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/private-link/private-link-overview">Azure Private Link overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/firewall/overview">Azure Firewall overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/web-application-firewall/overview">Azure Web Application Firewall overview</a></li>
+</ul></div></section></section>

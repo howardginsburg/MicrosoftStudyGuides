@@ -1,0 +1,1245 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SC-500 Study Guide — Cloud and AI Security</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script>(function(){var r=document.documentElement,T="msg-theme",O="dp600-theme",S="msg-textscale";function g(k){try{return localStorage.getItem(k)}catch(e){return null}}function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}var theme=g(T);if(theme!=="light"&&theme!=="dark"){var old=g(O);if(old==="light"||old==="dark"){theme=old;s(T,theme)}}if(theme==="light"||theme==="dark")r.setAttribute("data-theme",theme);var step=parseInt(g(S),10);if(isNaN(step))step=0;if(step<-2)step=-2;if(step>3)step=3;r.setAttribute("data-textscale",String(step));})();</script>
+<style>/* ===== DP-600 Study Guide — screen styles ===== */
+:root{
+  --navy:#0b3d63; --blue:#0f6cbd; --blue-light:#3a9bdc; --blue-bg:#eaf3fb;
+  --ink:#1b2733; --muted:#5b6b7a; --line:#dde5ec; --bg:#f4f7fa; --card:#ffffff;
+  --code-bg:#f6f8fa; --code-ink:#1b2733; --ok:#107c41; --warn:#b45309; --key:#0f6cbd;
+  --sidebar-w:320px; --top-h:56px; --maxw:900px;
+  --kw:#0000c0; --str:#0a7d3c; --com:#6a737d; --num:#b45309; --fn:#6f42c1;
+  --ui-scale:1;
+}
+:root[data-textscale="-2"]{--ui-scale:.88}
+:root[data-textscale="-1"]{--ui-scale:.94}
+:root[data-textscale="0"]{--ui-scale:1}
+:root[data-textscale="1"]{--ui-scale:1.08}
+:root[data-textscale="2"]{--ui-scale:1.18}
+:root[data-textscale="3"]{--ui-scale:1.3}
+:root[data-theme="dark"]{
+  --navy:#0a2a44; --blue:#4aa8e0; --blue-light:#5fb3e6; --blue-bg:#12242f;
+  --ink:#e7edf3; --muted:#9fb0bf; --line:#25323d; --bg:#0d1519; --card:#121c22;
+  --code-bg:#0f1a20; --code-ink:#e7edf3; --kw:#79b8ff; --str:#7ee787; --com:#8b949e; --num:#ffab70; --fn:#d2a8ff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.6 "Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* Top bar */
+.topbar{position:fixed;top:0;left:0;right:0;min-height:var(--top-h);z-index:40;
+  display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:0 18px;
+  background:var(--navy);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.topbar .brand{font-weight:700;letter-spacing:.2px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.topbar .brand small{font-weight:400;opacity:.8;margin-left:8px}
+.topbar .home-link{color:#fff;text-decoration:none;font-size:13px;white-space:nowrap;
+  background:rgba(255,255,255,.14);border-radius:6px;padding:7px 12px}
+.topbar .home-link:hover{background:rgba(255,255,255,.28)}
+.topbar .spacer{flex:1 1 auto}
+#search{width:min(360px,40vw);min-width:180px;flex:0 1 360px;padding:8px 12px;border-radius:20px;border:none;
+  background:rgba(255,255,255,.15);color:#fff;font-size:14px}
+#search::placeholder{color:rgba(255,255,255,.7)}
+#search:focus{outline:2px solid var(--blue-light);background:rgba(255,255,255,.25)}
+.topbar button{background:rgba(255,255,255,.14);color:#fff;border:none;border-radius:6px;
+  padding:7px 12px;font-size:13px;cursor:pointer}
+.topbar button:hover{background:rgba(255,255,255,.28)}
+#progress-indicator{font-size:13px;opacity:.9;white-space:nowrap}
+
+/* Sidebar TOC */
+.sidebar{position:fixed;top:var(--top-h);left:0;bottom:0;width:var(--sidebar-w);
+  overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:14px 10px 60px}
+.sidebar .toc-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+  padding:10px 10px 4px}
+.sidebar ul{list-style:none;margin:0;padding:0}
+.sidebar li{margin:0}
+.sidebar a.t1{display:block;font-weight:700;color:var(--navy);padding:8px 10px;margin-top:6px;
+  border-radius:6px;font-size:14px}
+:root[data-theme="dark"] .sidebar a.t1{color:var(--blue-light)}
+.sidebar a.t2{display:block;color:var(--ink);padding:5px 10px 5px 18px;font-size:13.5px;border-radius:6px}
+.sidebar .obj{display:flex;align-items:flex-start;gap:7px;padding:3px 8px 3px 22px}
+.sidebar .obj input{margin-top:4px;flex:none;accent-color:var(--ok);cursor:pointer}
+.sidebar .obj a{display:block;color:var(--muted);font-size:12.7px;flex:1;border-radius:5px}
+.sidebar a:hover{background:var(--blue-bg);text-decoration:none}
+.sidebar a.active{background:var(--blue-bg);color:var(--blue)}
+.sidebar .obj.done a{color:var(--ok);text-decoration:line-through;opacity:.75}
+
+/* Main content */
+main{margin-left:var(--sidebar-w);padding:calc(var(--top-h) + 26px) 40px 120px;
+  max-width:calc(var(--maxw) + var(--sidebar-w));}
+.wrap{max-width:var(--maxw);margin:0 auto}
+section.domain{margin-bottom:40px}
+h1{font-size:30px;color:var(--navy);border-bottom:3px solid var(--blue);padding-bottom:10px;margin:38px 0 6px}
+:root[data-theme="dark"] h1{color:var(--blue-light)}
+h2{font-size:23px;color:var(--navy);margin:34px 0 4px}
+:root[data-theme="dark"] h2{color:#cfe6f7}
+h3{font-size:18.5px;color:var(--ink);margin:0;cursor:pointer;user-select:none;
+  display:flex;align-items:center;gap:9px}
+h3::before{content:"\25be";color:var(--blue);font-size:14px;transition:transform .15s;flex:none}
+.objective.collapsed h3::before{transform:rotate(-90deg)}
+h4{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--blue);margin:16px 0 6px}
+
+.domain-intro{color:var(--muted);font-size:15px;margin:6px 0 10px}
+.weight{font-size:14px;background:var(--blue);color:#fff;border-radius:20px;padding:2px 12px;
+  vertical-align:middle;margin-left:10px;font-weight:600}
+p.note{color:var(--muted);font-size:14px;font-style:italic}
+
+/* Skill group + objective cards */
+section.skillgroup{margin:22px 0 26px}
+section.objective{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:16px 20px;margin:16px 0;box-shadow:0 1px 3px rgba(16,40,64,.05)}
+section.objective > *:not(h3){margin-top:10px}
+.objective.collapsed > *:not(h3){display:none}
+
+.concept p{margin:8px 0}
+.facts ul,.tips ul{margin:6px 0;padding-left:22px}
+.facts li,.tips li{margin:5px 0}
+.tips{background:var(--blue-bg);border-radius:8px;padding:2px 16px 12px}
+:root[data-theme="dark"] .tips{background:#13232e}
+
+/* Callouts */
+.callout{border-radius:8px;padding:11px 14px;margin:12px 0;font-size:14.5px;border-left:4px solid}
+.callout.key{background:rgba(15,108,189,.08);border-color:var(--key)}
+.callout.tip{background:rgba(16,124,65,.08);border-color:var(--ok)}
+.callout.warn{background:rgba(180,83,9,.09);border-color:var(--warn)}
+.callout b{color:inherit}
+
+/* Diagrams */
+figure.diagram{margin:16px 0;text-align:center;background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:12px}
+figure.diagram img{max-width:100%;height:auto;border-radius:6px}
+figure.diagram figcaption{color:var(--muted);font-size:13px;margin-top:8px;font-style:italic}
+
+/* Code */
+.code{position:relative;margin:14px 0}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow:auto;margin:0}
+code{font-family:"Cascadia Code","Consolas","SF Mono",Menlo,monospace;font-size:13.3px}
+:not(pre) > code{background:var(--code-bg);padding:1px 6px;border-radius:5px;font-size:13px;
+  border:1px solid var(--line)}
+pre code{color:var(--code-ink);display:block;line-height:1.55}
+.copy-btn{position:absolute;top:8px;right:8px;background:var(--card);border:1px solid var(--line);
+  color:var(--muted);border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer;opacity:0;transition:opacity .12s}
+.code:hover .copy-btn{opacity:1}
+.copy-btn:hover{color:var(--blue);border-color:var(--blue)}
+.copy-btn.copied{color:var(--ok);border-color:var(--ok)}
+.tok-kw{color:var(--kw);font-weight:600}
+.tok-str{color:var(--str)}
+.tok-com{color:var(--com);font-style:italic}
+.tok-num{color:var(--num)}
+.tok-fn{color:var(--fn)}
+
+/* Practice */
+.practice{margin-top:16px;border-top:1px dashed var(--line);padding-top:8px}
+details.q{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;
+  padding:8px 14px;margin:8px 0}
+details.q summary{cursor:pointer;font-size:14.5px;list-style:none}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary::before{content:"\2753 ";color:var(--blue)}
+details.q[open] summary::before{content:"\2705 "}
+details.q .answer{margin-top:9px;padding-top:9px;border-top:1px solid var(--line);font-size:14.5px}
+details.q .answer em{color:var(--warn);font-style:normal;font-weight:600}
+
+/* Tables */
+table.cmp{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.7px}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.cmp thead th{background:var(--navy);color:#fff;font-weight:600}
+table.cmp tbody tr:nth-child(even){background:var(--blue-bg)}
+:root[data-theme="dark"] table.cmp tbody tr:nth-child(even){background:#13232e}
+table.cmp td:first-child{font-weight:600;color:var(--navy);background:var(--card)}
+:root[data-theme="dark"] table.cmp td:first-child{color:var(--blue-light)}
+
+/* Cover */
+.cover{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;border-radius:16px;
+  padding:44px 40px;margin:6px 0 24px;text-align:center}
+.cover h1{color:#fff;border:none;font-size:34px;margin:10px 0}
+.cover-badge{display:inline-block;background:rgba(255,255,255,.2);border-radius:20px;
+  padding:4px 16px;font-weight:700;letter-spacing:.05em}
+.cover-sub{font-size:19px;opacity:.95;margin:6px 0}
+.cover-meta{font-size:14px;opacity:.85;max-width:620px;margin:14px auto 0}
+
+/* search no-results + hidden */
+.hidden{display:none !important}
+#noresults{display:none;color:var(--muted);padding:20px;font-style:italic}
+mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 2px}
+
+/* Text scaling targets readable content without stretching fixed UI chrome */
+#content{font-size:calc(16px * var(--ui-scale));overflow-wrap:anywhere}
+#content h1{font-size:calc(30px * var(--ui-scale));line-height:1.25}
+#content h2{font-size:calc(23px * var(--ui-scale));line-height:1.3}
+#content h3{font-size:calc(18.5px * var(--ui-scale));line-height:1.35;align-items:flex-start}
+#content h4{font-size:calc(14px * var(--ui-scale));line-height:1.35}
+#content p,#content li,.concept p,.facts li,.tips li{font-size:calc(16px * var(--ui-scale))}
+.domain-intro{font-size:calc(15px * var(--ui-scale));line-height:1.55}
+p.note{font-size:calc(14px * var(--ui-scale));line-height:1.5}
+.callout{font-size:calc(14.5px * var(--ui-scale));line-height:1.5}
+details.q summary,details.q .answer{font-size:calc(14.5px * var(--ui-scale));line-height:1.5}
+.learn-more{font-size:calc(13.5px * var(--ui-scale));line-height:1.45}
+.disclaimer{font-size:calc(13.8px * var(--ui-scale));line-height:1.5}
+table.cmp{font-size:calc(13.7px * var(--ui-scale))}
+section.objective,details.q,.callout,.tips{overflow-wrap:anywhere}
+
+@media(max-width:1100px){
+  :root{--top-h:106px}
+  .topbar{align-content:center}
+  #search{order:10;flex:1 1 100%;width:auto}
+}
+
+@media(max-width:1000px){
+  :root{--sidebar-w:0px}
+  .sidebar{transform:translateX(-100%);transition:transform .2s;width:300px;z-index:45;box-shadow:4px 0 16px rgba(0,0,0,.2)}
+  .sidebar.open{transform:none}
+  main{margin-left:0;padding-left:20px;padding-right:20px}
+  #menu-btn{display:inline-block}
+}
+#menu-btn{display:none}
+
+/* ===== Public edition: inline SVG diagrams + citations ===== */
+figure.diagram svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.learn-more{margin:12px 0 2px;font-size:13.5px;color:var(--muted)}
+.learn-more b{color:var(--blue);text-transform:uppercase;font-size:11.5px;letter-spacing:.05em}
+.learn-more ul{margin:4px 0 0;padding-left:20px}
+.learn-more li{margin:2px 0}
+.learn-more a{color:var(--blue)}
+.disclaimer{background:rgba(180,83,9,.07);border:1px solid var(--line);border-left:4px solid var(--warn);
+  border-radius:8px;padding:14px 18px;margin:16px 0;font-size:13.8px}
+.disclaimer h4{color:var(--warn);margin-top:0}
+</style></head><body>
+<header class="topbar">
+  <button id="menu-btn" title="Menu">&#9776;</button>
+  <a class="home-link" href="index.html" title="Back to all study guides">&#8592; All guides</a>
+  <div class="brand">SC-500<small>Unofficial study guide</small></div>
+  <div class="spacer"></div>
+  <input id="search" type="search" placeholder="Search the guide&hellip;" autocomplete="off">
+  <span id="progress-indicator"></span>
+  <button id="collapse-btn">Collapse all</button>
+  <button id="theme-btn" title="Toggle light/dark">&#9681;</button>
+  <button id="textdec" title="Decrease text size">A&minus;</button>
+  <button id="textinc" title="Increase text size">A+</button>
+  <button id="print-btn" title="Print / Save as PDF">Print</button>
+</header>
+<nav id="toc" class="sidebar"></nav>
+<main><div class="wrap"><div id="content"><section class="frontmatter"><h1>SC-500: Implementing End-to-End Security Controls for Cloud and AI Workloads</h1>
+<p>This independent study guide follows the <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-500">official SC-500 skills measured</a>, retrieved December 10, 2026. Work through each objective, practice in a lab, and review the linked documentation. Product availability, licensing and portal experiences change; verify them before implementation.</p>
+<h2>How to use this guide</h2><p>Study the concepts and gotchas, answer each reveal question before opening it, and use the matching simulator bank to find gaps. Practice questions are not actual exam items and do not predict your exam score.</p>
+<h2>Exam blueprint</h2><table><thead><tr><th>Domain</th><th>Weight</th></tr></thead><tbody><tr><td>Manage identity, access, and governance</td><td>20–25%</td></tr><tr><td>Secure storage, databases, and networking</td><td>25–30%</td></tr><tr><td>Secure compute</td><td>20–25%</td></tr><tr><td>Manage and monitor security posture</td><td>20–25%</td></tr></tbody></table>
+<p>Microsoft reports a passing score of 700 on a 1,000-point scale. The simulator’s percentage and readiness estimate are not an official scaled score.</p>
+<h2>Disclaimer &amp; attribution</h2><p>This independent, unofficial guide is not affiliated with or endorsed by Microsoft. Product names are trademarks used nominatively. Explanations, diagrams, and questions are original and grounded in public Microsoft Learn documentation; objective titles reproduce the public blueprint. No warranty is provided.</p></section>
+<section class="domain" id="domain1" data-domain="1">
+<h1 id="d1">Domain 1 — Manage identity, access, and governance <span class="weight">20–25%</span></h1>
+<p class="domain-intro">Use the concepts, distinctions and original practice scenarios below alongside hands-on work and the linked Microsoft Learn documentation.</p>
+<section class="skillgroup" id="sg-1-1"><h2 id="g-1-1">1.1 Secure access to resources by using Microsoft Entra ID</h2>
+<section class="objective" id="obj-1-1-1" data-skill="1.1.1"><h3 id="o-1-1-1">1.1.1 Implement and configure Privileged Identity Management (PIM)</h3>
+<div class="concept"><p>PIM makes privileged roles eligible for time-limited activation rather than leaving access permanently active.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Require approval or authentication at activation where appropriate.</li><li>Review role assignments and activation history to detect unnecessary privilege.</li></ul></div>
+<figure class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 110" role="img" aria-labelledby="domain1-flow-title">
+<title id="domain1-flow-title">Privileged user to PIM activation to Access and review</title>
+<rect width="720" height="110" fill="#f3f8fc"/>
+<rect x="15" y="25" width="205" height="60" rx="8" fill="#e1eff9" stroke="#14638b" stroke-width="2"/>
+<text x="117" y="60" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#12364a">Privileged user</text>
+<path d="M 225 55 h 22 m -7 -6 7 6 -7 6" fill="none" stroke="#14638b" stroke-width="2"/>
+<rect x="255" y="25" width="205" height="60" rx="8" fill="#e1eff9" stroke="#14638b" stroke-width="2"/>
+<text x="357" y="60" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#12364a">PIM activation</text>
+<path d="M 465 55 h 22 m -7 -6 7 6 -7 6" fill="none" stroke="#14638b" stroke-width="2"/>
+<rect x="495" y="25" width="205" height="60" rx="8" fill="#e1eff9" stroke="#14638b" stroke-width="2"/>
+<text x="597" y="60" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#12364a">Access and review</text>
+</svg>
+<figcaption>One example control flow for this domain; it is not a complete architecture.</figcaption></figure>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Require approval or authentication at activation where appropriate.</li><li>Review role assignments and activation history to detect unnecessary privilege.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A privileged role is needed only for approved maintenance. What should the administrator configure?</summary><div class="answer"><b>Answer:</b> An eligible PIM assignment. <em>Why:</em> PIM makes privileged roles eligible for time-limited activation rather than leaving access permanently active.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure Privileged Identity Management (PIM)?</summary><div class="answer"><b>Answer:</b> Review role assignments and activation history to detect unnecessary privilege. <em>Why:</em> Require approval or authentication at activation where appropriate.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/entra/architecture/governance-deployment-privileged-identities">Microsoft Entra ID Governance deployment guide to govern privileged identities and their access</a></li></ul></div></section>
+<section class="objective" id="obj-1-1-2" data-skill="1.1.2"><h3 id="o-1-1-2">1.1.2 Implement conditional access policies</h3>
+<div class="concept"><p>Conditional Access evaluates signals and applies access controls to targeted identities and resources.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Policies can require an authentication strength such as MFA.</li><li>Test policies carefully and maintain emergency access before enforcement.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Policies can require an authentication strength such as MFA.</li><li>Test policies carefully and maintain emergency access before enforcement.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A company wants a sign-in policy to require MFA for a cloud application. What should it configure?</summary><div class="answer"><b>Answer:</b> Conditional Access. <em>Why:</em> Conditional Access evaluates signals and applies access controls to targeted identities and resources.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement conditional access policies?</summary><div class="answer"><b>Answer:</b> Test policies carefully and maintain emergency access before enforcement. <em>Why:</em> Policies can require an authentication strength such as MFA.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-mfa-strength">Conditional Access MFA authentication strength</a></li></ul></div></section>
+<section class="objective" id="obj-1-1-3" data-skill="1.1.3"><h3 id="o-1-1-3">1.1.3 Implement and configure authentication methods, including multifactor authentication (MFA) and passwordless</h3>
+<div class="concept"><p>Authentication methods determine how a user proves identity, including MFA and passwordless options.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Passwordless methods reduce dependence on reusable passwords.</li><li>Authentication method policy controls which methods are available to targeted users.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Passwordless methods reduce dependence on reusable passwords.</li><li>Authentication method policy controls which methods are available to targeted users.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants sign-ins without a reusable password. Which approach should it deploy?</summary><div class="answer"><b>Answer:</b> An enabled passwordless authentication method. <em>Why:</em> Authentication methods determine how a user proves identity, including MFA and passwordless options.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure authentication methods, including multifactor authentication (MFA) and passwordless?</summary><div class="answer"><b>Answer:</b> Authentication method policy controls which methods are available to targeted users. <em>Why:</em> Passwordless methods reduce dependence on reusable passwords.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/entra/identity/authentication/tutorial-risk-based-sspr-mfa">Tutorial: Use risk detections for user sign-ins to trigger Microsoft Entra multifactor authentication or password changes</a></li></ul></div></section>
+<section class="objective" id="obj-1-1-4" data-skill="1.1.4"><h3 id="o-1-1-4">1.1.4 Implement and configure identity for applications, including enterprise applications and app registrations</h3>
+<div class="concept"><p>App registrations define application identity and configuration; enterprise applications represent service principals in a tenant.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>An app registration defines authentication configuration and permissions.</li><li>The service principal is the tenant-local identity used for assignment and access.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>An app registration defines authentication configuration and permissions.</li><li>The service principal is the tenant-local identity used for assignment and access.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An application needs a tenant-local identity to receive assignment to users. Which object should an administrator manage?</summary><div class="answer"><b>Answer:</b> The enterprise application service principal. <em>Why:</em> App registrations define application identity and configuration; enterprise applications represent service principals in a tenant.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure identity for applications, including enterprise applications and app registrations?</summary><div class="answer"><b>Answer:</b> The service principal is the tenant-local identity used for assignment and access. <em>Why:</em> An app registration defines authentication configuration and permissions.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/entra/architecture/establish-applications">Establish applications in the Microsoft Entra ID ecosystem</a></li></ul></div></section>
+<section class="objective" id="obj-1-1-5" data-skill="1.1.5"><h3 id="o-1-1-5">1.1.5 Manage OAuth permission grants and consent settings</h3>
+<div class="concept"><p>OAuth consent grants an application permission to act within the granted scope.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Delegated permissions apply when an app acts with a signed-in user.</li><li>Admin consent and user consent settings control who can approve requested permissions.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Delegated permissions apply when an app acts with a signed-in user.</li><li>Admin consent and user consent settings control who can approve requested permissions.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An app requests permissions beyond ordinary users&#x27; consent rights. What should an authorized administrator review?</summary><div class="answer"><b>Answer:</b> The permissions and admin consent request. <em>Why:</em> OAuth consent grants an application permission to act within the granted scope.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you manage OAuth permission grants and consent settings?</summary><div class="answer"><b>Answer:</b> Admin consent and user consent settings control who can approve requested permissions. <em>Why:</em> Delegated permissions apply when an app acts with a signed-in user.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/entra/identity-platform/application-consent-experience">Consent experience for applications in Microsoft Entra ID</a></li></ul></div></section>
+<section class="objective" id="obj-1-1-6" data-skill="1.1.6"><h3 id="o-1-1-6">1.1.6 Implement and configure managed identities for Azure resources</h3>
+<div class="concept"><p>Managed identities provide an automatically managed identity for Azure workloads.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>The platform manages and rotates credentials.</li><li>Grant the identity only the roles needed on the target resource.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>The platform manages and rotates credentials.</li><li>Grant the identity only the roles needed on the target resource.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A workload must authenticate to Azure without storing a client secret. What should it use?</summary><div class="answer"><b>Answer:</b> A managed identity. <em>Why:</em> Managed identities provide an automatically managed identity for Azure workloads.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure managed identities for Azure resources?</summary><div class="answer"><b>Answer:</b> Grant the identity only the roles needed on the target resource. <em>Why:</em> The platform manages and rotates credentials.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/security/benchmark/azure/mcsb-v2-identity-management">Identity Management</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-1-2"><h2 id="g-1-2">1.2 Secure secrets and keys by using Azure Key Vault</h2>
+<section class="objective" id="obj-1-2-1" data-skill="1.2.1"><h3 id="o-1-2-1">1.2.1 Deploy Key Vault</h3>
+<div class="concept"><p>A Key Vault provides a centralized service for protecting secrets, keys and certificates.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Choose the subscription, resource group, location and vault configuration during deployment.</li><li>Access permissions and networking must be configured for the intended consumers.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Choose the subscription, resource group, location and vault configuration during deployment.</li><li>Access permissions and networking must be configured for the intended consumers.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team needs a central Azure service for application secrets and cryptographic keys. What should it deploy?</summary><div class="answer"><b>Answer:</b> Azure Key Vault. <em>Why:</em> A Key Vault provides a centralized service for protecting secrets, keys and certificates.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you deploy Key Vault?</summary><div class="answer"><b>Answer:</b> Access permissions and networking must be configured for the intended consumers. <em>Why:</em> Choose the subscription, resource group, location and vault configuration during deployment.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/key-vault/keys/quick-create-bicep">Quickstart: Create an Azure key vault and a key by using Bicep</a></li></ul></div></section>
+<section class="objective" id="obj-1-2-2" data-skill="1.2.2"><h3 id="o-1-2-2">1.2.2 Configure Key Vault settings</h3>
+<div class="concept"><p>Key Vault settings govern vault behavior and recovery protections.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Soft delete supports recovery of deleted vault objects during the retention period.</li><li>Purge protection helps prevent permanent deletion before retention expires.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Soft delete supports recovery of deleted vault objects during the retention period.</li><li>Purge protection helps prevent permanent deletion before retention expires.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team needs protection against immediate permanent deletion of a vault secret. Which feature should it enable?</summary><div class="answer"><b>Answer:</b> Purge protection. <em>Why:</em> Key Vault settings govern vault behavior and recovery protections.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you configure Key Vault settings?</summary><div class="answer"><b>Answer:</b> Purge protection helps prevent permanent deletion before retention expires. <em>Why:</em> Soft delete supports recovery of deleted vault objects during the retention period.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/key-vault/general/key-vault-recovery">Azure Key Vault recovery management with soft delete and purge protection</a></li></ul></div></section>
+<section class="objective" id="obj-1-2-3" data-skill="1.2.3"><h3 id="o-1-2-3">1.2.3 Configure access to Key Vault</h3>
+<div class="concept"><p>Key Vault authorization controls what an identity may do with vault objects.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Azure RBAC assignments grant data-plane roles at an appropriate scope.</li><li>Network access alone does not grant authorization to read a secret.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Azure RBAC assignments grant data-plane roles at an appropriate scope.</li><li>Network access alone does not grant authorization to read a secret.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A workload can reach a vault but is denied reading a secret. What should an administrator review?</summary><div class="answer"><b>Answer:</b> The identity&#x27;s Key Vault data-plane role assignment. <em>Why:</em> Key Vault authorization controls what an identity may do with vault objects.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you configure access to Key Vault?</summary><div class="answer"><b>Answer:</b> Network access alone does not grant authorization to read a secret. <em>Why:</em> Azure RBAC assignments grant data-plane roles at an appropriate scope.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/key-vault/secrets/quick-create-bicep">Assign a Key Vault RBAC role</a></li></ul></div></section>
+<section class="objective" id="obj-1-2-4" data-skill="1.2.4"><h3 id="o-1-2-4">1.2.4 Configure firewall settings on Key Vault</h3>
+<div class="concept"><p>Key Vault networking restricts which networks can reach the vault.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>The firewall can restrict access to selected networks.</li><li>A trusted Microsoft services exception is a network exception, not an authorization grant.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>The firewall can restrict access to selected networks.</li><li>A trusted Microsoft services exception is a network exception, not an authorization grant.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team needs to allow eligible trusted Microsoft services through a vault firewall. What setting should it review?</summary><div class="answer"><b>Answer:</b> The trusted Microsoft services exception. <em>Why:</em> Key Vault networking restricts which networks can reach the vault.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you configure firewall settings on Key Vault?</summary><div class="answer"><b>Answer:</b> A trusted Microsoft services exception is a network exception, not an authorization grant. <em>Why:</em> The firewall can restrict access to selected networks.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/key-vault/general/network-security">Configure network security for Azure Key Vault</a></li></ul></div></section>
+<section class="objective" id="obj-1-2-5" data-skill="1.2.5"><h3 id="o-1-2-5">1.2.5 Manage keys, secrets, and certificates</h3>
+<div class="concept"><p>Key Vault stores distinct object types for cryptographic operations and credentials.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Keys support cryptographic operations; secrets store sensitive values.</li><li>Certificates include lifecycle management for certificate material.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Keys support cryptographic operations; secrets store sensitive values.</li><li>Certificates include lifecycle management for certificate material.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An application needs a stored credential value rather than a cryptographic operation. Which object type fits?</summary><div class="answer"><b>Answer:</b> A Key Vault secret. <em>Why:</em> Key Vault stores distinct object types for cryptographic operations and credentials.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you manage keys, secrets, and certificates?</summary><div class="answer"><b>Answer:</b> Certificates include lifecycle management for certificate material. <em>Why:</em> Keys support cryptographic operations; secrets store sensitive values.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/key-vault/certificates/quick-create-portal">Quickstart: Set and retrieve a certificate from Azure Key Vault using the Azure portal</a></li><li><a href="https://learn.microsoft.com/en-us/azure/key-vault/general/about-keys-secrets-certificates">Key Vault keys, secrets, and certificates</a></li></ul></div></section>
+<section class="objective" id="obj-1-2-6" data-skill="1.2.6"><h3 id="o-1-2-6">1.2.6 Scan for secrets by using Defender Cloud Security Posture Management (Defender CSPM)</h3>
+<div class="concept"><p>Defender CSPM can identify exposed secrets as part of cloud posture assessment.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Secret findings need investigation and remediation, including rotation when exposure is confirmed.</li><li>Secret scanning complements, rather than replaces, access control to Key Vault.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Secret findings need investigation and remediation, including rotation when exposure is confirmed.</li><li>Secret scanning complements, rather than replaces, access control to Key Vault.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A security team wants to discover exposed secrets in cloud resources. Which capability should it investigate?</summary><div class="answer"><b>Answer:</b> Defender CSPM secret scanning. <em>Why:</em> Defender CSPM can identify exposed secrets as part of cloud posture assessment.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you scan for secrets by using Defender Cloud Security Posture Management (Defender CSPM)?</summary><div class="answer"><b>Answer:</b> Secret scanning complements, rather than replaces, access control to Key Vault. <em>Why:</em> Secret findings need investigation and remediation, including rotation when exposure is confirmed.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/defender-for-cloud/secrets-scanning">Protecting secrets in Defender for Cloud</a></li></ul></div></section>
+<section class="objective" id="obj-1-2-7" data-skill="1.2.7"><h3 id="o-1-2-7">1.2.7 Implement Defender for Key Vault</h3>
+<div class="concept"><p>Defender for Key Vault adds threat detection for suspicious vault activity.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Enable the workload protection plan for the relevant scope.</li><li>Investigate alerts alongside vault activity and identity context.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Enable the workload protection plan for the relevant scope.</li><li>Investigate alerts alongside vault activity and identity context.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team needs alerts about suspicious access patterns to its vaults. Which plan should it enable?</summary><div class="answer"><b>Answer:</b> Defender for Key Vault. <em>Why:</em> Defender for Key Vault adds threat detection for suspicious vault activity.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement Defender for Key Vault?</summary><div class="answer"><b>Answer:</b> Investigate alerts alongside vault activity and identity context. <em>Why:</em> Enable the workload protection plan for the relevant scope.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/defender-for-cloud/tutorial-enable-key-vault-plan">Protect your key vaults with Defender for Key Vault</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-1-3"><h2 id="g-1-3">1.3 Implement governance to enforce security and regulatory compliance</h2>
+<section class="objective" id="obj-1-3-1" data-skill="1.3.1"><h3 id="o-1-3-1">1.3.1 Implement and configure security controls by using Azure Policy, including built-in and custom policy definitions</h3>
+<div class="concept"><p>Azure Policy evaluates resources against assigned definitions and can enforce organizational rules.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Built-in definitions are supplied by Azure; custom definitions express organization-specific rules.</li><li>Effects such as audit and deny have different consequences; test assignments at the right scope.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Built-in definitions are supplied by Azure; custom definitions express organization-specific rules.</li><li>Effects such as audit and deny have different consequences; test assignments at the right scope.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team must prevent deployment of resources that violate an organization-specific rule. What should it assign?</summary><div class="answer"><b>Answer:</b> A custom Azure Policy definition with a deny effect. <em>Why:</em> Azure Policy evaluates resources against assigned definitions and can enforce organizational rules.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure security controls by using Azure Policy, including built-in and custom policy definitions?</summary><div class="answer"><b>Answer:</b> Effects such as audit and deny have different consequences; test assignments at the right scope. <em>Why:</em> Built-in definitions are supplied by Azure; custom definitions express organization-specific rules.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effect-basics">Azure Policy definitions effect basics</a></li></ul></div></section>
+<section class="objective" id="obj-1-3-2" data-skill="1.3.2"><h3 id="o-1-3-2">1.3.2 Evaluate regulatory compliance by using Microsoft Defender for Cloud</h3>
+<div class="concept"><p>Defender for Cloud maps assessments to security standards to support compliance review.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>The regulatory compliance dashboard shows assessed controls and their status.</li><li>A compliance view assists evaluation but does not itself certify an organization.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>The regulatory compliance dashboard shows assessed controls and their status.</li><li>A compliance view assists evaluation but does not itself certify an organization.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An auditor wants to review cloud resources against a regulatory standard. Where should they start?</summary><div class="answer"><b>Answer:</b> Defender for Cloud regulatory compliance. <em>Why:</em> Defender for Cloud maps assessments to security standards to support compliance review.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you evaluate regulatory compliance by using Microsoft Defender for Cloud?</summary><div class="answer"><b>Answer:</b> A compliance view assists evaluation but does not itself certify an organization. <em>Why:</em> The regulatory compliance dashboard shows assessed controls and their status.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/defender-for-cloud/concept-regulatory-compliance-standards">Regulatory compliance standards in Microsoft Defender for Cloud (azure-portal)</a></li></ul></div></section>
+<section class="objective" id="obj-1-3-3" data-skill="1.3.3"><h3 id="o-1-3-3">1.3.3 Implement and configure security controls in Defender for Cloud, including security standards and recommendations</h3>
+<div class="concept"><p>Security standards group controls and assessments; recommendations describe security issues and remediation.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Review affected resources and recommendations before applying changes.</li><li>A recommendation can guide remediation without automatically fixing every resource.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Review affected resources and recommendations before applying changes.</li><li>A recommendation can guide remediation without automatically fixing every resource.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A security team sees an unhealthy assessment in a standard. What provides remediation guidance?</summary><div class="answer"><b>Answer:</b> The associated security recommendation. <em>Why:</em> Security standards group controls and assessments; recommendations describe security issues and remediation.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure security controls in Defender for Cloud, including security standards and recommendations?</summary><div class="answer"><b>Answer:</b> A recommendation can guide remediation without automatically fixing every resource. <em>Why:</em> Review affected resources and recommendations before applying changes.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/defender-for-cloud/security-recommendations">Security recommendations</a></li></ul></div></section>
+<section class="objective" id="obj-1-3-4" data-skill="1.3.4"><h3 id="o-1-3-4">1.3.4 Implement resource locks</h3>
+<div class="concept"><p>Resource locks protect Azure resources against accidental management operations.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>CanNotDelete prevents deletion; ReadOnly also prevents changes to management operations.</li><li>Locks do not replace data-plane authorization.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>CanNotDelete prevents deletion; ReadOnly also prevents changes to management operations.</li><li>Locks do not replace data-plane authorization.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A production resource must remain editable but not be deleted accidentally. Which lock fits?</summary><div class="answer"><b>Answer:</b> CanNotDelete. <em>Why:</em> Resource locks protect Azure resources against accidental management operations.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement resource locks?</summary><div class="answer"><b>Answer:</b> Locks do not replace data-plane authorization. <em>Why:</em> CanNotDelete prevents deletion; ReadOnly also prevents changes to management operations.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources">Lock your Azure resources to protect your infrastructure</a></li></ul></div></section>
+<section class="objective" id="obj-1-3-5" data-skill="1.3.5"><h3 id="o-1-3-5">1.3.5 Manage Azure built-in role assignments</h3>
+<div class="concept"><p>Azure built-in roles bundle permissions that can be assigned at a scope.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Assignments combine a security principal, role definition and scope.</li><li>Use the narrowest appropriate role and scope instead of broad inherited access.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Assignments combine a security principal, role definition and scope.</li><li>Use the narrowest appropriate role and scope instead of broad inherited access.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team needs to grant a user an existing role on one resource group. What should it create?</summary><div class="answer"><b>Answer:</b> An Azure RBAC role assignment at resource-group scope. <em>Why:</em> Azure built-in roles bundle permissions that can be assigned at a scope.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you manage Azure built-in role assignments?</summary><div class="answer"><b>Answer:</b> Use the narrowest appropriate role and scope instead of broad inherited access. <em>Why:</em> Assignments combine a security principal, role definition and scope.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/role-based-access-control/overview">What is Azure role-based access control (Azure RBAC)?</a></li></ul></div></section>
+<section class="objective" id="obj-1-3-6" data-skill="1.3.6"><h3 id="o-1-3-6">1.3.6 Manage custom roles, including Azure roles and Microsoft Entra roles</h3>
+<div class="concept"><p>Custom roles allow selected permissions when built-in roles do not meet requirements.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Azure custom roles and Microsoft Entra custom roles govern different resource planes.</li><li>Define and assign the role at an appropriate supported scope.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Azure custom roles and Microsoft Entra custom roles govern different resource planes.</li><li>Define and assign the role at an appropriate supported scope.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A built-in Azure role grants too many management actions. What should an administrator consider?</summary><div class="answer"><b>Answer:</b> A narrowly scoped Azure custom role. <em>Why:</em> Custom roles allow selected permissions when built-in roles do not meet requirements.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you manage custom roles, including Azure roles and Microsoft Entra roles?</summary><div class="answer"><b>Answer:</b> Define and assign the role at an appropriate supported scope. <em>Why:</em> Azure custom roles and Microsoft Entra custom roles govern different resource planes.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/role-based-access-control/rbac-and-directory-admin-roles">Azure roles, Microsoft Entra roles, and classic subscription administrator roles</a></li></ul></div></section>
+<section class="objective" id="obj-1-3-7" data-skill="1.3.7"><h3 id="o-1-3-7">1.3.7 Evaluate and remediate overprivileged access assignments by using Azure role-based access control (RBAC)</h3>
+<div class="concept"><p>Least privilege requires reviewing actual assignments and removing access beyond operational need.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Inspect inherited as well as direct role assignments.</li><li>Replace broad roles with narrower roles or scopes after validating workload requirements.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Inspect inherited as well as direct role assignments.</li><li>Replace broad roles with narrower roles or scopes after validating workload requirements.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A user has inherited Owner access but needs only read access to a resource group. What is the appropriate remediation?</summary><div class="answer"><b>Answer:</b> Replace the excessive assignment with appropriate least-privilege access. <em>Why:</em> Least privilege requires reviewing actual assignments and removing access beyond operational need.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you evaluate and remediate overprivileged access assignments by using Azure role-based access control (RBAC)?</summary><div class="answer"><b>Answer:</b> Replace broad roles with narrower roles or scopes after validating workload requirements. <em>Why:</em> Inspect inherited as well as direct role assignments.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments-remove">Remove Azure role assignments</a></li></ul></div></section>
+<section class="objective" id="obj-1-3-8" data-skill="1.3.8"><h3 id="o-1-3-8">1.3.8 Configure security controls for backup protection by using Azure Backup security features</h3>
+<div class="concept"><p>Azure Backup security features help protect recovery points from accidental or malicious deletion.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Soft delete retains deleted backup data for recovery according to configured protection.</li><li>Use appropriate access controls and review destructive backup operations.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Soft delete retains deleted backup data for recovery according to configured protection.</li><li>Use appropriate access controls and review destructive backup operations.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A backup administrator wants a recovery opportunity after backup data is deleted. What feature helps?</summary><div class="answer"><b>Answer:</b> Azure Backup soft delete. <em>Why:</em> Azure Backup security features help protect recovery points from accidental or malicious deletion.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you configure security controls for backup protection by using Azure Backup security features?</summary><div class="answer"><b>Answer:</b> Use appropriate access controls and review destructive backup operations. <em>Why:</em> Soft delete retains deleted backup data for recovery according to configured protection.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/backup/secure-by-default">Soft delete for Azure Backup</a></li></ul></div></section>
+<section class="objective" id="obj-1-3-9" data-skill="1.3.9"><h3 id="o-1-3-9">1.3.9 Implement and configure security controls by using infrastructure as code</h3>
+<div class="concept"><p>Infrastructure as code defines security configuration in version-controlled templates.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Deploy policy, role assignments and other supported resources consistently through templates.</li><li>Review template changes and validate deployments before production.</li></ul></div>
+<div class="code"><p>Example: assign an existing definition at the deployment resource-group scope. Supply a valid definition ID and any required parameters.</p><pre><code class="lang-bicep"><span class="tok-kw">param</span> policyDefinitionId string
+
+<span class="tok-kw">resource</span> assignment <span class="tok-str">&#x27;Microsoft.Authorization/policyAssignments@2023-04-01&#x27;</span> = {
+  name: <span class="tok-str">&#x27;security-baseline&#x27;</span>
+  properties: {
+    policyDefinitionId: policyDefinitionId
+    displayName: <span class="tok-str">&#x27;Security baseline&#x27;</span>
+  }
+}</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Deploy policy, role assignments and other supported resources consistently through templates.</li><li>Review template changes and validate deployments before production.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants repeatable deployment of security controls across environments. What should it use?</summary><div class="answer"><b>Answer:</b> Infrastructure-as-code templates. <em>Why:</em> Infrastructure as code defines security configuration in version-controlled templates.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure security controls by using infrastructure as code?</summary><div class="answer"><b>Answer:</b> Review template changes and validate deployments before production. <em>Why:</em> Deploy policy, role assignments and other supported resources consistently through templates.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/governance/policy/assign-policy-bicep">Quickstart: Create a policy assignment to identify non-compliant resources by using a Bicep file</a></li></ul></div></section>
+</section>
+</section>
+
+<section class="domain" id="domain2" data-domain="2">
+<h1 id="d2">Domain 2 — Secure storage, databases, and networking <span class="weight">25–30%</span></h1>
+<p class="domain-intro">Use the concepts, distinctions and original practice scenarios below alongside hands-on work and the linked Microsoft Learn documentation.</p>
+<section class="skillgroup" id="sg-2-1"><h2 id="g-2-1">2.1 Implement security for storage accounts</h2>
+<section class="objective" id="obj-2-1-1" data-skill="2.1.1"><h3 id="o-2-1-1">2.1.1 Implement and configure security for storage accounts</h3>
+<div class="concept"><p>Storage security combines encryption, authorization, network restrictions and data protection.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Prefer Microsoft Entra authorization where supported instead of broadly sharing account keys.</li><li>Use data protection features such as soft delete to support recovery.</li></ul></div>
+<figure class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 110" role="img" aria-labelledby="domain2-flow-title">
+<title id="domain2-flow-title">Storage client to Public firewall to Public endpoint</title>
+<rect width="720" height="110" fill="#f3f8fc"/>
+<rect x="15" y="25" width="205" height="60" rx="8" fill="#e1eff9" stroke="#14638b" stroke-width="2"/>
+<text x="117" y="60" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#12364a">Storage client</text>
+<path d="M 225 55 h 22 m -7 -6 7 6 -7 6" fill="none" stroke="#14638b" stroke-width="2"/>
+<rect x="255" y="25" width="205" height="60" rx="8" fill="#e1eff9" stroke="#14638b" stroke-width="2"/>
+<text x="357" y="60" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#12364a">Public firewall</text>
+<path d="M 465 55 h 22 m -7 -6 7 6 -7 6" fill="none" stroke="#14638b" stroke-width="2"/>
+<rect x="495" y="25" width="205" height="60" rx="8" fill="#e1eff9" stroke="#14638b" stroke-width="2"/>
+<text x="597" y="60" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#12364a">Public endpoint</text>
+</svg>
+<figcaption>One example control flow for this domain; it is not a complete architecture.</figcaption></figure>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Prefer Microsoft Entra authorization where supported instead of broadly sharing account keys.</li><li>Use data protection features such as soft delete to support recovery.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants to limit the impact of a deleted blob. Which control should it configure?</summary><div class="answer"><b>Answer:</b> Blob soft delete. <em>Why:</em> Storage security combines encryption, authorization, network restrictions and data protection.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure security for storage accounts?</summary><div class="answer"><b>Answer:</b> Use data protection features such as soft delete to support recovery. <em>Why:</em> Prefer Microsoft Entra authorization where supported instead of broadly sharing account keys.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-blob-enable">Enable soft delete for blobs</a></li></ul></div></section>
+<section class="objective" id="obj-2-1-2" data-skill="2.1.2"><h3 id="o-2-1-2">2.1.2 Configure Azure Storage firewall rules</h3>
+<div class="concept"><p>Storage firewall settings control access to the account&#x27;s public endpoint.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Rules permit selected sources when the public endpoint is restricted.</li><li>Private endpoint traffic is not governed by the public endpoint firewall rules.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Rules permit selected sources when the public endpoint is restricted.</li><li>Private endpoint traffic is not governed by the public endpoint firewall rules.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A storage firewall is changed. Which traffic is outside the public-endpoint firewall rules?</summary><div class="answer"><b>Answer:</b> Traffic through a private endpoint. <em>Why:</em> Storage firewall settings control access to the account&#x27;s public endpoint.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you configure Azure Storage firewall rules?</summary><div class="answer"><b>Answer:</b> Private endpoint traffic is not governed by the public endpoint firewall rules. <em>Why:</em> Rules permit selected sources when the public endpoint is restricted.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security-overview">Azure Storage network security</a></li></ul></div></section>
+<section class="objective" id="obj-2-1-3" data-skill="2.1.3"><h3 id="o-2-1-3">2.1.3 Implement Defender for Storage threat protection configurations</h3>
+<div class="concept"><p>Defender for Storage detects threats affecting supported storage accounts.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Configure the protection plan and review security alerts.</li><li>Sensitive data and malware capabilities have their own configuration and eligibility requirements.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Configure the protection plan and review security alerts.</li><li>Sensitive data and malware capabilities have their own configuration and eligibility requirements.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team needs security alerts for suspicious storage activity. Which service is intended for this?</summary><div class="answer"><b>Answer:</b> Defender for Storage. <em>Why:</em> Defender for Storage detects threats affecting supported storage accounts.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement Defender for Storage threat protection configurations?</summary><div class="answer"><b>Answer:</b> Sensitive data and malware capabilities have their own configuration and eligibility requirements. <em>Why:</em> Configure the protection plan and review security alerts.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/defender-for-cloud/alerts-azure-storage">Alerts for Azure Storage</a></li></ul></div></section>
+<section class="objective" id="obj-2-1-4" data-skill="2.1.4"><h3 id="o-2-1-4">2.1.4 Manage access to storage, including access policies</h3>
+<div class="concept"><p>Storage access can be granted through Microsoft Entra roles or shared access signatures where supported.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>A stored access policy can govern supported service SAS lifetimes and permissions.</li><li>Shared Key and SAS must be protected as credentials.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A stored access policy can govern supported service SAS lifetimes and permissions.</li><li>Shared Key and SAS must be protected as credentials.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team needs to centrally change or revoke a supported service SAS policy. What should it use?</summary><div class="answer"><b>Answer:</b> A stored access policy. <em>Why:</em> Storage access can be granted through Microsoft Entra roles or shared access signatures where supported.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you manage access to storage, including access policies?</summary><div class="answer"><b>Answer:</b> Shared Key and SAS must be protected as credentials. <em>Why:</em> A stored access policy can govern supported service SAS lifetimes and permissions.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/training/modules/implement-storage-account-security/">Implement Security and Manage Access for Azure Storage - Training</a></li><li><a href="https://learn.microsoft.com/en-us/rest/api/storageservices/create-service-sas">Create a service SAS</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-2-2"><h2 id="g-2-2">2.2 Implement security for databases</h2>
+<section class="objective" id="obj-2-2-1" data-skill="2.2.1"><h3 id="o-2-2-1">2.2.1 Implement platform-level security configurations in Azure SQL</h3>
+<div class="concept"><p>Azure SQL platform security combines network access, identity, authorization and encryption.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Configure Microsoft Entra authentication and the firewall for the intended clients.</li><li>Encryption and authorization solve different problems and should be used together.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Configure Microsoft Entra authentication and the firewall for the intended clients.</li><li>Encryption and authorization solve different problems and should be used together.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A database team wants to restrict which public client IP addresses can reach an Azure SQL logical server. What should it configure?</summary><div class="answer"><b>Answer:</b> The server firewall. <em>Why:</em> Azure SQL platform security combines network access, identity, authorization and encryption.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement platform-level security configurations in Azure SQL?</summary><div class="answer"><b>Answer:</b> Encryption and authorization solve different problems and should be used together. <em>Why:</em> Configure Microsoft Entra authentication and the firewall for the intended clients.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/azure-sql/database/secure-database-tutorial?view=azuresql">Tutorial: Secure a database in Azure SQL Database</a></li></ul></div></section>
+<section class="objective" id="obj-2-2-2" data-skill="2.2.2"><h3 id="o-2-2-2">2.2.2 Configure database auditing for Azure SQL Database and Azure SQL Managed Instance</h3>
+<div class="concept"><p>Azure SQL auditing records selected database events to a configured destination.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Azure SQL Database and SQL Managed Instance each support auditing configuration.</li><li>Review the destination and event selection as well as enabling auditing.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Azure SQL Database and SQL Managed Instance each support auditing configuration.</li><li>Review the destination and event selection as well as enabling auditing.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A security team must retain evidence of database access events. What should it configure?</summary><div class="answer"><b>Answer:</b> Azure SQL auditing and an audit destination. <em>Why:</em> Azure SQL auditing records selected database events to a configured destination.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you configure database auditing for Azure SQL Database and Azure SQL Managed Instance?</summary><div class="answer"><b>Answer:</b> Review the destination and event selection as well as enabling auditing. <em>Why:</em> Azure SQL Database and SQL Managed Instance each support auditing configuration.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/training/modules/configure-azure-sql-auditing/">Configure Auditing for Azure SQL Database and SQL Managed Instance - Training</a></li></ul></div></section>
+<section class="objective" id="obj-2-2-3" data-skill="2.2.3"><h3 id="o-2-2-3">2.2.3 Configure Defender for Databases protection across Azure database services</h3>
+<div class="concept"><p>Defender for Databases provides security protection for supported Azure database services.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Enable the appropriate plan and review its coverage for each database type.</li><li>Investigate alerts and vulnerability findings with database owners.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Enable the appropriate plan and review its coverage for each database type.</li><li>Investigate alerts and vulnerability findings with database owners.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants database-specific threat protection for supported Azure services. What should it enable?</summary><div class="answer"><b>Answer:</b> The relevant Defender for Databases plan. <em>Why:</em> Defender for Databases provides security protection for supported Azure database services.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you configure Defender for Databases protection across Azure database services?</summary><div class="answer"><b>Answer:</b> Investigate alerts and vulnerability findings with database owners. <em>Why:</em> Enable the appropriate plan and review its coverage for each database type.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/training/modules/implement-defender-databases/">Implement Microsoft Defender for Databases - Training</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-2-3"><h2 id="g-2-3">2.3 Implement security for Azure network services</h2>
+<section class="objective" id="obj-2-3-1" data-skill="2.3.1"><h3 id="o-2-3-1">2.3.1 Implement and manage network security groups (NSGs) and application security groups (ASGs)</h3>
+<div class="concept"><p>NSGs filter network traffic with ordered rules; ASGs group workloads for use in rules.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Rules match properties such as source, destination, port and protocol.</li><li>ASGs simplify targeting groups of network interfaces rather than listing individual IPs.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Rules match properties such as source, destination, port and protocol.</li><li>ASGs simplify targeting groups of network interfaces rather than listing individual IPs.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants one NSG rule to target a group of application servers. What grouping should it use?</summary><div class="answer"><b>Answer:</b> An application security group. <em>Why:</em> NSGs filter network traffic with ordered rules; ASGs group workloads for use in rules.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and manage network security groups (NSGs) and application security groups (ASGs)?</summary><div class="answer"><b>Answer:</b> ASGs simplify targeting groups of network interfaces rather than listing individual IPs. <em>Why:</em> Rules match properties such as source, destination, port and protocol.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/networking/design-guide/network-application-security-groups">Network security groups and application security groups (modernize)</a></li></ul></div></section>
+<section class="objective" id="obj-2-3-2" data-skill="2.3.2"><h3 id="o-2-3-2">2.3.2 Implement and configure network access policies by using Azure Virtual Network Manager</h3>
+<div class="concept"><p>Virtual Network Manager centrally deploys network configurations to network groups.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Security admin rules are evaluated before NSG rules.</li><li>A centrally defined deny cannot be overridden by a later NSG allow.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Security admin rules are evaluated before NSG rules.</li><li>A centrally defined deny cannot be overridden by a later NSG allow.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A central team needs network security rules across multiple VNets with precedence over NSGs. What should it use?</summary><div class="answer"><b>Answer:</b> Virtual Network Manager security admin rules. <em>Why:</em> Virtual Network Manager centrally deploys network configurations to network groups.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure network access policies by using Azure Virtual Network Manager?</summary><div class="answer"><b>Answer:</b> A centrally defined deny cannot be overridden by a later NSG allow. <em>Why:</em> Security admin rules are evaluated before NSG rules.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/virtual-network-manager/concept-use-cases">Common use cases for Azure Virtual Network Manager</a></li></ul></div></section>
+<section class="objective" id="obj-2-3-3" data-skill="2.3.3"><h3 id="o-2-3-3">2.3.3 Configure security for an Azure Virtual WAN</h3>
+<div class="concept"><p>Azure Virtual WAN can centralize connectivity and security in virtual hubs.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>A secured virtual hub can use Azure Firewall to inspect traffic.</li><li>Routing must send intended traffic through the security service.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A secured virtual hub can use Azure Firewall to inspect traffic.</li><li>Routing must send intended traffic through the security service.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants centralized firewall inspection for Virtual WAN traffic. What should it configure?</summary><div class="answer"><b>Answer:</b> A secured virtual hub and appropriate routing. <em>Why:</em> Azure Virtual WAN can centralize connectivity and security in virtual hubs.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you configure security for an Azure Virtual WAN?</summary><div class="answer"><b>Answer:</b> Routing must send intended traffic through the security service. <em>Why:</em> A secured virtual hub can use Azure Firewall to inspect traffic.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/virtual-wan/secure-virtual-wan">Secure your Azure Virtual WAN deployment</a></li></ul></div></section>
+<section class="objective" id="obj-2-3-4" data-skill="2.3.4"><h3 id="o-2-3-4">2.3.4 Implement and configure security for virtual private network (VPN) connections</h3>
+<div class="concept"><p>VPN connections protect traffic across untrusted networks with encrypted tunnels.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Site-to-site VPN connects networks; point-to-site VPN connects individual clients.</li><li>Authentication, routing and address space planning are part of the deployment.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Site-to-site VPN connects networks; point-to-site VPN connects individual clients.</li><li>Authentication, routing and address space planning are part of the deployment.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A remote employee needs an encrypted connection from a laptop to an Azure VNet. Which VPN type fits?</summary><div class="answer"><b>Answer:</b> Point-to-site. <em>Why:</em> VPN connections protect traffic across untrusted networks with encrypted tunnels.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure security for virtual private network (VPN) connections?</summary><div class="answer"><b>Answer:</b> Authentication, routing and address space planning are part of the deployment. <em>Why:</em> Site-to-site VPN connects networks; point-to-site VPN connects individual clients.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/security/benchmark/azure/mcsb-v2-network-security">Network Security</a></li><li><a href="https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-about">About Point-to-Site VPN</a></li></ul></div></section>
+<section class="objective" id="obj-2-3-5" data-skill="2.3.5"><h3 id="o-2-3-5">2.3.5 Implement and configure Microsoft Entra Private Access</h3>
+<div class="concept"><p>Microsoft Entra Private Access provides identity-aware access to private applications.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Access is governed using Microsoft Entra identity and Conditional Access.</li><li>Define application segments and restrict access to the users who need them.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Access is governed using Microsoft Entra identity and Conditional Access.</li><li>Define application segments and restrict access to the users who need them.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A company wants identity-aware access to a private application without exposing it publicly. What should it consider?</summary><div class="answer"><b>Answer:</b> Microsoft Entra Private Access. <em>Why:</em> Microsoft Entra Private Access provides identity-aware access to private applications.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure Microsoft Entra Private Access?</summary><div class="answer"><b>Answer:</b> Define application segments and restrict access to the users who need them. <em>Why:</em> Access is governed using Microsoft Entra identity and Conditional Access.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/entra/global-secure-access/how-to-target-resource-private-access-apps">Apply Conditional Access policies to Private Access apps</a></li></ul></div></section>
+<section class="objective" id="obj-2-3-6" data-skill="2.3.6"><h3 id="o-2-3-6">2.3.6 Configure Azure private endpoints to secure access to Azure platform as a service (PaaS) resources</h3>
+<div class="concept"><p>A private endpoint places a private IP interface in a VNet for access to a supported service.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Private DNS resolution must direct clients to the private endpoint.</li><li>Creating a private endpoint does not by itself disable the service&#x27;s public endpoint.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Private DNS resolution must direct clients to the private endpoint.</li><li>Creating a private endpoint does not by itself disable the service&#x27;s public endpoint.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team needs private IP connectivity from a VNet to an Azure PaaS resource. What should it create?</summary><div class="answer"><b>Answer:</b> A private endpoint. <em>Why:</em> A private endpoint places a private IP interface in a VNet for access to a supported service.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you configure Azure private endpoints to secure access to Azure platform as a service (PaaS) resources?</summary><div class="answer"><b>Answer:</b> Creating a private endpoint does not by itself disable the service&#x27;s public endpoint. <em>Why:</em> Private DNS resolution must direct clients to the private endpoint.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/container-apps/private-endpoints-with-dns">Private endpoints and DNS for virtual networks in Azure Container Apps environments</a></li></ul></div></section>
+<section class="objective" id="obj-2-3-7" data-skill="2.3.7"><h3 id="o-2-3-7">2.3.7 Configure Azure Private Link services to secure access to network resources</h3>
+<div class="concept"><p>A Private Link service lets a provider expose its service privately to consumers.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>The provider publishes the service behind a supported load balancer configuration.</li><li>The consumer connects through a private endpoint and the connection is subject to approval settings.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>The provider publishes the service behind a supported load balancer configuration.</li><li>The consumer connects through a private endpoint and the connection is subject to approval settings.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A provider needs to expose its own service privately to another VNet&#x27;s consumers. What should it publish?</summary><div class="answer"><b>Answer:</b> A Private Link service. <em>Why:</em> A Private Link service lets a provider expose its service privately to consumers.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you configure Azure Private Link services to secure access to network resources?</summary><div class="answer"><b>Answer:</b> The consumer connects through a private endpoint and the connection is subject to approval settings. <em>Why:</em> The provider publishes the service behind a supported load balancer configuration.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/private-link/private-link-faq">Azure Private Link frequently asked questions (FAQ)</a></li></ul></div></section>
+<section class="objective" id="obj-2-3-8" data-skill="2.3.8"><h3 id="o-2-3-8">2.3.8 Implement and configure Azure Firewall</h3>
+<div class="concept"><p>Azure Firewall provides centralized network and application traffic filtering.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Firewall policy organizes rules and can be associated with firewalls.</li><li>Routes must steer traffic through the firewall for inspection.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Firewall policy organizes rules and can be associated with firewalls.</li><li>Routes must steer traffic through the firewall for inspection.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A hub-and-spoke design needs centralized filtering of outbound network traffic. What should be deployed with appropriate routing?</summary><div class="answer"><b>Answer:</b> Azure Firewall. <em>Why:</em> Azure Firewall provides centralized network and application traffic filtering.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure Azure Firewall?</summary><div class="answer"><b>Answer:</b> Routes must steer traffic through the firewall for inspection. <em>Why:</em> Firewall policy organizes rules and can be associated with firewalls.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/networking/design-guide/azure-firewall">Azure Firewall and traffic inspection (modernize)</a></li></ul></div></section>
+<section class="objective" id="obj-2-3-9" data-skill="2.3.9"><h3 id="o-2-3-9">2.3.9 Evaluate effective security rules by using Azure Network Watcher diagnostics</h3>
+<div class="concept"><p>Network Watcher diagnostics evaluates applicable security rules for a specified flow.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Supply traffic properties such as direction, protocol, source, destination and port.</li><li>Results help identify rules affecting the flow rather than changing them.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Supply traffic properties such as direction, protocol, source, destination and port.</li><li>Results help identify rules affecting the flow rather than changing them.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An engineer needs to find which security rule blocks a VM flow. What tool should they use?</summary><div class="answer"><b>Answer:</b> Network Watcher NSG diagnostics. <em>Why:</em> Network Watcher diagnostics evaluates applicable security rules for a specified flow.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you evaluate effective security rules by using Azure Network Watcher diagnostics?</summary><div class="answer"><b>Answer:</b> Results help identify rules affecting the flow rather than changing them. <em>Why:</em> Supply traffic properties such as direction, protocol, source, destination and port.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/network-watcher/diagnose-network-security-rules">Diagnose network security rules</a></li></ul></div></section>
+</section>
+</section>
+
+<section class="domain" id="domain3" data-domain="3">
+<h1 id="d3">Domain 3 — Secure compute <span class="weight">20–25%</span></h1>
+<p class="domain-intro">Use the concepts, distinctions and original practice scenarios below alongside hands-on work and the linked Microsoft Learn documentation.</p>
+<section class="skillgroup" id="sg-3-1"><h2 id="g-3-1">3.1 Implement security for AI</h2>
+<section class="objective" id="obj-3-1-1" data-skill="3.1.1"><h3 id="o-3-1-1">3.1.1 Identify overexposure of data in SharePoint</h3>
+<div class="concept"><p>SharePoint overexposure occurs when sensitive content is accessible more broadly than intended.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Copilot grounds responses in content the requesting user can access.</li><li>Review sensitive sites, sharing links and permissions; restrict access at the source.</li></ul></div>
+<figure class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 110" role="img" aria-labelledby="domain3-flow-title">
+<title id="domain3-flow-title">Agent identity to Review permissions to Assess impact</title>
+<rect width="720" height="110" fill="#f3f8fc"/>
+<rect x="15" y="25" width="205" height="60" rx="8" fill="#e1eff9" stroke="#14638b" stroke-width="2"/>
+<text x="117" y="60" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#12364a">Agent identity</text>
+<path d="M 225 55 h 22 m -7 -6 7 6 -7 6" fill="none" stroke="#14638b" stroke-width="2"/>
+<rect x="255" y="25" width="205" height="60" rx="8" fill="#e1eff9" stroke="#14638b" stroke-width="2"/>
+<text x="357" y="60" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#12364a">Review permissions</text>
+<path d="M 465 55 h 22 m -7 -6 7 6 -7 6" fill="none" stroke="#14638b" stroke-width="2"/>
+<rect x="495" y="25" width="205" height="60" rx="8" fill="#e1eff9" stroke="#14638b" stroke-width="2"/>
+<text x="597" y="60" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#12364a">Assess impact</text>
+</svg>
+<figcaption>One example control flow for this domain; it is not a complete architecture.</figcaption></figure>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Copilot grounds responses in content the requesting user can access.</li><li>Review sensitive sites, sharing links and permissions; restrict access at the source.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A confidential SharePoint site is accessible to the whole organization and appears in Copilot responses. What should the team investigate first?</summary><div class="answer"><b>Answer:</b> Site permissions and broad sharing links. <em>Why:</em> SharePoint overexposure occurs when sensitive content is accessible more broadly than intended.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you identify overexposure of data in SharePoint?</summary><div class="answer"><b>Answer:</b> Review sensitive sites, sharing links and permissions; restrict access at the source. <em>Why:</em> Copilot grounds responses in content the requesting user can access.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/training/modules/identify-ai-data-risks-purview/3-assess-sharepoint-overexposure">Assess SharePoint overexposure</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-2" data-skill="3.1.2"><h3 id="o-3-1-2">3.1.2 Identify risks related to Microsoft Copilot and AI apps by using Microsoft Purview Data Security Posture Management (DSPM)</h3>
+<div class="concept"><p>Purview DSPM for AI helps discover sensitive data risks involving Copilot and AI applications.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Review AI interaction and data risk insights to prioritize remediation.</li><li>Information protection and access controls complement monitoring.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Review AI interaction and data risk insights to prioritize remediation.</li><li>Information protection and access controls complement monitoring.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team needs to investigate sensitive information used in AI app interactions. Which capability fits?</summary><div class="answer"><b>Answer:</b> Microsoft Purview DSPM for AI. <em>Why:</em> Purview DSPM for AI helps discover sensitive data risks involving Copilot and AI applications.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you identify risks related to Microsoft Copilot and AI apps by using Microsoft Purview Data Security Posture Management (DSPM)?</summary><div class="answer"><b>Answer:</b> Information protection and access controls complement monitoring. <em>Why:</em> Review AI interaction and data risk insights to prioritize remediation.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/purview/data-security-posture-management-learn-about">Learn about Data Security Posture Management</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-3" data-skill="3.1.3"><h3 id="o-3-1-3">3.1.3 Enable and configure real-time protection for Microsoft Copilot Studio agents</h3>
+<div class="concept"><p>Defender for Cloud Apps can inspect Copilot Studio agent tool invocations during runtime.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Enable Security for AI agents, then configure the runtime protection endpoint jointly with the Power Platform administrator.</li><li>The proxy App ID must match in Defender and Power Platform; verify Connected status and start a new session.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Enable Security for AI agents, then configure the runtime protection endpoint jointly with the Power Platform administrator.</li><li>The proxy App ID must match in Defender and Power Platform; verify Connected status and start a new session.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> Real-time agent protection shows Disconnected after setup. What should the security engineer check with the Power Platform administrator?</summary><div class="answer"><b>Answer:</b> The configured endpoint and matching proxy App ID. <em>Why:</em> Defender for Cloud Apps can inspect Copilot Studio agent tool invocations during runtime.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you enable and configure real-time protection for Microsoft Copilot Studio agents?</summary><div class="answer"><b>Answer:</b> The proxy App ID must match in Defender and Power Platform; verify Connected status and start a new session. <em>Why:</em> Enable Security for AI agents, then configure the runtime protection endpoint jointly with the Power Platform administrator.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/training/modules/enable-protection-copilot-studio-agents/3-enable-protection-microsoft-defender">Enable protection in Microsoft Defender</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-4" data-skill="3.1.4"><h3 id="o-3-1-4">3.1.4 Implement conditional access for Microsoft Entra Agent ID</h3>
+<div class="concept"><p>Conditional Access can target agent identities when they access resources using their own identity.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>For agent identities, the available access control is block; the agent risk condition is in preview.</li><li>Agent-based policies do not cover on-behalf-of user activity: evaluate that flow separately.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>For agent identities, the available access control is block; the agent risk condition is in preview.</li><li>Agent-based policies do not cover on-behalf-of user activity: evaluate that flow separately.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team targets an autonomous agent identity in Conditional Access. Which access control is available for that identity?</summary><div class="answer"><b>Answer:</b> Block access. <em>Why:</em> Conditional Access can target agent identities when they access resources using their own identity.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement conditional access for Microsoft Entra Agent ID?</summary><div class="answer"><b>Answer:</b> Agent-based policies do not cover on-behalf-of user activity: evaluate that flow separately. <em>Why:</em> For agent identities, the available access control is block; the agent risk condition is in preview.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/howto-target-agent-identities">Target agent identities in Microsoft Entra Conditional Access policies</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-5" data-skill="3.1.5"><h3 id="o-3-1-5">3.1.5 Analyze blast radius for security risks related to Entra Agent ID by using Defender XDR</h3>
+<div class="concept"><p>Defender XDR helps investigate an AI agent identity&#x27;s potential blast radius.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Inspect the agent&#x27;s permissions and accessible knowledge sources.</li><li>Use the agent inventory and identity context to prioritize risk investigation.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Inspect the agent&#x27;s permissions and accessible knowledge sources.</li><li>Use the agent inventory and identity context to prioritize risk investigation.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An agent identity may be compromised. What should an investigator examine to estimate impact?</summary><div class="answer"><b>Answer:</b> Its permissions and accessible knowledge sources. <em>Why:</em> Defender XDR helps investigate an AI agent identity&#x27;s potential blast radius.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you analyze blast radius for security risks related to Entra Agent ID by using Defender XDR?</summary><div class="answer"><b>Answer:</b> Use the agent inventory and identity context to prioritize risk investigation. <em>Why:</em> Inspect the agent&#x27;s permissions and accessible knowledge sources.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/training/modules/analyze-ai-identity-risks-defender-xdr/">Analyze AI Identity Risks Using Microsoft Defender XDR - Training</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-6" data-skill="3.1.6"><h3 id="o-3-1-6">3.1.6 Manage Entra Agent ID access</h3>
+<div class="concept"><p>Agent identity access should be governed like other workload access.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Review agent identities, their permissions and the resources they can reach.</li><li>Remove unnecessary grants and restrict access to the intended scope.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Review agent identities, their permissions and the resources they can reach.</li><li>Remove unnecessary grants and restrict access to the intended scope.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An agent has more resource permissions than its task requires. What should the owner do?</summary><div class="answer"><b>Answer:</b> Remove unnecessary access grants. <em>Why:</em> Agent identity access should be governed like other workload access.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you manage Entra Agent ID access?</summary><div class="answer"><b>Answer:</b> Remove unnecessary grants and restrict access to the intended scope. <em>Why:</em> Review agent identities, their permissions and the resources they can reach.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/capabilities-entra">Protect agent identities with Microsoft Entra</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-7" data-skill="3.1.7"><h3 id="o-3-1-7">3.1.7 Configure and deploy AI Gateway in Azure API Management for Microsoft Foundry</h3>
+<div class="concept"><p>An AI gateway in API Management provides a managed entry point for Foundry model traffic.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Associate a Foundry resource with a new or existing API Management instance, then enable the relevant projects.</li><li>Configure caller authentication and project-level token limits, and test that backend access cannot bypass the gateway.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Associate a Foundry resource with a new or existing API Management instance, then enable the relevant projects.</li><li>Configure caller authentication and project-level token limits, and test that backend access cannot bypass the gateway.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team needs to control token consumption by Foundry projects through a central gateway. What should it configure?</summary><div class="answer"><b>Answer:</b> Project-level AI gateway token limits. <em>Why:</em> An AI gateway in API Management provides a managed entry point for Foundry model traffic.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you configure and deploy AI Gateway in Azure API Management for Microsoft Foundry?</summary><div class="answer"><b>Answer:</b> Configure caller authentication and project-level token limits, and test that backend access cannot bypass the gateway. <em>Why:</em> Associate a Foundry resource with a new or existing API Management instance, then enable the relevant projects.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities">AI gateway in Azure API Management</a></li><li><a href="https://learn.microsoft.com/en-us/training/modules/configure-ai-gateway-security-foundry/3-create-configure-ai-gateway">Create and configure AI Gateway</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-8" data-skill="3.1.8"><h3 id="o-3-1-8">3.1.8 Enable Defender for AI Service in Cloud Workload Protection in Defender for Cloud</h3>
+<div class="concept"><p>Defender for AI Services is a workload protection plan for supported AI resources.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Enable the relevant plan under Defender for Cloud workload protection for the chosen scope.</li><li>Verify resource coverage and investigate generated alerts; availability and pricing depend on the plan.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Enable the relevant plan under Defender for Cloud workload protection for the chosen scope.</li><li>Verify resource coverage and investigate generated alerts; availability and pricing depend on the plan.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team needs workload threat protection for supported AI services. Which plan should it enable?</summary><div class="answer"><b>Answer:</b> Defender for AI Services. <em>Why:</em> Defender for AI Services is a workload protection plan for supported AI resources.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you enable Defender for AI Service in Cloud Workload Protection in Defender for Cloud?</summary><div class="answer"><b>Answer:</b> Verify resource coverage and investigate generated alerts; availability and pricing depend on the plan. <em>Why:</em> Enable the relevant plan under Defender for Cloud workload protection for the chosen scope.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/training/modules/implement-defender-cloud-ai-services/">Enable Defender for AI Services Workload Protection in Microsoft Defender for Cloud - Training</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-9" data-skill="3.1.9"><h3 id="o-3-1-9">3.1.9 Configure guardrails for agent security in Foundry</h3>
+<div class="concept"><p>Foundry guardrails apply configurable protections to AI inputs and outputs.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Core-harm blocking levels and Prompt Shields are configured separately.</li><li>Test settings against representative content to balance protection and false positives.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Core-harm blocking levels and Prompt Shields are configured separately.</li><li>Test settings against representative content to balance protection and false positives.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team changes a core-harm threshold and expects Prompt Shields to change too. What should it do?</summary><div class="answer"><b>Answer:</b> Configure and test Prompt Shields separately. <em>Why:</em> Foundry guardrails apply configurable protections to AI inputs and outputs.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you configure guardrails for agent security in Foundry?</summary><div class="answer"><b>Answer:</b> Test settings against representative content to balance protection and false positives. <em>Why:</em> Core-harm blocking levels and Prompt Shields are configured separately.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/foundry/guardrails/how-to-create-guardrails">How to configure guardrails and controls in Microsoft Foundry</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-10" data-skill="3.1.10"><h3 id="o-3-1-10">3.1.10 Monitor AI security by using the Data and AI security dashboard in Defender for Cloud</h3>
+<div class="concept"><p>The Data and AI security dashboard consolidates visibility into data and AI risk.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>It highlights exposed resources and associated sensitive data.</li><li>Use findings to prioritize investigation rather than assuming every exposure is exploitable.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>It highlights exposed resources and associated sensitive data.</li><li>Use findings to prioritize investigation rather than assuming every exposure is exploitable.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants a consolidated view of AI and data security exposure in Defender for Cloud. Which view fits?</summary><div class="answer"><b>Answer:</b> The Data and AI security dashboard. <em>Why:</em> The Data and AI security dashboard consolidates visibility into data and AI risk.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you monitor AI security by using the Data and AI security dashboard in Defender for Cloud?</summary><div class="answer"><b>Answer:</b> Use findings to prioritize investigation rather than assuming every exposure is exploitable. <em>Why:</em> It highlights exposed resources and associated sensitive data.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/defender-for-cloud/data-aware-security-dashboard-overview">Data and AI security dashboard</a></li></ul></div></section>
+<section class="objective" id="obj-3-1-11" data-skill="3.1.11"><h3 id="o-3-1-11">3.1.11 Manage agents in Microsoft 365 admin center</h3>
+<div class="concept"><p>The Microsoft 365 admin center provides settings for managing agents.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Administrators can review agent availability and organizational settings.</li><li>Decisions about agent availability should align with access and governance policies.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Administrators can review agent availability and organizational settings.</li><li>Decisions about agent availability should align with access and governance policies.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An administrator needs to manage organization-level agent settings in Microsoft 365. Where should they go?</summary><div class="answer"><b>Answer:</b> The Microsoft 365 admin center agent settings. <em>Why:</em> The Microsoft 365 admin center provides settings for managing agents.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you manage agents in Microsoft 365 admin center?</summary><div class="answer"><b>Answer:</b> Decisions about agent availability should align with access and governance policies. <em>Why:</em> Administrators can review agent availability and organizational settings.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-settings">Agent settings in Microsoft 365 admin center</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-3-2"><h2 id="g-3-2">3.2 Implement security for servers and virtual machines (VMs)</h2>
+<section class="objective" id="obj-3-2-1" data-skill="3.2.1"><h3 id="o-3-2-1">3.2.1 Implement and configure disk encryption</h3>
+<div class="concept"><p>Disk encryption protects data stored on VM disks.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Azure-managed disk encryption at rest and guest-level encryption have different management considerations.</li><li>Plan key management and recovery before changing encryption settings.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Azure-managed disk encryption at rest and guest-level encryption have different management considerations.</li><li>Plan key management and recovery before changing encryption settings.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A security engineer needs to protect VM disk data at rest. What capability should be configured?</summary><div class="answer"><b>Answer:</b> Disk encryption. <em>Why:</em> Disk encryption protects data stored on VM disks.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure disk encryption?</summary><div class="answer"><b>Answer:</b> Plan key management and recovery before changing encryption settings. <em>Why:</em> Azure-managed disk encryption at rest and guest-level encryption have different management considerations.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/virtual-machines/security-policy">Secure and use policies on virtual machines in Azure</a></li><li><a href="https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview">Managed disk encryption options</a></li></ul></div></section>
+<section class="objective" id="obj-3-2-2" data-skill="3.2.2"><h3 id="o-3-2-2">3.2.2 Plan and implement Azure Bastion</h3>
+<div class="concept"><p>Azure Bastion provides managed RDP and SSH connectivity through a browser or supported client.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>VMs need not expose a public IP solely for administrative connections through Bastion.</li><li>Plan the Bastion deployment and network access before removing existing paths.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>VMs need not expose a public IP solely for administrative connections through Bastion.</li><li>Plan the Bastion deployment and network access before removing existing paths.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants administrators to connect to Azure VMs without public IP addresses on each VM. What should it consider?</summary><div class="answer"><b>Answer:</b> Azure Bastion. <em>Why:</em> Azure Bastion provides managed RDP and SSH connectivity through a browser or supported client.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you plan and implement Azure Bastion?</summary><div class="answer"><b>Answer:</b> Plan the Bastion deployment and network access before removing existing paths. <em>Why:</em> VMs need not expose a public IP solely for administrative connections through Bastion.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/bastion/quickstart-host-portal">Deploy Azure Bastion</a></li></ul></div></section>
+<section class="objective" id="obj-3-2-3" data-skill="3.2.3"><h3 id="o-3-2-3">3.2.3 Enable and enforce use of just-in-time (JIT) VM access</h3>
+<div class="concept"><p>Just-in-time VM access reduces exposure of management ports by granting time-limited access.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Configure protected ports and request access only when needed.</li><li>Review JIT settings in Defender for Cloud and verify effective network rules.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Configure protected ports and request access only when needed.</li><li>Review JIT settings in Defender for Cloud and verify effective network rules.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A VM&#x27;s management port should be open only during approved maintenance. Which feature fits?</summary><div class="answer"><b>Answer:</b> Just-in-time VM access. <em>Why:</em> Just-in-time VM access reduces exposure of management ports by granting time-limited access.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you enable and enforce use of just-in-time (JIT) VM access?</summary><div class="answer"><b>Answer:</b> Review JIT settings in Defender for Cloud and verify effective network rules. <em>Why:</em> Configure protected ports and request access only when needed.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/defender-for-cloud/enable-just-in-time-access">Enable just-in-time access</a></li></ul></div></section>
+<section class="objective" id="obj-3-2-4" data-skill="3.2.4"><h3 id="o-3-2-4">3.2.4 Extend security controls to hybrid and multicloud servers by using Azure Arc</h3>
+<div class="concept"><p>Azure Arc extends Azure management to supported servers outside Azure.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Onboard hybrid or multicloud machines as Arc-enabled servers.</li><li>Azure management controls can then be applied according to supported scenarios and scope.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Onboard hybrid or multicloud machines as Arc-enabled servers.</li><li>Azure management controls can then be applied according to supported scenarios and scope.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team needs to manage on-premises servers using supported Azure governance capabilities. What should it deploy?</summary><div class="answer"><b>Answer:</b> Azure Arc-enabled servers. <em>Why:</em> Azure Arc extends Azure management to supported servers outside Azure.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you extend security controls to hybrid and multicloud servers by using Azure Arc?</summary><div class="answer"><b>Answer:</b> Azure management controls can then be applied according to supported scenarios and scope. <em>Why:</em> Onboard hybrid or multicloud machines as Arc-enabled servers.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/training/modules/manage-hybrid-workloads-azure-arc/">Manage hybrid workloads with Azure Arc - Training</a></li></ul></div></section>
+<section class="objective" id="obj-3-2-5" data-skill="3.2.5"><h3 id="o-3-2-5">3.2.5 Onboard servers to Defender for Servers in Defender for Cloud, including hybrid and multicloud scenarios</h3>
+<div class="concept"><p>Defender for Servers protects supported Azure, hybrid and multicloud server resources.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Hybrid machines can be connected through Azure Arc for supported onboarding.</li><li>Enable the plan at the relevant scope and verify coverage.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Hybrid machines can be connected through Azure Arc for supported onboarding.</li><li>Enable the plan at the relevant scope and verify coverage.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants to include on-premises servers in Defender for Servers. What onboarding path should it evaluate?</summary><div class="answer"><b>Answer:</b> Azure Arc-enabled servers and the Defender plan. <em>Why:</em> Defender for Servers protects supported Azure, hybrid and multicloud server resources.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you onboard servers to Defender for Servers in Defender for Cloud, including hybrid and multicloud scenarios?</summary><div class="answer"><b>Answer:</b> Enable the plan at the relevant scope and verify coverage. <em>Why:</em> Hybrid machines can be connected through Azure Arc for supported onboarding.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/training/modules/implement-microsoft-defender-servers/">Implement Microsoft Defender for Servers - Training</a></li></ul></div></section>
+<section class="objective" id="obj-3-2-6" data-skill="3.2.6"><h3 id="o-3-2-6">3.2.6 Configure Defender for Servers settings, including vulnerability scanning, and endpoint detection and response (EDR)</h3>
+<div class="concept"><p>Defender for Servers settings determine which protection capabilities are deployed to covered machines.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Review vulnerability assessment and endpoint detection and response integration.</li><li>Verify that machines are onboarded and findings reach the security team.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Review vulnerability assessment and endpoint detection and response integration.</li><li>Verify that machines are onboarded and findings reach the security team.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team enables Defender for Servers but needs endpoint detection and vulnerability visibility. What should it review?</summary><div class="answer"><b>Answer:</b> Defender for Servers integration and vulnerability assessment settings. <em>Why:</em> Defender for Servers settings determine which protection capabilities are deployed to covered machines.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you configure Defender for Servers settings, including vulnerability scanning, and endpoint detection and response (EDR)?</summary><div class="answer"><b>Answer:</b> Verify that machines are onboarded and findings reach the security team. <em>Why:</em> Review vulnerability assessment and endpoint detection and response integration.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/defender-for-cloud/configure-servers-coverage">Review and modify Defender for Servers settings</a></li></ul></div></section>
+<section class="objective" id="obj-3-2-7" data-skill="3.2.7"><h3 id="o-3-2-7">3.2.7 Implement and manage agentless scanning for VMs in Defender for Servers</h3>
+<div class="concept"><p>Agentless VM scanning assesses supported VM disks without deploying a guest scanning agent.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Permissions and plan configuration determine whether supported machines are scanned.</li><li>Agentless disk assessment does not replace runtime endpoint detection.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Permissions and plan configuration determine whether supported machines are scanned.</li><li>Agentless disk assessment does not replace runtime endpoint detection.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team needs vulnerability visibility for supported VM disks without installing a scanning agent. What should it enable?</summary><div class="answer"><b>Answer:</b> Agentless VM scanning. <em>Why:</em> Agentless VM scanning assesses supported VM disks without deploying a guest scanning agent.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and manage agentless scanning for VMs in Defender for Servers?</summary><div class="answer"><b>Answer:</b> Agentless disk assessment does not replace runtime endpoint detection. <em>Why:</em> Permissions and plan configuration determine whether supported machines are scanned.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/defender-for-cloud/enable-agentless-scanning-vms">Enable agentless machine scanning</a></li></ul></div></section>
+<section class="objective" id="obj-3-2-8" data-skill="3.2.8"><h3 id="o-3-2-8">3.2.8 Configure security features on a VM, including secure boot, virtual Trusted Platform Module (vTPM), integrity monitoring, and security type</h3>
+<div class="concept"><p>Trusted launch security features help protect the VM boot chain.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Secure Boot verifies trusted boot components; vTPM supports measured boot.</li><li>Choose a supported VM security type and review integrity monitoring signals.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Secure Boot verifies trusted boot components; vTPM supports measured boot.</li><li>Choose a supported VM security type and review integrity monitoring signals.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants a virtual TPM and Secure Boot on a supported Azure VM. Which security configuration should it select?</summary><div class="answer"><b>Answer:</b> Trusted launch. <em>Why:</em> Trusted launch security features help protect the VM boot chain.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you configure security features on a VM, including secure boot, virtual Trusted Platform Module (vTPM), integrity monitoring, and security type?</summary><div class="answer"><b>Answer:</b> Choose a supported VM security type and review integrity monitoring signals. <em>Why:</em> Secure Boot verifies trusted boot components; vTPM supports measured boot.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/virtual-machines/boot-integrity-monitoring-overview">Boot integrity monitoring overview</a></li><li><a href="https://learn.microsoft.com/en-us/azure/virtual-machines/trusted-launch">Trusted launch for Azure virtual machines</a></li></ul></div></section>
+<section class="objective" id="obj-3-2-9" data-skill="3.2.9"><h3 id="o-3-2-9">3.2.9 Enforce security configuration of Azure-managed servers by using Azure Machine Configuration</h3>
+<div class="concept"><p>Azure Machine Configuration assesses and can enforce supported configuration settings on machines.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Assignments define the configuration to evaluate at the target scope.</li><li>Review compliance and remediation results after deployment.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Assignments define the configuration to evaluate at the target scope.</li><li>Review compliance and remediation results after deployment.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team needs to assess and enforce supported OS security settings consistently. Which capability fits?</summary><div class="answer"><b>Answer:</b> Azure Machine Configuration. <em>Why:</em> Azure Machine Configuration assesses and can enforce supported configuration settings on machines.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you enforce security configuration of Azure-managed servers by using Azure Machine Configuration?</summary><div class="answer"><b>Answer:</b> Review compliance and remediation results after deployment. <em>Why:</em> Assignments define the configuration to evaluate at the target scope.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/governance/machine-configuration/overview/01-overview-concepts">What is Azure Machine Configuration?</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-3-3"><h2 id="g-3-3">3.3 Implement security for application platform services</h2>
+<section class="objective" id="obj-3-3-1" data-skill="3.3.1"><h3 id="o-3-3-1">3.3.1 Detect misconfigurations and runtime risks in container workloads by using Defender for Containers</h3>
+<div class="concept"><p>Defender for Containers surfaces container posture issues and runtime security alerts.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Assess cluster configuration and investigate workload runtime alerts.</li><li>Coverage depends on onboarding and enabled components.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Assess cluster configuration and investigate workload runtime alerts.</li><li>Coverage depends on onboarding and enabled components.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A security team needs visibility into container misconfigurations and runtime threats. What should it enable?</summary><div class="answer"><b>Answer:</b> Defender for Containers. <em>Why:</em> Defender for Containers surfaces container posture issues and runtime security alerts.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you detect misconfigurations and runtime risks in container workloads by using Defender for Containers?</summary><div class="answer"><b>Answer:</b> Coverage depends on onboarding and enabled components. <em>Why:</em> Assess cluster configuration and investigate workload runtime alerts.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-containers-introduction">Introduction to Microsoft Defender for Containers</a></li></ul></div></section>
+<section class="objective" id="obj-3-3-2" data-skill="3.3.2"><h3 id="o-3-3-2">3.3.2 Implement and configure security controls for Azure Kubernetes Service (AKS)</h3>
+<div class="concept"><p>AKS security involves identity, authorization, network controls and workload hardening.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Limit cluster access using appropriate roles and protect the API server&#x27;s network exposure.</li><li>Review workload privileges and cluster policy in addition to perimeter controls.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Limit cluster access using appropriate roles and protect the API server&#x27;s network exposure.</li><li>Review workload privileges and cluster policy in addition to perimeter controls.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team needs to limit who can administer an AKS cluster. What should it configure?</summary><div class="answer"><b>Answer:</b> Appropriate cluster identity and role-based access. <em>Why:</em> AKS security involves identity, authorization, network controls and workload hardening.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure security controls for Azure Kubernetes Service (AKS)?</summary><div class="answer"><b>Answer:</b> Review workload privileges and cluster policy in addition to perimeter controls. <em>Why:</em> Limit cluster access using appropriate roles and protect the API server&#x27;s network exposure.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/aks/concepts-identity">Access and identity options for Azure Kubernetes Service (AKS)</a></li></ul></div></section>
+<section class="objective" id="obj-3-3-3" data-skill="3.3.3"><h3 id="o-3-3-3">3.3.3 Implement and configure security controls for Azure Container Registry</h3>
+<div class="concept"><p>Azure Container Registry stores container images and supports controlled access.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Grant appropriate registry roles to identities that push or pull images.</li><li>Use network restrictions and image security controls alongside authorization.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Grant appropriate registry roles to identities that push or pull images.</li><li>Use network restrictions and image security controls alongside authorization.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A deployment identity needs only to download images from a registry. What should it receive?</summary><div class="answer"><b>Answer:</b> A pull-only registry role. <em>Why:</em> Azure Container Registry stores container images and supports controlled access.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure security controls for Azure Container Registry?</summary><div class="answer"><b>Answer:</b> Use network restrictions and image security controls alongside authorization. <em>Why:</em> Grant appropriate registry roles to identities that push or pull images.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/container-registry/container-registry-authentication-managed-identity">Use a managed identity to authenticate to an Azure container registry</a></li></ul></div></section>
+<section class="objective" id="obj-3-3-4" data-skill="3.3.4"><h3 id="o-3-3-4">3.3.4 Implement and configure security controls for Azure Container Instances and Azure Container Apps</h3>
+<div class="concept"><p>Container Instances and Container Apps need identity, network and secret protections appropriate to each service.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Use managed identity where supported instead of embedding credentials.</li><li>Restrict ingress and network connectivity to the workload&#x27;s requirements.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Use managed identity where supported instead of embedding credentials.</li><li>Restrict ingress and network connectivity to the workload&#x27;s requirements.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A container app needs to access a supporting service without a stored client secret. What should it use where supported?</summary><div class="answer"><b>Answer:</b> A managed identity. <em>Why:</em> Container Instances and Container Apps need identity, network and secret protections appropriate to each service.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure security controls for Azure Container Instances and Azure Container Apps?</summary><div class="answer"><b>Answer:</b> Restrict ingress and network connectivity to the workload&#x27;s requirements. <em>Why:</em> Use managed identity where supported instead of embedding credentials.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/container-apps/security">Security overview for Azure Container Apps</a></li><li><a href="https://learn.microsoft.com/en-us/azure/container-instances/container-instances-managed-identity">Managed identities with Azure Container Instances</a></li></ul></div></section>
+<section class="objective" id="obj-3-3-5" data-skill="3.3.5"><h3 id="o-3-3-5">3.3.5 Implement and configure security controls for Azure Functions, including authentication and network access</h3>
+<div class="concept"><p>Azure Functions supports layered authentication and network access controls.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Function keys are distinct from identity-based authentication and authorization.</li><li>Restrict network exposure independently of application-level access.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Function keys are distinct from identity-based authentication and authorization.</li><li>Restrict network exposure independently of application-level access.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants callers authenticated by an identity provider rather than relying only on a function key. What should it configure?</summary><div class="answer"><b>Answer:</b> Function app authentication. <em>Why:</em> Azure Functions supports layered authentication and network access controls.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure security controls for Azure Functions, including authentication and network access?</summary><div class="answer"><b>Answer:</b> Restrict network exposure independently of application-level access. <em>Why:</em> Function keys are distinct from identity-based authentication and authorization.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/azure-functions/function-keys-how-to">Work with access keys in Azure Functions</a></li><li><a href="https://learn.microsoft.com/en-us/azure/azure-functions/functions-networking-options">Azure Functions networking options</a></li></ul></div></section>
+<section class="objective" id="obj-3-3-6" data-skill="3.3.6"><h3 id="o-3-3-6">3.3.6 Implement and configure security controls for Azure Logic Apps</h3>
+<div class="concept"><p>Logic Apps security includes protection of triggers, actions, identities and network paths.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Use managed identity for supported connector authentication.</li><li>Protect trigger access and review permissions granted to connections.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Use managed identity for supported connector authentication.</li><li>Protect trigger access and review permissions granted to connections.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A workflow must authenticate to a supported Azure service without a stored secret. What should its connection use?</summary><div class="answer"><b>Answer:</b> A managed identity. <em>Why:</em> Logic Apps security includes protection of triggers, actions, identities and network paths.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure security controls for Azure Logic Apps?</summary><div class="answer"><b>Answer:</b> Protect trigger access and review permissions granted to connections. <em>Why:</em> Use managed identity for supported connector authentication.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/logic-apps/set-up-security-permissions">Secure access and data for workflows in Azure Logic Apps</a></li></ul></div></section>
+<section class="objective" id="obj-3-3-7" data-skill="3.3.7"><h3 id="o-3-3-7">3.3.7 Implement and configure security controls for Azure App Service</h3>
+<div class="concept"><p>App Service supports authentication, access restrictions and managed identities.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Authentication and network restrictions address different layers.</li><li>Enable HTTPS and grant the app identity only necessary resource permissions.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Authentication and network restrictions address different layers.</li><li>Enable HTTPS and grant the app identity only necessary resource permissions.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A web app should allow inbound traffic only from approved networks. Which App Service control should be reviewed?</summary><div class="answer"><b>Answer:</b> Access restrictions. <em>Why:</em> App Service supports authentication, access restrictions and managed identities.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure security controls for Azure App Service?</summary><div class="answer"><b>Answer:</b> Enable HTTPS and grant the app identity only necessary resource permissions. <em>Why:</em> Authentication and network restrictions address different layers.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/app-service/overview-authentication-authorization">Authentication and authorization in Azure App Service and Azure Functions</a></li><li><a href="https://learn.microsoft.com/en-us/azure/app-service/app-service-ip-restrictions">Set up App Service access restrictions</a></li></ul></div></section>
+<section class="objective" id="obj-3-3-8" data-skill="3.3.8"><h3 id="o-3-3-8">3.3.8 Implement and configure Azure Web Application Firewall</h3>
+<div class="concept"><p>Azure Web Application Firewall inspects web traffic for common application-layer attacks.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Managed rules and custom rules can be tuned to the application&#x27;s needs.</li><li>Test rule changes and monitor false positives before broad enforcement.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Managed rules and custom rules can be tuned to the application&#x27;s needs.</li><li>Test rule changes and monitor false positives before broad enforcement.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A public web application needs protection against common HTTP attack patterns. What should front it?</summary><div class="answer"><b>Answer:</b> Azure Web Application Firewall. <em>Why:</em> Azure Web Application Firewall inspects web traffic for common application-layer attacks.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure Azure Web Application Firewall?</summary><div class="answer"><b>Answer:</b> Test rule changes and monitor false positives before broad enforcement. <em>Why:</em> Managed rules and custom rules can be tuned to the application&#x27;s needs.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/custom-waf-rules-overview">Custom rules for Web Application Firewall v2 on Azure Application Gateway</a></li></ul></div></section>
+<section class="objective" id="obj-3-3-9" data-skill="3.3.9"><h3 id="o-3-3-9">3.3.9 Implement security policies for back-end API protection by using API Management</h3>
+<div class="concept"><p>API Management policies can protect back-end APIs at the gateway.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Validate client tokens and apply usage controls such as rate limits where needed.</li><li>Secure the backend against bypassing the gateway as well.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Validate client tokens and apply usage controls such as rate limits where needed.</li><li>Secure the backend against bypassing the gateway as well.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An API team wants to reject requests with invalid bearer tokens before forwarding them. What policy should it use?</summary><div class="answer"><b>Answer:</b> A JWT validation policy. <em>Why:</em> API Management policies can protect back-end APIs at the gateway.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement security policies for back-end API protection by using API Management?</summary><div class="answer"><b>Answer:</b> Secure the backend against bypassing the gateway as well. <em>Why:</em> Validate client tokens and apply usage controls such as rate limits where needed.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/api-management/mitigate-owasp-api-threats">Recommendations to mitigate OWASP API Security Top 10 threats using API Management</a></li></ul></div></section>
+</section>
+</section>
+
+<section class="domain" id="domain4" data-domain="4">
+<h1 id="d4">Domain 4 — Manage and monitor security posture <span class="weight">20–25%</span></h1>
+<p class="domain-intro">Use the concepts, distinctions and original practice scenarios below alongside hands-on work and the linked Microsoft Learn documentation.</p>
+<section class="skillgroup" id="sg-4-1"><h2 id="g-4-1">4.1 Manage security posture by using Defender for Cloud</h2>
+<section class="objective" id="obj-4-1-1" data-skill="4.1.1"><h3 id="o-4-1-1">4.1.1 Identify security risks by using Defender CSPM</h3>
+<div class="concept"><p>Defender CSPM helps identify cloud risks and prioritize attack paths.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Use security recommendations and graph-based exploration to inspect risky combinations.</li><li>Prioritize internet exposure and sensitive assets together rather than counting findings alone.</li></ul></div>
+<figure class="diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 110" role="img" aria-labelledby="domain4-flow-title">
+<title id="domain4-flow-title">Resource to Assess standards to Recommendation</title>
+<rect width="720" height="110" fill="#f3f8fc"/>
+<rect x="15" y="25" width="205" height="60" rx="8" fill="#e1eff9" stroke="#14638b" stroke-width="2"/>
+<text x="117" y="60" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#12364a">Resource</text>
+<path d="M 225 55 h 22 m -7 -6 7 6 -7 6" fill="none" stroke="#14638b" stroke-width="2"/>
+<rect x="255" y="25" width="205" height="60" rx="8" fill="#e1eff9" stroke="#14638b" stroke-width="2"/>
+<text x="357" y="60" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#12364a">Assess standards</text>
+<path d="M 465 55 h 22 m -7 -6 7 6 -7 6" fill="none" stroke="#14638b" stroke-width="2"/>
+<rect x="495" y="25" width="205" height="60" rx="8" fill="#e1eff9" stroke="#14638b" stroke-width="2"/>
+<text x="597" y="60" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#12364a">Recommendation</text>
+</svg>
+<figcaption>One example control flow for this domain; it is not a complete architecture.</figcaption></figure>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Use security recommendations and graph-based exploration to inspect risky combinations.</li><li>Prioritize internet exposure and sensitive assets together rather than counting findings alone.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants to trace a potential attack path across cloud resources. What should it use?</summary><div class="answer"><b>Answer:</b> Defender CSPM attack path analysis. <em>Why:</em> Defender CSPM helps identify cloud risks and prioritize attack paths.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you identify security risks by using Defender CSPM?</summary><div class="answer"><b>Answer:</b> Prioritize internet exposure and sensitive assets together rather than counting findings alone. <em>Why:</em> Use security recommendations and graph-based exploration to inspect risky combinations.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/training/modules/identify-security-risks-posture-management/">Identify Security Risks by Using Cloud Security Posture Management - Training</a></li></ul></div></section>
+<section class="objective" id="obj-4-1-2" data-skill="4.1.2"><h3 id="o-4-1-2">4.1.2 Evaluate compliance against security frameworks by using Defender for Cloud</h3>
+<div class="concept"><p>Defender for Cloud compares resource assessments to controls in security standards.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Review compliance status and unhealthy controls in the regulatory compliance view.</li><li>An assessment supports compliance work but is not itself a certification.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Review compliance status and unhealthy controls in the regulatory compliance view.</li><li>An assessment supports compliance work but is not itself a certification.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An auditor needs to see unhealthy controls against a cloud security framework. Where should they look?</summary><div class="answer"><b>Answer:</b> Defender for Cloud regulatory compliance. <em>Why:</em> Defender for Cloud compares resource assessments to controls in security standards.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you evaluate compliance against security frameworks by using Defender for Cloud?</summary><div class="answer"><b>Answer:</b> An assessment supports compliance work but is not itself a certification. <em>Why:</em> Review compliance status and unhealthy controls in the regulatory compliance view.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/defender-for-cloud/security-policy-concept">Security policies in Defender for Cloud (azure-portal)</a></li></ul></div></section>
+<section class="objective" id="obj-4-1-3" data-skill="4.1.3"><h3 id="o-4-1-3">4.1.3 Enable and configure Defender for Cloud workload protection plans</h3>
+<div class="concept"><p>Defender for Cloud workload protection plans add threat protection for supported resource types.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Select plans based on the workloads and coverage required.</li><li>Verify enablement, pricing and any required components for each scope.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Select plans based on the workloads and coverage required.</li><li>Verify enablement, pricing and any required components for each scope.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team has enabled posture management but also needs server threat protection. What should it configure?</summary><div class="answer"><b>Answer:</b> The relevant Defender workload protection plan. <em>Why:</em> Defender for Cloud workload protection plans add threat protection for supported resource types.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you enable and configure Defender for Cloud workload protection plans?</summary><div class="answer"><b>Answer:</b> Verify enablement, pricing and any required components for each scope. <em>Why:</em> Select plans based on the workloads and coverage required.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/training/modules/enable-configure-workload-protection-plans/">Enable and Configure Workload Protection Plans in Microsoft Defender for Cloud - Training</a></li></ul></div></section>
+<section class="objective" id="obj-4-1-4" data-skill="4.1.4"><h3 id="o-4-1-4">4.1.4 Connect hybrid cloud and multicloud environments to Defender for Cloud, including Amazon Web Services (AWS) and Google Cloud Platform (GCP)</h3>
+<div class="concept"><p>Defender for Cloud can connect supported AWS and GCP environments using cloud connectors.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Configure the connector and required permissions in the external cloud.</li><li>Check discovery and plan coverage after onboarding.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Configure the connector and required permissions in the external cloud.</li><li>Check discovery and plan coverage after onboarding.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A security team needs Defender for Cloud visibility into an AWS account. What should it configure?</summary><div class="answer"><b>Answer:</b> An AWS cloud connector with required permissions. <em>Why:</em> Defender for Cloud can connect supported AWS and GCP environments using cloud connectors.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you connect hybrid cloud and multicloud environments to Defender for Cloud, including Amazon Web Services (AWS) and Google Cloud Platform (GCP)?</summary><div class="answer"><b>Answer:</b> Check discovery and plan coverage after onboarding. <em>Why:</em> Configure the connector and required permissions in the external cloud.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/training/modules/connect-hybrid-multicloud-environments-defender/">Connect Hybrid and multicloud Environments to Microsoft Defender for Cloud - Training</a></li></ul></div></section>
+<section class="objective" id="obj-4-1-5" data-skill="4.1.5"><h3 id="o-4-1-5">4.1.5 Configure Microsoft Defender Vulnerability Management settings for Azure VMs</h3>
+<div class="concept"><p>Defender Vulnerability Management provides vulnerability assessment for supported machines.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Review Defender for Servers integration and machine onboarding prerequisites.</li><li>Use findings to prioritize remediation and confirm resolution.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Review Defender for Servers integration and machine onboarding prerequisites.</li><li>Use findings to prioritize remediation and confirm resolution.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team needs vulnerability findings for its onboarded Azure VMs. Which settings should it review?</summary><div class="answer"><b>Answer:</b> Microsoft Defender Vulnerability Management integration. <em>Why:</em> Defender Vulnerability Management provides vulnerability assessment for supported machines.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you configure Microsoft Defender Vulnerability Management settings for Azure VMs?</summary><div class="answer"><b>Answer:</b> Use findings to prioritize remediation and confirm resolution. <em>Why:</em> Review Defender for Servers integration and machine onboarding prerequisites.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/training/modules/configure-defender-vulnerability-management/">Configure Microsoft Defender Vulnerability Management Settings for Azure VMs - Training</a></li></ul></div></section>
+<section class="objective" id="obj-4-1-6" data-skill="4.1.6"><h3 id="o-4-1-6">4.1.6 Discover unprotected assets and vulnerabilities by using Microsoft Defender External Attack Surface Management (EASM)</h3>
+<div class="concept"><p>Defender External Attack Surface Management provides an outside-in view of exposed assets.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Discovery helps locate internet-facing assets that may not be in the internal inventory.</li><li>Investigate and assign ownership to discovered exposures.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Discovery helps locate internet-facing assets that may not be in the internal inventory.</li><li>Investigate and assign ownership to discovered exposures.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants to find unknown internet-facing assets from an external perspective. Which capability fits?</summary><div class="answer"><b>Answer:</b> Microsoft Defender EASM. <em>Why:</em> Defender External Attack Surface Management provides an outside-in view of exposed assets.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you discover unprotected assets and vulnerabilities by using Microsoft Defender External Attack Surface Management (EASM)?</summary><div class="answer"><b>Answer:</b> Investigate and assign ownership to discovered exposures. <em>Why:</em> Discovery helps locate internet-facing assets that may not be in the internal inventory.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/defender-for-cloud/concept-easm">External attack surface management in Defender for Cloud</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-4-2"><h2 id="g-4-2">4.2 Implement activity and event collection in Microsoft Sentinel</h2>
+<section class="objective" id="obj-4-2-1" data-skill="4.2.1"><h3 id="o-4-2-1">4.2.1 Create and connect workspaces in Microsoft Sentinel</h3>
+<div class="concept"><p>Microsoft Sentinel uses a Log Analytics workspace as a data and analytics foundation.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Create or select a suitable workspace and onboard it to Sentinel.</li><li>Plan region, access and data ingestion before connecting sources.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Create or select a suitable workspace and onboard it to Sentinel.</li><li>Plan region, access and data ingestion before connecting sources.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team needs a workspace for Sentinel analytics and log data. What should it onboard?</summary><div class="answer"><b>Answer:</b> A Log Analytics workspace. <em>Why:</em> Microsoft Sentinel uses a Log Analytics workspace as a data and analytics foundation.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you create and connect workspaces in Microsoft Sentinel?</summary><div class="answer"><b>Answer:</b> Plan region, access and data ingestion before connecting sources. <em>Why:</em> Create or select a suitable workspace and onboard it to Sentinel.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/sentinel/quickstart-onboard">Onboard Microsoft Sentinel to a Log Analytics workspace</a></li></ul></div></section>
+<section class="objective" id="obj-4-2-2" data-skill="4.2.2"><h3 id="o-4-2-2">4.2.2 Assign roles in Microsoft Sentinel</h3>
+<div class="concept"><p>Sentinel roles control access to security data and Sentinel operations.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Grant the least privileged role required at an appropriate scope.</li><li>Workspace and resource permissions can affect what a user can actually access.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Grant the least privileged role required at an appropriate scope.</li><li>Workspace and resource permissions can affect what a user can actually access.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An analyst needs to investigate Sentinel incidents without receiving broad subscription ownership. What should the administrator assign?</summary><div class="answer"><b>Answer:</b> An appropriate least-privilege Sentinel role. <em>Why:</em> Sentinel roles control access to security data and Sentinel operations.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you assign roles in Microsoft Sentinel?</summary><div class="answer"><b>Answer:</b> Workspace and resource permissions can affect what a user can actually access. <em>Why:</em> Grant the least privileged role required at an appropriate scope.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/sentinel/prerequisites">Prerequisites to deploy Microsoft Sentinel</a></li></ul></div></section>
+<section class="objective" id="obj-4-2-3" data-skill="4.2.3"><h3 id="o-4-2-3">4.2.3 Implement and use content hub solutions</h3>
+<div class="concept"><p>The Sentinel content hub distributes solutions and related security content.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Install a relevant solution before configuring its associated components where required.</li><li>Review and update installed content to keep detections and connectors current.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Install a relevant solution before configuring its associated components where required.</li><li>Review and update installed content to keep detections and connectors current.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants a packaged Sentinel solution containing supported detection and connector content. Where should it look?</summary><div class="answer"><b>Answer:</b> The Sentinel content hub. <em>Why:</em> The Sentinel content hub distributes solutions and related security content.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and use content hub solutions?</summary><div class="answer"><b>Answer:</b> Review and update installed content to keep detections and connectors current. <em>Why:</em> Install a relevant solution before configuring its associated components where required.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/sentinel/sentinel-solutions-deploy">Discover and manage Microsoft Sentinel content</a></li></ul></div></section>
+<section class="objective" id="obj-4-2-4" data-skill="4.2.4"><h3 id="o-4-2-4">4.2.4 Configure and use Microsoft data connectors for Azure resources</h3>
+<div class="concept"><p>Microsoft data connectors ingest relevant Azure service data into Sentinel.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>For Azure Activity, configure the Azure Activity connector and its scope.</li><li>Verify data arrival in the workspace after connector setup.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>For Azure Activity, configure the Azure Activity connector and its scope.</li><li>Verify data arrival in the workspace after connector setup.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants Azure subscription activity in Sentinel. Which connector should it configure?</summary><div class="answer"><b>Answer:</b> Azure Activity. <em>Why:</em> Microsoft data connectors ingest relevant Azure service data into Sentinel.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you configure and use Microsoft data connectors for Azure resources?</summary><div class="answer"><b>Answer:</b> Verify data arrival in the workspace after connector setup. <em>Why:</em> For Azure Activity, configure the Azure Activity connector and its scope.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/sentinel/quickstart-onboard">Onboard Microsoft Sentinel to a Log Analytics workspace</a></li></ul></div></section>
+<section class="objective" id="obj-4-2-5" data-skill="4.2.5"><h3 id="o-4-2-5">4.2.5 Implement and configure syslog and Common Event Format (CEF) event collections</h3>
+<div class="concept"><p>Syslog and CEF collection brings supported device and appliance events into Sentinel.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>A collector and Azure Monitor Agent can forward configured events to the workspace.</li><li>Configure collection rules and verify incoming data and parsing.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>A collector and Azure Monitor Agent can forward configured events to the workspace.</li><li>Configure collection rules and verify incoming data and parsing.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A network appliance sends CEF events. What should the team configure?</summary><div class="answer"><b>Answer:</b> A CEF collection pipeline and connector. <em>Why:</em> Syslog and CEF collection brings supported device and appliance events into Sentinel.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure syslog and Common Event Format (CEF) event collections?</summary><div class="answer"><b>Answer:</b> Configure collection rules and verify incoming data and parsing. <em>Why:</em> A collector and Azure Monitor Agent can forward configured events to the workspace.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/sentinel/connect-cef-syslog-ama">Ingest syslog and CEF messages to Microsoft Sentinel with the Azure Monitor Agent</a></li></ul></div></section>
+<section class="objective" id="obj-4-2-6" data-skill="4.2.6"><h3 id="o-4-2-6">4.2.6 Implement and configure collection of Windows Security events by using data collection rules, including Windows Event Forwarding (WEF)</h3>
+<div class="concept"><p>Windows event collection uses Azure Monitor Agent and data collection rules to select events.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>For Windows Event Forwarding, configure Windows Event Collection on the collector and install the agent.</li><li>Verify that the data collection rule targets the collector and the expected events arrive.</li></ul></div>
+<div class="code"><p>Example: check event volume by computer after collection. Absence of rows requires checking connector, rules, time range and permissions.</p><pre><code class="lang-kql">SecurityEvent
+| <span class="tok-kw">where</span> TimeGenerated &gt; <span class="tok-kw">ago</span>(1d)
+| <span class="tok-kw">summarize</span> Events = <span class="tok-kw">count</span>() <span class="tok-kw">by</span> Computer
+| <span class="tok-kw">order</span> <span class="tok-kw">by</span> Events <span class="tok-kw">desc</span></code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>For Windows Event Forwarding, configure Windows Event Collection on the collector and install the agent.</li><li>Verify that the data collection rule targets the collector and the expected events arrive.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team forwards Windows events to a collector before ingestion. What must run on that collector?</summary><div class="answer"><b>Answer:</b> Windows Event Collection and Azure Monitor Agent. <em>Why:</em> Windows event collection uses Azure Monitor Agent and data collection rules to select events.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement and configure collection of Windows Security events by using data collection rules, including Windows Event Forwarding (WEF)?</summary><div class="answer"><b>Answer:</b> Verify that the data collection rule targets the collector and the expected events arrive. <em>Why:</em> For Windows Event Forwarding, configure Windows Event Collection on the collector and install the agent.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/sentinel/connect-services-windows-based">Connect Microsoft Sentinel to other Microsoft services with a Windows agent-based data connector</a></li><li><a href="https://learn.microsoft.com/en-us/azure/sentinel/migration-arcsight-detection-rules">Microsoft Sentinel KQL detection samples</a></li></ul></div></section>
+<section class="objective" id="obj-4-2-7" data-skill="4.2.7"><h3 id="o-4-2-7">4.2.7 Create custom log tables in the workspace to store ingested data</h3>
+<div class="concept"><p>Custom Log Analytics tables store data with a defined schema for ingestion and queries.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Create the table and configure an appropriate ingestion path and data collection rule.</li><li>Table names and schema must match the ingestion configuration.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Create the table and configure an appropriate ingestion path and data collection rule.</li><li>Table names and schema must match the ingestion configuration.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An application sends custom structured security events to the workspace. What should be created for the data?</summary><div class="answer"><b>Answer:</b> A custom log table and ingestion configuration. <em>Why:</em> Custom Log Analytics tables store data with a defined schema for ingestion and queries.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you create custom log tables in the workspace to store ingested data?</summary><div class="answer"><b>Answer:</b> Table names and schema must match the ingestion configuration. <em>Why:</em> Create the table and configure an appropriate ingestion path and data collection rule.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/logs/logs-ingestion-api-overview">Logs Ingestion API in Azure Monitor</a></li></ul></div></section>
+<section class="objective" id="obj-4-2-8" data-skill="4.2.8"><h3 id="o-4-2-8">4.2.8 Implement automation rules and playbooks in Microsoft Sentinel</h3>
+<div class="concept"><p>Sentinel automation rules coordinate actions in response to incident-related triggers; playbooks implement workflows.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Playbooks use Azure Logic Apps and may require permissions to act.</li><li>Test trigger conditions and playbook permissions before relying on automation.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Playbooks use Azure Logic Apps and may require permissions to act.</li><li>Test trigger conditions and playbook permissions before relying on automation.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants a repeatable workflow to enrich new incidents. What should an automation rule invoke?</summary><div class="answer"><b>Answer:</b> A Sentinel playbook. <em>Why:</em> Sentinel automation rules coordinate actions in response to incident-related triggers; playbooks implement workflows.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement automation rules and playbooks in Microsoft Sentinel?</summary><div class="answer"><b>Answer:</b> Test trigger conditions and playbook permissions before relying on automation. <em>Why:</em> Playbooks use Azure Logic Apps and may require permissions to act.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/training/modules/implement-automation-rules-playbooks-sentinel/">Implement Automation Rules and Playbooks in Microsoft Sentinel - Training</a></li></ul></div></section>
+<section class="objective" id="obj-4-2-9" data-skill="4.2.9"><h3 id="o-4-2-9">4.2.9 Implement data retention in Microsoft Sentinel data stores</h3>
+<div class="concept"><p>Sentinel and Log Analytics retention settings determine how long ingested data remains available.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Configure retention according to investigative and compliance requirements.</li><li>Review table-specific settings and cost before increasing retention.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Configure retention according to investigative and compliance requirements.</li><li>Review table-specific settings and cost before increasing retention.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An investigation team needs security events available for a longer period. What should it review?</summary><div class="answer"><b>Answer:</b> Workspace and table data retention settings. <em>Why:</em> Sentinel and Log Analytics retention settings determine how long ingested data remains available.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you implement data retention in Microsoft Sentinel data stores?</summary><div class="answer"><b>Answer:</b> Review table-specific settings and cost before increasing retention. <em>Why:</em> Configure retention according to investigative and compliance requirements.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/azure/sentinel/manage-table-tiers-retention">Manage tables, tiers, and retention in Sentinel</a></li></ul></div></section>
+<section class="objective" id="obj-4-2-10" data-skill="4.2.10"><h3 id="o-4-2-10">4.2.10 Query Microsoft Purview Audit in Defender XDR</h3>
+<div class="concept"><p>Microsoft Purview Audit records supported user and administrator activities for investigation.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>In the Defender portal Audit page, filter a new search by activity, date and user.</li><li>Auditing must be enabled in Purview, and the investigator needs the appropriate Exchange Online audit role.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>In the Defender portal Audit page, filter a new search by activity, date and user.</li><li>Auditing must be enabled in Purview, and the investigator needs the appropriate Exchange Online audit role.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> An investigator needs to search Purview audit records in the Defender portal. Which permissions should the investigator have?</summary><div class="answer"><b>Answer:</b> View-Only Audit Logs or Audit Logs. <em>Why:</em> Microsoft Purview Audit records supported user and administrator activities for investigation.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you query Microsoft Purview Audit in Defender XDR?</summary><div class="answer"><b>Answer:</b> Auditing must be enabled in Purview, and the investigator needs the appropriate Exchange Online audit role. <em>Why:</em> In the Defender portal Audit page, filter a new search by activity, date and user.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/defender-xdr/microsoft-xdr-auditing">Search the audit log in Microsoft Defender XDR</a></li></ul></div></section>
+</section>
+<section class="skillgroup" id="sg-4-3"><h2 id="g-4-3">4.3 Implement Microsoft Security Copilot</h2>
+<section class="objective" id="obj-4-3-1" data-skill="4.3.1"><h3 id="o-4-3-1">4.3.1 Configure workspaces for Security Copilot</h3>
+<div class="concept"><p>A Security Copilot workspace is a tenant-bound environment for users, agents and automations.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>When manually provisioning capacity, choose the subscription, resource group, evaluation location and security compute units.</li><li>Provisioned capacity and associated cost depend on licensing and usage; verify current onboarding requirements.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>When manually provisioning capacity, choose the subscription, resource group, evaluation location and security compute units.</li><li>Provisioned capacity and associated cost depend on licensing and usage; verify current onboarding requirements.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team without included capacity needs to provision Security Copilot capacity. Which settings should it configure?</summary><div class="answer"><b>Answer:</b> Subscription, resource group, evaluation location and security compute units. <em>Why:</em> A Security Copilot workspace is a tenant-bound environment for users, agents and automations.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you configure workspaces for Security Copilot?</summary><div class="answer"><b>Answer:</b> Provisioned capacity and associated cost depend on licensing and usage; verify current onboarding requirements. <em>Why:</em> When manually provisioning capacity, choose the subscription, resource group, evaluation location and security compute units.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/copilot/security/manual-onboarding">Onboarding to Security Copilot for non-Microsoft 365 E5 and E7 customers</a></li></ul></div></section>
+<section class="objective" id="obj-4-3-2" data-skill="4.3.2"><h3 id="o-4-3-2">4.3.2 Manage permissions and roles in Security Copilot</h3>
+<div class="concept"><p>Security Copilot permissions govern who can access and administer the service.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Assign roles based on required responsibilities and least privilege.</li><li>Access to source data also depends on the underlying service permissions.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Assign roles based on required responsibilities and least privilege.</li><li>Access to source data also depends on the underlying service permissions.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A user can access Security Copilot but cannot see a protected source&#x27;s data. What should an administrator review?</summary><div class="answer"><b>Answer:</b> The user&#x27;s underlying source permissions. <em>Why:</em> Security Copilot permissions govern who can access and administer the service.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you manage permissions and roles in Security Copilot?</summary><div class="answer"><b>Answer:</b> Access to source data also depends on the underlying service permissions. <em>Why:</em> Assign roles based on required responsibilities and least privilege.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/entra/security-copilot/entra-security-access-control">Security and access control with Microsoft Security Copilot</a></li><li><a href="https://learn.microsoft.com/en-us/copilot/security/authentication">Security Copilot authentication and roles</a></li></ul></div></section>
+<section class="objective" id="obj-4-3-3" data-skill="4.3.3"><h3 id="o-4-3-3">4.3.3 Enable and configure plugins</h3>
+<div class="concept"><p>Plugins connect Security Copilot to supported sources and capabilities.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>Enable and configure the required plugins for the investigation.</li><li>Plugin availability does not automatically grant the user source-system permissions.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Enable and configure the required plugins for the investigation.</li><li>Plugin availability does not automatically grant the user source-system permissions.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team wants Security Copilot to use a supported external data source. What should it configure?</summary><div class="answer"><b>Answer:</b> The corresponding plugin and source access. <em>Why:</em> Plugins connect Security Copilot to supported sources and capabilities.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you enable and configure plugins?</summary><div class="answer"><b>Answer:</b> Plugin availability does not automatically grant the user source-system permissions. <em>Why:</em> Enable and configure the required plugins for the investigation.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/copilot/security/use-plugins">Use plugins in Microsoft Security Copilot</a></li></ul></div></section>
+<section class="objective" id="obj-4-3-4" data-skill="4.3.4"><h3 id="o-4-3-4">4.3.4 Enable and configure Microsoft agents and Security Store agents</h3>
+<div class="concept"><p>Security Copilot agents can be enabled and configured from Microsoft and Security Store offerings.</p></div>
+<div class="facts"><h4>Key facts</h4><ul><li>In Security Store, review the agent, select Get solution, and provide billing subscription and resource-group details.</li><li>After deployment, configure the agent in Security Copilot using the required role and grant only necessary permissions.</li></ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>In Security Store, review the agent, select Get solution, and provide billing subscription and resource-group details.</li><li>After deployment, configure the agent in Security Copilot using the required role and grant only necessary permissions.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A team has deployed a Security Store agent. What should it do before relying on the agent?</summary><div class="answer"><b>Answer:</b> Configure it in Security Copilot and grant required permissions. <em>Why:</em> Security Copilot agents can be enabled and configured from Microsoft and Security Store offerings.</div></details>
+<details class="q"><summary><b>Q2.</b> What additional consideration matters when you enable and configure Microsoft agents and Security Store agents?</summary><div class="answer"><b>Answer:</b> After deployment, configure the agent in Security Copilot using the required role and grant only necessary permissions. <em>Why:</em> In Security Store, review the agent, select Get solution, and provide billing subscription and resource-group details.</div></details></div>
+<div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/en-us/security/store/customers/get-agents-in-security-store">Get agents in Microsoft Security Store</a></li></ul></div></section>
+</section>
+</section>
+
+<section class="appendices"><h1>Quick reference</h1><table><thead><tr><th>Requirement</th><th>Starting point</th><th>Distinction</th></tr></thead><tbody>
+<tr><td>Temporary privileged role</td><td>PIM eligibility and activation</td><td>Not permanent active access</td></tr>
+<tr><td>Prevent resource deletion</td><td>CanNotDelete lock</td><td>Management-plane protection, not data authorization</td></tr>
+<tr><td>Private PaaS access</td><td>Private endpoint and DNS</td><td>Public access may still need separate restriction</td></tr>
+<tr><td>Central network traffic filtering</td><td>Azure Firewall and routing</td><td>Traffic must traverse the firewall</td></tr>
+<tr><td>Protect a web application</td><td>Web Application Firewall</td><td>HTTP-layer protection differs from an NSG</td></tr>
+<tr><td>Investigate cloud attack paths</td><td>Defender CSPM</td><td>Posture is different from workload threat detection</td></tr>
+<tr><td>Automate incident response</td><td>Sentinel automation rule and playbook</td><td>Configure permissions as well as triggers</td></tr>
+</tbody></table><h2>Rapid review</h2><p>For a VM management port needed temporarily, consider JIT; for private administrative connectivity, consider Bastion. For a service consuming secrets, grant a managed identity suitable vault access; a firewall alone is not authorization.</p><h2>Glossary</h2><p>PIM: Privileged Identity Management. CSPM: cloud security posture management. NSG: network security group. ASG: application security group. JIT: just-in-time. DCR: data collection rule. EDR: endpoint detection and response.</p></section></div><div id="noresults">No matches. Try another keyword.</div></div></main>
+<script>/* ===== DP-600 Study Guide — interactive app ===== */
+(function(){
+  "use strict";
+  var content = document.getElementById("content");
+  var toc = document.getElementById("toc");
+  var STORE = "dp600-progress-v1";
+  var THEME_KEY = "msg-theme";
+  var OLD_THEME_KEY = "dp600-theme";
+  var SCALE_KEY = "msg-textscale";
+  var SCALE_MIN = -2, SCALE_MAX = 3, SCALE_DEFAULT = 0;
+
+  function safeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function safeSet(k,v){ try{ localStorage.setItem(k, v); }catch(e){} }
+  function clampScale(v){
+    v = parseInt(v, 10);
+    if(isNaN(v)) v = SCALE_DEFAULT;
+    return Math.max(SCALE_MIN, Math.min(SCALE_MAX, v));
+  }
+  function savedTheme(){
+    var theme = safeGet(THEME_KEY);
+    if(theme !== "light" && theme !== "dark"){
+      var old = safeGet(OLD_THEME_KEY);
+      if(old === "light" || old === "dark"){
+        theme = old;
+        safeSet(THEME_KEY, theme);
+      }
+    }
+    return theme === "dark" ? "dark" : "light";
+  }
+  function applyTheme(theme){
+    document.documentElement.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
+  }
+  function applyTextScale(step){
+    step = clampScale(step);
+    document.documentElement.setAttribute("data-textscale", String(step));
+    return step;
+  }
+  var textScale = applyTextScale(safeGet(SCALE_KEY));
+  applyTheme(savedTheme());
+
+  /* ---------- Build Table of Contents ---------- */
+  function slug(el, fb){ return el.id || fb; }
+  var tocHtml = ['<div class="toc-h">Contents</div>','<ul>'];
+  var objectives = [];
+  content.querySelectorAll("h1, h2, section.objective > h3").forEach(function(h){
+    if(h.tagName === "H1"){
+      tocHtml.push('<li><a class="t1" href="#'+h.id+'">'+h.textContent.replace(/\s+/g," ").trim()+'</a></li>');
+    } else if(h.tagName === "H2"){
+      tocHtml.push('<li><a class="t2" href="#'+h.id+'">'+h.textContent.trim()+'</a></li>');
+    } else { /* objective h3 */
+      var sec = h.parentElement;
+      var id = sec.id || h.id;
+      objectives.push(id);
+      tocHtml.push('<li class="obj" data-obj="'+id+'">'+
+        '<input type="checkbox" title="Mark complete" data-check="'+id+'">'+
+        '<a href="#'+id+'">'+h.textContent.trim()+'</a></li>');
+    }
+  });
+  tocHtml.push('</ul>');
+  toc.innerHTML = tocHtml.join("");
+
+  /* ---------- Progress (localStorage) ---------- */
+  var done = {};
+  try{ done = JSON.parse(localStorage.getItem(STORE)) || {}; }catch(e){ done = {}; }
+  var indicator = document.getElementById("progress-indicator");
+  function refreshProgress(){
+    var c = 0;
+    objectives.forEach(function(id){ if(done[id]) c++; });
+    if(indicator) indicator.textContent = "Progress: " + c + " / " + objectives.length;
+  }
+  toc.querySelectorAll("input[data-check]").forEach(function(cb){
+    var id = cb.getAttribute("data-check");
+    cb.checked = !!done[id];
+    cb.closest(".obj").classList.toggle("done", !!done[id]);
+    cb.addEventListener("change", function(){
+      done[id] = cb.checked;
+      cb.closest(".obj").classList.toggle("done", cb.checked);
+      try{ localStorage.setItem(STORE, JSON.stringify(done)); }catch(e){}
+      refreshProgress();
+    });
+  });
+  refreshProgress();
+
+  /* ---------- Collapsible objectives ---------- */
+  content.querySelectorAll("section.objective > h3").forEach(function(h){
+    h.addEventListener("click", function(){ h.parentElement.classList.toggle("collapsed"); });
+  });
+  var collapsed = false;
+  var caBtn = document.getElementById("collapse-btn");
+  if(caBtn) caBtn.addEventListener("click", function(){
+    collapsed = !collapsed;
+    content.querySelectorAll("section.objective").forEach(function(s){ s.classList.toggle("collapsed", collapsed); });
+    caBtn.textContent = collapsed ? "Expand all" : "Collapse all";
+  });
+
+  /* ---------- Copy buttons ---------- */
+  content.querySelectorAll("div.code").forEach(function(box){
+    var code = box.querySelector("code"); if(!code) return;
+    var btn = document.createElement("button");
+    btn.className = "copy-btn"; btn.textContent = "Copy";
+    btn.addEventListener("click", function(){
+      var txt = code.innerText;
+      navigator.clipboard.writeText(txt).then(function(){
+        btn.textContent = "Copied"; btn.classList.add("copied");
+        setTimeout(function(){ btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1400);
+      });
+    });
+    box.appendChild(btn);
+  });
+
+  /* ---------- Search / filter ---------- */
+  var search = document.getElementById("search");
+  var noresults = document.getElementById("noresults");
+  function clearMarks(root){
+    root.querySelectorAll("mark").forEach(function(m){
+      var p = m.parentNode; p.replaceChild(document.createTextNode(m.textContent), m); p.normalize();
+    });
+  }
+  var searchT;
+  if(search) search.addEventListener("input", function(){
+    clearTimeout(searchT); searchT = setTimeout(runSearch, 140);
+  });
+  function runSearch(){
+    var q = search.value.trim().toLowerCase();
+    clearMarks(content);
+    var objs = content.querySelectorAll("section.objective");
+    var anyVisible = false;
+    if(!q){
+      content.querySelectorAll(".hidden").forEach(function(e){ e.classList.remove("hidden"); });
+      objs.forEach(function(o){ o.classList.remove("collapsed"); });
+      noresults.style.display = "none"; return;
+    }
+    objs.forEach(function(o){
+      var hit = o.textContent.toLowerCase().indexOf(q) !== -1;
+      o.classList.toggle("hidden", !hit);
+      o.classList.remove("collapsed");
+      if(hit) anyVisible = true;
+    });
+    /* hide empty skillgroups / domains */
+    content.querySelectorAll("section.skillgroup").forEach(function(g){
+      var vis = g.querySelector("section.objective:not(.hidden)");
+      var hasNonObj = g.querySelectorAll("table.cmp, .code").length && g.textContent.toLowerCase().indexOf(q)!==-1 && !g.querySelector("section.objective");
+      g.classList.toggle("hidden", !vis && !hasNonObj);
+      if(vis||hasNonObj) anyVisible = true;
+    });
+    content.querySelectorAll("section.domain").forEach(function(d){
+      var vis = d.querySelector("section.objective:not(.hidden), section.skillgroup:not(.hidden)");
+      d.classList.toggle("hidden", !vis);
+    });
+    noresults.style.display = anyVisible ? "none" : "block";
+  }
+
+  /* ---------- Scroll-spy ---------- */
+  var links = {};
+  toc.querySelectorAll("a").forEach(function(a){ links[a.getAttribute("href").slice(1)] = a; });
+  var spyTargets = [].slice.call(content.querySelectorAll("h1, h2, section.objective"));
+  var spyT;
+  function spy(){
+    var pos = window.scrollY + 120, cur = null;
+    for(var i=0;i<spyTargets.length;i++){ if(spyTargets[i].offsetTop <= pos) cur = spyTargets[i]; }
+    toc.querySelectorAll("a.active").forEach(function(a){ a.classList.remove("active"); });
+    if(cur){
+      var id = cur.id || (cur.querySelector("[id]") && cur.querySelector("[id]").id);
+      if(links[id]){ links[id].classList.add("active");
+        if(links[id].getBoundingClientRect){} }
+    }
+  }
+  window.addEventListener("scroll", function(){ clearTimeout(spyT); spyT = setTimeout(spy, 80); });
+  spy();
+
+  /* ---------- Appearance controls ---------- */
+  var tb = document.getElementById("theme-btn");
+  if(tb) tb.addEventListener("click", function(){
+    var dark = document.documentElement.getAttribute("data-theme")==="dark";
+    var next = dark ? "light" : "dark";
+    applyTheme(next);
+    safeSet(THEME_KEY, next);
+  });
+  var dec = document.getElementById("textdec");
+  var inc = document.getElementById("textinc");
+  if(dec) dec.addEventListener("click", function(){
+    textScale = applyTextScale(textScale - 1);
+    safeSet(SCALE_KEY, String(textScale));
+  });
+  if(inc) inc.addEventListener("click", function(){
+    textScale = applyTextScale(textScale + 1);
+    safeSet(SCALE_KEY, String(textScale));
+  });
+
+  /* ---------- Mobile menu + print ---------- */
+  var mb = document.getElementById("menu-btn");
+  if(mb) mb.addEventListener("click", function(){ toc.classList.toggle("open"); });
+  toc.addEventListener("click", function(e){ if(e.target.tagName==="A") toc.classList.remove("open"); });
+  var pb = document.getElementById("print-btn");
+  if(pb) pb.addEventListener("click", function(){ window.print(); });
+})();
+</script></body></html>

@@ -1,0 +1,460 @@
+{
+  "domain": 2,
+  "domain_title": "Develop AI solutions by using Azure data management services",
+  "questions": [
+    {
+      "id": "q2-001",
+      "objective": "2.1.1",
+      "type": "single",
+      "stem": "A support tool knows both the ID and partition key of a Cosmos DB item. It needs that item with minimal request cost. What should the tool use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An SDK point read"
+        },
+        {
+          "id": "b",
+          "text": "A cross-partition query"
+        },
+        {
+          "id": "c",
+          "text": "An unfiltered query"
+        },
+        {
+          "id": "d",
+          "text": "A change feed processor"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A point read uses the item ID and partition key directly and is generally the most RU-efficient read. Queries and the change feed serve different purposes.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/optimize-cost-reads-writes"
+      ]
+    },
+    {
+      "id": "q2-002",
+      "objective": "2.1.1",
+      "type": "single",
+      "stem": "A search form submits a category for a Cosmos DB query. How should the Python SDK receive that value?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Concatenate it into the SQL text"
+        },
+        {
+          "id": "b",
+          "text": "Supply it as a query parameter"
+        },
+        {
+          "id": "c",
+          "text": "Encode it as a partition key for every query"
+        },
+        {
+          "id": "d",
+          "text": "Put it in the account endpoint"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Parameters separate values from query text. The other options either mix input with code or misuse connection and partition settings.",
+      "refs": [
+        "https://learn.microsoft.com/python/api/azure-cosmos/azure.cosmos.containerproxy?view=azure-python"
+      ]
+    },
+    {
+      "id": "q2-003",
+      "objective": "2.1.2",
+      "type": "single",
+      "stem": "A Cosmos DB container receives frequent writes. One large property is never used in filters or ordering. Which change can reduce write RU while retaining the other indexes?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Exclude that property's path from indexing"
+        },
+        {
+          "id": "b",
+          "text": "Switch all reads to strong consistency"
+        },
+        {
+          "id": "c",
+          "text": "Add more index paths"
+        },
+        {
+          "id": "d",
+          "text": "Remove the partition key"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Excluding an unneeded path avoids maintaining its index on writes. Strong consistency affects read cost, adding paths adds maintenance, and the partition key is fundamental to the container.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/request-units",
+        "https://learn.microsoft.com/cosmos-db/sample-indexing-policies"
+      ]
+    },
+    {
+      "id": "q2-004",
+      "objective": "2.1.2",
+      "type": "multi",
+      "stem": "A team considers replacing strong consistency to reduce read RUs. Which two actions are appropriate? Select two.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Check the application's acceptable consistency guarantees"
+        },
+        {
+          "id": "b",
+          "text": "Measure read charges on representative operations"
+        },
+        {
+          "id": "c",
+          "text": "Assume every consistency level has the same read RU charge"
+        },
+        {
+          "id": "d",
+          "text": "Remove all indexes without testing query effects"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": "Weaker consistency can reduce read cost, but must meet correctness requirements and should be measured. Strong and bounded staleness have higher read cost; removing all indexes is unrelated and can harm queries.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/consistency-levels",
+        "https://learn.microsoft.com/azure/cosmos-db/request-units"
+      ]
+    },
+    {
+      "id": "q2-005",
+      "objective": "2.1.3",
+      "type": "single",
+      "stem": "A retrieval app changes to an embedding model with a different vector dimension. Its existing Cosmos DB container uses the original dimension in its vector policy. What should the team plan?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use a container configured for the new vector dimensions and re-embed the content"
+        },
+        {
+          "id": "b",
+          "text": "Search the old vectors with incompatible new-model vectors"
+        },
+        {
+          "id": "c",
+          "text": "Disable all query parameters"
+        },
+        {
+          "id": "d",
+          "text": "Change the consistency level to strong"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The stored and query vectors must match the configured dimensions and embedding model. The cited quickstart recreates containers when its immutable vector configuration changes. Neither parameters nor consistency solve incompatible vectors.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/quickstart-create-vector-index-python"
+      ]
+    },
+    {
+      "id": "q2-006",
+      "objective": "2.1.3",
+      "type": "single",
+      "stem": "A support assistant needs the nearest document embeddings only for a specified product category. Which query approach is appropriate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Combine a category predicate with ordering by VectorDistance"
+        },
+        {
+          "id": "b",
+          "text": "Order by document ID alone"
+        },
+        {
+          "id": "c",
+          "text": "Read the change feed instead of querying"
+        },
+        {
+          "id": "d",
+          "text": "Discard all metadata at ingestion"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A metadata predicate narrows the documents while VectorDistance ranks similarity. An ID sort or change feed does not answer the semantic retrieval request.",
+      "refs": [
+        "https://learn.microsoft.com/training/modules/implement-vector-search-azure-cosmos-db/"
+      ]
+    },
+    {
+      "id": "q2-007",
+      "objective": "2.1.4",
+      "type": "single",
+      "stem": "A change feed worker updates an external index. After a restart, it receives a previously processed item again. Which design handles this correctly?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Make the index update idempotent"
+        },
+        {
+          "id": "b",
+          "text": "Assume the processor delivers exactly once"
+        },
+        {
+          "id": "c",
+          "text": "Disable all checkpoints permanently"
+        },
+        {
+          "id": "d",
+          "text": "Delete the monitored container"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The change feed processor provides at-least-once delivery, so repeated processing is possible. Idempotent writes make a retry safe; the other options don't resolve the delivery semantics.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/change-feed-processor"
+      ]
+    },
+    {
+      "id": "q2-008",
+      "objective": "2.1.4",
+      "type": "tf",
+      "stem": "The Cosmos DB Python SDK supplies the same change feed processor library as the .NET v3 SDK.",
+      "answer": "false",
+      "explanation": "The processor library is available for .NET v3 and Java v4; Python can use the pull model with application-managed checkpoints.",
+      "refs": [
+        "https://learn.microsoft.com/azure/cosmos-db/change-feed-processor"
+      ]
+    },
+    {
+      "id": "q2-009",
+      "objective": "2.2.1",
+      "type": "single",
+      "stem": "A Python service passes a user-selected category to PostgreSQL. How should it supply the value?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Append it to SQL as executable text"
+        },
+        {
+          "id": "b",
+          "text": "Embed it in the host name"
+        },
+        {
+          "id": "c",
+          "text": "Put it in an image tag"
+        },
+        {
+          "id": "d",
+          "text": "Use a parameterized query"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Parameter binding separates values from SQL code. The alternatives do not satisfy the scenario.",
+      "refs": [
+        "https://learn.microsoft.com/azure/postgresql/connectivity/connect-python"
+      ]
+    },
+    {
+      "id": "q2-010",
+      "objective": "2.2.2",
+      "type": "single",
+      "stem": "A table must store three-dimensional embeddings. Which PostgreSQL column type fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "date"
+        },
+        {
+          "id": "b",
+          "text": "integer without an array or vector"
+        },
+        {
+          "id": "c",
+          "text": "vector(3)"
+        },
+        {
+          "id": "d",
+          "text": "boolean"
+        }
+      ],
+      "answer": "c",
+      "explanation": "vector(3) stores vectors of the specified dimension. The alternatives do not satisfy the scenario.",
+      "refs": [
+        "https://learn.microsoft.com/azure/postgresql/extensions/how-to-use-pgvector"
+      ]
+    },
+    {
+      "id": "q2-011",
+      "objective": "2.2.3",
+      "type": "single",
+      "stem": "A pgvector query orders by cosine distance. Which index operator class matches it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Service Bus session ID"
+        },
+        {
+          "id": "b",
+          "text": "vector_cosine_ops"
+        },
+        {
+          "id": "c",
+          "text": "vector_l2_ops for every metric"
+        },
+        {
+          "id": "d",
+          "text": "A JSON serializer"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The cosine operator class matches the cosine distance query. The alternatives do not satisfy the scenario.",
+      "refs": [
+        "https://learn.microsoft.com/azure/postgresql/extensions/how-to-optimize-performance-pgvector"
+      ]
+    },
+    {
+      "id": "q2-012",
+      "objective": "2.2.4",
+      "type": "single",
+      "stem": "A vector index build causes memory pressure and slow ingestion. What is the best next step?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Measure resource use and size or tune for the build workload"
+        },
+        {
+          "id": "b",
+          "text": "Assume storage size alone controls CPU"
+        },
+        {
+          "id": "c",
+          "text": "Remove all access controls"
+        },
+        {
+          "id": "d",
+          "text": "Switch to an unrelated event topic"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Vector indexing uses CPU, memory, and storage; sizing must reflect observed workload. The alternatives do not satisfy the scenario.",
+      "refs": [
+        "https://learn.microsoft.com/azure/postgresql/extensions/how-to-optimize-performance-pgvector"
+      ]
+    },
+    {
+      "id": "q2-013",
+      "objective": "2.2.5",
+      "type": "single",
+      "stem": "A RAG application must retrieve semantically similar chunks for one category. Which query shape fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sort IDs without a filter"
+        },
+        {
+          "id": "b",
+          "text": "Return every row without ordering"
+        },
+        {
+          "id": "c",
+          "text": "Replace the query with a dead-letter operation"
+        },
+        {
+          "id": "d",
+          "text": "Filter category and order by vector distance with a limit"
+        }
+      ],
+      "answer": "d",
+      "explanation": "A metadata predicate narrows candidates and distance ordering ranks them. The alternatives do not satisfy the scenario.",
+      "refs": [
+        "https://learn.microsoft.com/azure/postgresql/extensions/how-to-use-pgvector",
+        "https://learn.microsoft.com/azure/postgresql/extensions/how-to-optimize-performance-pgvector"
+      ]
+    },
+    {
+      "id": "q2-014",
+      "objective": "2.2.6",
+      "type": "single",
+      "stem": "A serverless application creates many short-lived database connections. Which feature can reduce connection churn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Event Grid subject filter"
+        },
+        {
+          "id": "b",
+          "text": "A container image tag"
+        },
+        {
+          "id": "c",
+          "text": "PgBouncer connection pooling"
+        },
+        {
+          "id": "d",
+          "text": "A vector distance operator"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Pooling reuses server connections for many client requests. The alternatives do not satisfy the scenario.",
+      "refs": [
+        "https://learn.microsoft.com/azure/postgresql/flexible-server/concepts-pgbouncer"
+      ]
+    },
+    {
+      "id": "q2-015",
+      "objective": "2.3.1",
+      "type": "single",
+      "stem": "A product price changes and an old value is cached. What action addresses stale reads promptly?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change an image tag"
+        },
+        {
+          "id": "b",
+          "text": "Invalidate or update the affected cache entry"
+        },
+        {
+          "id": "c",
+          "text": "Increase its TTL indefinitely"
+        },
+        {
+          "id": "d",
+          "text": "Disable the authoritative database"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Invalidation removes the stale cached value; expiration alone may leave a stale interval. The alternatives do not satisfy the scenario.",
+      "refs": [
+        "https://learn.microsoft.com/azure/redis/tutorial-semantic-cache",
+        "https://learn.microsoft.com/azure/redis/python-get-started"
+      ]
+    },
+    {
+      "id": "q2-016",
+      "objective": "2.3.2",
+      "type": "single",
+      "stem": "A Redis vector search requires exact exhaustive nearest-neighbor results for a small collection. Which index approach fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "FLAT"
+        },
+        {
+          "id": "b",
+          "text": "HNSW approximation only"
+        },
+        {
+          "id": "c",
+          "text": "A Service Bus queue"
+        },
+        {
+          "id": "d",
+          "text": "A Key Vault reference"
+        }
+      ],
+      "answer": "a",
+      "explanation": "FLAT performs exhaustive exact vector search. The alternatives do not satisfy the scenario.",
+      "refs": [
+        "https://learn.microsoft.com/azure/redis/overview-vector-similarity",
+        "https://learn.microsoft.com/azure/redis/tutorial-agent-memory"
+      ]
+    }
+  ]
+}

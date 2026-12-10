@@ -1,0 +1,302 @@
+<section class="domain" id="domain2" data-domain="2">
+  <h1 id="d2">Domain 2 — Develop AI solutions by using Azure data management services <span class="weight">25–30%</span></h1>
+  <p class="domain-intro">Choose data storage, retrieval, and caching approaches for AI workloads.</p>
+  <section class="skillgroup" id="sg-2-1">
+    <h2 id="g-2-1">2.1 Develop AI solutions by using Azure Cosmos DB for NoSQL</h2>
+    <section class="objective" id="obj-2-1-1" data-skill="2.1.1">
+      <h3 id="o-2-1-1">2.1.1 Connect to Azure Cosmos DB for NoSQL by using the SDK and run queries</h3>
+      <div class="concept"><p>A client accesses a database and container, then reads an individual item or queries a collection of items. Authenticate the client and grant its identity the required data-plane permissions.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Supply the item ID and partition key to perform a point read. A SQL query with the same filters is still a query, not a point read.</li>
+        <li>Parameterize input values and iterate the query result to retrieve pages. Cross-partition queries may fan out across partitions.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-python"># container is an authenticated ContainerProxy
+results = container.query_items(
+    query="SELECT c.id, c.title FROM c WHERE c.category = @category",
+    parameters=[{"name": "@category", "value": "manual"}],
+    enable_cross_partition_query=True,
+)
+for item in results:
+    print(item["id"], item["title"])</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>When both ID and partition key are known, consider a point read before a query.</li><li>A client credential is not itself a grant of data-plane access.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A lookup has both the item ID and partition key. What should the application try first?</summary><div class="answer"><b>Answer:</b> An SDK point read. <em>Why:</em> It retrieves the identified item directly and normally costs fewer RUs than a query.</div></details>
+        <details class="q"><summary><b>Q2.</b> A user supplies a category value for a query. How should the app supply it?</summary><div class="answer"><b>Answer:</b> As a query parameter. <em>Why:</em> Parameters keep data separate from query text.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/python/api/overview/azure/cosmos-readme?view=azure-python">Python SDK overview</a></li><li><a href="https://learn.microsoft.com/azure/cosmos-db/optimize-cost-reads-writes">Optimize request cost</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-2-1-2" data-skill="2.1.2">
+      <h3 id="o-2-1-2">2.1.2 Optimize query performance and Request Units (RUs) consumption by using indexing policies and consistency levels</h3>
+      <div class="concept"><p>Request units normalize the cost of database operations. Index only what the workload needs, then assess read consistency against both correctness and cost.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Excluding unqueried properties from indexing can reduce write RU and index storage; validate query plans and costs before excluding paths used by filters.</li>
+        <li>Strong and bounded-staleness reads cost approximately twice the RUs of reads at the more relaxed consistency levels.</li>
+        <li>Measure request charges and query metrics using representative workloads; an identical query on unchanged data has the same RU cost.</li>
+      </ul></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Less indexing can improve writes but harm read queries.</li><li>Do not weaken consistency unless application correctness permits it.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A large property is written frequently but never filtered or ordered. What index change might reduce write cost?</summary><div class="answer"><b>Answer:</b> Exclude its path after verifying workload requirements. <em>Why:</em> The service then avoids maintaining that index path.</div></details>
+        <details class="q"><summary><b>Q2.</b> A team wants lower read RU at any price. Is changing from strong to eventual consistency automatically safe?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> The change weakens read guarantees and must satisfy correctness requirements.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/cosmos-db/request-units">Request units</a></li><li><a href="https://learn.microsoft.com/azure/cosmos-db/consistency-levels">Consistency levels</a></li><li><a href="https://learn.microsoft.com/cosmos-db/sample-indexing-policies">Index policy examples</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-2-1-3" data-skill="2.1.3">
+      <h3 id="o-2-1-3">2.1.3 Store and retrieve embeddings and execute vector similarity search for semantic retrieval</h3>
+      <div class="concept"><p>Represent content as an embedding, store it with its source and metadata, and compare it with a query embedding to retrieve semantically related items.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>A container vector policy specifies a path, data type, dimension, and distance function. Configure an appropriate vector index for the workload.</li>
+        <li>Use the same compatible embedding model for indexed and query vectors. Metadata predicates can narrow the candidate set.</li>
+        <li>The cited Python quickstart treats its vector policy and vector index as immutable and recreates the container to change them.</li>
+      </ul></div>
+      <figure class="diagram" data-svg="cosmos-retrieval"><figcaption>Embedding and metadata enable filtered semantic retrieval.</figcaption></figure>
+      <div class="code"><pre><code class="lang-python"># query_vector must match the configured vector dimensions and model.
+results = container.query_items(
+    query=("SELECT TOP 5 c.id, c.title FROM c "
+           "WHERE c.category = @category "
+           "ORDER BY VectorDistance(c.embedding, @vector)"),
+    parameters=[
+        {"name": "@category", "value": "manual"},
+        {"name": "@vector", "value": query_vector},
+    ],
+    enable_cross_partition_query=True,
+)
+for item in results:
+    print(item["id"], item["title"])</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>Vector similarity is not a substitute for authorization: enforce access and tenant boundaries.</li><li>Compare index choices with representative recall, latency, and RU measurements.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> A team changes embedding dimensions but retains the old container policy. What should it investigate?</summary><div class="answer"><b>Answer:</b> A compatible container and vector policy. <em>Why:</em> Stored vectors and the query must conform to the configured dimensions.</div></details>
+        <details class="q"><summary><b>Q2.</b> A retrieval app needs only manuals of a given category. How can it narrow the search?</summary><div class="answer"><b>Answer:</b> Combine vector similarity with a metadata predicate. <em>Why:</em> Metadata restricts candidates to the relevant category.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/training/modules/implement-vector-search-azure-cosmos-db/">Implement vector search</a></li><li><a href="https://learn.microsoft.com/azure/cosmos-db/quickstart-create-vector-index-python">Python vector index quickstart</a></li><li><a href="https://learn.microsoft.com/azure/cosmos-db/quickstart-vector-store-python">Python similarity queries</a></li></ul></div>
+    </section>
+    <section class="objective" id="obj-2-1-4" data-skill="2.1.4">
+      <h3 id="o-2-1-4">2.1.4 Implement a change feed processor to detect and handle new or updated items</h3>
+      <div class="concept"><p>A change feed processor distributes changes from a monitored container among workers, using leases to coordinate processing and checkpoints.</p></div>
+      <div class="facts"><h4>Key facts</h4><ul>
+        <li>Delivery is at least once. Make downstream updates idempotent and tolerate a batch being delivered again.</li>
+        <li>The processor library is provided by the .NET v3 and Java v4 SDKs. Python and Node.js can use the pull model with application-managed checkpoints.</li>
+        <li>A processor can update a search index or refresh embeddings as items change; downstream copies are eventually consistent.</li>
+      </ul></div>
+      <div class="code"><pre><code class="lang-csharp">// source and leases are initialized Cosmos Container objects.
+// HandleChangesAsync performs idempotent processing of each batch.
+ChangeFeedProcessor processor = source
+    .GetChangeFeedProcessorBuilder&lt;Document&gt;("index-refresh", HandleChangesAsync)
+    .WithInstanceName("worker-1")
+    .WithLeaseContainer(leases)
+    .Build();
+await processor.StartAsync();
+// On shutdown:
+await processor.StopAsync();</code></pre></div>
+      <div class="tips"><h4>Exam tips &amp; gotchas</h4><ul><li>At-least-once is not exactly-once processing.</li><li>Do not assume the processor library exists in every SDK.</li></ul></div>
+      <div class="practice"><h4>Practice</h4>
+        <details class="q"><summary><b>Q1.</b> An external index sometimes receives the same item twice after a worker restarts. How should the handler be designed?</summary><div class="answer"><b>Answer:</b> Make updates idempotent. <em>Why:</em> At-least-once delivery allows repeated processing.</div></details>
+        <details class="q"><summary><b>Q2.</b> A Python service must read the change feed. Can it use the .NET change feed processor library directly?</summary><div class="answer"><b>Answer:</b> No. <em>Why:</em> Use the Python pull model and manage checkpoints, or run the processor in a supported SDK.</div></details>
+      </div>
+      <div class="learn-more"><b>Learn more</b><ul><li><a href="https://learn.microsoft.com/azure/cosmos-db/change-feed-processor">Change feed processor</a></li><li><a href="https://learn.microsoft.com/azure/cosmos-db/change-feed-design-patterns">Change feed patterns</a></li></ul></div>
+    </section>
+  </section>
+<section class="skillgroup" id="sg-2-2">
+<h2 id="g-2-2">2.2 Develop AI solutions by using Azure Database for PostgreSQL</h2>
+<section class="objective" id="obj-2-2-1" data-skill="2.2.1">
+<h3 id="o-2-2-1">2.2.1 Connect and query Azure Database for PostgreSQL by using SDKs</h3>
+<div class="concept"><p>Use a PostgreSQL driver such as psycopg to connect to the flexible server and execute parameterized SQL with an authenticated database principal.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>Set the server, database, user, and TLS options; store credentials securely or use supported Microsoft Entra authentication.</li>
+<li>Use query parameters rather than string concatenation for values.</li>
+<li>Close or return connections to the pool and verify firewall or private network connectivity.</li>
+</ul></div>
+<div class="code"><pre><code class="lang-python">import os
+import psycopg
+
+with psycopg.connect(os.environ[&quot;PG_CONNECTION_STRING&quot;]) as conn:
+    with conn.cursor() as cur:
+        cur.execute(&quot;SELECT id FROM documents WHERE category = %s&quot;, (&quot;guide&quot;,))
+        rows = cur.fetchall()</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>Parameter binding separates values from SQL code.</li>
+<li>Connectivity must work before the server can authenticate and run a query.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A Python service passes a user-selected category to PostgreSQL. How should it supply the value?</summary><div class="answer"><b>Answer:</b> Use a parameterized query. <em>Why:</em> Parameter binding separates values from SQL code.</div></details>
+<details class="q"><summary><b>Q2.</b> A connection times out before authentication. What should be investigated?</summary><div class="answer"><b>Answer:</b> Network routing, firewall rules, and server endpoint. <em>Why:</em> Connectivity must work before the server can authenticate and run a query.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/postgresql/connectivity/connect-python">Microsoft Learn reference 1</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-2-2-2" data-skill="2.2.2">
+<h3 id="o-2-2-2">2.2.2 Model schemas and implement indexing strategies, including designing tables and choosing appropriate data types</h3>
+<div class="concept"><p>Model source text, identifiers, metadata, and embeddings with types and constraints suited to the application&#x27;s access patterns.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>Allowlist the extension named vector and create it in each database before using vector types.</li>
+<li>A vector(n) column enforces an embedding dimension; choose relational types and keys for metadata and identities.</li>
+<li>Use appropriate metadata indexes for selective filters and measure the resulting plans and write overhead.</li>
+</ul></div>
+<div class="code"><pre><code class="lang-sql">CREATE EXTENSION IF NOT EXISTS vector;
+CREATE TABLE documents (
+  id bigint PRIMARY KEY,
+  category text NOT NULL,
+  content text NOT NULL,
+  embedding vector(3) NOT NULL
+);
+CREATE INDEX documents_category_idx ON documents (category);</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>vector(3) stores vectors of the specified dimension.</li>
+<li>The extension&#x27;s SQL and allowlist name is vector.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A table must store three-dimensional embeddings. Which PostgreSQL column type fits?</summary><div class="answer"><b>Answer:</b> vector(3). <em>Why:</em> vector(3) stores vectors of the specified dimension.</div></details>
+<details class="q"><summary><b>Q2.</b> Which extension name must be allowlisted and created for pgvector?</summary><div class="answer"><b>Answer:</b> vector. <em>Why:</em> The extension&#x27;s SQL and allowlist name is vector.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/postgresql/extensions/how-to-use-pgvector">Microsoft Learn reference 1</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-2-2-3" data-skill="2.2.3">
+<h3 id="o-2-2-3">2.2.3 Implement indexing strategies, including optimizing query latency and reducing pgvector compute overhead</h3>
+<div class="concept"><p>Approximate vector indexes trade some recall for lower search effort. Choose and test index type, operator class, and search settings against the workload.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>HNSW and IVFFlat are approximate search options; compare build cost, memory, latency, and recall on representative data.</li>
+<li>Match the index operator class to the distance operator used by the query.</li>
+<li>Use EXPLAIN to verify plan selection; tune search effort and assess recall rather than optimizing latency alone.</li>
+</ul></div>
+<div class="code"><pre><code class="lang-sql">CREATE INDEX documents_embedding_cos_idx
+ON documents USING hnsw (embedding vector_cosine_ops);
+EXPLAIN SELECT id FROM documents
+ORDER BY embedding &lt;=&gt; &#x27;[0.1,0.2,0.3]&#x27; LIMIT 5;</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>The cosine operator class matches the cosine distance query.</li>
+<li>EXPLAIN reveals the selected execution plan.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A pgvector query orders by cosine distance. Which index operator class matches it?</summary><div class="answer"><b>Answer:</b> vector_cosine_ops. <em>Why:</em> The cosine operator class matches the cosine distance query.</div></details>
+<details class="q"><summary><b>Q2.</b> After creating a vector index, how should a team verify whether the planner uses it?</summary><div class="answer"><b>Answer:</b> Inspect the query with EXPLAIN. <em>Why:</em> EXPLAIN reveals the selected execution plan.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/postgresql/extensions/how-to-optimize-performance-pgvector">Microsoft Learn reference 1</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-2-2-4" data-skill="2.2.4">
+<h3 id="o-2-2-4">2.2.4 Configure compute, memory, and storage resources to support vector workloads</h3>
+<div class="concept"><p>Vector ingestion, index building, and similarity search consume different amounts of CPU, memory, and storage. Size the server against measured workload phases.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>Plan memory for vector indexes and query execution, and storage for the table, index, and operational growth.</li>
+<li>Index construction can be resource-intensive; observe CPU, memory, I/O, and build duration under representative load.</li>
+<li>Tune server configuration within the chosen compute tier and remeasure latency, throughput, and recall after changes.</li>
+</ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>Vector indexing uses CPU, memory, and storage; sizing must reflect observed workload.</li>
+<li>Both table data and indexes consume storage and grow over time.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A vector index build causes memory pressure and slow ingestion. What is the best next step?</summary><div class="answer"><b>Answer:</b> Measure resource use and size or tune for the build workload. <em>Why:</em> Vector indexing uses CPU, memory, and storage; sizing must reflect observed workload.</div></details>
+<details class="q"><summary><b>Q2.</b> What should be included when planning storage for vector search?</summary><div class="answer"><b>Answer:</b> Source rows, vector indexes, and growth. <em>Why:</em> Both table data and indexes consume storage and grow over time.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/postgresql/extensions/how-to-optimize-performance-pgvector">Microsoft Learn reference 1</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-2-2-5" data-skill="2.2.5">
+<h3 id="o-2-2-5">2.2.5 Run vector similarity search, including storing embeddings, semantic retrieval, and implementing retrieval-augmented generation (RAG) patterns by using metadata filter</h3>
+<div class="concept"><p>Store document chunks and embeddings, filter candidate rows by metadata, and retrieve nearest vectors as grounded context for generation.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>Use compatible embeddings and dimensions for source chunks and user queries.</li>
+<li>pgvector uses &lt;=&gt; for cosine distance and &lt;-&gt; for Euclidean distance; ascending distance returns nearer vectors.</li>
+<li>Use metadata filters to restrict candidate documents and enforce authorization separately from semantic relevance.</li>
+</ul></div>
+<figure class="diagram" data-svg="retrieval-flow"><figcaption>Run vector similarity search, including storing embeddings, semantic retrieval, and implementing retrieval-augmented generation (RAG) patterns by using metadata filter</figcaption></figure>
+<div class="code"><pre><code class="lang-sql">SELECT id, content FROM documents
+WHERE category = &#x27;guide&#x27;
+ORDER BY embedding &lt;=&gt; &#x27;[0.1,0.2,0.3]&#x27; LIMIT 5;</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>A metadata predicate narrows candidates and distance ordering ranks them.</li>
+<li>&lt;=&gt; is cosine distance; &lt;-&gt; is Euclidean distance.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A RAG application must retrieve semantically similar chunks for one category. Which query shape fits?</summary><div class="answer"><b>Answer:</b> Filter category and order by vector distance with a limit. <em>Why:</em> A metadata predicate narrows candidates and distance ordering ranks them.</div></details>
+<details class="q"><summary><b>Q2.</b> Which pgvector operator computes cosine distance?</summary><div class="answer"><b>Answer:</b> &lt;=&gt;. <em>Why:</em> &lt;=&gt; is cosine distance; &lt;-&gt; is Euclidean distance.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/postgresql/extensions/how-to-use-pgvector">Microsoft Learn reference 1</a></li>
+<li><a href="https://learn.microsoft.com/azure/postgresql/extensions/how-to-optimize-performance-pgvector">Microsoft Learn reference 2</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-2-2-6" data-skill="2.2.6">
+<h3 id="o-2-2-6">2.2.6 Implement connection optimization to improve throughput and minimize latency</h3>
+<div class="concept"><p>Connection pooling reuses database connections across requests, reducing the cost of repeatedly creating PostgreSQL sessions.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>The built-in PgBouncer feature uses port 6432; direct PostgreSQL connections typically use 5432.</li>
+<li>Pool mode affects when a server connection can be reused; test session-dependent behavior before adopting transaction pooling.</li>
+<li>Monitor waiting clients and pool saturation; size application and server pools rather than multiplying connections across replicas.</li>
+</ul></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>Pooling reuses server connections for many client requests.</li>
+<li>Transaction pooling can reuse server connections across clients, affecting session assumptions.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A serverless application creates many short-lived database connections. Which feature can reduce connection churn?</summary><div class="answer"><b>Answer:</b> PgBouncer connection pooling. <em>Why:</em> Pooling reuses server connections for many client requests.</div></details>
+<details class="q"><summary><b>Q2.</b> Before changing an application from direct connections to transaction pooling, what should be tested?</summary><div class="answer"><b>Answer:</b> Compatibility with session-dependent behavior. <em>Why:</em> Transaction pooling can reuse server connections across clients, affecting session assumptions.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/postgresql/flexible-server/concepts-pgbouncer">Microsoft Learn reference 1</a></li>
+</ul></div>
+</section>
+</section>
+<section class="skillgroup" id="sg-2-3">
+<h2 id="g-2-3">2.3 Integrate Azure Managed Redis in AI solutions</h2>
+<section class="objective" id="obj-2-3-1" data-skill="2.3.1">
+<h3 id="o-2-3-1">2.3.1 Implement Azure Managed Redis data operations, including caching, expiration, and invalidation</h3>
+<div class="concept"><p>Use a cache-aside pattern to check Redis first, obtain data from the source on a miss, and store a bounded-lifetime result.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>Configure secure client connections and authenticate; avoid hard-coded credentials.</li>
+<li>A TTL limits how long cached data can remain without a refresh, while explicit invalidation can remove stale entries after source updates.</li>
+<li>Partition and version cached results by tenant and model or prompt version where necessary to avoid inappropriate reuse.</li>
+</ul></div>
+<div class="code"><pre><code class="lang-python"># cache is an authenticated Redis client
+value = cache.get(&quot;product:42&quot;)
+if value is None:
+    value = load_product_from_database(42)
+    cache.set(&quot;product:42&quot;, value, ex=60)
+# On an authoritative update, invalidate the cached entry:
+cache.delete(&quot;product:42&quot;)</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>Invalidation removes the stale cached value; expiration alone may leave a stale interval.</li>
+<li>Volatile data generally needs a shorter lifetime to limit staleness.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A product price changes and an old value is cached. What action addresses stale reads promptly?</summary><div class="answer"><b>Answer:</b> Invalidate or update the affected cache entry. <em>Why:</em> Invalidation removes the stale cached value; expiration alone may leave a stale interval.</div></details>
+<details class="q"><summary><b>Q2.</b> A team caches volatile inventory responses. How should the TTL compare with stable documentation?</summary><div class="answer"><b>Answer:</b> Use a shorter TTL suited to the data freshness requirement. <em>Why:</em> Volatile data generally needs a shorter lifetime to limit staleness.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/redis/tutorial-semantic-cache">Microsoft Learn reference 1</a></li>
+<li><a href="https://learn.microsoft.com/azure/redis/python-get-started">Microsoft Learn reference 2</a></li>
+</ul></div>
+</section>
+<section class="objective" id="obj-2-3-2" data-skill="2.3.2">
+<h3 id="o-2-3-2">2.3.2 Implement vector indexing to enable similarity search</h3>
+<div class="concept"><p>Azure Managed Redis uses RediSearch to index vector fields in hashes or JSON documents for similarity search.</p></div>
+<div class="facts"><h4>Key facts</h4><ul>
+<li>Plan module, tier, and clustering policy during provisioning; RediSearch cannot be added after instance creation.</li>
+<li>FLAT provides exact search; HNSW is approximate and can reduce latency for larger datasets at a recall and memory tradeoff.</li>
+<li>Match dimensions and distance metric to the embedding model; use metadata filters and tenant boundaries.</li>
+</ul></div>
+<div class="code"><pre><code class="lang-python">from redis.commands.search.field import TagField, VectorField
+from redis.commands.search.index_definition import IndexDefinition, IndexType
+
+# cache is an authenticated Redis client with RediSearch enabled.
+cache.ft(&quot;idx:documents&quot;).create_index(
+    fields=[
+        TagField(&quot;category&quot;),
+        VectorField(&quot;embedding&quot;, &quot;HNSW&quot;, {
+            &quot;TYPE&quot;: &quot;FLOAT32&quot;, &quot;DIM&quot;: 3, &quot;DISTANCE_METRIC&quot;: &quot;COSINE&quot;
+        }),
+    ],
+    definition=IndexDefinition(prefix=[&quot;doc:&quot;], index_type=IndexType.HASH),
+)</code></pre></div>
+<div class="tips"><h4>Exam tips &amp; gotchas</h4><ul>
+<li>FLAT performs exhaustive exact vector search.</li>
+<li>Select the required module and supported configuration when provisioning.</li></ul></div>
+<div class="practice"><h4>Practice</h4>
+<details class="q"><summary><b>Q1.</b> A Redis vector search requires exact exhaustive nearest-neighbor results for a small collection. Which index approach fits?</summary><div class="answer"><b>Answer:</b> FLAT. <em>Why:</em> FLAT performs exhaustive exact vector search.</div></details>
+<details class="q"><summary><b>Q2.</b> An existing Redis instance lacks the RediSearch module. What provisioning limitation matters?</summary><div class="answer"><b>Answer:</b> Modules cannot be added to that instance after creation. <em>Why:</em> Select the required module and supported configuration when provisioning.</div></details>
+</div>
+<div class="learn-more"><b>Learn more</b><ul>
+<li><a href="https://learn.microsoft.com/azure/redis/overview-vector-similarity">Microsoft Learn reference 1</a></li>
+<li><a href="https://learn.microsoft.com/azure/redis/tutorial-agent-memory">Microsoft Learn reference 2</a></li>
+</ul></div>
+</section>
+</section>
+</section>
