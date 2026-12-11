@@ -1,0 +1,43 @@
+Andrew: Welcome! I'm Andrew, and today we're troubleshooting Dataflow Gen2. Our goal is to distinguish a broken definition from a refresh that actually started and failed.
+
+Bree: I'm Bree. I see a red indicator beside a dataflow. Is the destination necessarily missing data?
+
+Andrew: Not necessarily. Inspect the status details. It might indicate a save or validation problem rather than a failed refresh. If the definition is invalid, repair the query or configuration and save it successfully before expecting another refresh to run.
+
+Bree: Suppose refresh history shows an actual failed attempt. Where do I go next?
+
+Andrew: Open that run. Look at the error message, affected table or query, and activity statistics. Capture the request and session identifiers. Work out whether the failure occurred while connecting to the source, applying transformations, staging, or writing to the destination.
+
+Bree: Let's say a supplier changed a date column from a date to text. How would that appear?
+
+Andrew: A type conversion step might fail or produce row-level errors, depending on the transformation. Inspect the changed source schema and the applied steps. Decide on a defensible conversion rule, handle invalid values explicitly, and test with representative records.
+
+Bree: Would removing the type conversion be the quickest fix?
+
+Andrew: It might merely move the failure downstream or change the meaning of the data. Agree on the expected type and how to handle invalid records. Don't silently discard important rows just to make the status green.
+
+Bree: Another refresh fails immediately with a credentials error.
+
+Andrew: Check the configured connection, authentication, gateway if one is involved, and permissions on both source and destination. Test connectivity under the configured identity; your personal access in another tool doesn't prove the dataflow's connection has access.
+
+Bree: What if the visible error is too general to locate the problem?
+
+Andrew: Download detailed mashup logs when available and authorized. They provide deeper engine diagnostics and can help support investigate. Log availability is time-limited, and gateway diagnostics can require additional consent, so collect evidence promptly and protect sensitive information.
+
+Bree: The refresh succeeds after we change the query. Are we done?
+
+Andrew: Check the result, too: row counts, rejected or error rows, key totals, and destination freshness. Compare with a known-good run and test a second refresh. Also check that downstream consumers still receive the expected schema.
+
+Bree: I keep hearing about staging. Is it always required when loading a warehouse?
+
+Andrew: No universal rule applies. For example, a separate pipeline Copy activity can use staging when its source isn't compatible with a direct warehouse load. Diagnose the actual dataflow or activity and its documented connector requirements instead of assuming every warehouse load needs the same setup.
+
+Bree: So red status first means investigate whether it was a validation issue or a run failure. Then trace the failed table and step, repair the cause, and verify the data.
+
+Andrew: Right. If the failure happens only for one source, compare that connection and query with the successful ones. If every destination write fails, investigate shared authentication or destination availability. The scope of the failure helps separate a local defect from a shared dependency.
+
+Bree: And I should record the changed step and the validation result, so the next refresh doesn't become a mystery again.
+
+Andrew: Also review downstream schedules after a prolonged outage. A report that ran before the corrected dataflow completed may need its own refresh, even though the dataflow is now healthy.
+
+Andrew: Precisely. A successful status is useful; a correct, fresh destination is the real outcome. Thanks for listening!

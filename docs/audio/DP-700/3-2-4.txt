@@ -1,0 +1,49 @@
+Andrew: Welcome! I'm Andrew. Today we're troubleshooting Eventhouse ingestion, where a missing event can have several very different causes.
+
+Bree: I'm Bree. A device sent telemetry, but the KQL table has a gap. Where do we start?
+
+Andrew: First confirm the event reached the ingestion path and identify the database, table, time window, source, and ingestion method. A failure visible for queued ingestion isn't necessarily visible in a streaming-specific view, and vice versa.
+
+Bree: Which diagnostics help?
+
+Andrew: The management command `.show ingestion failures` exposes failures associated with ingestion management commands. Inspect fields such as the operation, error code, details, and failure kind. For streaming ingestion, `.show streamingingestion failures` offers a separate view.
+
+Bree: So if the first command returns nothing, I shouldn't immediately say ingestion was healthy?
+
+Andrew: Correct. Its scope is limited. Check the diagnostics appropriate to the ingestion path, including workspace monitoring ingestion-result logs when enabled. Streaming failure reporting also has documented exclusions, so corroborate it with source and destination evidence.
+
+Bree: What does permanent versus transient mean in practice?
+
+Andrew: A transient failure may resolve after a temporary service or connectivity issue. A bounded retry can be appropriate once the condition clears. A permanent failure, such as malformed data or denied access, generally requires fixing the data, mapping, or permissions before resubmission.
+
+Bree: Let's make that concrete. An error says the storage download was forbidden.
+
+Andrew: Check the connection identity, source permissions, network path, and whether the referenced object still exists. Repeating the same request without correcting access is unlikely to help. Don't paste access tokens into a support ticket.
+
+Bree: And malformed CSV?
+
+Andrew: Inspect the source format and ingestion mapping. A missing closing quote or unexpected delimiter can make parsing fail. Validate a representative sample securely, fix the producer or transformation, and then reingest the affected data.
+
+Bree: What if retries were exhausted?
+
+Andrew: That means the system's retry attempts or time budget were exhausted; it doesn't prove another attempt will fail forever. Investigate the original cause and decide whether the data can safely be retried. Avoid blindly replaying data if duplicates are possible.
+
+Bree: I can see only my own streaming failures, but my teammate sees more.
+
+Andrew: Permissions affect visibility. Check the KQL database role and the command's documented scope before concluding there were no other failures. Correlate timestamps, source identifiers, and operation IDs with the producer's records.
+
+Bree: Once ingestion works again, how do we prove the gap is repaired?
+
+Andrew: Compare event counts or sequence ranges over the affected interval, account for late arrivals, and validate key fields and timestamps. Ensure the replay didn't duplicate events. Then add an alert for an appropriate failure or freshness signal.
+
+Bree: Right tool for the ingestion path, classify the error, repair the cause, and reconcile the missing interval.
+
+Andrew: Remember that an aggregate ingestion metric may show an error category without the precise cause. Use the detailed result or failure logs to find the specific error, and align their timestamps with source-side delivery records.
+
+Bree: That also tells us whether we're dealing with one malformed batch or a wider connectivity issue affecting every producer.
+
+Andrew: For recurring failures, retain the affected source identifiers and a safe replay plan. Coordinate with the producing team before resubmitting so that recovery doesn't conflict with their own retry process.
+
+Bree: And after recovery, an event-time comparison is useful because late arrivals can make a simple count at the current time misleading.
+
+Andrew: Exactly. Thanks for listening, and happy studying!

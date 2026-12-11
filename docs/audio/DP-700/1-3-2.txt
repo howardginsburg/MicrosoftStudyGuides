@@ -1,0 +1,51 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're sharing individual Fabric items without handing out the keys to an entire workspace.
+
+Bree: I'm Bree. Here's our scenario: an analyst needs one finance warehouse, but the workspace also contains engineering notebooks and unrelated pipelines. Should I add the analyst as a Viewer?
+
+Andrew: Not necessarily. A workspace role applies broadly, while item sharing can grant access to that warehouse without making the analyst a workspace member. Find the item, choose Share, identify the recipient, and select the needed permissions. Later, use Manage permissions to review or remove direct grants.
+
+Bree: If I share a warehouse with only the basic Read permission, can the analyst query every table?
+
+Andrew: No. Read permits a connection; it doesn't itself grant SELECT on the warehouse objects. You can give the recipient granular SQL permissions on approved tables or views. Alternatively, the sharing option called Read all data using SQL grants ReadData for broad read access through SQL.
+
+Bree: That distinction matters. Connecting is not the same thing as having data access.
+
+Andrew: Exactly. Imagine our analyst only needs the monthly revenue view. Share the warehouse with basic Read, then grant the appropriate SQL SELECT permission on that view to the analyst or a suitable database role. Test the connection and the view, and also test that an unrelated table remains inaccessible.
+
+Bree: What if they need to use Spark instead of a SQL client?
+
+Andrew: The warehouse sharing options distinguish Read all data using Apache Spark, called ReadAll, from SQL ReadData. They are separate permissions, not aliases. ReadAll can give broad access to the warehouse files through Spark; don't grant it merely because somebody needs one SQL view.
+
+Bree: Does a lakehouse work the same way?
+
+Andrew: The names recur, but check the item-specific behavior. Basic lakehouse Read lets someone access the item, but doesn't by itself expose all OneLake files. ReadAll can provide broad data access through the lakehouse's DefaultReader OneLake security role. A scoped OneLake role can instead grant access to selected data when the feature is configured.
+
+Bree: If a lakehouse is shared, do I have to think about its SQL analytics endpoint too?
+
+Andrew: Yes. Sharing options can include permissions for related access paths, including SQL access. Inspect the options instead of assuming that lakehouse Read, SQL ReadData, and OneLake ReadAll mean the same thing. Test the actual path the recipient will use.
+
+Bree: I also see permissions such as Write and Reshare. How do they fit?
+
+Andrew: Write is a more powerful item permission associated with modifying the item. Reshare controls onward sharing where the item supports it. Some item-specific permissions are add-ons to a base permission rather than independent access. The exact options vary by item, so use the item documentation and avoid assuming that every permission is shareable.
+
+Bree: For a report, if I want the recipient to use it but not redistribute it, I should avoid granting Reshare?
+
+Andrew: Correct, but also check other routes by which they may already have sharing rights. Removing a direct permission does not cancel rights inherited from a workspace role or another group. Report consumption can also depend on semantic model permissions and the way the model connects to data.
+
+Bree: Can I just remove a direct warehouse grant when the project ends?
+
+Andrew: You can remove the direct permission in Manage permissions, but verify the person's effective access afterward. They might still be a workspace Viewer or belong to another authorized group. Permission changes may also take time to propagate; a fresh sign-in can help when testing SQL access.
+
+Bree: Let's run the quiz. A recipient can connect to a warehouse but gets permission denied when selecting a table. What should we investigate?
+
+Andrew: Whether they have SQL SELECT on that table or an appropriate broader SQL read permission. Basic item Read alone only covers connection.
+
+Bree: Someone can query a warehouse but cannot read its files in Spark.
+
+Andrew: Check the separate OneLake or Spark access permissions and the relevant item configuration. SQL access does not automatically imply Spark access.
+
+Bree: So start with the item and task, give only the required path, and verify inherited access too.
+
+Andrew: Exactly. Item sharing narrows scope; the specific permission and data controls determine what the recipient can actually do.
+
+Bree: Thanks for listening, and happy studying!

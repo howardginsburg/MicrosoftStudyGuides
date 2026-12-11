@@ -1,0 +1,45 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're grouping and aggregating data, turning individual observations into useful summaries without losing sight of what the numbers mean.
+
+Bree: And I'm Bree. We have millions of sales lines, and our manager asks for total revenue and distinct customers by region. What's the first question?
+
+Andrew: Define the input grain and the desired output grain. If each input row is an order line, grouping by region yields one output row per region. Sum the amount and count distinct customer IDs. Check that the joins feeding the calculation haven't multiplied sales lines.
+
+Bree: What if the manager only wants regions with revenue above one hundred thousand?
+
+Andrew: In SQL, WHERE filters input rows before grouping, while HAVING filters the resulting groups. You might use WHERE to retain settled sales, GROUP BY region, and HAVING SUM of amount greater than one hundred thousand. Confusing those stages changes the question.
+
+Bree: How does that look in PySpark?
+
+Andrew: Use groupBy on region, followed by agg with functions such as sum and countDistinct. Give the results clear aliases, then filter the aggregated DataFrame on the total. That final filter plays the role of HAVING. Be deliberate about data types and nulls, especially for money.
+
+Bree: Does count of a column always equal the number of rows?
+
+Andrew: No. In SQL, COUNT star counts rows, while COUNT of a column counts non-null values in that column. Distinct count counts distinct non-null values in common SQL implementations. If missing customer IDs matter, report them separately rather than assuming they represent one known customer.
+
+Bree: Our device team asks a different question: how many readings arrived per device each hour?
+
+Andrew: In KQL, summarize count by device ID and bin the timestamp into one-hour buckets. Summarize returns grouping expressions and aggregate outputs, not every original column. Carry only the fields needed at the new grain.
+
+Bree: If no readings arrived in one hour, does summarize automatically give us a row with zero?
+
+Andrew: No. A grouped summarize doesn't invent groups that are absent from the input. For an evenly spaced time series, KQL make-series can produce time-indexed arrays and use a default value for gaps within the specified range. Think carefully about whether zero means no events or whether missing telemetry should be flagged separately.
+
+Bree: What about averages? Can I average each region's daily average to get the overall average?
+
+Andrew: Not reliably when the daily counts differ. Carry sums and counts, then divide the combined sum by the combined count. For example, averaging a one-sale day and a thousand-sale day equally gives a misleading overall value. Also distinguish an average of transactions from an average of daily totals.
+
+Bree: We build a gold table with one row per region per day. Can analysts still answer every question?
+
+Andrew: No. Aggregation discards detail. A daily table can't reconstruct individual transactions or reliably answer arbitrary distinct-customer questions across multiple days by adding daily distinct counts. Retain appropriate detail or build an aggregate designed for the specific query.
+
+Bree: And if the source is streaming rather than batch?
+
+Andrew: Define event-time windows and decide how to handle late arrivals. Spark Structured Streaming can use watermarks to manage state for supported windowed aggregations. The allowed lateness, output mode, and sink affect when results are emitted and whether they can be revised.
+
+Bree: Quick test: I need only settled transactions, then regions whose settled total exceeds the threshold.
+
+Andrew: Filter settled transactions before grouping, aggregate by region, and filter groups afterward. Reconcile the result against a smaller trusted sample.
+
+Bree: Grouping is powerful, but the grain, null behavior, and meaning of each measure are part of the calculation.
+
+Andrew: Exactly. Thanks for joining us, and happy studying!

@@ -1,0 +1,59 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we'll use KQL concepts to process data in an Eventhouse, focusing on update policies and materialized views.
+
+Bree: I'm Bree. Imagine a utility receiving device readings. Each event arrives with a JSON payload, but analysts want a clean table and a quick answer to the latest reading for each device. Do we need the same feature for both?
+
+Andrew: Not necessarily. An update policy can run a transformation when data is ingested into a source table and write the result into a target table. A materialized view is designed around an aggregation, such as the latest reading per device.
+
+Bree: Let's tackle the messy JSON first.
+
+Andrew: Suppose the source is RawReadings. You create a target table with columns such as device ID, event time, and temperature. Then you define an update policy on the target. It identifies the source and a KQL query, perhaps a stored function, that parses and projects the incoming data into the target's shape.
+
+Bree: Can the clean target have a different schema from the raw source?
+
+Andrew: Yes. But the transformation's output must match the target table's column types and order. The native source and target need to be in the same database. Test the function with representative data before enabling the policy, including malformed or missing fields.
+
+Bree: What happens if parsing or the target schema is wrong?
+
+Andrew: The policy can fail. The IsTransactional setting matters: for a transactional policy, failure prevents the source ingestion from being committed. A nontransactional policy allows the source ingestion to succeed even if the transformation fails, which means the target may miss data. Choose deliberately and monitor failures.
+
+Bree: A transactional setting sounds safer for consistency, but a broken policy can interrupt the incoming feed.
+
+Andrew: Exactly. It's a trade-off that affects operations. Fixing a stored function later also deserves care: changing it can invalidate the policy or alter future results.
+
+Bree: Could I use the update policy to count every reading ever received for a device?
+
+Andrew: Not by simply aggregating each ingestion batch and expecting a global count. The policy operates on the ingested data for that invocation. For an aggregation across the source's data, consider a materialized view instead.
+
+Bree: How would the latest-reading view work?
+
+Andrew: Define a materialized view on the readings table with summarize arg_max over event time, grouped by device ID. It maintains an aggregate representation in the background. Querying the view normally combines the materialized portion with the relevant unmaterialized source data to provide a fresh result.
+
+Bree: So background materialization doesn't necessarily mean I only see stale results?
+
+Andrew: Correct. The regular view query accounts for the unmaterialized portion. There are also ways to query only materialized data when a workload intentionally prefers performance over the freshest possible result.
+
+Bree: If two readings share the same latest timestamp, can I count on a specific one winning?
+
+Andrew: Not without a deterministic tie-breaking design. Make the ordering reflect the actual business rule, and test late arrivals and corrections. “Latest event time” and “most recently ingested” are not always the same thing.
+
+Bree: What about enriching each reading with a lookup table using a join in an update policy?
+
+Andrew: Check the ingestion configuration first. In Fabric, the documented join restrictions require disabling streaming ingestion for the relevant upstream tables. For a chain of update policies with a join, that includes all upstream tables in the chain. Cross-Eventhouse queries and callouts are also restricted.
+
+Bree: Can the lookup be an external shortcut?
+
+Andrew: There is a specific exception for a suitably accelerated external table when the acceleration Hot period covers all its data. That's different from the separate preview in which an accelerated external Delta table itself can be an update-policy source. That preview is asynchronous, nontransactional, and doesn't apply source deletions to the target.
+
+Bree: Let's finish with a quiz. Parse every incoming JSON event into a clean table?
+
+Andrew: An update policy is a strong fit. Check schema compatibility and transaction behavior.
+
+Bree: Maintain the latest reading per device across incoming data?
+
+Andrew: Consider a materialized view with an appropriate arg_max aggregation. Validate the time and tie rules.
+
+Bree: Great distinction: transform an ingestion batch with an update policy; maintain a queryable aggregate with a materialized view.
+
+Andrew: Exactly. Thanks for listening!
+
+Bree: Happy studying!

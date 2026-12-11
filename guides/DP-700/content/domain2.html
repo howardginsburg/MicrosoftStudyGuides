@@ -20,7 +20,7 @@
         <ul>
           <li>A <strong>Copy job's</strong> first run is always a full copy; later runs carry only changes and the job manages the watermark/checkpoint state automatically, resuming from the last success after a failure.</li>
           <li><strong>Watermark</strong> types that work: <code>ROWVERSION</code>, <code>datetime</code>, <code>date</code>, integers, and strings that parse as datetime. Purely alphanumeric IDs can't be watermarks — they aren't reliably comparable.</li>
-          <li><strong>NULL trap:</strong> NULL watermark values are included on the initial full load but excluded on later runs (NULL never satisfies <code>&gt; lastWatermark</code>), so rows set to NULL after the seed are silently missed.</li>
+          <li><strong>NULL trap:</strong> Initial full-load handling of NULL watermark values is configurable; later incremental runs exclude them (NULL never satisfies <code>&gt; lastWatermark</code>), so rows set to NULL after the seed are missed.</li>
           <li><strong>CDC-based</strong> incremental copy replicates inserts, updates, <em>and</em> deletes and supports SCD Type 2 history. Use watermark only when CDC isn't available and a reliable incremental column exists (inserts/updates only).</li>
           <li><strong>Reset</strong> clears the tracked state (per job or per table) so the next run behaves like an initial run; Reset does not delete destination data, so appends can create duplicates.</li>
           <li>The classic <strong>pipeline watermark pattern</strong>: a control table stores the last value; two Lookup activities read the old value and compute the new max; a Copy activity pulls rows in between; a Stored procedure writes the new watermark.</li>
@@ -71,7 +71,7 @@ target = DeltaTable.forName(spark, "silver_orders")
         <details class="q"><summary><b>Q1.</b> A source table is updated in place, and rows are occasionally hard-deleted. You must keep a Fabric lakehouse copy fully in sync. Watermark copy or CDC?</summary>
         <div class="answer"><b>Answer:</b> CDC-based incremental copy. <em>Why:</em> Only CDC replicates deletes (and updates) so the destination stays truly in sync; a watermark would leave deleted rows behind.</div></details>
         <details class="q"><summary><b>Q2.</b> After a watermark load runs for a week, an auditor finds that some records edited to a NULL timestamp are missing from the lakehouse. Why?</summary>
-        <div class="answer"><b>Answer:</b> NULL values fail the <code>&gt; lastWatermark</code> comparison, so those rows are skipped on incremental runs. <em>Why:</em> NULLs are only picked up during the initial full seed.</div></details>
+        <div class="answer"><b>Answer:</b> NULL values fail the <code>&gt; lastWatermark</code> comparison, so those rows are skipped on incremental runs. <em>Why:</em> The initial full seed includes NULLs only if configured to do so.</div></details>
         <details class="q"><summary><b>Q3.</b> A MERGE into <code>silver_orders</code> fails with an ambiguous-match error. What is the most likely fix?</summary>
         <div class="answer"><b>Answer:</b> Deduplicate the source so at most one row matches each target key. <em>Why:</em> MERGE requires a single source row per target row.</div></details>
       </div>
@@ -375,7 +375,7 @@ WHERE  d.RepSourceID IS NULL OR d.Hash &lt;&gt; s.Hash;</code></pre>
         <ul>
           <li>Supported sources: <strong>Azure SQL Database, Azure SQL Managed Instance, SQL Server, Azure Cosmos DB (NoSQL), Azure Database for PostgreSQL, Snowflake, Azure Databricks (Unity Catalog)</strong>, and <strong>open mirroring</strong> for any app.</li>
           <li>Landed data is <strong>read-only Delta</strong> in OneLake, immediately usable by T-SQL, Spark, KQL, and Power BI <strong>Direct Lake</strong> — analyze fresh data without touching the production source.</li>
-          <li><strong>Database (data) mirroring</strong> replicates the actual data via a change feed; for Azure SQL it creates system objects (a <code>changefeed</code> user/schema and tables) — don't alter them.</li>
+          <li><strong>Database (data) mirroring</strong> replicates data using source-specific mechanisms; for Azure SQL it creates system objects (a <code>changefeed</code> user/schema and tables) — don't alter them. Azure Cosmos DB mirroring doesn't use its change feed.</li>
           <li><strong>Metadata mirroring</strong> (e.g., Databricks Unity Catalog) replicates only catalog structure; underlying data is reached via shortcuts, so changes reflect instantly without moving data.</li>
           <li><strong>Open mirroring</strong> lets any app write change data into a mirrored database's landing zone; Fabric converts it to Delta and applies CDC into Tables.</li>
           <li><strong>Cosmos DB in Fabric</strong> auto-mirrors to OneLake with no config; Azure Cosmos DB (NoSQL) mirroring doesn't consume RUs or impact the transactional workload and adds V-Order.</li>
@@ -673,7 +673,7 @@ StormEvents
           <li><strong>Duplicates (batch):</strong> <code>df.distinct()</code> (all columns) or <code>df.dropDuplicates(["k1","k2"])</code> (subset). Dedupe before a MERGE (one source row per target).</li>
           <li><strong>Duplicates (streaming):</strong> <code>dropDuplicates</code> keeps state forever without a watermark — add the event-time column and <code>withWatermark</code>; <code>dropDuplicatesWithinWatermark(["event_id"])</code> dedupes on a key within the watermark horizon (set the threshold &gt; max duplicate gap).</li>
           <li><strong>Missing values:</strong> <code>na.drop("any"|"all", subset=[...])</code>, <code>na.fill(value, subset=[...])</code>, <code>na.replace([""], ["UNKNOWN"], ...)</code>; SQL <code>COALESCE</code>/<code>ISNULL</code>; KQL <code>coalesce()</code>/<code>iif(isnull(...))</code>.</li>
-          <li><strong>Late-arriving (streaming):</strong> a <code>withWatermark("event_time","10 minutes")</code> tells Spark how long to wait; later events are dropped, bounding state for windows/dedup. Out-of-order data can jump the watermark forward and cause records to be dropped as "late."</li>
+          <li><strong>Late-arriving (streaming):</strong> <code>withWatermark("event_time","10 minutes")</code> sets the expected lateness and enables state cleanup for supported windows/dedup. Events older than the watermark may still be processed, but aren't guaranteed; out-of-order data can advance the watermark and cause late records to be dropped.</li>
           <li><strong>Late-arriving dimensions (batch):</strong> insert an inferred-member placeholder from the fact load, then update its attributes later — not a Type 2 change.</li>
           <li>SQL declarative streaming expresses watermarks as <code>WATERMARK event_time DELAY OF INTERVAL 3 MINUTES</code> in a STREAMING TABLE.</li>
         </ul>
@@ -696,7 +696,7 @@ filled = deduped.na.fill({"region": "UNKNOWN", "amount": 0})</code></pre>
         <h4>Exam tips &amp; gotchas</h4>
         <ul>
           <li>Batch dedupe with <code>distinct</code>/<code>dropDuplicates</code>; streaming dedupe needs a watermark to bound state.</li>
-          <li>Set the watermark larger than the largest expected duplicate/late gap, or you'll drop valid records.</li>
+          <li>Set the watermark larger than the expected duplicate/late gap, or valid late records may be dropped.</li>
           <li>Late-arriving <em>facts</em> ⇒ watermark; late-arriving <em>dimensions</em> ⇒ inferred member.</li>
           <li>Use <code>na.fill</code>/<code>COALESCE</code>/<code>coalesce()</code> to impute; <code>na.drop</code> to remove null rows.</li>
         </ul>
@@ -707,7 +707,7 @@ filled = deduped.na.fill({"region": "UNKNOWN", "amount": 0})</code></pre>
         <details class="q"><summary><b>Q1.</b> A structured streaming dedup job's memory grows without bound. What's missing?</summary>
         <div class="answer"><b>Answer:</b> A watermark. <em>Why:</em> Without one, dedup state is retained forever; a watermark evicts old state.</div></details>
         <details class="q"><summary><b>Q2.</b> Some late events are being dropped even though they matter. What should you adjust?</summary>
-        <div class="answer"><b>Answer:</b> Increase the watermark delay so it exceeds the maximum lateness. <em>Why:</em> Events later than the watermark threshold are discarded.</div></details>
+        <div class="answer"><b>Answer:</b> Increase the watermark delay to cover the expected lateness. <em>Why:</em> Processing events older than the watermark isn't guaranteed.</div></details>
         <details class="q"><summary><b>Q3.</b> A fact references a customer whose dimension row hasn't arrived. How do you keep the fact load moving?</summary>
         <div class="answer"><b>Answer:</b> Insert an inferred-member placeholder in the dimension, reference it, and fill it in later. <em>Why:</em> It preserves integrity without a false Type 2 version.</div></details>
       </div>

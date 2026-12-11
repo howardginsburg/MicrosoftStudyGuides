@@ -1,0 +1,55 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're talking about sensitivity labels in Microsoft Fabric: how to classify sensitive items and how labels can follow the data.
+
+Bree: I'm Bree. Imagine our finance team creates a lakehouse containing confidential forecasts. What does putting a Confidential label on it actually do?
+
+Andrew: It records the item's sensitivity using labels defined through Microsoft Purview Information Protection. That classification helps people and supported governance features recognize sensitive content. The effects depend on the item, label configuration, and how the content is used or exported.
+
+Bree: Does the label itself replace workspace permissions?
+
+Andrew: No. Don't treat the word Confidential as a complete access-control policy. Set workspace, item, SQL, and OneLake permissions as appropriate, and check which protection features apply to your particular item and export path.
+
+Bree: Who can apply the label?
+
+Andrew: For manual labeling in Fabric, Microsoft documents a Power BI Pro or Premium Per User license and Edit permission on the item. The user must also be authorized to use the particular label. If a label is unavailable or greyed out, investigate label authorization as well as the license and item permissions.
+
+Bree: Where do I apply it?
+
+Andrew: You can select the sensitivity indication in the item header's flyout or open the sensitivity section of item settings. Choose the appropriate published label and confirm the result. The organization's classification policy should tell you what Confidential means; don't guess based only on the name.
+
+Bree: Does a person have to label every related item manually?
+
+Andrew: Not always. Fabric supports several labeling behaviors, including defaults and inheritance, subject to settings and item support. A default label may apply to an unlabeled item when it's created or updated. For non-Power BI items, update-triggered default labeling has particular user-interface limitations, so test the actual workflow.
+
+Bree: Let's say a new report is created from a labeled semantic model. What happens?
+
+Andrew: In a supported inheritance-upon-creation scenario, the new report inherits the parent's label. That's distinct from downstream inheritance, which can propagate a label change from an existing semantic model or report to existing dependent content.
+
+Bree: If the administrator disables the downstream inheritance setting, does that also disable the new report's creation-time inheritance?
+
+Andrew: No. Microsoft documents that creation-time inheritance occurs independently of that downstream setting. For existing downstream Power BI content, the tenant can use a user-consent mode or fully automated propagation. The two modes have different permission behavior, so plan and test the configuration.
+
+Bree: Our semantic model changes from General to Confidential. Will every existing report always change?
+
+Andrew: Don't assume that. Downstream inheritance does not overwrite a manually applied label, and it doesn't replace an existing label with a less restrictive one. In user-consent mode the person applying the label also needs the relevant rights on downstream items. If there are more than 80 downstream items, the documented downstream propagation doesn't occur for any of them.
+
+Bree: That's a useful exception. What about an existing notebook connected to a Confidential lakehouse?
+
+Andrew: Establishing a supported lineage relationship through the Fabric interface can trigger inheritance. But if the notebook already has a manually applied General label, automatic inheritance does not overwrite that manual label. Investigate and resolve the classification through the organization's authorized process instead of assuming it changed.
+
+Bree: Could an unlabeled or automatically labeled notebook receive Confidential in that scenario?
+
+Andrew: It can, when the applicable inheritance conditions are met, including label availability and the propagation settings. Different inheritance paths have different prerequisites; data-source inheritance, for example, has its own supported item and source requirements.
+
+Bree: What should an administrator do after setting this up?
+
+Andrew: Use representative items and identities to test manual labeling, creation, and a label change. Check the actual downstream results, particularly manually labeled items and large dependency chains. Review label policy, permissions, and configuration when a result differs from expectations.
+
+Bree: Quick challenge: a new report inherits a label from its model. Is that the same event as changing the labels of existing reports?
+
+Andrew: No. Creation-time inheritance and downstream propagation are separate mechanisms.
+
+Bree: And a label marked Confidential automatically blocks all unauthorized access?
+
+Andrew: No. Classification supports governance; enforce access with the appropriate security controls as well.
+
+Bree: Thanks for joining us. Happy studying!

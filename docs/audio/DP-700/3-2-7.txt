@@ -1,0 +1,43 @@
+Andrew: Welcome! I'm Andrew. Today we're troubleshooting OneLake shortcuts. A shortcut points to data elsewhere; it doesn't automatically eliminate the target's access and connectivity requirements.
+
+Bree: I'm Bree. I created a shortcut, but a colleague can't query the table. If I can see it, doesn't that prove the shortcut works for everyone?
+
+Andrew: No. Check the access path and identity involved. Creation and consumption have different permission requirements, and a shortcut's target can be subject to its own security rules. The identity used can depend on the target and how the data is accessed.
+
+Bree: How do I narrow down an access-denied error?
+
+Andrew: First identify the shortcut target and whether it's internal OneLake data or an external source. Then check access to the item containing the shortcut, the target, the configured connection or credentials, and any relevant network restrictions. Test using the intended consumer's access path.
+
+Bree: What if the source is external storage and its credential expired?
+
+Andrew: Update or reauthenticate the configured connection as appropriate, then retry. Don't assume granting the user workspace access updates an expired external credential. Protect secrets when sharing error details.
+
+Bree: Suppose Spark can read the shortcut, but the SQL analytics endpoint cannot.
+
+Andrew: That's a clue to examine the different security and identity models. SQL endpoint shortcut access has specific rules around delegated and user-identity modes, ownership, and source-side OneLake security. Read the actual error and current documentation before changing security.
+
+Bree: Could we just remove row-level protection to make the query work?
+
+Andrew: That would be unsafe. If the access mode is incompatible with a required policy, select a supported identity mode or implement an equivalent, verified security design through the proper controls. Test allowed and denied users through every relevant access path.
+
+Bree: Why every path?
+
+Andrew: SQL security on a warehouse or endpoint isn't automatically equivalent to OneLake security for direct file access. A user accessing underlying data through another route might bypass SQL-layer restrictions. Secure the data at each intended access layer.
+
+Bree: Another team says an external shortcut shows an older file. Is that always an ingestion failure?
+
+Andrew: No. Depending on the source type and workspace configuration, shortcut caching can affect reads. Inspect the cache settings and source version, then use supported cache-management options if necessary. Also rule out the producer writing to a different path.
+
+Bree: We revoked access but a test still succeeds briefly. Could a cached token explain that?
+
+Andrew: It can in some documented scenarios, but don't treat a delay as proof that security is correct. Verify the identity and permission change, follow current propagation guidance, and escalate if access persists beyond expectations.
+
+Bree: My checklist is target, identity, permissions, connection, network, and cache, followed by tests through the actual consumer path.
+
+Andrew: Add target existence and path spelling to that list. A producer might have moved or renamed the underlying data, leaving the shortcut pointing somewhere invalid. Confirm the target directly with an authorized identity before rebuilding anything.
+
+Bree: Then test a small permitted read and a deliberately denied read, so we verify both availability and the intended boundary. We should repeat those tests for the SQL endpoint and any direct OneLake access used by consumers.
+
+Andrew: Document which identity each path uses and who owns the connection. That makes future credential rotation and access reviews much less dependent on guesswork.
+
+Andrew: Exactly. Don't solve an availability problem by weakening required security. Thanks for joining us!

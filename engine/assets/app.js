@@ -81,6 +81,205 @@
   });
   refreshProgress();
 
+  /* ---------- Audio playlist, when a guide has one ---------- */
+  var audio = document.getElementById("audio-player");
+  if(audio){
+    var tracks = [].slice.call(document.querySelectorAll("#audio-tracks a"));
+    var trackList = document.getElementById("audio-tracks");
+    var trackGroups = tracks.map(function(track){
+      var section = document.getElementById(track.dataset.objective);
+      var group = section && section.closest("section.skillgroup");
+      var domain = group && group.closest("section.domain");
+      return {
+        group: group,
+        domain: domain,
+        groupHeading: group && group.querySelector(":scope > h2"),
+        domainHeading: domain && domain.querySelector(":scope > h1")
+      };
+    });
+    if(tracks.length && trackGroups.every(function(item){ return item.groupHeading && item.domainHeading; })){
+      var groupedTracks = document.createElement("div");
+      groupedTracks.id = "audio-tracks";
+      var domains = new Map(), groups = new Map();
+      tracks.forEach(function(track, i){
+        var item = trackGroups[i];
+        if(!domains.has(item.domain)){
+          var domainDetails = document.createElement("details");
+          domainDetails.className = "audio-domain";
+          var domainSummary = document.createElement("summary");
+          var title = item.domainHeading.cloneNode(true);
+          title.querySelectorAll(".weight").forEach(function(weight){ weight.remove(); });
+          domainSummary.textContent = title.textContent.trim();
+          domainDetails.appendChild(domainSummary);
+          groupedTracks.appendChild(domainDetails);
+          domains.set(item.domain, domainDetails);
+        }
+        if(!groups.has(item.group)){
+          var groupDetails = document.createElement("details");
+          groupDetails.className = "audio-group";
+          var groupSummary = document.createElement("summary");
+          groupSummary.textContent = item.groupHeading.textContent.trim();
+          var list = document.createElement("ol");
+          groupDetails.append(groupSummary, list);
+          domains.get(item.domain).appendChild(groupDetails);
+          groups.set(item.group, list);
+        }
+        groups.get(item.group).appendChild(track.parentElement);
+      });
+      trackList.replaceWith(groupedTracks);
+    } else if(tracks.length){
+      console.error("Audio lessons could not be grouped: an objective or its headings are missing.");
+    }
+    var previous = document.getElementById("audio-previous");
+    var next = document.getElementById("audio-next");
+    var speed = document.getElementById("audio-speed");
+    var status = document.getElementById("audio-status");
+    var current = document.getElementById("audio-current");
+    var objective = document.getElementById("audio-objective");
+    var download = document.getElementById("audio-download");
+    var audioKey = "msg-audio-" + location.pathname;
+    var index = 0, pendingTime = 0, lastSaved = 0, restored = null, inlinePlayers = [];
+    function setAudioStatus(message){
+      status.textContent = message;
+      inlinePlayers.forEach(function(player){ player.message.textContent = player.index === index ? message : ""; });
+    }
+    function formatAudioTime(seconds){
+      if(!Number.isFinite(seconds)) return "0:00";
+      seconds = Math.floor(seconds);
+      return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+    }
+    function updateInlinePlayers(){
+      inlinePlayers.forEach(function(player){
+        var selected = player.index === index;
+        var playing = selected && !audio.paused && !audio.ended;
+        player.button.innerHTML = playing
+          ? '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>'
+          : '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7 3v18l14-9z"/></svg>';
+        player.button.setAttribute("aria-label", (playing ? "Pause " : "Play ") + tracks[player.index].textContent);
+        player.progress.textContent = selected && Number.isFinite(audio.duration)
+          ? formatAudioTime(audio.currentTime) + " / " + formatAudioTime(audio.duration) : "";
+        if(!selected) player.message.textContent = "";
+      });
+    }
+    try { restored = JSON.parse(localStorage.getItem(audioKey)); }
+    catch(e){ status.textContent = "Listening progress could not be restored on this browser."; }
+    if(restored && typeof restored.src === "string"){
+      var savedIndex = tracks.findIndex(function(track){ return track.getAttribute("href") === restored.src; });
+      if(savedIndex >= 0) index = savedIndex;
+      else restored = null;
+    }
+    function saveAudio(time){
+      try {
+        localStorage.setItem(audioKey, JSON.stringify({
+          src: tracks[index].getAttribute("href"), time: time, speed: audio.playbackRate
+        }));
+      } catch(e){ setAudioStatus("Listening progress cannot be saved on this browser."); }
+    }
+    function playAudio(){
+      var result = audio.play();
+      if(result && result.catch) result.catch(function(){
+        setAudioStatus("Playback could not start automatically. Press play to continue.");
+      });
+    }
+    function selectTrack(newIndex, autoplay, resume){
+      audio.pause();
+      index = newIndex;
+      var track = tracks[index];
+      pendingTime = Number.isFinite(resume) && resume > 0 ? resume : 0;
+      audio.src = track.href;
+      audio.defaultPlaybackRate = Number(speed.value);
+      audio.playbackRate = Number(speed.value);
+      current.textContent = "Now selected: " + track.textContent;
+      objective.href = "#" + track.dataset.objective;
+      download.href = track.href;
+      previous.disabled = index === 0;
+      next.disabled = index === tracks.length - 1;
+      tracks.forEach(function(link, i){
+        if(i === index) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+      setAudioStatus("");
+      lastSaved = 0;
+      saveAudio(pendingTime);
+      updateInlinePlayers();
+      if("mediaSession" in navigator && "MediaMetadata" in window){
+        var brand = document.querySelector(".brand");
+        var artist = brand && brand.firstChild ? brand.firstChild.textContent.trim() + " Study Guide" : document.title;
+        navigator.mediaSession.metadata = new MediaMetadata({title: track.textContent, artist: artist});
+      }
+      if(autoplay) playAudio();
+    }
+    if(tracks.length){
+      tracks.forEach(function(track, i){
+        var section = document.getElementById(track.dataset.objective);
+        if(!section) return;
+        var heading = section.querySelector("h3");
+        if(!heading) return;
+        var box = document.createElement("div");
+        box.className = "audio-pilot";
+        var label = document.createElement("strong");
+        label.textContent = "Audio lesson:";
+        var button = document.createElement("button");
+        button.type = "button";
+        var progress = document.createElement("span");
+        progress.className = "audio-inline-status";
+        var message = document.createElement("span");
+        message.className = "audio-inline-status";
+        message.setAttribute("role", "status");
+        box.append(label, button, progress, message);
+        heading.insertAdjacentElement("afterend", box);
+        inlinePlayers.push({index: i, button: button, progress: progress, message: message});
+        button.addEventListener("click", function(){
+          if(index !== i) selectTrack(i, true, 0);
+          else if(audio.paused || audio.ended) playAudio();
+          else audio.pause();
+        });
+      });
+      if(restored && ["0.75","1","1.25","1.5","2"].indexOf(String(restored.speed)) >= 0){
+        speed.value = String(restored.speed);
+      }
+      audio.playbackRate = Number(speed.value);
+      selectTrack(index, false, restored && restored.time);
+      tracks.forEach(function(track, i){
+        track.addEventListener("click", function(e){ e.preventDefault(); selectTrack(i, true, 0); });
+      });
+      previous.addEventListener("click", function(){ if(index > 0) selectTrack(index - 1, true, 0); });
+      next.addEventListener("click", function(){ if(index + 1 < tracks.length) selectTrack(index + 1, true, 0); });
+      speed.addEventListener("change", function(){
+        audio.defaultPlaybackRate = Number(speed.value);
+        audio.playbackRate = Number(speed.value);
+        saveAudio(audio.currentTime || pendingTime || 0);
+      });
+      audio.addEventListener("loadedmetadata", function(){
+        if(pendingTime && Number.isFinite(audio.duration) && pendingTime < audio.duration - 1) audio.currentTime = pendingTime;
+        pendingTime = 0;
+        updateInlinePlayers();
+      });
+      audio.addEventListener("timeupdate", function(){
+        if(Math.abs(audio.currentTime - lastSaved) >= 5){ lastSaved = audio.currentTime; saveAudio(audio.currentTime); }
+        updateInlinePlayers();
+      });
+      audio.addEventListener("play", updateInlinePlayers);
+      audio.addEventListener("pause", function(){
+        if(!audio.ended && audio.readyState > 0) saveAudio(audio.currentTime || 0);
+        updateInlinePlayers();
+      });
+      audio.addEventListener("ended", function(){
+        saveAudio(0);
+        if(index + 1 < tracks.length) selectTrack(index + 1, true, 0);
+        else updateInlinePlayers();
+      });
+      audio.addEventListener("error", function(){ setAudioStatus("This lesson could not be loaded. Check your connection or try the download link."); });
+      window.addEventListener("pagehide", function(){ saveAudio(audio.ended ? 0 : (audio.currentTime || pendingTime || 0)); });
+      if("mediaSession" in navigator){
+        try {
+          navigator.mediaSession.setActionHandler("previoustrack", function(){ if(index > 0) selectTrack(index - 1, true, 0); });
+          navigator.mediaSession.setActionHandler("nexttrack", function(){ if(index + 1 < tracks.length) selectTrack(index + 1, true, 0); });
+        } catch(e){ status.textContent = "Device track controls are unavailable; use the playlist buttons instead."; }
+      }
+    }
+  }
+
   /* ---------- Collapsible objectives ---------- */
   content.querySelectorAll("section.objective > h3").forEach(function(h){
     h.addEventListener("click", function(){ h.parentElement.classList.toggle("collapsed"); });

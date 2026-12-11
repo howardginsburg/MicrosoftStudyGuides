@@ -1,0 +1,43 @@
+Andrew: Welcome! I'm Andrew, and today we're monitoring data ingestion in Microsoft Fabric. Moving data is only half the job: we also need evidence that the right data arrived when expected.
+
+Bree: I'm Bree. Suppose our nightly order import says it succeeded, but the sales team sees fewer orders than expected. Where do I start?
+
+Andrew: Start with the item and its run. For a Copy job, open its monitoring panel to see recent runs, their status, rows read, rows written, and throughput. Select an individual source-to-destination mapping to inspect its details.
+
+Bree: Wouldn't matching read and written row counts prove everything is correct?
+
+Andrew: Not by itself. Different load modes and change representations affect what the counts mean. Check whether the run was full or incremental, its watermark bounds, and any skipped rows. Then reconcile business totals and freshness against the source.
+
+Bree: What if I don't know which ingestion item failed?
+
+Andrew: The Monitoring hub provides a broader view of supported item runs. Filter by workspace, item type, status, and time, then open a suspicious run. It's useful for comparing Copy jobs, pipelines, and other activities without opening each one first.
+
+Bree: A Copy activity inside a pipeline sounds similar to a Copy job. Is the investigation the same?
+
+Andrew: The idea is similar, but the navigation differs. Open the pipeline run, find the Copy activity run, and inspect its input, output, error, and detailed copy monitoring. Look at data and rows read and written, throughput, and time spent in different stages.
+
+Bree: So if the source read is slow, throwing more resources at the destination may not help.
+
+Andrew: Exactly. Find the bottleneck before changing settings. A long queue, slow source, network constraint, or slow destination can all produce a long overall duration. Compare a representative good run with the bad one.
+
+Bree: What identifier should I include when asking support to investigate?
+
+Andrew: Capture the run ID, the approximate time, item and workspace, and relevant error details. The Copy job panel's More option exposes the Copy Job Run ID. Avoid sending credentials or sensitive row contents.
+
+Bree: The operations team also wants to find recurring failures over time with a query, not just click through runs.
+
+Andrew: Consider enabling workspace monitoring where supported. It sends supported activity logs to a monitoring Eventhouse. You can query its KQL database to group failures by item or source, investigate trends, and feed an alerting workflow.
+
+Bree: Is workspace monitoring the same thing as opening the Monitoring hub?
+
+Andrew: No. The hub is an interface for investigating runs; workspace monitoring provides queryable logs for supported events. Verify that the relevant log type is enabled and populated, and account for permissions and available retention before building an operational report.
+
+Bree: Let me try a scenario. Yesterday's incremental copy succeeded but wrote zero rows. I should compare the watermark interval to source changes before declaring the destination healthy.
+
+Andrew: Exactly. Zero may be correct if nothing changed, or it may reveal a watermark or source issue. For a failed copy, inspect the activity error and source or destination diagnostics; for a slow copy, compare stage durations and throughput.
+
+Bree: So the pattern is scope the issue, drill into the run, interpret its metrics in context, and validate the actual outcome.
+
+Andrew: For ongoing operations, agree on a freshness deadline and an acceptable volume range with the data owner. A run that finishes after its business deadline can still be an incident, even if its final status is successful.
+
+Andrew: Well said. Thanks for listening, and happy studying!

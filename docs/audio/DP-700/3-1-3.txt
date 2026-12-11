@@ -1,0 +1,43 @@
+Andrew: Welcome! I'm Andrew. Today we're monitoring semantic model refresh in Fabric, including the special behavior of Direct Lake.
+
+Bree: I'm Bree. A report owner says yesterday's sales are missing even though the lakehouse table has been updated. Isn't a model always reading the newest table state?
+
+Andrew: Not necessarily. In Direct Lake, refresh triggers an operation called framing. It examines Delta metadata and establishes the table state used for subsequent column loading. A query served in Direct Lake mode reflects the most recent successful framing, not necessarily every later write.
+
+Bree: So if the data arrived at noon and the last successful framing was at eleven, the Direct Lake result can still show the eleven o'clock state?
+
+Andrew: Correct. Check the refresh history, the timing of the latest successful operation, and whether automatic updates are enabled. Also verify that the upstream load really committed the expected data to the intended table.
+
+Bree: Does framing copy the entire table into the model the way an Import refresh loads data?
+
+Andrew: No. Framing primarily updates the metadata baseline. Direct Lake loads required columns into memory as queries need them. Changes can cause affected cached data to be reloaded, but the refresh is not simply a full Import load.
+
+Bree: What happens when automatic updates fail?
+
+Andrew: Investigate the error and fix its cause. Microsoft documents that a nonrecoverable refresh error can suspend automatic updates; after a successful on-demand refresh, automatic updates can resume. Monitor both the failure and the age of the last successful refresh.
+
+Bree: Give me a concrete failure.
+
+Andrew: A Delta table with too many active Parquet files can exceed a capacity guardrail and prevent framing. Examine the actual error and applicable capacity limits. If small files are the cause, use supported Delta compaction and then retry; scaling might be another option after assessing workload needs.
+
+Bree: Is VACUUM the same as compaction?
+
+Andrew: No. OPTIMIZE compacts active small files; VACUUM removes eligible obsolete files after the retention period. VACUUM alone doesn't reduce the active file count used by the current table snapshot, and retention affects time travel and concurrent readers.
+
+Bree: I've also heard about DirectQuery fallback. Is that available for every Direct Lake model?
+
+Andrew: No. Direct Lake on SQL analytics endpoints can fall back to DirectQuery under certain conditions, including some SQL security configurations. Such queries may be slower and can return the latest source data instead of the framed state. Direct Lake on OneLake does not support DirectQuery fallback.
+
+Bree: That means a slow report isn't automatically a refresh failure.
+
+Andrew: Exactly. Check model type, fallback behavior, capacity and query performance separately. For Import models, inspect refresh history for the failed stage or completed-with-warning details, as well as credentials, gateway health, and memory constraints.
+
+Bree: Let's test it. A model is stale, and the table is current. First compare the last successful frame with the load time, then examine refresh errors and automatic-update status.
+
+Andrew: Also consider timing. If a data preparation process writes several tables over many minutes, exposing an intermediate state may confuse users. Coordinating refresh after the complete load can provide a more meaningful reporting point, provided the freshness requirement allows it.
+
+Bree: And I would verify the report itself refreshes its displayed results when needed. A current model doesn't automatically guarantee an already-open page has been queried again.
+
+Andrew: Yes. And don't assume one fix covers both freshness and performance. Investigate each symptom separately.
+
+Bree: Thanks for joining us. Happy studying!

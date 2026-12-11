@@ -1,0 +1,45 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're ingesting data with Fabric pipelines: reliable movement coordinated with the rest of a data workflow.
+
+Bree: I'm Bree. Every morning we need to copy orders from a database, check that the copy succeeded, clean the data, and notify operations if something fails. Is that a pipeline?
+
+Andrew: Exactly. A pipeline coordinates activities and their dependencies. A Copy activity can move data from a configured source to a destination. A notebook, dataflow, script, or stored procedure can perform supported downstream processing. Success and failure paths determine what runs next.
+
+Bree: Let's configure the copy. What decisions do we make?
+
+Andrew: Select a supported source connection and its table, query, or file path; select the destination and its table or folder; configure format, mapping, and the intended write behavior. Consider authentication, network access, source load, and whether a gateway is needed. A successful connection test doesn't replace validating the data after the copy.
+
+Bree: What should we validate?
+
+Andrew: At minimum, row counts or file counts, expected schema, key fields, and reconciliation totals where meaningful. Check that the destination's append, overwrite, or other write mode matches the business requirement. Copying the same daily file twice to an append destination can double the data unless the design prevents it.
+
+Bree: We have forty tables. Must we create forty pipelines?
+
+Andrew: No. A metadata-driven pipeline can read a configuration list with Lookup, iterate over entries with ForEach, and use parameters and dynamic expressions to supply table names or paths to the Copy activity. Limit concurrency to what the source and capacity can safely handle, and record a separate outcome for each table.
+
+Bree: What if each run needs a unique landing file?
+
+Andrew: An expression can include the pipeline run ID in the file name. That's useful for tracing, but uniqueness alone doesn't solve duplicates: a retry may produce another unique file containing the same business data. Keep a stable batch identity or use downstream deduplication and controlled promotion.
+
+Bree: Can the pipeline do incremental loading too?
+
+Andrew: Yes. A common pattern uses Lookup to retrieve the previous watermark and another query to determine an upper boundary. Copy the range, then use a stored procedure or another controlled step to update the watermark only after a successful write. Design the boundary and retry semantics carefully, especially for concurrent source changes.
+
+Bree: When would Copy job be simpler?
+
+Andrew: Copy job is a separate, wizard-driven Fabric item that supports full and incremental modes for eligible sources and manages incremental state. If the connector and destination meet your needs, it may remove custom watermark plumbing. A pipeline gives you broader control over orchestration; evaluate which approach fits, and combine supported activities where appropriate.
+
+Bree: We also need heavy transformations. Should Copy activity become our entire transformation engine?
+
+Andrew: Use it mainly for data movement and supported light shaping. For more complex visual preparation, consider Dataflows Gen2; for distributed code, a Spark notebook; for relational warehouse transformations, T-SQL. A pipeline can coordinate these steps after the data lands.
+
+Bree: What does staging add?
+
+Andrew: A landing or staging area separates extraction from transformation. It can support validation, replay, and controlled promotion into a curated table. Some copy scenarios also support staged copy as a movement mechanism. Those are related ideas, but confirm connector-specific requirements before assuming staging is needed.
+
+Bree: Suppose the copy succeeds but the notebook fails. Should the watermark move forward?
+
+Andrew: It depends on what that watermark promises. If it represents only durable, verified landing, advancing after landing can be reasonable when downstream processing has its own recovery state. If it represents completion of the whole workflow, wait for the full chain. Define the contract so a failure doesn't silently skip data.
+
+Bree: Final checklist: parameters, safe retries, validation, monitoring, and clear success boundaries.
+
+Andrew: Exactly. A reliable pipeline is more than a successful copy button. Thanks for joining us, and happy studying!

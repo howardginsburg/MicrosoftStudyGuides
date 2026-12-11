@@ -1,0 +1,55 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're exploring Spark Structured Streaming in Fabric: incremental processing with choices about timing, output, and recovery.
+
+Bree: I'm Bree. Our company receives order events in a bronze Delta table. We need to clean them and write new records into a silver table. Is this a streaming job even if we only run it hourly?
+
+Andrew: It can be. Structured Streaming uses readStream to define an incremental source and writeStream to send results to a sink. The transformations can resemble ordinary DataFrame operations. A trigger determines when the query runs and whether it keeps running.
+
+Bree: Let's start with a continuously running job.
+
+Andrew: A processing-time trigger can attempt a microbatch every minute. Spark processes data available for each batch. If a batch takes longer than a minute, it doesn't run overlapping batches to catch up; the next one starts after the current batch finishes.
+
+Bree: And for my hourly job?
+
+Andrew: Schedule a query with the available-now trigger. It processes the input available when the query starts and then stops. It can use multiple microbatches to work through a backlog. On the next scheduled run, a compatible query can reuse its checkpoint to resume progress.
+
+Bree: Does the checkpoint belong beside the job?
+
+Andrew: It needs a durable location accessible to the job, such as an appropriate lakehouse path. Give each independent streaming query its own checkpoint. It stores progress and state used for recovery; sharing one path between queries is unsafe.
+
+Bree: What happens when we change the transformation?
+
+Andrew: Check whether the change is compatible with restarting from the existing checkpoint. Some changes, particularly to stateful operations, aren't compatible. A new checkpoint can mean reprocessing input, so plan the restart and downstream deduplication rather than casually deleting the old checkpoint.
+
+Bree: Now what's output mode?
+
+Andrew: It describes which result rows the writer sends to its sink after processing. Append writes new final rows. Update writes rows changed since the previous trigger. Complete writes the entire result table each trigger, and applies to suitable aggregations.
+
+Bree: For cleaning individual orders and appending them to a Delta table, append sounds natural.
+
+Andrew: Right, assuming the source and sink support that query. You might select the needed columns, set format to Delta, specify append mode and a unique checkpointLocation, choose a trigger, and write to the silver table.
+
+Bree: But if I count orders in five-minute event-time windows, is append still immediate?
+
+Andrew: Not necessarily. For a windowed aggregation, Spark needs to know when a result can be treated as final. An event-time watermark gives Spark a lateness threshold and helps manage state. In append mode, a window's result is emitted after the watermark passes its end, rather than after every new order.
+
+Bree: If I want changing counts before a window is final?
+
+Andrew: Update mode can emit changed aggregates, but choose a sink that supports the mode and semantics you need. A custom foreachBatch operation could merge results into a Delta target, but you must design the merge to tolerate retries.
+
+Bree: Doesn't the checkpoint guarantee exactly once automatically?
+
+Andrew: Not for arbitrary code or every source and sink. With compatible sources, checkpoints, and a Delta sink, Structured Streaming can provide strong exactly-once processing semantics. But foreachBatch can be retried, so its external side effects must be made idempotent or deduplicated.
+
+Bree: How do we keep the production stream alive and healthy?
+
+Andrew: Package and deploy it using an appropriate production execution approach, such as a Spark job definition, with monitoring and restart procedures. Starting a streaming query is asynchronous, so the application must wait for the required query to terminate rather than ending immediately.
+
+Bree: What should we watch once it's running?
+
+Andrew: Input rate, processing rate, batch duration, failures, and whether backlog grows. Very short triggers can create many small files. A longer interval and appropriate Delta maintenance can help, but tune with measured latency and throughput requirements.
+
+Bree: Last challenge: an hourly job should process only new available records and stop.
+
+Andrew: Use available-now with a durable, unique checkpoint and a scheduler. Verify that the source and sink support the desired recovery behavior.
+
+Bree: Thanks for joining us. Happy studying!

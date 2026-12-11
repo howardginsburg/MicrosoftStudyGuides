@@ -1,0 +1,95 @@
+Andrew: Welcome back to the DP-700 audio classroom! I'm Andrew. Today we're exploring Microsoft Fabric domains: how to organize data around the business, delegate some decisions, and avoid a very tempting security misunderstanding.
+
+Bree: And I'm Bree. Let's start with a real-world puzzle. Our finance team has lakehouses, reports, and semantic models scattered across several workspaces. People have trouble finding the right material. Would a Finance domain help?
+
+Andrew: Yes. Think of a domain as a business-oriented way to group data. You associate workspaces with the Finance domain, and the items in those workspaces acquire the domain as metadata. People can then filter the OneLake catalog by that domain when looking for relevant items.
+
+Bree: So I could have separate workspaces for finance engineering and finance reporting, but organize both under Finance?
+
+Andrew: Exactly. The workspace remains the place where your items live and where you manage workspace roles. The domain adds a business context across workspaces. You could organize other domains around Sales, Marketing, or even product lines, depending on how the organization works.
+
+Bree: Now for the trap. If I move a workspace into Finance, do only finance people get to see it?
+
+Andrew: No, and that's the distinction to remember. A domain assignment does not grant, restrict, or change access to an item. Discovery and access still depend on workspace roles, item permissions, and applicable data access controls. Putting a sensitive lakehouse in the Finance domain is not a substitute for setting its permissions correctly.
+
+Bree: So if a coworker can't open a lakehouse after it's assigned to Finance, I shouldn't assume the domain assignment was supposed to give them access.
+
+Andrew: Right. Investigate the permissions and the access path. Likewise, don't assume an item becomes private just because it's organized under a domain. A useful memory hook: domains organize; permissions authorize.
+
+Bree: Nice! But a big Finance domain might still be a bit broad. What if we want to distinguish Accounting from Treasury?
+
+Andrew: That's where subdomains come in. You might create Accounting and Treasury beneath Finance, then assign relevant workspaces to the appropriate subdomain. It's a way to refine your business grouping without inventing a completely separate top-level domain for every team.
+
+Bree: Can Treasury appoint its own separate subdomain admins?
+
+Andrew: Not as a separate subdomain admin list. A subdomain inherits the domain admins of its parent, and currently exposes only general settings. A Fabric admin or a domain admin can create a subdomain.
+
+Bree: All right. Who actually creates the top-level Finance domain in the first place?
+
+Andrew: A Fabric admin creates it. The Fabric admin can also rename or delete it, and add or remove domain admins. It's a tenant-level role, so this is not something you hand out just to let a team organize one workspace.
+
+Bree: What if the head of finance is a domain admin? Can they rename Finance to something else?
+
+Andrew: No. A domain admin can edit the description, manage contributors, associate workspaces, select a domain image, and configure settings delegated to the domain. But they can't rename or delete the domain, or add and remove other domain admins. Those are Fabric admin responsibilities.
+
+Bree: I like that split. The central administrator establishes the domain and its administrators; the business owners manage the parts entrusted to them.
+
+Andrew: Exactly. And that's connected to the idea of a data mesh: organize responsibility around business areas while retaining central guardrails. Fabric domains support that approach through organization, discovery, and selected delegated governance settings. A domain alone is not an entire data mesh.
+
+Bree: Now imagine I'm the admin of a finance workspace. I don't have access to the Fabric admin portal, but I need to associate my workspace with the Finance domain. What should I ask for?
+
+Andrew: Authorization as a domain contributor. A Fabric admin or domain admin controls who can contribute. An authorized contributor assigns workspaces from each workspace's settings, but they must also be an admin of the workspace they want to assign.
+
+Bree: So contributor authorization without the workspace Admin role isn't enough?
+
+Andrew: Correct. Both pieces matter. And a domain contributor doesn't get the Domains tab in the admin portal just from that role. A domain admin, on the other hand, can access the Domains tab but manages only the domains they administer.
+
+Bree: Let's scale up. Finance has dozens of existing workspaces. Does the domain admin have to associate them one at a time?
+
+Andrew: No. Fabric and domain admins can assign existing workspaces by name, by workspace admin, or by capacity. For example, selecting a finance capacity can associate its existing workspaces with the domain. Selecting a workspace admin or security group can associate existing workspaces those people administer.
+
+Bree: And if another workspace gets added to that capacity next month, is it automatically swept into the domain?
+
+Andrew: No. Those bulk assignment actions apply to existing workspaces at the time of the action. They're not ongoing rules for future workspaces. Also be careful with workspaces that already have a domain: an administrative reassignment can override an existing assignment only when the relevant tenant override setting permits it.
+
+Bree: Then what should I use when I want new workspaces created by a particular finance team to be assigned automatically?
+
+Andrew: Consider a default domain. A Fabric admin or domain admin specifies users or security groups. Fabric assigns existing unassigned workspaces that those users administer to the default domain, and it assigns new workspaces those users create to that domain.
+
+Bree: What about an existing workspace that's already in Sales, but one of its admins is in that finance group?
+
+Andrew: The existing Sales assignment is preserved. Default-domain assignment doesn't override a workspace that already has a domain. That's an excellent contrast with an explicit bulk reassignment, which can override an assignment when the tenant setting allows it.
+
+Bree: So the short version is: bulk assignment handles a set of existing workspaces, while a default domain also handles future workspaces created by specified users.
+
+Andrew: Yes, and keep the details straight: the existing workspaces selected by default-domain logic must be unassigned, and the specified users must be workspace admins. For new workspaces, the assignment follows the specified user or group member who creates them.
+
+Bree: We mentioned delegated governance. What might a business domain actually configure?
+
+Andrew: Some tenant-level settings can be delegated so a domain can override them. For example, a domain can configure certification settings, including who is allowed to certify items in that domain. A domain-level default sensitivity label is another example when the feature is enabled. Availability and limitations can change, so check the current Fabric documentation before relying on a particular setting.
+
+Bree: And none of that means the domain automatically fixes every permission on every item.
+
+Andrew: Exactly. Governance settings, item permissions, and domain classification are related concepts, but they're not interchangeable.
+
+Bree: Time for a quick challenge! Pause and answer before we do. First: a viewer can't read a lakehouse, so someone assigns its workspace to Finance. Is the access problem solved?
+
+Andrew: No. Domain assignment doesn't grant access. Check the workspace, item, and relevant data permissions.
+
+Bree: Second: a team lead is a workspace admin and needs to attach that workspace to an existing domain without becoming a Fabric admin. What role fits?
+
+Andrew: An authorized domain contributor. The team lead needs both that authorization and the workspace Admin role.
+
+Bree: Third: the business owner is a domain admin and wants to delete the Finance domain.
+
+Andrew: A Fabric admin must handle the deletion. Domain admins can manage their domain within the delegated boundaries, but they can't delete or rename it.
+
+Bree: Last one: a default domain is configured for a security group. Does it replace an existing domain assignment on a workspace one of those users administers?
+
+Andrew: No. Existing assignments are preserved. Unassigned eligible workspaces and newly created workspaces are the important cases for default-domain assignment.
+
+Bree: Let's bring it home. Domains group data around business needs; subdomains refine that grouping; and the OneLake catalog can use the domain to help people find relevant content.
+
+Andrew: Remember the role ladder: Fabric admins create and control the domain's lifecycle and admin list. Domain admins manage their own domains and delegated settings. Authorized domain contributors assign workspaces they administer. And, most importantly, domains organize; permissions authorize.
+
+Bree: Thanks for joining us. Until next time, happy studying!

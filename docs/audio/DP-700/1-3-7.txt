@@ -1,0 +1,55 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're investigating activity in Microsoft Fabric using audit logs.
+
+Bree: I'm Bree. A security team asks who changed a sensitive item yesterday. Where do we start?
+
+Andrew: Start with the Microsoft Purview unified audit log for supported Fabric activities. It records audit events that can help establish who performed an operation, when, and against what. The Fabric admin portal can lead administrators to the audit experience, but the investigation is performed in Purview.
+
+Bree: Can anybody search it if they have access to a workspace?
+
+Andrew: No. Searching the unified audit log requires appropriate audit permissions; Microsoft's Fabric guidance identifies the Audit Logs role in Exchange Online. Arrange the right administrative role assignment and consider organizational policy before giving someone access to tenant-wide activity.
+
+Bree: How would I narrow the search?
+
+Andrew: Set a date and time range, select relevant activities, and filter by user when you know who may have acted. You can also use file, folder, or site information where applicable. Combined filters narrow the results, so if you find nothing, broaden carefully and verify that the activity is actually audited.
+
+Bree: Are the times local to the person running the search?
+
+Andrew: The Fabric guidance describes the audit search display in UTC and a default window of the past seven days. Convert the incident time correctly, especially around midnight and time-zone changes. Retention and search availability depend on the relevant audit configuration and licensing.
+
+Bree: If the security operations team wants to collect activity automatically, is there an API?
+
+Andrew: The Power BI ActivityEvents API provides activity events in JSON for authorized callers. A request's start and end times must be within the same UTC day, and results can be paginated with a continuation token. A collector should retrieve every page, handle errors and retries, and process multiple days as separate windows.
+
+Bree: So a single request isn't necessarily the complete story for a busy day.
+
+Andrew: Exactly. Also allow for event arrival delay; a successful empty response immediately after an action doesn't prove nothing happened. A security operations team can integrate supported audit sources with a SIEM such as Microsoft Sentinel, then alert on patterns relevant to the organization.
+
+Bree: Our next question is more specific: which SQL queries ran against a Fabric warehouse?
+
+Andrew: That's where SQL audit logs come in. SQL auditing for the warehouse and SQL analytics endpoint is off by default. An authorized user with Audit queries permission must enable and configure it before the events you care about occur; it won't reconstruct unrecorded past activity.
+
+Bree: What do we configure?
+
+Andrew: Select the audit actions or action groups that match the requirement, such as object access, permission changes, or completed batches. Avoid capturing everything without considering volume, storage costs, sensitive query text, and retention. Test the chosen events with a controlled action and verify the resulting record.
+
+Bree: Where are those records stored?
+
+Andrew: Warehouse SQL audit events are written as encrypted-at-rest XEL files in the warehouse's Audit folder in OneLake. Authorized users can query audit records with sys.fn_get_audit_file_v2. SQL analytics endpoints have different file-access limitations, so don't assume the lakehouse audit folder is directly browsable in the same way.
+
+Bree: Does permission to query the audit necessarily let someone change its settings?
+
+Andrew: Not necessarily. For example, the SQL permission VIEW DATABASE SECURITY AUDIT can allow querying the audit with the function without granting configuration or direct file access. Audit permissions should themselves be tightly controlled.
+
+Bree: Can we rely on the SQL audit as a perfect, lossless record under every condition?
+
+Andrew: No. Microsoft notes that under very high activity or network load, transactions might proceed without every configured event being recorded. Understand that limitation, monitor your collection, and design controls around the organization's actual compliance requirements.
+
+Bree: What if we delete the warehouse?
+
+Andrew: Its stored audit files are deleted with it. If retention is required, arrange to copy them to an appropriate protected location before deleting the warehouse.
+
+Bree: Let's summarize: Purview helps investigate supported Fabric activities; SQL auditing is a separate, explicitly enabled source for database events.
+
+Andrew: Exactly. Set up collection before an incident, secure the logs, and test that the events you need are actually captured.
+
+Bree: Thanks for listening, and happy studying!

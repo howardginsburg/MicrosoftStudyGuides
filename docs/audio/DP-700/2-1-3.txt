@@ -1,0 +1,45 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're designing a streaming load, from incoming events to useful, reliable analytics.
+
+Bree: And I'm Bree. Imagine thousands of refrigerated trucks reporting temperature. Operations wants quick alerts, and analysts want daily trends. Where do we start?
+
+Andrew: Start with the contract: event identity, device identity, event time, expected volume, acceptable delay, and how long raw data must be retained. Then decide how events enter Fabric and where they'll be queried. Eventstream can ingest and route supported event sources to destinations such as an eventhouse or lakehouse.
+
+Bree: Does that mean we must pick only one destination?
+
+Andrew: Not necessarily. You can route the same stream to more than one supported destination when both serve a purpose. An eventhouse is suited to high-volume time-series exploration with KQL; a lakehouse supports Delta tables and Spark-based engineering. Consider cost, latency, retention, and access controls before duplicating a flow.
+
+Bree: I've heard bronze, silver, and gold. How do those layers work for a stream?
+
+Andrew: Bronze holds raw or lightly processed events with enough context to investigate and replay them. Silver validates types, handles duplicates and missing values, and enriches events with useful reference data. Gold presents business-ready results, such as temperature excursions by route and hour. The layers are logical responsibilities, not a requirement for three separate products.
+
+Bree: Why keep raw events if I already have the hourly count?
+
+Andrew: Because rules change and errors happen. If a device firmware bug is discovered, a durable raw record lets you rebuild a corrected result, subject to your retention and privacy policies. Store identifiers and timestamps needed to trace results back to their origins.
+
+Bree: How would Spark do the loading?
+
+Andrew: A Structured Streaming query reads a streaming source, applies transformations, and writes to a supported sink, such as a Delta table. Give each query its own durable checkpoint location. The checkpoint records progress and, for stateful operations, state needed for recovery. Restarting a compatible query from the same checkpoint allows it to resume.
+
+Bree: Is the checkpoint alone enough to guarantee that every business event is counted once?
+
+Andrew: No. Spark's fault-tolerant guarantees depend on the source, sink, and query. A supported Delta streaming sink with a preserved checkpoint can provide exactly-once processing of its input, but duplicate events already sent by a producer are separate inputs. Deduplicate using a meaningful event ID when the business needs that. If you use foreachBatch or another custom sink, make its writes idempotent.
+
+Bree: And what happens to an event that arrives out of order?
+
+Andrew: Use event time when the business question is about when the temperature was measured, rather than when it was received. Stateful operations can use a watermark to manage late data and bound state. Pick the delay based on real source behavior. Data beyond the threshold might still be processed, but it isn't guaranteed.
+
+Bree: How would an eventhouse implement similar layers?
+
+Andrew: Ingest into a raw KQL table, then consider an update policy for a suitable ingestion-time transformation into a refined table. Materialized views can maintain supported aggregations or deduplication patterns for efficient query. Understand the policy's failure behavior and materialized-view constraints rather than treating them as interchangeable.
+
+Bree: For our truck alert, is an hourly gold table quick enough?
+
+Andrew: Probably not if a dangerous temperature requires action in minutes. Serve the alert from a sufficiently fresh stream or refined event table, and use the hourly aggregate for trends. Test actual end-to-end delay; choosing a real-time product doesn't automatically guarantee a particular latency.
+
+Bree: Let's test recovery. A job restarts after writing half a batch. What should we investigate?
+
+Andrew: The source's replay capability, checkpoint continuity, sink guarantees, and whether downstream effects are idempotent. Also monitor lag, failures, rejected records, and state growth. Run failure and replay tests before calling the design reliable.
+
+Bree: Raw events for recovery, clean events for trust, and serving layers matched to the decision.
+
+Andrew: That's the pattern. Thanks for joining us, and happy studying!

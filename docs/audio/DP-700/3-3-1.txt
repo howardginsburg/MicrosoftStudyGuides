@@ -1,0 +1,47 @@
+Andrew: Welcome! I'm Andrew. Today we're optimizing Fabric Lakehouse tables, especially Delta tables with lots of small files.
+
+Bree: I'm Bree. Our streaming process writes frequently. After a while the table has thousands of tiny Parquet files, and reports are slower. Why?
+
+Andrew: Each file carries overhead for metadata and reading. Frequent small writes can leave many files to manage. Delta OPTIMIZE compacts eligible small files into fewer larger files while preserving the table's logical data.
+
+Bree: Can I run OPTIMIZE from the lakehouse SQL analytics endpoint?
+
+Andrew: Use a supported Spark-based maintenance route, the Lakehouse maintenance interface, or an appropriate maintenance activity. The SQL analytics endpoint is a different engine; don't assume a Delta Spark maintenance command runs in its SQL editor.
+
+Bree: I also hear about VACUUM. Doesn't that compact the files?
+
+Andrew: No. Compaction rewrites active files into a better layout. VACUUM removes eligible obsolete files that are no longer referenced by the current table version, subject to retention. It reclaims storage; by itself it doesn't compact the current table.
+
+Bree: Could I reduce the retention to nearly zero to save money?
+
+Andrew: That can break time travel and interfere with long-running readers or writers that still need older files. Choose retention with recovery and concurrent workloads in mind, and follow the platform's safety checks and documented limits.
+
+Bree: Where does V-Order fit?
+
+Andrew: V-Order optimizes the Parquet layout at write time to help read-heavy workloads. It can increase write cost, so benchmark the actual writers and consumers. New Fabric workspaces disable it by default for Spark writes; you can choose appropriate configuration at the supported scope.
+
+Bree: If I enable a table property today, does it magically rewrite all existing files?
+
+Andrew: No. It affects applicable future writes. Existing data needs a suitable rewrite or maintenance operation if you want its layout changed. Measure end-to-end effects rather than assuming every table benefits.
+
+Bree: And Z-Order?
+
+Andrew: Z-Order colocates related values to improve data skipping for suitable selective queries. Liquid clustering offers a different approach with changeable clustering keys; it isn't combined with conventional partitioning and manual Z-Order on the same table. Check runtime support and maintenance cost.
+
+Bree: Should I partition by every filter column?
+
+Andrew: No. Excessive partitioning can create even more small files. Choose layout based on data volume and actual query patterns. Automatic write optimization and compaction can help, but they don't replace monitoring.
+
+Bree: Can table maintenance help Direct Lake refresh?
+
+Andrew: Yes, when too many active files cause a framing guardrail issue. Compaction can reduce that count. Verify the failure first, use a supported maintenance approach for that destination, and retry framing. VACUUM is separate.
+
+Bree: So compact active files, retain old versions safely, and select layout features based on measurements.
+
+Andrew: Also check who writes the table and whether its destination supports the planned maintenance. Some managed ingestion patterns impose restrictions. Coordinate the schedule with owners so maintenance doesn't compete unnecessarily with ingestion or remove files needed by long-running work.
+
+Bree: That means tracking file counts, query times, write duration, and maintenance cost together, rather than declaring success from a smaller file count alone. We also need to preserve the same result and recovery requirements.
+
+Andrew: Exactly. Before scheduling a recurring job, test it on a representative table, verify downstream results, and pick a cadence that matches how quickly new small files accumulate.
+
+Bree: Thanks for listening, and happy studying!

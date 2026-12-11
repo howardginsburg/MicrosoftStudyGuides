@@ -1,0 +1,47 @@
+Andrew: Welcome! I'm Andrew. Today we're optimizing Fabric pipelines, focusing on how to improve throughput without overwhelming the source.
+
+Bree: I'm Bree. Our nightly copy takes an hour. Should I immediately turn every parallelism setting to maximum?
+
+Andrew: No. First establish a baseline with a representative data volume. Open the Copy activity's monitoring details and compare time spent reading, transferring, and writing. Check throughput, source and destination load, and the actual resources used.
+
+Bree: Why do actual resources matter?
+
+Andrew: A requested setting isn't always the same as what the service uses. The copy output can show values such as used data integration units and used parallel copies. Compare those with the bottleneck and any performance tuning suggestions.
+
+Bree: Explain those two levers.
+
+Andrew: Intelligent throughput settings influence the compute available for data movement. Degree of copy parallelism controls concurrent copy work. They are related to the same operation but aren't interchangeable: more compute doesn't necessarily mean unlimited useful source connections.
+
+Bree: Our database administrator says the copy opens too many sessions. Which lever should I consider first?
+
+Andrew: Set an appropriate explicit parallel-copy limit and observe the source. Start conservatively, then increase only if the database and destination can sustain it. A faster copy that disrupts the operational system is not a successful optimization.
+
+Bree: Can a single large SQL table be read in parallel?
+
+Andrew: Where the connector supports it, partitioned reads can divide the work. Physical partitions or a dynamic range on a suitable column can distribute reads. Choose a column and bounds carefully and check that all intended rows are covered.
+
+Bree: Do the range bounds filter out rows outside the range?
+
+Andrew: Don't assume that. Connector partition settings can use bounds to calculate partition stride rather than act as a business filter. Consult the specific connector's semantics, and use an explicit source filter when you need to restrict the extracted data.
+
+Bree: Our destination is a warehouse. Must we always stage the data first?
+
+Andrew: No. Direct loading depends on source and format compatibility. If direct COPY isn't supported for the configuration, a supported staging path can prepare the data before loading. Measure the additional movement and confirm the staging connection and permissions.
+
+Bree: What if we insist on producing one giant output file?
+
+Andrew: Merging into one file can limit file-level parallelism. When consumers allow it, writing a folder of appropriately sized files often gives the copy service more parallel work. Balance downstream usability against throughput and small-file overhead.
+
+Bree: After one change, should I compare against yesterday's tiny test?
+
+Andrew: Use comparable data, network conditions, and workload. Change one meaningful variable at a time, verify row counts and correctness, and watch both source impact and total cost. Sometimes the bottleneck isn't the copy at all but a serial pipeline dependency.
+
+Bree: Baseline, identify the bottleneck, tune compute or concurrency appropriately, and validate both speed and system health.
+
+Andrew: Beyond Copy itself, examine the pipeline graph. Independent activities may be candidates for controlled parallel execution, while unnecessary serial dependencies add elapsed time. But every parallel branch competes for shared capacity and source connections.
+
+Bree: So I should check whether downstream activities truly need to wait, then test concurrency with the whole workload running, not just an isolated activity. That includes observing the source database while other applications are active.
+
+Andrew: And keep a rollback option for tuning changes. If an increased limit causes throttling or longer downstream queues, return to the last stable setting while you investigate.
+
+Andrew: Exactly. Thanks for listening!

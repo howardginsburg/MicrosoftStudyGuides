@@ -1,0 +1,49 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we'll transform data using PySpark, SQL, and KQL, and translate the same business requirement across the three.
+
+Bree: I'm Bree. Our raw sales feed has a customer code, a text amount, a status, and a timestamp. We need valid settled sales by customer. Where do we begin?
+
+Andrew: Start by defining valid: acceptable status, a parseable amount, a known currency, and the right timestamp interpretation. Keep raw records available, then separate accepted rows from rejected or suspicious rows. A transformation shouldn't quietly turn bad data into believable numbers.
+
+Bree: Let's use PySpark in a lakehouse notebook.
+
+Andrew: Read the raw data into a DataFrame. Use select to choose columns, withColumn and cast to convert the amount, and filter or where to keep settled rows. Rename customer code to customer ID if that is the meaning. Join to a customer table if needed, then write the cleaned DataFrame to a Delta table with an intentional append or overwrite mode.
+
+Bree: If I cast a malformed amount, can I just ignore whatever happens?
+
+Andrew: No. Depending on the expression and runtime settings, an invalid cast can produce null or fail. Test the behavior in your runtime, count invalid conversions, and quarantine or resolve them according to policy. For financial amounts, use an appropriate fixed-precision decimal rather than casually choosing floating point.
+
+Bree: Can I express that transformation in Spark SQL instead?
+
+Andrew: Yes. Create or use a table or temporary view, then write a SELECT with CAST, WHERE, and JOIN. Spark SQL runs on Spark, so validate its syntax and data type behavior rather than assuming it's interchangeable with every SQL dialect.
+
+Bree: Now the data is in a Fabric Warehouse and our team prefers T-SQL.
+
+Andrew: T-SQL can select and transform sets of rows, join reference tables, group results, and write to Warehouse tables. Stored procedures can package repeatable transformations. The lakehouse SQL analytics endpoint also supports T-SQL querying, but it doesn't let you modify the underlying lakehouse table data through that endpoint.
+
+Bree: So the language can look similar even though the write capability depends on where it runs.
+
+Andrew: Exactly. The engine, item, and permissions are as important as the words in the query.
+
+Bree: Our operations team has event logs instead of sales rows. How does KQL handle a message like user equals Sam, status equals 500?
+
+Andrew: KQL's parse operator can extract fields from a consistently structured text message. Use where to filter, extend to derive columns, and project to keep or rename selected columns. For dynamic JSON properties, convert values to the intended type, such as tostring or todouble, before comparing or aggregating them.
+
+Bree: What if messages aren't consistently formatted?
+
+Andrew: Count parse failures and inspect the rejected examples. A query returning some results doesn't prove all events were parsed correctly. Work with the producer on a stable schema if possible.
+
+Bree: We run the same expensive KQL calculation on every dashboard refresh. Is there another option?
+
+Andrew: For suitable workloads, an update policy can transform new ingestion into a target table, while a materialized view can maintain supported aggregation results. These aren't universal optimizations: evaluate freshness, compute, complexity, and failure handling before moving work.
+
+Bree: What about new columns in our Delta source?
+
+Andrew: Delta schema enforcement helps prevent incompatible writes, but new or changed columns require a deliberate schema-evolution strategy. Cast compatible types, validate unexpected changes, and use supported evolution options when appropriate. Automatic evolution isn't a substitute for governance or checking downstream consumers.
+
+Bree: Quick challenge: our source amount is text and the destination expects decimal. Do we just append and hope?
+
+Andrew: No. Convert and validate it, inspect invalid values, and write only according to the agreed quality policy.
+
+Bree: Same transformation ideas, different syntax and different execution environments.
+
+Andrew: Exactly. Thanks for joining us, and happy studying!

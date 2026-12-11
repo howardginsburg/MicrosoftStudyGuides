@@ -1,0 +1,55 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we'll compare standard OneLake shortcuts with query-accelerated shortcuts in Real-Time Intelligence.
+
+Bree: And I'm Bree. Suppose our analysts join live delivery events in an Eventhouse with a large historical Delta table that's already in OneLake. A shortcut works, but the queries are slow. What changes with acceleration?
+
+Andrew: First, a shortcut lets the KQL database reference data managed elsewhere rather than requiring a separately managed ingestion pipeline. You query it as an external table using the external_table function. A standard shortcut reads the underlying data through that external access path.
+
+Bree: Which might mean extra work each time the analysts run a query?
+
+Andrew: Yes. Fetching data from storage, network overhead, and the lack of Eventhouse indexing can affect performance. Actual results vary with data size, layout, filters, source location, and the query itself. An occasional small lookup may work perfectly well without acceleration.
+
+Bree: And if repeated queries need better response times?
+
+Andrew: For supported external Delta tables, query acceleration maintains data in the Eventhouse cache and applies indexing to improve query performance. It can cover existing data and new updates as the underlying data changes. Microsoft describes performance as comparable to ingestion for suitable scenarios, not as a guarantee for every workload.
+
+Bree: Is it still a shortcut, or did we quietly create a native table?
+
+Andrew: It's still an external table. Acceleration avoids building a separate ingestion pipeline and maintaining another independently managed dataset, but it does use cached storage and compute. It also retains external-table limitations.
+
+Bree: So “no separate pipeline” does not mean “no extra cost.”
+
+Andrew: Exactly. Acceleration consumes cache storage, and indexing and ingestion activity consume compute. The Hot property in the acceleration policy controls the period of data to cache. Choose a period that matches the queries, rather than automatically caching more history than you need.
+
+Bree: For example, a dashboard mostly queries the last fourteen days, but our compliance team occasionally investigates a two-year-old delivery. What happens to the older data?
+
+Andrew: A shorter Hot period targets the recent data for acceleration; it doesn't mean that older data has been deleted from the source. Test both the common recent query and the less frequent historical query, because older data outside the accelerated period might not have the same performance benefit.
+
+Bree: How do I enable acceleration?
+
+Andrew: When creating a supported KQL database shortcut, you can turn on the Accelerate option. You can also configure a query acceleration policy for an existing supported external table. After enabling it, monitor initial processing, especially for a large historical dataset; it takes time to prepare data.
+
+Bree: What if the source is in a different region?
+
+Andrew: Consider network latency, charges, and data residency. Microsoft specifically advises keeping the Eventhouse capacity in the same region as the external data when regional compliance requirements call for it. Don't confuse that compliance guidance with a blanket claim that all cross-region scenarios are unsupported.
+
+Bree: Can an accelerated shortcut drive a materialized view just like a native source?
+
+Andrew: Don't assume that. Accelerated external tables remain external tables, and materialized view support is limited. Update policies have nuanced exceptions: a policy query can reference a suitably accelerated external table when its Hot period covers all data, currently expressed as at least one hundred years.
+
+Bree: That sounds different from the external table being the actual source that triggers the policy.
+
+Andrew: It is different. Microsoft also documents a preview for an accelerated external Delta table as an update-policy source. It runs asynchronously, requires a nontransactional policy, and doesn't propagate source deletes as target deletes. Preview behavior and restrictions can change, so validate the current documentation.
+
+Bree: Let's do two scenarios. A small dimension table is joined once a day, and the query already meets its target.
+
+Andrew: A standard shortcut may be the simplest choice. There is no reason to pay for acceleration without a demonstrated benefit.
+
+Bree: A popular operations dashboard repeatedly joins recent events with a large supported Delta table, and the shortcut is the bottleneck.
+
+Andrew: Evaluate acceleration, set a sensible Hot period, and benchmark performance and cost after the initial cache is ready. Check schema and source limitations too.
+
+Bree: The takeaway: standard access minimizes additional acceleration resources; acceleration trades cache and compute for potentially faster repeated queries, without changing the table into a native one.
+
+Andrew: Exactly. Measure the workload and choose accordingly.
+
+Bree: Thanks for joining us. Happy studying!

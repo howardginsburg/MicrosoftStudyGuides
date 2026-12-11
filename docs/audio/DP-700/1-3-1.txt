@@ -1,0 +1,55 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're choosing workspace roles in Microsoft Fabric, and our challenge is to let people do their jobs without making everybody an administrator.
+
+Bree: I'm Bree. Suppose our team has a workspace with a lakehouse, notebooks, a warehouse, and pipelines. Does one workspace role affect all those items?
+
+Andrew: Workspace roles are broad: they apply across the workspace, though individual workloads can have additional permissions and restrictions. For a person who needs just one item, sharing that item can be a better fit than granting a workspace role.
+
+Bree: What are the choices when I do need a workspace role?
+
+Andrew: Admin, Member, Contributor, and Viewer. Think of them as different levels of responsibility rather than job titles. Admins control the workspace itself: they can update or delete it and add or remove people, including other admins.
+
+Bree: So I should reserve Admin for the people responsible for the workspace, not every engineer.
+
+Andrew: Exactly. Creating a workspace identity and connecting the workspace to a Git repository are also Admin capabilities. If someone needs either task done, coordinate with an admin instead of promoting them permanently just because it is convenient.
+
+Bree: What can a Member do?
+
+Andrew: Members can create and edit items and manage access for other members and users with lower roles. They can also allow others to reshare items. They don't have the Admin's full control over other admins or the workspace lifecycle.
+
+Bree: Our data engineer builds pipelines and runs notebooks, but shouldn't manage who belongs to the workspace. Is Contributor enough?
+
+Andrew: Yes, Contributor is the usual least-privileged workspace role for that scenario. Contributors can create and modify items and execute notebooks and pipelines, but they don't manage workspace membership. Test any separate source, gateway, and destination permissions the work requires.
+
+Bree: And Viewer means look, don't build?
+
+Andrew: That's the basic idea. A Viewer can view supported content and connect to a warehouse or a lakehouse SQL analytics endpoint. The workspace role includes ReadData for T-SQL access, subject to applicable SQL security. It does not include ReadAll for reading lakehouse data through Spark, OneLake APIs, or the lakehouse explorer.
+
+Bree: So a Viewer who can query a table in SQL might still fail to read it in a Spark notebook?
+
+Andrew: Yes. The access path matters. A separate item permission or appropriately scoped OneLake security role can grant additional data access, so don't assume the workspace role is the whole story. And neither a SQL connection nor ReadData automatically bypasses applicable row or column restrictions.
+
+Bree: If someone is a Viewer directly but belongs to a group that is a Contributor, which role wins?
+
+Andrew: Workspace permissions are cumulative. That person receives the higher effective workspace access. Adding a lower role doesn't cancel the higher one. Review group membership as well as direct assignments when troubleshooting.
+
+Bree: That sounds like a good reason to assign groups rather than maintain dozens of individual entries.
+
+Andrew: Yes. A managed Microsoft Entra security group can make onboarding and removal easier to audit. Select the workspace, open its access management, add the group and appropriate role, then verify using a representative account. Review membership regularly, especially for privileged roles.
+
+Bree: Does a role in the development workspace automatically follow me to production?
+
+Andrew: No. Workspace roles are scoped to the workspace. Production should have its own deliberate assignments. Deployment may move items, but that is not a reason to assume your development access or external data permissions travel with them.
+
+Bree: Let's try three quick decisions. A business analyst needs to read warehouse data with SQL but not create items.
+
+Andrew: Viewer is a starting point if access to the whole workspace is appropriate; check the SQL permissions and policies. For a single warehouse, consider item sharing instead.
+
+Bree: An engineer needs to create and run notebooks but not add coworkers?
+
+Andrew: Contributor. Confirm any external connections separately.
+
+Bree: And the team lead needs to remove a workspace admin?
+
+Andrew: That requires an Admin. The lesson is to start with the actual action and access path, then choose the narrowest role that works.
+
+Bree: Thanks for joining us. Happy studying!

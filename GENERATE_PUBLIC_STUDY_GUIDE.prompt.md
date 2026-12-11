@@ -12,6 +12,12 @@ The guide and its practice-exam bank are **one deliverable** — whenever you cr
 you author/refresh its question bank in the **same** pass and rebuild both, so the simulator never
 drifts from the guide it belongs to.
 
+Podcast lessons are a **separate, opt-in deliverable**. Do not generate audio, call paid Speech APIs,
+create Azure resources, or add an audio player for another exam unless the user explicitly requests it
+and approves the estimated cost. Normal guide and quiz builds must remain offline and must not require
+Azure credentials. If an existing guide already has audio, follow the refresh checks below even when
+new synthesis is not authorized.
+
 **How to run:** open the repo with an AI coding agent and say either
 *"Use GENERATE_PUBLIC_STUDY_GUIDE to **create** a guide for exam `DP-700`"* or
 *"Use GENERATE_PUBLIC_STUDY_GUIDE to **refresh** `DP-600`"*.
@@ -30,14 +36,16 @@ guides/<EXAM>/            SOURCE for one guide (not served directly)
     domainN.json          authored questions for domain N (one file per domain)
     scenarios.json        optional shared case-study stems referenced by a question's scenario_id
   assets/diagrams/*.svg   original SVGs
+  audio-state.json        optional per-objective audio change-detection baseline (hashes only)
 engine/                   reusable, exam-agnostic build tooling (do not special-case an exam here)
-  build_public.py         one guide  -> docs/<EXAM>.html   (self-contained; inlines CSS/JS/SVG)
+  build_public.py         one guide  -> docs/<EXAM>.html   (inlines CSS/JS/SVG; audio is separate)
   build_quiz.py           one guide's questions/ -> docs/quiz/<EXAM>.json + rebuilds docs/quiz/exams.json
   build_index.py          all configs -> docs/guides.json  (catalog manifest)
   build_all.py            build every guide + its quiz bank + regenerate the manifest
+  audio_lessons.py        opt-in audio playlist, drift checks, estimates and synthesis
   languages.json          shared syntax-highlighting language pack (add a language here, not in code)
   assets/                 shared UI (screen.css, print.css, app.js) inlined into every guide
-template/                 config.example.json, TEMPLATE.md (authoring contract)
+template/                 config.example.json, TEMPLATE.md and optional audio-playlist.html
 docs/                     PUBLISHED Pages site (flat files) -> committed
   index.html              static landing page; JS fetches guides.json + quiz/exams.json, renders cards
                           with an "Open guide" link and a "Practice exam" link (exam.html?exam=<EXAM>)
@@ -46,6 +54,7 @@ docs/                     PUBLISHED Pages site (flat files) -> committed
   quiz/exams.json         generated practice-exam catalog manifest
   quiz/<EXAM>.json         each built question bank
   <EXAM>.html             each built guide
+  audio/<EXAM>/           optional objective transcripts and MP3s
 ```
 **Pages URL:** `https://howardginsburg.github.io/MicrosoftStudyGuides/` — a guide is
 `.../MicrosoftStudyGuides/<EXAM>.html`. The site is served from `/docs` on the default branch, so
@@ -157,7 +166,8 @@ Fix and rebuild until both builds print CLEAN-ROOM: PASS and the guide build sho
   **both** an "Open guide" and a "Practice exam" link, and that each opens correctly with **0 console
   errors**. The practice-exam link is deep-linked (`exam.html?exam=<EXAM>`) — verify it lands on the
   right exam pre-selected. Run a few questions to confirm scoring + the per-domain readiness report.
-- Commit + push. Pages redeploys automatically; the new card + its practice exam appear on the site.
+- Commit + push only if the user requests publication. Pages redeploys automatically; the new card
+  and its practice exam appear on the site.
 - When multiple exam PRs are based on the same branch, their generated catalog manifests may omit
   guides merged after their branch point. After each merge, rebuild the manifests from the updated
   branch with `build_all.py` before merging the next PR.
@@ -165,6 +175,14 @@ Fix and rebuild until both builds print CLEAN-ROOM: PASS and the guide build sho
 ---
 
 ## FLOW B — Refresh an EXISTING guide (full re-check)
+Before editing an audio-enabled guide, run `python engine\audio_lessons.py guides\<EXAM> check`
+(add `--allow-partial` for an intentional pilot) and note any pre-existing findings. After editing,
+run it again: check changed, missing, retired, renamed and renumbered objectives and recordings.
+Review affected scripts against current public Learn; do not assume matching hashes establish factual
+accuracy or that a transcript matches its recording. Follow the optional audio workflow below to
+update audio only after cost approval. If any audio remains stale, clearly report it and obtain the
+user's publication decision rather than silently presenting it as updated.
+
 1. **Re-fetch** the Skills Measured page for `<EXAM>` → **diff** against the current
    `guides/<EXAM>/config.json` + `TEMPLATE_PUBLIC.md` outline: note **added / renamed / retired**
    objectives and any **weight** changes.
@@ -181,17 +199,57 @@ Fix and rebuild until both builds print CLEAN-ROOM: PASS and the guide build sho
    set `last_refreshed` to today.
 6. **Rebuild both:** `python engine\build_all.py` (rebuilds every guide **and** every quiz bank), or for
    just this exam run `build_public.py`, `build_quiz.py`, then `build_index.py`.
-7. **QA** as in Flow A step 9 (guide **and** practice-exam link), then commit + push.
+7. **QA** as in Flow A step 9 (guide **and** practice-exam link); commit + push only if requested.
 
 Both flows END by regenerating `docs/guides.json` (guide catalog) and `docs/quiz/exams.json` (practice-exam
 catalog), so the landing page and the simulator stay in sync automatically.
 
 ---
 
+## Optional audio lessons — only on explicit request
+
+1. Reuse the current guide objective IDs, domain/skill-group headings, and verified public Learn
+   research. Write original, standalone two-host podcast scripts: Andrew teaches, Bree asks natural
+   questions. Aim for an engaging classroom conversation with explanations, examples, practical
+   distinctions and concise recaps. Explain visual and code-dependent concepts aloud; don't refer to
+   the guide, diagrams, on-screen positions, or spoken URLs. Don't reproduce courseware or exam items.
+2. Save UTF-8 scripts as `docs/audio/<EXAM>/<N-M-K>.txt`, with blank-line-separated `Andrew: ` and
+   `Bree: ` turns (both speakers and 10–50 turns per synthesis request). Review accuracy, pronunciation,
+   pacing, accessibility and suitability for listening before synthesis. Send only approved,
+   shareable text to Speech. Run the `estimate` command in the README with a verified current Speech rate.
+   Present the scope and estimated cost and wait for explicit user approval; an estimate isn't a
+   hard billing cap. Check repository size and Pages hosting limits before committing large MP3 sets.
+3. Use an existing suitable Azure Speech resource if available. If provisioning is necessary, verify
+   and use the user's explicitly requested account, obtain approval, and follow the Azure deployment
+   workflow. The opt-in `synthesize` command requires an approved budget, explicit `--approve-cost`,
+   custom-domain endpoint, and the expected Azure CLI account. Never place tokens, keys, or CLI
+   profiles in the repository or published site. Don't automatically retry paid operations.
+4. Insert `template/audio-playlist.html` into the guide frontmatter when first enabling audio;
+   populate it with `python engine\audio_lessons.py guides\<EXAM> playlist`. It derives track titles
+   and order from guide headings, adds content-based cache versions, and includes transcript/MP3
+   pairs only. Review any removals before passing `--allow-removals`. The shared player derives
+   domain and subdomain labels from the guide and provides inline controls and automatic advancement.
+5. After reviewing files, record a change-detection baseline with
+   `python engine\audio_lessons.py guides\<EXAM> snapshot` and run `check`. Add `--allow-partial`
+   to both commands for an intentional pilot; the check reports remaining objectives. `--decode`
+   optionally decodes each MP3 with ffmpeg. The optional `verify-endings` command also uses paid
+   Speech recognition; estimate its separate cost and get explicit approval before running it.
+   Hashes and recognized endings do not validate audio
+   quality, transcript/audio agreement or technical accuracy. After reviewing changed files, use
+   `snapshot --replace` and rerun `check`.
+6. Rebuild the guide, run `python tests\verify_audio_player.py <EXAM>` when Playwright and a browser
+   are available, and review recordings by listening. The browser test is muted; don't start an audible
+   test that requires user participation without first confirming the user is ready. Test the player,
+   objective links, playlist grouping, mobile layout and advancement, including group boundaries.
+   No audio is published until the user's normal publication decision.
+
+---
+
 ## Environment notes
 - Use forward-slash paths in commands; they work on Windows, macOS, and Linux. Use `python` on Windows
   and `python3` on macOS/Linux. CDN access may be blocked → the engine **inlines all CSS/JS/SVG** so guides are
-  fully offline. Never add a CDN `<script src>`/`<link href>`. (The landing page's `fetch` is same-origin
+  usable without a CDN. Optional audio streams from separate files and requires connectivity unless
+  downloaded. Never add a CDN `<script src>`/`<link href>`. (The landing page's `fetch` is same-origin
   and works on Pages / a local server.)
 - The site build uses only the Python 3 standard library.
 - In GitHub Copilot cloud-agent sessions, the Microsoft Learn MCP tools may be exposed with the

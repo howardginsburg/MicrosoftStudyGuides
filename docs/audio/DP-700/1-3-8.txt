@@ -1,0 +1,49 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we'll configure OneLake security for a lakehouse where different teams need different slices of data.
+
+Bree: I'm Bree. Our lakehouse contains Sales and Human Resources folders. Analysts need Sales, but not HR. Is making them workspace Contributors a good starting point?
+
+Andrew: No. Contributors have elevated workspace access and can read and write lakehouse data. OneLake security roles don't restrict workspace Admins, Members, or Contributors. For a restricted consumer, start with appropriate item Read access or a Viewer role if workspace-wide viewing is justified.
+
+Bree: Then what does a OneLake security role contain?
+
+Andrew: It identifies the data scope, a permission such as Read or ReadWrite, and members such as Microsoft Entra users or groups. For supported tables, a read role can also specify row and column restrictions. The roles are grant-only: they grant access, and there's no deny role to cancel a separate grant.
+
+Bree: If the model is deny by default, why should I worry about a separate grant?
+
+Andrew: Because default roles can provide broad access. For a lakehouse with OneLake security enabled, DefaultReader grants data access to users with the item's ReadAll permission. If the analyst qualifies for that role, a new narrow Sales role does not automatically override it.
+
+Bree: So I should inspect DefaultReader and the person's other grants before announcing that HR is protected.
+
+Andrew: Exactly. Depending on the design, edit or remove DefaultReader and assign explicit scoped roles. Removing it affects everyone relying on it, so assess the impact first. With OneLake security enabled, ReadAll alone doesn't grant the data access previously supplied through that role; affected users need another appropriate role. Elevated workspace users retain their access.
+
+Bree: Walk me through the Sales role.
+
+Andrew: In the lakehouse, open Manage OneLake security and create a role. Select the required Sales folder or tables, choose Read, add the analysts' Entra group, and save. Give the group the necessary item access as well, then test with a member who has no broader workspace or item grants.
+
+Bree: If Sales has an archive subfolder, is that included?
+
+Andrew: A folder grant inherits downward to its files and subfolders. The user can also list and traverse the parent path to reach the granted folder, but that doesn't give access to sibling folders like HR. Design the hierarchy with inheritance in mind.
+
+Bree: What if the analytics team needs only European sales rows and must not see the customer email column?
+
+Andrew: For a supported table, configure the row and column constraints within the read role. Test the effective access with the engines and identities the team will use. Some direct storage operations cannot enforce these constraints and are blocked rather than returning an unsafe unfiltered result.
+
+Bree: What if a person belongs to two roles, one for Europe and one for North America?
+
+Andrew: OneLake combines role grants, so the person can generally receive the union of allowed rows. A broad role may make the restrictive role ineffective. Column resolution has an important SQL analytics endpoint exception: it applies a stricter combination across roles. Keep related row and column rules together and test the relevant engine.
+
+Bree: Can I give the team write access only to a staging folder without making them Contributors?
+
+Andrew: A lakehouse OneLake role can use ReadWrite for selected data, with writes through supported OneLake paths such as Spark notebooks, OneLake file explorer, or APIs. ReadWrite roles can't contain row-level or column-level constraints. Treat that grant carefully: it can allow changes and deletion within its scope.
+
+Bree: We also use shortcuts. Is a folder grant on the shortcut always enough?
+
+Andrew: No. Shortcut authentication and the target's permissions matter. For a passthrough OneLake shortcut, access is constrained by both the shortcut path and the target path. External shortcuts use a configured connection credential, with OneLake security governing what the caller can reach through it.
+
+Bree: Our final check: a test user can still see HR after we create the narrow Sales role. What now?
+
+Andrew: Inspect their workspace role, group memberships, DefaultReader, other OneLake roles, and the actual access path. Don't add a deny role; remove or adjust the unintended broad grant, then retest with representative identities.
+
+Bree: So the recipe is item access, scoped grants, careful default-role review, and testing across the real paths.
+
+Andrew: Exactly. Thanks for joining us!

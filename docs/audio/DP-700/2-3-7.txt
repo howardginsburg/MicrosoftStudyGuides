@@ -1,0 +1,63 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're making sense of streaming windows: ways to group a continuous flow into meaningful time-based results.
+
+Bree: I'm Bree. Our online shop never really stops receiving orders. How do we calculate a total when there isn't a natural end to the stream?
+
+Andrew: Choose a bounded window. For example, count orders per store in successive five-minute intervals. The kind of window determines whether intervals overlap, when results are produced, and which events contribute to each result.
+
+Bree: Start with the simplest one.
+
+Andrew: A tumbling window uses consecutive, fixed-length, nonoverlapping intervals. With five-minute windows, an event belongs to one interval for that window definition. It's useful for totals per store per five minutes without repeatedly counting the same event across neighboring windows.
+
+Bree: What if our dashboard still wants a five-minute total but refreshes it every minute?
+
+Andrew: Use a hopping window with a five-minute size and a one-minute hop. The windows overlap, so a single event can contribute to several results. That's appropriate for a rolling operational view, but don't add those overlapping totals together as if they were independent.
+
+Bree: And if the hop equals the size?
+
+Andrew: The intervals no longer overlap; that behaves like a tumbling pattern. Always distinguish window size from the interval between window starts.
+
+Bree: I've also heard of sliding windows. Are they just another name for hopping windows?
+
+Andrew: Terminology differs by engine. In the Azure Stream Analytics query language used by the Eventstream SQL operator, a sliding window produces results around events entering or leaving the window, rather than on a fixed hop schedule. Spark's window function uses a slide duration for regularly spaced overlapping windows, closer to that hopping pattern.
+
+Bree: Good warning. The same word doesn't always imply the same output schedule.
+
+Andrew: Exactly. Now consider sessions. A session window groups a user's activity into a burst. If activity pauses beyond a configured inactivity gap, that session can close. Eventstream SQL also has a maximum-duration setting, but checks it periodically, so actual duration can reach up to twice that setting. Spark's session_window has its own semantics.
+
+Bree: A shopper adds products, browses for a few minutes, and then disappears for twenty minutes. A fifteen-minute inactivity gap could separate the next visit into another session.
+
+Andrew: Yes. Session windows are useful when the business cares about behavior separated by inactivity rather than fixed clock boundaries. You also need a key, such as user ID, so different customers don't end up in the same session.
+
+Bree: How do I write a windowed aggregate in Eventstream SQL?
+
+Andrew: The SQL operator uses the Azure Stream Analytics language. You might select a store ID and count, route the result to an output alias, and group by the store ID and TumblingWindow with a five-minute size. For these windowed aggregates, the result timestamp represents the window end.
+
+Bree: What if an order arrives late because a shop temporarily lost its connection?
+
+Andrew: First decide whether you're using the event's own timestamp or arrival time. Late and out-of-order events need an explicit policy supported by the chosen engine. Otherwise your five-minute sales result may not match the business's expectations.
+
+Bree: How does Spark handle that?
+
+Andrew: In a typical Spark event-time aggregation, call withWatermark on the event-time column, group by the window and store, and aggregate. The watermark tracks event-time progress with an allowed lateness threshold, helping Spark manage state. In append mode, results appear after Spark can consider the window final.
+
+Bree: So a ten-minute watermark isn't a promise that every result appears exactly ten minutes after wall-clock time?
+
+Andrew: Correct. Progress depends on event times seen and processing activity. Very late records may be dropped from the stateful calculation, and the exact behavior depends on the query and engine. Test realistic delays.
+
+Bree: What if I'm querying data already stored in an Eventhouse using KQL?
+
+Andrew: For fixed time buckets, use summarize with bin on the timestamp, such as an hourly bin, and group by store. For regularly spaced time series, make-series can be useful. Those KQL query patterns aren't identical to configuring a live Eventstream window.
+
+Bree: Quick check: five-minute totals every minute?
+
+Andrew: A five-minute hopping window with a one-minute hop in Eventstream SQL.
+
+Bree: Group visits separated by inactivity?
+
+Andrew: A session window, partitioned by the appropriate user key.
+
+Bree: And for independent five-minute totals?
+
+Andrew: Tumbling windows. Pick the engine, timing semantics, and lateness behavior deliberately.
+
+Bree: Thanks for joining us. Happy studying!

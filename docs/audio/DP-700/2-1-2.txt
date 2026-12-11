@@ -1,0 +1,49 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're preparing data for dimensional models, where accurate history matters just as much as loading rows.
+
+Bree: I'm Bree. Let's use a sales example. We receive orders, product details, customer addresses, and sales-representative assignments. How do we organize them?
+
+Andrew: First declare the grain: precisely what one fact row represents. For example, one line on a completed order. The sales fact can hold quantity and net amount, while dimensions describe the customer, product, date, and sales representative. Defining grain before measures and joins helps prevent double counting.
+
+Bree: Why not put every descriptive attribute directly into every order?
+
+Andrew: You can flatten data for some purposes, but a star schema separates descriptive dimensions from measurable events. Consistent, shared dimensions make it easier to filter and group facts. During preparation, stage the source, standardize types and keys, validate the rows, load dimensions, and resolve their keys for the facts.
+
+Bree: A representative has an employee ID. Isn't that enough as a key?
+
+Andrew: It's a business, or natural, key. A warehouse often assigns a surrogate key to each dimension row. The business key tells us which real-world representative we're talking about; the surrogate key identifies a particular dimension record. That matters when one representative has several historical versions.
+
+Bree: Say a representative moves from East to West. The business wants historical sales reported under the region in effect when the sale happened.
+
+Andrew: That's a Type 2 slowly changing dimension. Expire the old version and insert a new row with a new surrogate key. Track effective dates and often a current-row indicator. Look up the version whose effective interval contains the sale time when loading the fact. Use consistent, nonoverlapping boundaries, such as start inclusive and end exclusive.
+
+Bree: So an old sale remains linked to East even after the representative moves?
+
+Andrew: Exactly, provided the key resolution uses the correct event time. Late corrections may require carefully updating the affected history or facts. Plan that explicitly rather than assuming every change arrives in chronological order.
+
+Bree: What if the sales representative's name was simply misspelled?
+
+Andrew: If the business wants a correction everywhere rather than historical spelling, Type 1 overwrites the attribute. Type 3 instead retains a limited previous value in another column, but it doesn't provide a general, unlimited history. Select the behavior per business requirement, sometimes even per attribute.
+
+Bree: How can a load discover which attributes changed?
+
+Andrew: Compare normalized staged values with the current dimension row. A hash across selected tracked attributes can make comparisons efficient, but handle nulls, formatting, and data types consistently. A hash is a change-detection aid, not the business key. Load new members, update Type 1 attributes, and version genuine Type 2 changes in a controlled, repeatable process.
+
+Bree: Our fact arrives today, but the new product's descriptive record won't arrive until tomorrow. Do we reject the sale?
+
+Andrew: One option is an inferred member: create a placeholder dimension row for the known product business key, assign its surrogate key to the fact, and mark the row as inferred. When the product details arrive, complete that row and clear the flag. Filling in previously unknown details is not automatically a Type 2 change.
+
+Bree: And if we don't know the product ID at all?
+
+Andrew: A designated unknown member or a quarantine workflow may be more appropriate. Distinguish an identifiable product awaiting details from a genuinely missing or invalid key, and monitor both cases.
+
+Bree: Could we just truncate the dimension every night and rebuild it?
+
+Andrew: Be careful. Regenerating surrogate keys can break existing fact references, and a fresh snapshot may not contain the history needed to rebuild Type 2 versions. Preserve stable keys and historical rows, or design a complete coordinated rebuild with the necessary source history.
+
+Bree: Final challenge: an attribute changes every second. Should every change create a dimension version?
+
+Andrew: Often no. Consider modeling that measurement as a fact at the right grain instead. The best design follows the reporting question, not a blanket rule.
+
+Bree: Define the grain, prepare trustworthy keys, and choose the history policy deliberately.
+
+Andrew: Exactly. Thanks for joining us, and happy studying!

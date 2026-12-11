@@ -1,0 +1,89 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're exploring OneLake workspace settings, especially shortcut caching and file-level soft delete. By the end, you'll know which setting solves which problem.
+
+Bree: And I'm Bree. Let's start with a team that repeatedly reads the same data from Amazon S3. Their analysis works, but the cloud egress charges are adding up. What can they do?
+
+Andrew: They can consider OneLake shortcut caching. First, a shortcut is a reference to a target location. Instead of making a separate permanent copy just to see data in a lakehouse, the shortcut makes that target available through OneLake.
+
+Bree: So, if we read through the shortcut, does Fabric always pull the file from S3?
+
+Andrew: Not when caching is enabled and an eligible, current copy is already cached. OneLake can keep previously read files in the workspace cache and serve later reads from there. That can reduce repeated cross-cloud transfers and associated egress costs.
+
+Bree: Where do I turn it on?
+
+Andrew: Open the workspace settings, choose OneLake, enable shortcut caching, and choose a retention period. The current supported range is one through twenty-eight days.
+
+Bree: Here's a detail I might miss on an exam: does that timer start only when the file first enters the cache?
+
+Andrew: Accessing a cached file resets its retention period. If nobody accesses the file during the configured period, it is removed from the cache. And if the source has a newer version, OneLake fetches the newer file and updates the cache.
+
+Bree: Good. So the cache doesn't mean I should expect an old copy forever. Can I manually empty it?
+
+Andrew: Yes. Reset cache removes the shortcut-cache files for that workspace. That clears the cache; it doesn't delete the shortcut target.
+
+Bree: Is every external shortcut eligible?
+
+Andrew: No. At the time of this lesson, supported sources include S3, S3-compatible storage, Google Cloud Storage, and shortcuts through an on-premises data gateway. Check current Microsoft documentation for supported sources as the product evolves.
+
+Bree: What about size? Our data team is reading one huge three-gigabyte file over and over.
+
+Andrew: There's a gotcha. Individual files larger than one gigabyte aren't cached. Enabling shortcut caching won't turn that three-gigabyte file into a cache hit. The limit applies to individual files, not simply the total size of the dataset.
+
+Bree: Suppose my dataset is made up of many smaller files. Could those be cached even if the whole dataset is bigger than one gigabyte?
+
+Andrew: Yes, provided the individual files and shortcut type meet the requirements. The threshold is per file. Of course, you still need to evaluate the workload and any costs.
+
+Bree: All right. Now let's switch from performance to recovery. Someone accidentally deletes a file from OneLake. Does shortcut caching protect it?
+
+Andrew: Don't confuse the two. Caching is about serving repeated reads of eligible remote files. File-level soft delete is a separate workspace setting that retains deleted files for a recovery period before permanent removal.
+
+Bree: What are the defaults?
+
+Andrew: Soft delete is enabled by default with a seven-day retention period. A workspace admin can change it under Workspace settings, OneLake, General, with a retention period from one to three hundred sixty-five days. Soft-deleted data is billed at the same rate as active data.
+
+Bree: Let's say I change retention from twenty-eight days to seven. Does that immediately shorten the recovery window for files deleted yesterday?
+
+Andrew: No. The changed period applies to files deleted after the change. Files already soft-deleted retain the period that applied when they were deleted.
+
+Bree: Does this setting protect everything if someone permanently deletes the entire workspace?
+
+Andrew: No. File-level soft delete does not apply when a workspace is permanently deleted. And its scope has other qualifications, so verify recovery behavior for the specific data and deletion scenario.
+
+Bree: Two retention ranges, then: shortcut cache is one to twenty-eight days, and file-level soft delete is one to three hundred sixty-five days.
+
+Andrew: Exactly. Similar words, very different purposes. Cache retention is for eligible remote reads. Soft-delete retention is for recovery after file deletion.
+
+Bree: I have another scenario. A pipeline needs to reach a firewall-protected Azure Data Lake Storage Gen2 account. What's the right approach?
+
+Andrew: Consider trusted workspace access. You configure a workspace identity and an appropriate storage-account resource instance rule, so that the specified workspace can reach the protected storage account. You still need the appropriate authorization for the request; passing the network boundary doesn't itself grant data access.
+
+Bree: So network access and data authorization are separate checks?
+
+Andrew: Exactly. And trusted workspace access requires a purchased Fabric F SKU capacity; trial capacity isn't supported. It can be used in supported scenarios including shortcuts, pipelines, warehouse COPY operations, and import-mode semantic models.
+
+Bree: When creating an ADLS Gen2 shortcut, which endpoint should I use?
+
+Andrew: Use the storage account's DFS endpoint. For external ADLS and S3 shortcuts, remember that the shortcut uses a cloud connection. Creating a shortcut using an existing connection requires permission to bind to that connection.
+
+Bree: One last safety question. If I delete the shortcut itself, do I delete the source data too?
+
+Andrew: Deleting the shortcut object leaves its target intact. But don't generalize that to files inside the shortcut. If you delete a file through the shortcut and have permission at the target, you can delete the underlying source file.
+
+Bree: Let's practice. A team rereads small S3 files and wants to reduce repeated cross-cloud egress. What setting should they examine?
+
+Andrew: Shortcut caching in the workspace OneLake settings. Choose a retention period from one through twenty-eight days, and remember that access resets the timer.
+
+Bree: A three-gigabyte remote file isn't being cached. Why?
+
+Andrew: Because individual files over one gigabyte aren't eligible for shortcut caching.
+
+Bree: Someone wants a longer recovery period for files deleted tomorrow.
+
+Andrew: A workspace admin can adjust file-level soft-delete retention, currently one to three hundred sixty-five days. That change doesn't retroactively alter the retention of files already deleted.
+
+Bree: And a firewalled storage account?
+
+Andrew: Evaluate trusted workspace access with a workspace identity and resource instance rule, plus appropriate storage authorization and a supported paid capacity.
+
+Bree: Great! Today we separated caching, recovery, and network access. Three different challenges, three different tools.
+
+Andrew: That's the key. Choose the setting based on the problem, not just the word retention. Thanks for learning with us!

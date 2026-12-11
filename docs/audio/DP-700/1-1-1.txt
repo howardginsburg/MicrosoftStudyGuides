@@ -1,0 +1,79 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew, and today we're talking about Spark workspace settings in Microsoft Fabric. By the end, you'll be able to choose a pool, troubleshoot slow starts, and distinguish a few settings that are easy to mix up.
+
+Bree: And I'm Bree. Let's start with a problem. My team has a notebook that runs well once it starts, but we spend ages waiting for the Spark session. Where should I begin?
+
+Andrew: First, check the workspace's Spark settings. Open Workspace settings, then Data Engineering and Science, then Spark settings. A workspace admin can change them. The Pool tab controls the default Spark pool. The Environment tab controls the default environment and runtime; an environment can also provide libraries or override the pool.
+
+Bree: So the pool is the compute arrangement, and the environment influences what runs on it?
+
+Andrew: That's a useful way to think about it. Let's start with the Starter Pool. It's the default for a new workspace, uses medium nodes, and has best-effort prewarmed capacity. If a warm session is available, a notebook can start in seconds.
+
+Bree: Best effort sounds like an important qualification. Can I promise my team a five-second start every time?
+
+Andrew: No. Warm capacity isn't guaranteed. If none is available, Fabric falls back to an on-demand start. The Starter Pool is a convenient first choice for interactive work, not a reservation.
+
+Bree: Suppose the workload needs a different node size or more control over scaling. Is that where a custom pool comes in?
+
+Andrew: Exactly. You choose the pool name, node family and size, minimum and maximum nodes, and the autoscaling and dynamic executor allocation settings. For a small workload, a single-node cluster can put the driver and executor on the same node.
+
+Bree: I hear two scaling terms there. Are autoscaling and dynamic executor allocation the same thing?
+
+Andrew: No, and that's a useful exam distinction. Autoscaling adjusts the number of cluster nodes within your configured limits. Dynamic executor allocation adjusts the executors as workload demand changes. Related, but they're controlling different things.
+
+Bree: I have a workspace admin role, but I can't find New Pool. What's the first thing to check?
+
+Andrew: Ask whether the capacity admin has enabled customized workspace pools in the capacity's Spark compute settings. It's on by default, but if it's disabled, the workspace admin can't create a custom pool there.
+
+Bree: What if I want a custom configuration and a warm cluster ready for a predictable morning workload?
+
+Andrew: Consider a custom live pool. It keeps clusters warm on a schedule for supported notebook sessions, including pipeline-triggered notebooks. It requires paid capacity and doesn't support Spark job definitions. If a warm cluster isn't available, Fabric falls back to on-demand provisioning.
+
+Bree: One more puzzle. The workspace default is the Starter Pool, but my notebook is running on something else.
+
+Andrew: Check its attached environment. Notebooks and Spark job definitions normally use the workspace default pool, but an environment can override it. When compute looks unexpected, inspect both settings.
+
+Bree: Let's talk capacity. I keep hearing about bursting and high concurrency. They sound like two ways to get more work done.
+
+Andrew: They address different problems. On Fabric capacity SKUs, Spark can burst up to three times the purchased Spark virtual cores. For example, an F sixty-four capacity can burst to three hundred eighty-four Spark virtual cores. That headroom can help a big job, but a capacity admin can disable job-level bursting when one job is taking too much capacity from others.
+
+Bree: And high concurrency?
+
+Andrew: That lets multiple notebooks share a Spark session, which can reduce repeated initialization. There are separate workspace settings for interactive notebooks and for pipelines running multiple notebooks. If several notebook activities in a pipeline are waiting for sessions, check the pipeline-specific high-concurrency setting.
+
+Bree: So bursting is about compute headroom, while high concurrency is about sharing a session. Different levers, different symptoms.
+
+Andrew: Exactly. There's also a maximum job lifetime in the workspace Spark Jobs setting. Eligible user-submitted jobs that exceed it are canceled, including pipeline-run notebooks and Spark job definitions. System-managed jobs, such as table maintenance and materialized lake view refreshes, are excluded.
+
+Bree: What about compatibility? Which setting decides the Spark and Python versions?
+
+Andrew: The environment selects the runtime. As of December 2026, Runtime 1.3 is generally available with Spark 3.5, Delta 3.2, and Python 3.11. Runtime 2.0 is in preview with Spark 4.1, Delta 4.2, and Python 3.13. Those versions and preview labels can change, so check current Microsoft Learn documentation when you configure a workspace.
+
+Bree: And what is the Native Execution Engine? Is that a different pool?
+
+Andrew: No. It's an acceleration option for supported Spark operations. It uses a vectorized C plus plus engine based on Velox and Gluten. You can enable it in an environment's Spark compute Acceleration settings, or set spark dot native dot enabled to true for a session. Set it to false to disable it.
+
+Bree: Does that mean every operation in my notebook gets accelerated?
+
+Andrew: Not necessarily. Unsupported operators fall back to regular Java virtual machine Spark. The big idea is that you can enable acceleration without rewriting the notebook, but acceleration doesn't apply to every operator.
+
+Bree: Let's try a few exam-style scenarios. If you're listening, take a moment to answer each one before we do. First: a developer wants a fast notebook start and doesn't want to choose node sizes. Which pool?
+
+Andrew: The Starter Pool. It's the simple default, with best-effort warm capacity. Remember that fast starts aren't guaranteed.
+
+Bree: Next: a pipeline runs several notebooks, and session startup is hurting throughput. What would you enable?
+
+Andrew: High concurrency for pipelines running multiple notebooks. That shares a session rather than repeatedly initializing one for each notebook.
+
+Bree: Third: one very large Spark job is consuming capacity needed by other work. Which control helps with fairness?
+
+Andrew: The capacity admin can disable job-level bursting. That's not the same setting as high concurrency.
+
+Bree: Last one: a team wants to accelerate supported Spark operations across notebooks in an environment without rewriting them. What do they enable?
+
+Andrew: The Native Execution Engine in the environment. Unsupported operators still fall back to standard Spark.
+
+Bree: Let's wrap up. Starter Pool for convenient starts; custom pool for control; custom live pool for scheduled warm notebook capacity. Environments can override the default pool.
+
+Andrew: And remember the pairs: workspace admins manage workspace Spark settings, while capacity admins control whether custom workspace pools are available. High concurrency shares sessions; bursting provides compute headroom. Once you match the setting to the problem, those exam scenarios become much easier.
+
+Bree: Thanks for joining us. Until next time, happy studying!

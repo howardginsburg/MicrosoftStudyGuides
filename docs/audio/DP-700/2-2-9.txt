@@ -1,0 +1,41 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're handling duplicates, missing values, and late-arriving data without accidentally hiding a bigger quality problem.
+
+Bree: And I'm Bree. Our delivery system sometimes retries a message, sometimes omits a region, and occasionally sends an event an hour late. Are those one problem or three?
+
+Andrew: Three related problems. A duplicate repeats the same logical event. A missing value lacks an expected attribute. A late event arrives after other events with later event times. Define the business rule for each before reaching for a function.
+
+Bree: For a batch of delivery records, can I just call distinct?
+
+Andrew: Distinct removes rows identical across all selected columns. If two copies of the same event differ in an ingestion timestamp, they won't be identical. You may instead deduplicate by a stable event ID. But if records with that ID contain different values, choose a deterministic winner, such as the greatest source version with a reliable tie-breaker, and retain an audit trail.
+
+Bree: Is Spark dropDuplicates on the event ID enough to choose the newest record?
+
+Andrew: No. It removes duplicates on the specified keys but doesn't express which conflicting row should win. Use a window and an explicit ordering rule when the survivor matters. Also resolve multiple source rows per target key before a Delta MERGE when they could cause ambiguous updates.
+
+Bree: Now for the missing region. Can we fill every null with Unknown?
+
+Andrew: Only if that represents the business meaning. Unknown, not applicable, empty string, and invalid input aren't always equivalent. A default can be useful for grouping, but keep a quality flag or metric. For a missing delivery ID, quarantine may be safer than inventing a value. For a missing amount, zero could falsely imply a free delivery.
+
+Bree: Which tools help?
+
+Andrew: PySpark offers null handling such as na.fill and na.drop, SQL offers COALESCE, and KQL has functions including coalesce. Check each language's treatment of nulls, strings, and types. Count what you change and preserve enough context to investigate.
+
+Bree: Streaming deduplication sounds harder because records never stop arriving.
+
+Andrew: Right. Spark must remember event keys across microbatches. Without a suitable state-bounding strategy, that state can keep growing. A watermark based on event time tells Spark how much lateness to accommodate for supported stateful operations and allows old state to be cleaned up.
+
+Bree: If I set ten minutes, are all events arriving later than ten minutes guaranteed to be discarded?
+
+Andrew: No. Spark guarantees it won't drop data within the configured lateness threshold for the relevant operation, but older data might or might not be processed. The watermark advances with observed event time, not simply the wall clock, and cleanup isn't instantaneous. A future-dated bad event can advance it unexpectedly, so validate timestamps.
+
+Bree: How does that affect duplicates?
+
+Andrew: With classic streaming dropDuplicates, include the watermark column in the deduplication key for state eviction. That means the same ID with a different event time isn't the same key. If the ID alone defines the duplicate, dropDuplicatesWithinWatermark can help when supported by the runtime. Choose a delay large enough for the expected time difference between duplicates and test the behavior.
+
+Bree: What about a sales fact that arrives before the customer details? Is that a streaming watermark issue?
+
+Andrew: Not necessarily. For a dimensional batch load, you might create an inferred customer member using the known business key, attach its surrogate key to the fact, and fill in the attributes later. An unknown customer ID needs a different policy. A late-arriving fact is also not automatically a streaming event; it may require historical dimension lookup or a batch correction.
+
+Bree: So the solution is more than adding a function: define identity, missing-value meaning, lateness expectations, and recovery.
+
+Andrew: Exactly. Measure rejected, defaulted, duplicated, and late records, and test with realistic examples. Thanks for joining us, and happy studying!

@@ -1,0 +1,43 @@
+Andrew: Welcome! I'm Andrew. Today we're diagnosing Fabric pipeline errors and designing recovery that doesn't turn one failure into a bigger problem.
+
+Bree: I'm Bree. A daily pipeline failed, and the final status just says failed. What should I inspect first?
+
+Andrew: Open the pipeline run and find the activity that failed. Its error details, input, and output help distinguish a connection problem from a bad parameter, source error, transformation failure, or destination issue. Record the run ID and time for correlation.
+
+Bree: The Copy activity reports throttling. Can I simply rerun the entire pipeline?
+
+Andrew: Maybe, but first ask whether rerunning earlier activities could duplicate data or repeat side effects. Design loads to be idempotent where possible, or restart safely from a known checkpoint. For transient throttling, bounded retries with a suitable delay can help.
+
+Bree: And if the error is an expired credential?
+
+Andrew: Repeated retries won't repair it. Fix the connection or credential, validate access, and then rerun safely. Retry conditions, where supported, can target specific errors or failure types rather than treating every failure as temporary.
+
+Bree: What happens if an activity fails but we still need to release a resource or notify someone?
+
+Andrew: Use dependency paths. A failure path can notify or run recovery when an activity fails. A completion path can run cleanup whether the preceding activity succeeds or fails. Success and skip paths express other outcomes.
+
+Bree: Can I attach both a completion path and separate success and failure paths to the same activity?
+
+Andrew: Be careful: the completion dependency cannot be combined with success or failure dependencies on that same upstream activity. Design the branching deliberately and test each outcome, including a skipped activity.
+
+Bree: What if the pipeline technically works but the business validation finds zero orders on a normally busy day?
+
+Andrew: Use a conditional check and, if zero is unacceptable, explicitly fail the pipeline with a meaningful error code and message. A Fail activity lets downstream monitoring distinguish a business-rule failure from a transport or authentication failure.
+
+Bree: Could a recovery branch accidentally make the overall pipeline look successful?
+
+Andrew: Yes. Pipeline status depends on the activity dependency design and outcomes, so test the final run status rather than assuming it. If the failure must remain visible after notification or cleanup, use an explicit failure pattern.
+
+Bree: I also saw a payload-too-large error. Does that mean the data file itself is too large?
+
+Andrew: Not necessarily. Such an error can concern activity configuration or parameter payload size. Inspect the error and reduce oversized parameters or metadata; store large data externally and pass a reference instead.
+
+Bree: My triage sequence is: locate the failing activity, classify the error, repair the cause, and rerun only when doing so is safe.
+
+Andrew: Here's another scenario. A downstream activity was skipped after an earlier failure. Fix the original failing activity, not the skipped one. Follow the dependency chain backwards and check whether an error-handling branch changed what executed.
+
+Bree: And after a fix, I should test a failure deliberately as well as a normal run, so notification and cleanup don't remain untested until the next incident. I'd also check that the alert identifies the activity that actually failed.
+
+Andrew: Keep the original error and run ID in the incident record. They help distinguish a recurrence of the same problem from a superficially similar failure in a different dependency.
+
+Andrew: Exactly. Then improve the design with appropriate retries, branches, explicit validation, and actionable alerts. Test both recovery and final status. Thanks for listening!

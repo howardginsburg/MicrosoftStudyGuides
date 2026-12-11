@@ -1,0 +1,45 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're implementing mirroring in Microsoft Fabric: making source data available for analytics with less custom replication work.
+
+Bree: And I'm Bree. Our sales application writes to an operational database. The business wants fresh reports, but we don't want every analyst querying the application database. Is mirroring a candidate?
+
+Andrew: Yes. For supported sources, Fabric manages replication into OneLake, where the data is made available in Delta format for analytical experiences. The initial data is followed by ongoing changes. It's near real time, not a promise that every transaction is visible instantly.
+
+Bree: Is mirroring just a shortcut under another name?
+
+Andrew: No. A shortcut references data at an existing target. Database mirroring generally replicates data into OneLake. There are also metadata-mirroring scenarios, such as a mirrored Azure Databricks catalog, where Fabric exposes catalog structure and uses shortcuts to access underlying data. Always check which kind applies to your source.
+
+Bree: What steps would I follow for a supported database?
+
+Andrew: First check the source-specific prerequisites: supported version and region, networking, authentication, required source settings, table eligibility, and capacity. Create the appropriate mirrored database in a Fabric workspace, establish a connection, select the database and eligible tables where applicable, and start replication. Then monitor the initial snapshot and ongoing replication status.
+
+Bree: When the status says it's running, can I assume the report is fully current?
+
+Andrew: Check more than the running label. Compare source and destination counts or control totals, inspect table-level status and latency, and test inserts, updates, and deletes. Initial snapshots can take time, and different sources have different limitations. Set an operational freshness objective and alert on lag or failures.
+
+Bree: Can my transformation notebook update the mirrored Delta files directly to fix a bad customer name?
+
+Andrew: Treat the mirrored tables as read-only. Fix the source if appropriate, or write your cleansed and enriched result into a separate downstream table. That preserves the managed replication path and makes transformation ownership clear.
+
+Bree: What can analysts do with the data?
+
+Andrew: They can use supported analytical experiences, including querying through the mirrored database's SQL analytics endpoint, using Spark where supported, and building a Power BI semantic model. Direct Lake can be an option for suitable models. Validate data types, security, and actual freshness for each consumption path.
+
+Bree: Our other source is Azure Cosmos DB for NoSQL. Are there special prerequisites?
+
+Andrew: Yes. Microsoft documents continuous backup as a prerequisite for its mirroring scenario. The replication itself doesn't consume the transactional workload's request units, but don't generalize that to every operation: querying the live source through the source data explorer does consume request units. Also check source-specific networking, permissions, and current limitations.
+
+Bree: That's a useful distinction. No replication RUs doesn't mean every source interaction is free.
+
+Andrew: Exactly. Similarly, mirroring reduces custom pipeline management, but OneLake storage, capacity, source features, and downstream analytics may have associated costs. Review current pricing rather than assuming the entire solution is free.
+
+Bree: What if our vendor's database isn't a native mirroring source, but its application can emit change records?
+
+Andrew: Consider open mirroring. The producer writes data and change information into the mirrored database's landing zone in the required format and order. Fabric processes it into managed Delta tables. The producer still owns correctly generating and delivering those changes; it's not automatic support for every arbitrary source.
+
+Bree: If a database administrator sees system objects created for replication, can they clean them up?
+
+Andrew: Not casually. Some connectors create or require source-side objects and settings. Changing them can interrupt replication. Follow the source-specific setup and recovery documentation, and coordinate maintenance with the source owner.
+
+Bree: Let's wrap up. Mirroring is managed replication for supported data sources, not an instant, writable copy or a universal replacement for transformation.
+
+Andrew: Well put. Validate prerequisites, monitor lag, secure both source and copy, and test changes end to end. Thanks for joining us, and happy studying!

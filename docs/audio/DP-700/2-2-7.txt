@@ -1,0 +1,45 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're denormalizing data: combining related information to make a particular analytical workload easier to serve.
+
+Bree: And I'm Bree. Our sales data has an orders table, a customer table, and a product table. Why would we combine them?
+
+Andrew: A normalized design stores attributes once and relates tables by keys. That's useful for managing data consistently. For a reporting or event-enrichment workload, a wider result can place the order, customer region, and product category together so consumers don't repeat the same joins.
+
+Bree: So denormalization means joining everything and keeping every column?
+
+Andrew: No. Start with a clear grain and a specific query pattern. If each row represents one order line, select only the descriptive fields needed at that grain. A wide table repeats attributes, uses storage, and must be refreshed when its inputs change. More columns do not automatically mean better performance.
+
+Bree: Let's build our order-line result. Which join should we use?
+
+Andrew: If you must preserve every order line, put orders on the left and use a left join to customers and products. A missing match leaves nulls in the dimension columns. An inner join would discard unmatched orders, which might be right for some requirements but can hide a data-quality problem.
+
+Bree: Can I fill those missing regions with Unknown and move on?
+
+Andrew: You can present a controlled unknown category, but track the unmatched rows separately. A broken key, a late-arriving dimension, and an intentionally unknown value need different follow-up. Don't let a friendly label conceal a systematic ingestion failure.
+
+Bree: We joined customers and suddenly total sales doubled. What went wrong?
+
+Andrew: A common cause is fan-out: more than one customer row matches an order's join key. Each match produces another output row, multiplying the measure. Check counts at each join, identify nonunique keys, and reconcile sums against the source. Fix the relationship or choose the correct record based on business rules; arbitrary deduplication can discard valid history.
+
+Bree: What if we keep Type 2 customer history, so several rows legitimately share the same customer business ID?
+
+Andrew: Then the business ID alone is not enough. Join using the correct dimension surrogate key already on the fact, or resolve the version whose effective interval contains the order time. That preserves historical attribution and avoids joining a single order to every historical customer version.
+
+Bree: How does the work look in PySpark?
+
+Andrew: Join the order DataFrame to a projection of the customer and product DataFrames, choose left or inner according to the requirement, and select the needed columns. For a genuinely small dimension, a broadcast join may reduce shuffle, but confirm size, executor memory, and the query plan; broadcasting isn't always faster or safe.
+
+Bree: In SQL, is the idea the same?
+
+Andrew: Yes. Use SELECT with the appropriate JOIN conditions, and persist the result if the workload justifies it. In a Warehouse, a table can hold the curated output. With a lakehouse, use an appropriate supported write engine, such as Spark, to write the Delta result.
+
+Bree: And for eventhouse telemetry?
+
+Andrew: KQL join can enrich events. The lookup operator is convenient when the left side is a larger fact or event set and the right side is a smaller dimension. It broadcasts the right side, so check the size and limits instead of applying it blindly to a huge reference table.
+
+Bree: One more catch: the customer's region changes tomorrow. Does the wide table update itself?
+
+Andrew: Only if your processing design updates or rebuilds affected rows. Decide whether reports need the region at order time or the current region, then implement the matching refresh and history behavior. A view can avoid a stored copy but still performs joins at query time.
+
+Bree: So denormalization trades repeated joins for wider data and more responsibility for freshness and correctness.
+
+Andrew: Precisely. Verify grain, join cardinality, historical meaning, and totals. Thanks for joining us, and happy studying!

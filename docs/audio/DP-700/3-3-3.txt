@@ -1,0 +1,47 @@
+Andrew: Welcome! I'm Andrew. Today we're optimizing Fabric Warehouse performance by interpreting evidence instead of treating every slow query the same way.
+
+Bree: I'm Bree. A report query is slow the first time in the morning, then much faster. Did the warehouse fix itself?
+
+Andrew: It may have experienced a cold start. Data might need to be read from remote storage, statistics may need to be created, or compute may need to become ready. Compare multiple representative executions and their history before changing the design.
+
+Bree: Can query history help distinguish remote reads?
+
+Andrew: Yes. Query Insights exposes execution history and metrics including data scanned from remote storage. Compare the first run with later runs, while remembering that workload, data, and concurrency can also change. A remote read is evidence, not proof of the only bottleneck.
+
+Bree: Could I just manually clear the cache to make every test fair?
+
+Andrew: The warehouse data cache is managed automatically; don't build a tuning strategy around manually clearing it. Consider cold and warm runs separately. Result-set caching is a distinct mechanism and can also affect comparisons, so know what you're measuring.
+
+Bree: What role do statistics play?
+
+Andrew: The optimizer uses statistics to estimate the data involved and choose a plan. Fabric can create and maintain some statistics automatically, and you can manage supported statistics explicitly. After major data changes, check whether relevant statistics are current before assuming the query itself is wrong.
+
+Bree: If a nightly load triples one customer's data, stale estimates could lead to a poor plan?
+
+Andrew: Exactly. But update statistics as a reasoned experiment, not a magical first step for every problem. Compare execution history and plans or available diagnostics, then validate whether the change actually helps.
+
+Bree: What about column types?
+
+Andrew: Use appropriate types and lengths for the data, including bounded character types when practical. Oversized strings can increase processing and make estimates less useful. Don't truncate business data just to save space; choose a size based on the contract.
+
+Bree: The same query is fast alone but slow during the morning load.
+
+Andrew: Investigate concurrency, capacity pressure, and possible blocking. Schema changes can block access even though snapshot isolation helps readers coexist with data modifications. Schedule heavy maintenance or overlapping writes thoughtfully and measure their effect.
+
+Bree: Is it useful to select every column while I'm testing?
+
+Andrew: Usually test the real projection and predicates. Reading unnecessary columns and rows increases work. Simplify the query, push selective filters where possible, and inspect join cardinality without changing the business answer.
+
+Bree: When should we scale capacity?
+
+Andrew: After understanding whether the workload is genuinely resource-bound and whether simpler changes help. Scaling may improve headroom, but it doesn't correct invalid joins, stale assumptions, or an inefficient query. Compare cost and service objectives.
+
+Bree: The pattern is separate cold from warm, examine stats and workload, reduce unnecessary processing, and compare comparable runs.
+
+Andrew: And keep correctness fixed throughout the experiment. A faster query that omits a necessary join or excludes valid rows is a regression, not an optimization. Compare results as well as duration, and record the workload conditions that produced each measurement.
+
+Bree: That gives us a repeatable baseline for the next load or capacity change, and helps us explain why a particular improvement was worth the operational effort.
+
+Andrew: Include the time of day and concurrent workload in that baseline. Otherwise a quiet test run can make a change look better than it behaves during the daily peak.
+
+Andrew: Exactly. Thanks for joining us!

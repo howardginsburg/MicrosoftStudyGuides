@@ -1,0 +1,49 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're creating and managing OneLake shortcuts, a way to use existing data without maintaining another full copy.
+
+Bree: And I'm Bree. My marketing team has a lakehouse, and sales already maintains a product table elsewhere. Could I make that table available without scheduling a nightly copy?
+
+Andrew: Often, yes. A shortcut is an object in OneLake that points to a target location. To a supported consumer it appears at the shortcut path, while the data remains at the target. You avoid a separate ingestion copy, but access still depends on the target being available and authorized.
+
+Bree: What would I actually do in my lakehouse?
+
+Andrew: Choose New shortcut, select a supported source, identify the target folder or table, configure the required connection or authorization, and create it in the appropriate location. Verify that your target is the intended dataset and that the users and engines can read it.
+
+Bree: What is the difference between placing it in Tables and Files?
+
+Andrew: The Tables area is for recognized table data. A suitable Delta table shortcut placed at the top level can be discovered as a lakehouse table and queried by supported engines, including through the SQL analytics endpoint. Schema shortcuts can expose a supported collection of tables. In Files, shortcuts can be nested and point to various file formats, but the lakehouse doesn't automatically discover them as tables.
+
+Bree: So if a Delta folder is under Files and doesn't appear in SQL, the data hasn't necessarily vanished?
+
+Andrew: Exactly. Spark can read an appropriate path directly, but table discovery and SQL exposure depend on the location and format. Check naming, metadata synchronization, permissions, and compatibility before assuming the shortcut is broken.
+
+Bree: What happens when the source belongs to another Fabric workspace?
+
+Andrew: For an internal OneLake shortcut, access generally uses the calling user's identity against the target. The person reading the shortcut needs appropriate access at the destination and the target. However, the identity used can differ for particular query paths, including delegated identity mode in T-SQL or Direct Lake over SQL. Review the current security documentation and test the actual path.
+
+Bree: What about data in an external storage account?
+
+Andrew: External shortcuts such as Azure Data Lake Storage and Amazon S3 use a configured cloud connection. Its authorization and sharing are important: granting access through a shortcut is not the same as giving every reader their own external storage credentials. Limit connection permissions and test what each audience can reach.
+
+Bree: We read a large S3 dataset every day. Won't cross-cloud traffic be expensive?
+
+Andrew: It can be. OneLake shortcut caching can reduce repeat cross-cloud reads for supported sources. A workspace admin can enable it in the OneLake workspace settings and choose a retention period. It isn't the same feature as Spark's intelligent cache, which accelerates repeated reads on Spark compute.
+
+Bree: Does cache mean we'll always see stale data?
+
+Andrew: Not by definition. OneLake checks whether the remote file has a newer version and can refresh the cached copy. Still, freshness, source behavior, costs, and supported cache scenarios should be verified for the workload. Don't promise instantaneous end-to-end results for every consumer.
+
+Bree: If I delete the shortcut, do I delete sales' original table?
+
+Andrew: Deleting the shortcut object leaves its target intact. But deleting a file inside a shortcut can delete the target file if your permissions allow that operation. Also, renaming or deleting the target can break the shortcut. Make those distinctions clear in operating procedures.
+
+Bree: How should we manage a large collection of shortcuts?
+
+Andrew: Use consistent names, document ownership and target dependencies, monitor failures, and consider the OneLake Shortcuts REST API for repeatable provisioning. Review permissions when a connection or source changes. A shortcut is a dependency, not an archival backup.
+
+Bree: Quick challenge: a team wants a second isolated copy it can change independently. Is a shortcut sufficient?
+
+Andrew: No. Since it refers to the source, use an appropriate copy or transformation process when independent data and lifecycle are required.
+
+Bree: Zero-copy access is useful, but the source, permissions, and location still matter.
+
+Andrew: Precisely. Thanks for joining us, and happy studying!

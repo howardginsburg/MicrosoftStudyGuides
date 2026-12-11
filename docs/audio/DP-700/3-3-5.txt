@@ -1,0 +1,47 @@
+Andrew: Welcome! I'm Andrew. Today we're optimizing Spark in Fabric by matching compute and execution strategy to the workload.
+
+Bree: I'm Bree. My notebook spends two minutes starting and only thirty seconds processing. Do I need more executor memory?
+
+Andrew: Probably not as the first response. Separate startup time from execution time. A prewarmed starter pool or a suitable session reuse strategy can reduce repeated startup overhead. Check workspace configuration and eligibility rather than assuming every run can share a session.
+
+Bree: What is high concurrency mode?
+
+Andrew: It allows compatible notebook workloads to share a Spark session under supported conditions. That can reduce repeated startup costs. Security, environment, lakehouse, and configuration compatibility matter, and active sessions still consume capacity.
+
+Bree: Our next workload is different: a massive aggregation runs for an hour. How do we choose a pool?
+
+Andrew: Inspect CPU, memory, shuffle volume, data size, and task distribution. Choose a pool and node size appropriate to that evidence. Autoscaling and dynamic allocation can adapt to varying work, but capacity limits and startup delays still matter.
+
+Bree: Bigger nodes for every job?
+
+Andrew: No. Small jobs may waste resources on oversized nodes, while a memory-heavy shuffle may need more memory or a better partitioning strategy. Compare total duration and capacity consumption using realistic inputs.
+
+Bree: The Spark UI shows one task processing ten times more data than the others.
+
+Andrew: That's a sign of skew. Examine the join or grouping key and task metrics. A suitable repartitioning or join strategy may reduce the imbalance, but repartitioning also costs a shuffle. Verify with a new run instead of assuming it helped.
+
+Bree: I've heard of the Native Execution Engine. What does it do?
+
+Andrew: It can accelerate supported Spark operations using a native, vectorized execution path. It may fall back for unsupported operations. Enable it where supported and benchmark the actual workload; an I/O-bound job may gain little compared with a compute-heavy transformation.
+
+Bree: What about intelligent cache? Should I manually cache every DataFrame as well?
+
+Andrew: Intelligent cache can accelerate supported repeated reads of storage data. Spark DataFrame caching is a separate choice. Cache only when reuse justifies its memory cost, and release cached data when appropriate. Unnecessary caching can make memory pressure worse.
+
+Bree: Could a large collect operation be the bottleneck even with many executors?
+
+Andrew: Absolutely. Collect moves results to the driver, which can run out of memory. Filter or aggregate in distributed Spark first, and bring back only what is needed.
+
+Bree: How do we know an optimization really worked?
+
+Andrew: Compare similar runs: input volume, startup time, stage duration, shuffle, resource use, and output correctness. Change one major factor at a time, and ensure the speed gain is worth the capacity cost.
+
+Bree: Match the fix to startup, compute, I/O, skew, or memory instead of guessing.
+
+Andrew: For many small independent notebook tasks, consider supported parallel orchestration rather than repeatedly starting isolated sessions. Bound the concurrency to available capacity, though: too many simultaneous jobs can queue or interfere with one another.
+
+Bree: And if the job is waiting on a slow external source, extra Spark executors alone may just create more pressure on that source. We should measure source response time as well as the Spark stages.
+
+Andrew: Keep the chosen environment and runtime consistent during comparisons. A runtime change can alter both available optimizations and execution behavior, so record it alongside the measurements.
+
+Andrew: Exactly. Thanks for listening, and happy studying!

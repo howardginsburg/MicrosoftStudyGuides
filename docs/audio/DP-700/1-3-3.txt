@@ -1,0 +1,49 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're protecting data at four different levels: rows, columns, objects, and folders.
+
+Bree: I'm Bree. Our sales organization has one table for several regions. East and West teams need the same columns, but each should see only its own customers. What do we use?
+
+Andrew: Row-level security, or RLS. In a Fabric warehouse or SQL analytics endpoint, you can implement SQL RLS using a predicate function and a security policy. The predicate describes which rows are visible to the querying principal, and the policy attaches it to the table.
+
+Bree: Is it just a WHERE clause that every report author has to remember?
+
+Andrew: No. The database enforces the filter for queries through that SQL layer. You might map users or groups to regions, then have the predicate consult the appropriate mapping. Design and test the identity logic carefully: a department name isn't necessarily the same thing as a database user name.
+
+Bree: Suppose every region can see a customer record, but only a restricted team should see the tax identifier.
+
+Andrew: That's column-level security, or CLS. Grant SELECT on the columns the analysts need, rather than automatically granting every column. For example, permit customer name and region but exclude the identifier. Manage access through database roles where practical so changes are easier to maintain.
+
+Bree: What happens when their application asks for every column with SELECT star?
+
+Andrew: If that request includes a column they are not authorized to select, it fails rather than quietly removing the column. Have applications request explicit allowed columns and test them as the intended user.
+
+Bree: What about keeping the entire payroll table away from the sales team?
+
+Andrew: That's object-level security: permissions on a table, view, or other supported database object. In SQL you can grant, revoke, or deny supported permissions. Remember that connecting to the warehouse also requires the appropriate Fabric item or workspace access; SQL object permissions and Fabric access work together.
+
+Bree: If we grant SELECT only on a view, should we still check whether the person has other broader grants?
+
+Andrew: Absolutely. Effective permissions can come from several places. Check workspace roles, direct item permissions, database roles, and group membership. A carefully designed view isn't a useful boundary if the same person already has broader access through another route.
+
+Bree: Now our raw files are in the lakehouse rather than a warehouse. Can I use those SQL policies to protect every possible Spark or file access path?
+
+Andrew: No. SQL security applies at the SQL endpoint, not automatically to direct OneLake file access. For supported items, OneLake security roles provide data-plane grants for tables and folders and can include row and column restrictions. Check engine support and identity behavior for each route.
+
+Bree: Let's say a role grants Read on a regional subfolder. Can the team browse its parent folder?
+
+Andrew: OneLake allows the listing and traversal needed to reach that subfolder. The grant also inherits down to its files and child folders, but it does not grant access to sibling folders or files just because they share a parent.
+
+Bree: Can I create a second OneLake role that denies access granted by the first?
+
+Andrew: No. OneLake security roles grant access; they aren't deny rules. Effective access can combine grants across roles, so a broad grant can undermine a narrow one. Workspace Admins, Members, and Contributors retain elevated access and aren't restricted by these roles.
+
+Bree: Does that mean we need to test more than one way of reading?
+
+Andrew: Definitely. Use representative identities, including someone in multiple groups. Test permitted and forbidden rows, columns, tables, and folders through each supported engine your users will employ. Where a storage operation cannot safely enforce a row or column restriction, OneLake may block it rather than return filtered data.
+
+Bree: One last puzzle: I want to show the last four digits of an identifier, not hide the column entirely. Is that CLS?
+
+Andrew: That's a candidate for dynamic data masking, which changes the query result for a nonprivileged user. It's different from denying column access, and it has important inference limitations.
+
+Bree: Rows, columns, whole objects, or paths: choose the level that matches the requirement, and don't confuse the SQL path with OneLake.
+
+Andrew: Exactly. Thanks for joining us!

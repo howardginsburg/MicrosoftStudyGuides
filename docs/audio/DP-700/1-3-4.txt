@@ -1,0 +1,51 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're exploring dynamic data masking in Fabric's warehouse and SQL analytics endpoint.
+
+Bree: I'm Bree. Our support team needs to recognize an account number, but shouldn't routinely see the whole value. Can masking help?
+
+Andrew: It can reduce accidental exposure. A mask is defined on a column and changes the value returned to users who have permission to query it but don't have permission to see it unmasked. The underlying stored value is not changed.
+
+Bree: So if a support agent gets a masked answer, payroll can still see the original?
+
+Andrew: Yes, if payroll has the required SELECT and UNMASK permissions at an appropriate scope, or another applicable elevated permission. The same query can therefore return different-looking values to different principals.
+
+Bree: What kinds of masks can we choose?
+
+Andrew: The default mask depends on the data type: strings commonly become X characters, numeric values become zero, and date values get a default date. An email mask reveals the first character and presents a fixed masked email-shaped result. A random mask returns a value in a chosen numeric range.
+
+Bree: And for our account-number scenario?
+
+Andrew: A partial string mask can expose a chosen prefix and suffix with custom padding between them. For instance, you might expose only the last four characters. Make sure the column type and the business use case suit that function, and test short and unusual values too.
+
+Bree: How does the engineer actually add the mask?
+
+Andrew: A mask can be specified when a table column is created, or added to an existing column with ALTER TABLE and ALTER COLUMN, followed by ADD MASKED WITH and the selected function. To remove it, use ALTER COLUMN with DROP MASKED. Those operations change the mask definition, not the underlying stored values.
+
+Bree: Can every analyst change that definition?
+
+Andrew: No. Adding, replacing, or removing a mask requires ALTER ANY MASK and ALTER on the table. Give those privileges only to appropriate administrators. Someone who just needs to see masked values needs SELECT; someone authorized to see the original also needs UNMASK at the relevant scope, or database CONTROL.
+
+Bree: Our test account is a workspace Contributor, and it keeps seeing the full email address even after the mask is applied. Is the feature broken?
+
+Andrew: Probably not. Workspace Admins, Members, and Contributors have elevated database access and see unmasked data by default. Test the mask with a genuinely nonprivileged principal who has SELECT but lacks UNMASK, and separately test an authorized principal.
+
+Bree: Could we just make everyone a Viewer and call the sensitive data safe?
+
+Andrew: No. Dynamic masking is not encryption, and it is not a substitute for authorization. A user who can query a masked salary column may be able to infer values by repeatedly filtering ranges and observing which rows match, even though the displayed salary is masked.
+
+Bree: So masking changes the displayed answer, but the query's behavior can still reveal information.
+
+Andrew: Precisely. If the person shouldn't have access to a column at all, use column-level security to deny or withhold that access. Use row-level security where appropriate, limit query access, and apply least privilege. Also secure any alternate routes to the underlying data; a SQL mask is not a blanket rule for direct OneLake files.
+
+Bree: What should our acceptance test include beyond a quick SELECT?
+
+Andrew: Test each intended role, the exact columns and functions, and representative values. Check that the ordinary support account sees the intended masked result, the privileged account sees the original, and users without SELECT can't query the column. Consider reports, exports, and any alternate access path in the design.
+
+Bree: Quick challenge: the support team needs just the last four characters. Which function?
+
+Andrew: Partial. Then verify that their effective permissions don't include UNMASK or broader control.
+
+Bree: And if a security officer wants to be certain nobody can infer a salary through ad hoc queries?
+
+Andrew: Don't rely on masking alone. Restrict access to the data and combine appropriate controls.
+
+Bree: Thanks for joining us. Happy studying!

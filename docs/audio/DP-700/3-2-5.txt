@@ -1,0 +1,45 @@
+Andrew: Welcome! I'm Andrew. Today we're resolving Eventstream errors, from an invalid configuration to a live stream that's losing events.
+
+Bree: I'm Bree. My team built a stream from a source to an Eventhouse, but publishing fails. Where do we look?
+
+Andrew: Start with authoring validation. Confirm the source and destination are valid and that the operations are connected appropriately. A filter with no valid downstream destination can leave the configuration incomplete. Resolve the specific validation message before publishing again.
+
+Bree: Once published, our source shows incoming events, but the destination table stays empty. Does that prove Eventhouse is broken?
+
+Andrew: No. Follow the event path node by node. In Eventstream, inspect Data insights for incoming and outgoing event counts, processing errors, failures, and skipped events. Then open the relevant node's runtime logs for more detail.
+
+Bree: If source incoming and outgoing counts rise, but the destination reports processing failures, that narrows the suspect area.
+
+Andrew: Exactly. Check destination credentials, permissions, mapping, data format, and the actual error. If a transformation drops events, inspect its filter condition and schema assumptions. Compare counts over the same time interval, allowing for processing delay.
+
+Bree: Suppose an upstream system renamed a field used by the filter.
+
+Andrew: That could cause errors or change which events pass. Inspect the event payload securely, update the transformation or coordinate a compatible source change, and test with representative events. Be explicit about handling missing fields.
+
+Bree: How can I tell a bad connection from a system that's simply falling behind?
+
+Andrew: Connection errors and processing failures suggest a fault; rising backlog or watermark delay can suggest throughput is below the incoming rate. Investigate both metrics and logs. A growing queue may result from a slow destination, expensive transformation, or capacity limitation.
+
+Bree: If I see skipped events, is retry always safe?
+
+Andrew: Not automatically. Understand why they were skipped, whether the source retains them for replay, and whether reprocessing can create duplicates. Preserve identifiers or use an appropriate deduplication strategy where the business requires it.
+
+Bree: Can we monitor more than one stream without opening every node?
+
+Andrew: Where supported and enabled, workspace monitoring can send Eventstream status, metrics, and error information to queryable logs. Check current feature availability and schema. A query or alert can highlight a sustained backlog or recurring failure across streams.
+
+Bree: What if a particular source doesn't provide the preview or error details I expect?
+
+Andrew: Connector capabilities differ. Check the connector documentation, then verify delivery using available source metrics, destination counts, and known test events. Absence of an error message is not proof of successful delivery.
+
+Bree: Finally, after the fix, I should send a test event and check it all the way through?
+
+Andrew: Yes. Validate the content and timestamp in the destination, compare counts, and monitor for a while. Check for both gaps and duplicates before declaring recovery complete.
+
+Bree: And if the pipeline has a retry policy, I shouldn't assume every failed attempt represents permanently lost data.
+
+Andrew: Right. Separate temporary attempts from final failures and confirm the eventual destination outcome. Conversely, a source count alone doesn't establish that the event passed every filter and reached the intended table.
+
+Bree: If the event should have been filtered intentionally, I should account for that expected reduction too. Matching raw source and destination counts blindly could falsely suggest data loss.
+
+Bree: Trace the path, use node metrics to narrow the issue, then use runtime detail to fix it. Thanks for listening!

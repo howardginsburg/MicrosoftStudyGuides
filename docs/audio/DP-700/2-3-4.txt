@@ -1,0 +1,59 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're processing live events with Microsoft Fabric Eventstream.
+
+Bree: I'm Bree. Imagine a chain of coffee shops sending transactions as they happen. The operations team wants suspiciously large orders sent for investigation, and analysts want a lakehouse history. How would we build that?
+
+Andrew: Think in three stages: connect a source, shape or route the events, and configure destinations. Eventstream provides a low-code way to put those stages together, with a SQL operator available for supported custom query logic.
+
+Bree: What could be a source?
+
+Andrew: Azure Event Hubs is one example. Depending on the connector and configuration, other supported services can provide events too. For a first experiment, sample data can help a team explore the processing experience before connecting production systems.
+
+Bree: What exactly is the default stream?
+
+Andrew: It's the stream associated with the eventstream's source events before your downstream transformations. You can connect consumers to that raw flow, while another branch applies processing. A derived stream represents the output of processing and can be discovered and reused by downstream consumers.
+
+Bree: So if several teams need the same cleaned events, we can create the cleaned flow once rather than reproducing the filter in every downstream application?
+
+Andrew: That's the idea. Define and publish a derived stream, then let authorized consumers use it. Treat the derived schema as a contract: if you rename or remove a field, check the impact on consumers.
+
+Bree: Let's process those orders. We only want real transactions, not the test events from the training stores.
+
+Andrew: Add a Filter operation using the field that identifies test transactions. Then use Manage fields to select, rename, or create the attributes your consumers need. Preview the output to confirm the right events and fields are present.
+
+Bree: Some transactions include an array of purchased items. Can we examine products individually?
+
+Andrew: An Expand operation can turn array elements into separate events or rows for downstream processing. Be aware that expansion changes the event count. One order containing three items can become three output records, so don't accidentally count those records as three orders.
+
+Bree: We also receive a second feed from another ordering platform. Can we combine them?
+
+Andrew: A Union operation can combine streams, but check the input schemas carefully. The documented behavior can drop fields that don't match across inputs. Align field names and compatible types first, then inspect the output instead of assuming every source-specific attribute survives.
+
+Bree: What about five-minute sales totals per store?
+
+Andrew: A grouping and windowed aggregation can calculate those. Define the grouping key, time window, and aggregate deliberately. A windowed total isn't an individual transaction, so make sure the destination schema and consumers expect aggregated results.
+
+Bree: Where do we send the results?
+
+Andrew: An Eventhouse destination supports KQL-based operational analysis. A lakehouse destination can store events in Delta tables for lakehouse processing. An Activator destination can support action based on conditions. A derived stream provides a reusable processed feed.
+
+Bree: Can I just save my changes and assume the production pipeline is using them?
+
+Andrew: No. In edit mode, configure the nodes and connections, inspect test results and authoring errors, and publish the changes to make them live. After publication, monitor the live flow and the destination, not just the preview.
+
+Bree: Where does SQL fit if the visual operators aren't enough?
+
+Andrew: The SQL operator uses the Azure Stream Analytics query language. You can write filtering, transformations, and windowed aggregation, define output aliases, test the query, configure the destination, and publish.
+
+Bree: Can I freely chain that SQL operator with all the built-in operators?
+
+Andrew: Not on the same processing path under the current documented limitations. Chaining multiple SQL operators in one path isn't supported either. Plan the topology around those restrictions and check the current product documentation.
+
+Bree: Quick challenge: several teams need an identical filtered stream, and some downstream field names disappeared after combining two sources. What do we investigate?
+
+Andrew: Publish a derived stream for reusable filtered output. For the missing fields, inspect the Union input schemas and align the fields before combining them.
+
+Bree: So reliable Eventstream processing means deliberate schemas, tested transformations, correct destinations, and publishing and monitoring the result.
+
+Andrew: Exactly. Low code still deserves careful design.
+
+Bree: Thanks for joining us. Happy studying!

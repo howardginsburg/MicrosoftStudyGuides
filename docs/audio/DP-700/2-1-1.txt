@@ -1,0 +1,45 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're designing full and incremental data loads: how to keep an analytical copy useful without moving everything every time.
+
+Bree: And I'm Bree. Suppose an online store has ten million orders, but only a few thousand change each day. What's the simplest starting point?
+
+Andrew: A full load reads the entire selected source each run. It's easy to reason about and can be sensible for small tables, occasional refreshes, or sources without trustworthy change tracking. You still need to choose whether the destination is replaced or appended to; a full read followed by an append can duplicate the entire dataset.
+
+Bree: And incremental means only the changes?
+
+Andrew: After an initial baseline, yes. It reduces repeated movement, but introduces state and recovery questions. A watermark pattern uses a column that reliably advances whenever a row is inserted or updated, such as a suitable modification timestamp or row version. Store the last successfully processed value and select newer rows next time.
+
+Bree: What if an order changes but its modified timestamp doesn't?
+
+Andrew: That change is invisible to the watermark. An increasing order ID alone might detect inserts but won't detect later edits to existing orders. Also, a null watermark cannot satisfy a greater-than comparison. In Fabric Copy job, initial null handling is configurable; later incremental runs exclude rows whose watermark is null.
+
+Bree: How would we build the logic in a pipeline?
+
+Andrew: Read the old value from a control table with Lookup, determine a new upper boundary, and copy rows greater than the old boundary and at or below the new one. Only after the destination write succeeds should you persist the new boundary. Make retries safe: a failed run may have partially written data, so use an idempotent merge, staged replacement, or another deliberate recovery method.
+
+Bree: Can I just use the highest timestamp I see and forget about timing?
+
+Andrew: Not without checking source consistency. Changes during the copy, equal timestamps, clock behavior, and transactions committed late can cause gaps. Choose a reliable source boundary and isolation strategy, and test ties and concurrency. Some designs deliberately overlap windows and deduplicate, but overlap needs an idempotent destination.
+
+Bree: What about deleted orders?
+
+Andrew: A watermark query against the surviving source rows can't discover a hard delete. Change data capture, or CDC, reads a supported source's change information and can capture inserts, updates, and deletes. Confirm connector and destination support, source prerequisites, and retention. If a job is down longer than retained change history, you may need a new baseline.
+
+Bree: Does Fabric offer a way to avoid hand-building the control table?
+
+Andrew: Yes. Copy job supports incremental copying for eligible sources, tracks progress, and resumes from the last successful run. Its first incremental run establishes a full baseline, and later runs move qualifying changes. CDC and watermark options depend on the source. It can also copy changed files based on modification time.
+
+Bree: If the copy is wrong, can I reset the job?
+
+Andrew: Reset clears the selected incremental state, so the next run behaves like an initial run. It doesn't clear the destination. If the destination appends, previously loaded rows may appear again. Plan a safe replacement or an appropriate merge before resetting.
+
+Bree: Let's put changes into a Delta lakehouse table. Where does MERGE fit?
+
+Andrew: Match incoming records to existing records on a stable business key, update matches, and insert new keys. Deduplicate conflicting source changes first, using a reliable ordering rule. A delete clause for target rows absent from the source is appropriate only when the source represents the complete relevant snapshot, not merely today's incremental batch; otherwise you'd delete valid unchanged rows.
+
+Bree: Quick challenge: the business wants source deletes reflected, and the source supports CDC.
+
+Andrew: Start with CDC, validate the supported connector and destination behavior, then test deletion and recovery end to end. A watermark alone won't do it.
+
+Bree: Full loads are simple; incremental loads save movement but need reliable change detection and safe checkpoints.
+
+Andrew: Exactly. Thanks for joining us, and happy studying!

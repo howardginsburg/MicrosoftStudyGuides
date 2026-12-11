@@ -1,0 +1,57 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we are building a safer way to develop database schema using SQL database projects.
+
+Bree: And I'm Bree. My team keeps changing warehouse tables directly. Each environment ends up a little different, and no one is quite sure which change came first.
+
+Andrew: That is a great reason to treat schema as code. A SQL database project represents objects such as tables, views, and procedures as files. The project can live in source control, where changes can be reviewed and versioned.
+
+Bree: So the project describes the desired schema rather than just being another live database?
+
+Andrew: Exactly. It gives developers a place to make and validate changes before applying them to a target. For Fabric Warehouse development, use an SDK-style project based on Microsoft Build SQL and select the Fabric data warehouse target platform.
+
+Bree: How do I get started if the warehouse already exists?
+
+Andrew: You can create a project from an existing database or warehouse, or start a new project and add your object definitions. Visual Studio Code's SQL Database Projects and SQL Server extensions provide a development workflow, together with a suitable .NET SDK.
+
+Bree: Let's say I add a column to a table definition and press Build. Does production immediately get the column?
+
+Andrew: No. Build validates the project and produces a database package, commonly called a DACPAC. That package represents the schema model. The live target changes only when you publish or otherwise deploy the package.
+
+Bree: That distinction feels exam-worthy. Build creates the artifact; publish applies changes.
+
+Andrew: Precisely. Think about the safe sequence: edit, build, review, then publish to an appropriate target. Deployment tooling compares the package with the target and generates changes, so inspect the deployment plan and settings before applying it.
+
+Bree: Could publishing remove or alter something important?
+
+Andrew: It can change the target schema. The exact actions depend on differences and publish options, so test in a nonproduction environment, review the plan, and follow your change controls. Never assume a schema deployment is risk-free.
+
+Bree: What if I mistype the SQL or use an unsupported feature?
+
+Andrew: The build or publish can fail. The target platform matters because it controls which SQL constructs are valid for that project. Read the actual diagnostic, correct the source, and rebuild instead of treating a package creation failure as a networking problem.
+
+Bree: And when the build succeeds, where do Git and the DACPAC fit together?
+
+Andrew: Git versions the project source: the SQL definitions and project configuration. A build creates the DACPAC artifact from that source. Your deployment process publishes the artifact to a target. The build artifact and the source repository serve different roles.
+
+Bree: Does this only apply to a Fabric Warehouse?
+
+Andrew: Fabric SQL database also has source-control integration, but it has its own behavior. Its integration generates project-related files for database schema and uses build and publish operations when updating from source control. Follow the documentation for that item type rather than assuming every warehouse and database workflow is identical.
+
+Bree: If a generated project file is recreated by that integration, should I hand-edit it to fix a problem?
+
+Andrew: Not if the integration owns and regenerates it. Fix the underlying schema or supported source definitions instead. A manual change to a generated file could be overwritten the next time it is produced.
+
+Bree: Quick challenge. A developer builds successfully but sees no new column in the target warehouse. What was missed?
+
+Andrew: Publishing. Building the project alone does not apply the schema changes to the live warehouse.
+
+Bree: A project fails because it uses a SQL feature that the target doesn't support. First step?
+
+Andrew: Read the diagnostic, verify the project target platform, and correct the unsupported SQL. Then build again.
+
+Bree: And why put project source in Git?
+
+Andrew: To review, track, and collaborate on schema changes. The DACPAC is a build output, not a substitute for maintaining the source project.
+
+Bree: So our takeaway is schema as code, validation before deployment, and a clear separation between Build and Publish.
+
+Andrew: Exactly. Those boundaries make database changes more repeatable and much easier to reason about. Thanks for listening, and happy studying!

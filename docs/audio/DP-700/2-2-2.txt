@@ -1,0 +1,49 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we'll choose among Dataflows Gen2, Spark notebooks, KQL, and T-SQL for transformation in Microsoft Fabric.
+
+Bree: I'm Bree. Four choices sound like four ways to do exactly the same thing. How do I decide?
+
+Andrew: Start with the destination and the data, then consider the team's skills, scale, and operational needs. There's overlap, but each tool has a natural home. Let's give each one a problem.
+
+Bree: A finance analyst wants to combine several spreadsheets, rename columns, fix data types, and load a table without writing a large program.
+
+Andrew: Dataflows Gen2 is a good starting point. Power Query provides a visual, low-code experience, backed by the M language, for connecting, shaping, and loading data to supported destinations. The analyst can inspect applied steps and make repeatable transformations instead of manually editing each spreadsheet.
+
+Bree: Does low-code mean there are no performance decisions?
+
+Andrew: Not at all. Query folding can push supported operations back to a source, reducing unnecessary data movement. Check whether each connector and transformation can fold. For large eligible ingestions, Fast Copy can use a copy engine; its availability depends on the source, transformation steps, destination, and configuration. Check the indicators and refresh history instead of assuming it ran.
+
+Bree: What if a grouping step prevents Fast Copy?
+
+Andrew: A common pattern is to stage the eligible ingestion in one query and reference that staged data in another query for more complex transformations. The details vary by connector, so test the actual plan and refresh.
+
+Bree: Next scenario: an engineer needs to process a large set of JSON documents, run custom Python logic, and build machine-learning features.
+
+Andrew: A Spark notebook is a strong fit. It gives you PySpark and Spark SQL, along with supported libraries and distributed processing. You can parse nested data, join it to reference tables, and write Delta results. The flexibility comes with responsibility for testing, dependency management, Spark performance, and cluster behavior.
+
+Bree: If I know SQL, must I learn Python to use Spark?
+
+Andrew: No. Spark SQL lets you express many transformations in SQL within a notebook. Just remember it's Spark SQL, not necessarily identical to every T-SQL feature. Choose syntax that your execution engine supports.
+
+Bree: What about millions of device events in an eventhouse?
+
+Andrew: KQL is designed for exploring and shaping event and time-series data there. You might filter with where, derive fields with extend, select columns with project, and aggregate with summarize. For suitable recurring processing, an update policy can transform data as it is ingested; a materialized view can maintain supported aggregate results.
+
+Bree: Are those two just different names for the same thing?
+
+Andrew: No. An update policy operates on newly ingested data and writes to a target table. A materialized view maintains a supported aggregation over source data. They have different constraints and failure considerations, so select based on the desired result and verify the actual design.
+
+Bree: Last scenario: a team maintains relational sales tables and uses stored procedures for nightly transformations.
+
+Andrew: T-SQL in a Fabric Warehouse is a natural choice. Use set-based joins, filters, and aggregations to transform data where the tables live. Procedures can package repeatable logic and be orchestrated by a pipeline.
+
+Bree: Could that same T-SQL procedure write directly to the lakehouse through its SQL analytics endpoint?
+
+Andrew: Not to the underlying lakehouse tables. That endpoint supports querying, but its table data is read-only through T-SQL. Use a supported lakehouse write path such as Spark, or choose a Warehouse if T-SQL writes are central to the requirement.
+
+Bree: And the pipeline?
+
+Andrew: Think of it as the conductor. It can orchestrate supported copy and transformation activities, including a dataflow, notebook, or stored procedure. Orchestration and transformation are complementary choices.
+
+Bree: So: visual preparation, Dataflow; extensible distributed code, notebook; event analytics, KQL; relational warehouse logic, T-SQL.
+
+Andrew: Exactly. Validate connector support and performance for the real workload. Thanks for joining us, and happy studying!

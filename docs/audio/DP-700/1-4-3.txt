@@ -1,0 +1,65 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we'll design a reusable Fabric orchestration pattern using pipelines, parameters, notebooks, and dynamic expressions.
+
+Bree: And I'm Bree. Our team receives a different number of files each day. We want to process each file without creating a separate pipeline for every name.
+
+Andrew: Start with a driver pipeline. It can obtain a list of files using a suitable metadata activity, then pass that array to a ForEach activity. Inside the loop, invoke a notebook, copy, or child pipeline for the current file.
+
+Bree: How does the activity inside the loop know which file it's working on?
+
+Andrew: Use the current item expression. In Fabric pipeline dynamic content, at sign item open parenthesis close parenthesis refers to the current element inside the ForEach. You can access a property of that item, such as its name, and pass it as an activity parameter.
+
+Bree: Why pass a parameter instead of hard-coding the name in the notebook?
+
+Andrew: Reuse. The same notebook can process different files or partitions. The parent supplies the value for each run, while the notebook contains the shared logic.
+
+Bree: How does the notebook receive the value?
+
+Andrew: Define a parameter cell in the notebook and pass base parameters from the notebook activity. Use matching parameter names and sensible defaults for interactive development. Test both direct runs and pipeline runs.
+
+Bree: What is the difference between a pipeline parameter and a variable?
+
+Andrew: A parameter supplies a value to a run and is not meant to be changed during that run. A variable holds pipeline state that activities can set or append to. Choose the simplest mechanism and be careful with shared mutable variables in parallel iterations.
+
+Bree: Why careful in parallel?
+
+Andrew: Multiple iterations can run concurrently, so a shared variable can produce confusing or unreliable results if several iterations update it at once. Prefer per-item outputs or a durable design suited to concurrent work; use sequential execution when the logic requires it.
+
+Bree: Can I control how many files run at once?
+
+Andrew: ForEach supports sequential execution or parallel execution with a batch count. Tune concurrency against source limits, Spark capacity, destination throughput, and cost. More parallelism is not automatically better.
+
+Bree: What if each file needs the same sequence of copy, validate, and transform?
+
+Andrew: Put that sequence in a reusable child pipeline. The parent can invoke it and pass the current file name as a parameter. The Invoke pipeline activity can wait for completion when later steps need the result. Check the activity version and connectivity requirements if the child is in another workspace.
+
+Bree: Suppose validation fails for a file. How do we keep the error visible?
+
+Andrew: Use activity dependencies and failure paths deliberately. Log useful context, report the failure, and use a Fail activity when the overall process should fail. Avoid swallowing an error and reporting a successful run when data wasn't processed.
+
+Bree: Can dynamic expressions use the output of an earlier activity?
+
+Andrew: Yes. You can reference an activity's output, pipeline parameters, and functions such as concatenation or date formatting. Verify the output shape and types. When a property name comes from a parameter, bracket-style indexing can be useful.
+
+Bree: I also hear about high concurrency for notebooks. Is that the same thing as running a lot of ForEach iterations?
+
+Andrew: No. Loop concurrency determines how many activities may run in parallel. Spark high concurrency can allow eligible notebooks to share a session under supported conditions. They address different concerns, and each still needs appropriate capacity and compatibility checks.
+
+Bree: Let's walk through a design: list files, loop over the results, and send each file name to a notebook parameter. Then the notebook processes that file.
+
+Andrew: Exactly. Add clear failure handling, appropriate concurrency, and idempotent processing so a retry doesn't duplicate results. If the sequence is shared across workflows, consider a child pipeline.
+
+Bree: Quick challenge: what expression represents the current file inside ForEach?
+
+Andrew: At item, with parentheses. Select the property you need from that item.
+
+Bree: Which cell receives notebook base parameters?
+
+Andrew: A cell marked as the notebook's parameter cell.
+
+Bree: And what control limits simultaneous iterations?
+
+Andrew: The sequential option or the parallel batch count, depending on the desired behavior.
+
+Bree: Our takeaway: parameterize inputs, use control flow to coordinate work, and design for errors and retries.
+
+Andrew: Right. A reusable pipeline is not just dynamic; it is observable and safe to rerun. Thanks for listening, and happy studying!

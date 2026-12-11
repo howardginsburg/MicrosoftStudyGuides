@@ -1,0 +1,57 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're taking a Fabric solution from development through testing to production using deployment pipelines.
+
+Bree: I'm Bree. We've built a report and its semantic model in development. We want to test the changes without experimenting directly on production users. Where do we start?
+
+Andrew: Create a deployment pipeline and associate workspaces with its stages. A common arrangement is Development, Test, and Production. Deployment promotes supported content from one stage to another, so the team can validate it before production.
+
+Bree: Is that the same thing as connecting our workspace to Git?
+
+Andrew: They complement one another. Git provides source-control history, branching, and review of supported item definitions. Deployment pipelines promote supported content between stages. One does not automatically replace the other.
+
+Bree: Before I deploy, how do I see what will change?
+
+Andrew: Compare the stages. Fabric indicates which supported items are new or different and lets you inspect the comparison. You can select items for deployment, but also check their dependencies rather than promoting an isolated piece without what it needs.
+
+Bree: Let's say a report in development depends on a semantic model. What happens when I deploy the report to test?
+
+Andrew: Fabric tries to preserve the relationship by binding the deployed report to the appropriate corresponding semantic model in the target stage. This is called autobinding. If a necessary supported dependency is missing, deployment may fail, so identify and deploy the related item as appropriate.
+
+Bree: Does a successful deployment automatically copy all the report's underlying data into test?
+
+Andrew: No. Deployment is not a general-purpose data-copy operation. For example, a newly deployed semantic model may require a refresh, and connection or gateway configuration may need attention. Validate both the definition and the data access in the target environment.
+
+Bree: Our development model points to a development database, but test must use a test database. Can we handle that without manually editing everything after every deployment?
+
+Andrew: That's the reason for deployment rules. For supported items and settings, a data-source rule can configure a target-stage connection, and a parameter rule can supply a stage-specific value. Set the rule on the target stage and verify ownership and item support.
+
+Bree: If I create a rule after deployment, will it immediately rewrite the deployed item?
+
+Andrew: No. The rule takes effect on a subsequent deployment to that stage. Also, if the data source or parameter referenced by a rule changes or disappears, the rule can become invalid.
+
+Bree: Does everything in every Fabric workspace support these rules?
+
+Andrew: No. Support varies by item and configuration. Check the current documentation, and test the actual target rather than assuming every setting is parameterized or automatically rebound.
+
+Bree: If the target already has the item, do we get a completely new identity every time?
+
+Andrew: For matching deployed items, Fabric updates the target content while preserving properties such as the target item's ID, URL, and permissions. Some properties aren't copied, so understand the behavior for the specific item type.
+
+Bree: Let's walk a release. We finish a change in development, compare it with test, and deploy the report and its dependencies. Then what?
+
+Andrew: Configure any required target connections and credentials, refresh where needed, and run tests in test. Once approved, compare and promote to production, again checking dependencies, rules, and validation results.
+
+Bree: A scenario: our test report still needs the test database, but we're about to deploy the same development definition. What's the feature to inspect?
+
+Andrew: A supported data-source deployment rule on the test stage. Remember that setting the rule and applying it through a subsequent deployment are separate steps.
+
+Bree: Another: the report's semantic model isn't present in the target stage.
+
+Andrew: Check the dependency and deploy the corresponding supported item when needed. Autobinding cannot conjure a missing dependency.
+
+Bree: Last one: a team expects every row of production data to arrive when they promote a model.
+
+Andrew: Deployment promotes supported content and metadata, not necessarily the data. Plan refresh and data movement separately.
+
+Bree: So: compare, check dependencies, deploy, configure and validate. Use Git for version history and pipelines for promotion.
+
+Andrew: Exactly. A controlled release is more than pressing Deploy. Thanks for listening, and happy studying!

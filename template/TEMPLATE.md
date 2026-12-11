@@ -7,6 +7,11 @@
 
 You are authoring ONE domain of a **shareable, clean-room** study guide for exam **`<EXAM>`** as an **HTML fragment**. A separate build step (`engine/build_public.py`) wraps it with CSS/JS and injects original SVG diagrams.
 
+Audio lessons are optional and are not part of this domain-fragment authoring task. Do not generate
+recordings or call paid services unless explicitly requested and cost-approved. For an existing
+audio-enabled guide, preserve objective IDs where possible and follow the audio refresh workflow in
+`GENERATE_PUBLIC_STUDY_GUIDE.prompt.md`; source changes may require transcript and recording review.
+
 ## ⛔ CLEAN-ROOM SOURCING RULE (most important)
 - Ground **every** fact ONLY in your assigned **public Microsoft Learn source pack** (`learn_src_dN.md`), gathered from public Microsoft Learn documentation via the Microsoft Learn MCP tools.
 - Do **NOT** use, reference, quote, or paraphrase any PowerPoint / instructor-deck / courseware / brain-dump material. If a fact isn't supported by the public source pack, omit it or keep it to well-known, non-copyrightable product facts — never invent specifics.

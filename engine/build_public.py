@@ -4,8 +4,8 @@ Exam-agnostic build engine. Everything specific to one exam lives in a GUIDE dir
     <guide>/config.json          exam metadata + fragment order (see template/config.example.json)
     <guide>/content/*.html       authored fragments (frontmatter, domainN, appendices)
     <guide>/assets/diagrams/*.svg original inline-SVG diagrams referenced by data-svg="ID"
-Shared UI (screen.css / print.css / app.js) is read from engine/assets and inlined,
-so the output HTML is fully self-contained (offline, no CDN).
+Shared UI (screen.css / print.css / app.js) is read from engine/assets and inlined.
+Optional audio files are served separately; the guide itself needs no CDN.
 
 Usage:
     python engine/build_public.py <guide-dir>

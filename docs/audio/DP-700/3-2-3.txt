@@ -1,0 +1,43 @@
+Andrew: Welcome! I'm Andrew. Today we'll diagnose Fabric notebook errors by following the evidence from the notebook run into Spark.
+
+Bree: I'm Bree. A notebook used to finish but now fails during a large customer join. Do I begin by increasing the cluster size?
+
+Andrew: Not yet. Open the run details in the Monitoring hub. Read the failure message and driver logs, then inspect the Jobs and Stages in the Spark UI. Find the failing stage and task and look for the underlying exception.
+
+Bree: What if the message says the driver ran out of memory?
+
+Andrew: Look for operations that pull large distributed results to the driver, such as collecting an entire dataset or converting it to a local pandas frame. Aggregate or filter in Spark first, and collect only a bounded result when local processing is needed.
+
+Bree: How is that different from an executor memory problem?
+
+Andrew: Executors process distributed partitions. A large shuffle, skewed join key, oversized partition, or excessive caching can exhaust executor memory. Inspect executor and task metrics. An exit code can be a clue, but a killed process alone doesn't prove out-of-memory; check the logs and resource evidence.
+
+Bree: Suppose one task takes an hour while the rest finish in seconds.
+
+Andrew: Compare their input sizes. A hot key or uneven partitioning may be causing skew. Depending on the data, you might improve partitioning, change the join, or isolate a hot key. Measure the effect; repartitioning itself has a shuffle cost.
+
+Bree: What about an analysis exception after a source team renamed a column?
+
+Andrew: That's a schema or query issue, not a capacity issue. Compare the expected schema with the input, fix the transformation or coordinate the source change, and test with the actual data contract. A bigger cluster won't restore a missing column.
+
+Bree: Sometimes the Spark session fails before my code starts. What then?
+
+Andrew: Check session startup details, capacity availability, environment configuration, and dependency compatibility. A missing class can indicate a missing or incompatible library; a configuration error can indicate an unsupported or locked setting. Use the actual exception rather than guessing.
+
+Bree: If the notebook sat idle and the session stopped, does that mean the notebook is corrupt?
+
+Andrew: No. Idle sessions can expire. Start a new session or adjust the supported timeout if justified, balancing responsiveness with capacity use. A session restart can fix expiration, but it doesn't cure an incorrect transformation.
+
+Bree: Are there tools that suggest problems before the next failure?
+
+Andrew: Spark diagnostics and advisor recommendations can highlight issues such as skew or inefficient patterns. Treat them as leads, then verify using stage metrics and representative runs. A warning on a successful run is still worth investigating.
+
+Bree: So trace the error to the right layer: startup, driver, executor, data, or code.
+
+Andrew: Also compare a failed run with a known-good one. Check whether the runtime, libraries, configuration, input size, or source schema changed. A dependency that worked with one Spark or Scala version may not be compatible with another.
+
+Bree: And if we adjust memory, we should still confirm the output is correct and watch whether the job simply becomes slower from spilling. Otherwise, we may just trade a visible error for an expensive hidden problem.
+
+Andrew: Save the relevant run identifiers and exception details before logs age out. That makes comparisons and support escalation much easier without exposing sensitive data.
+
+Andrew: Exactly. Change the narrowest plausible cause, run again, and validate both results and performance. Thanks for joining us!

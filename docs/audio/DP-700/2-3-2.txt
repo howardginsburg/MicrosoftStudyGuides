@@ -1,0 +1,55 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're choosing between native KQL database tables and OneLake shortcuts in Real-Time Intelligence.
+
+Bree: I'm Bree. Let's imagine a delivery company with live vehicle positions and a customer dimension already stored in a lakehouse. Should we ingest everything into an Eventhouse?
+
+Andrew: Not necessarily. Ask whether each dataset should be managed and ingested into a native KQL table, or accessed through a shortcut to data that already exists elsewhere.
+
+Bree: What's the practical difference?
+
+Andrew: A native table contains data ingested into the KQL database. Eventhouse organizes and indexes the data for its query engine and can use caching to support fast analytics. Native tables support capabilities such as update policies and materialized views, subject to the relevant feature rules.
+
+Bree: That sounds appealing for a heavy stream of vehicle positions that dispatchers query all day.
+
+Andrew: Yes. A native table is a strong candidate when you need low-latency operational analytics and native ingestion-time or aggregation features. You also need to plan ingestion, retention, access, and the compute and storage costs of maintaining that data.
+
+Bree: And the lakehouse customer dimension?
+
+Andrew: If the existing dimension is already managed in OneLake, create a OneLake shortcut in the KQL database instead of building another pipeline just to ingest a second independently managed copy. The shortcut references the existing data and appears as an external table.
+
+Bree: How do I query it?
+
+Andrew: With the KQL external_table function and the shortcut's name. You can then join those customer attributes to your vehicle events, provided the schemas, permissions, and query pattern are suitable.
+
+Bree: Does a shortcut make the original table part of the native Eventhouse storage?
+
+Andrew: No. It is a reference to data managed at the source. That helps avoid a separately managed ingestion copy, but the access path still depends on the underlying data and permissions. If the source changes, downstream queries can be affected.
+
+Bree: What about performance? Does zero-copy mean instant?
+
+Andrew: No. A standard shortcut query can incur storage access and network overhead and lacks the native table's indexing advantages. Query acceleration can improve performance for supported external Delta tables by maintaining cached and indexed data, but it uses resources and doesn't turn the shortcut into a native table.
+
+Bree: So I shouldn't assume every native feature becomes available just because acceleration is switched on.
+
+Andrew: Correct. Materialized views aren't generally available over accelerated external tables, and update-policy usage has specific documented exceptions and restrictions. For example, the update-policy documentation describes limited support for referencing a fully accelerated external table, plus a separate preview for using an accelerated external Delta table as a policy source. Check the current rules before designing around either case.
+
+Bree: Let's say I need the most recent event per vehicle as a reusable precomputed result. Which option would you choose?
+
+Andrew: A native source table with an appropriate materialized view is a straightforward pattern. A view using arg_max on event time, grouped by vehicle ID, can represent the latest event. Make sure that event time actually reflects the business definition of latest, especially if ties or corrections are possible.
+
+Bree: Now an analyst wants the customer dimension for an occasional join, and another team already maintains it reliably.
+
+Andrew: Start by evaluating a shortcut. Measure the join and decide whether standard access is sufficient or whether supported query acceleration is worthwhile. Avoid promising that either option is always cheaper or faster.
+
+Bree: Are there practical shortcut constraints that might surprise me?
+
+Andrew: In a KQL database, you create one shortcut at a time, and each shortcut connects to one folder or table. The current creation experience doesn't let you rename a KQL shortcut, and a table with an asterisk in a column name can't be used until those columns are renamed.
+
+Bree: So the choice is really about ownership and behavior as well as speed.
+
+Andrew: Exactly. Native ingestion offers KQL-native management and features at the cost of operating an ingestion path and maintaining stored data. A shortcut provides access to an existing source without that separate ingestion, but it brings external-table behavior, dependencies, and potentially different performance.
+
+Bree: Quick challenge: do we need a native copy just to join live positions to a shared lakehouse dimension?
+
+Andrew: No. A shortcut can provide the dimension. Validate access and query performance, and consider acceleration if the supported scenario warrants it.
+
+Bree: Thanks for listening, and happy studying!

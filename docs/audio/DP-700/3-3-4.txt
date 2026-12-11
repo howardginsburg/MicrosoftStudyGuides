@@ -1,0 +1,47 @@
+Andrew: Welcome! I'm Andrew. Today we're optimizing Eventstream and Eventhouse for fast, reliable real-time analytics without keeping every byte hot forever.
+
+Bree: I'm Bree. Our sensors send events continuously, and storage costs keep growing. What should we examine first?
+
+Andrew: Review the retention policy against business and regulatory requirements. Retention determines how long data remains available before age-based removal. Shortening it can reduce stored volume, but only if the organization no longer needs those records or has another compliant retention plan.
+
+Bree: Is retention the same as caching?
+
+Andrew: No. Retention controls how long data is kept; the caching policy controls how much recent data is kept in hot cache for faster access. The hot-cache period must not exceed retention. A shorter cache can reduce cost while older retained data remains queryable.
+
+Bree: So if operations usually investigate the last seven days but compliance needs ninety days, we might retain ninety and cache seven?
+
+Andrew: That's a reasonable candidate. Measure query latency and cost, including occasional older-data queries, before committing. You can apply policy at appropriate database or table scope according to current capabilities.
+
+Bree: Our dashboard repeatedly calculates the latest reading per device. Could we precompute it?
+
+Andrew: A materialized view can maintain a precomputed result such as an aggregation or latest-record pattern. Querying the full view includes the unmaterialized delta to provide current results. Querying only the materialized portion can trade freshness for speed where the workload permits it.
+
+Bree: Is a materialized view free performance?
+
+Andrew: No. Maintaining it consumes resources and adds design and operational complexity. It works best when the repeated query savings exceed that cost. Monitor its health and freshness and test the dashboard's tolerance for delay.
+
+Bree: What about transforming events as they arrive?
+
+Andrew: An update policy can transform data during ingestion into a target table. That can reduce repeated query work, but it moves computation to ingestion and creates a dependency. Validate transformations and monitor failures so a malformed event doesn't silently create a gap.
+
+Bree: Should every table get a custom partitioning policy?
+
+Andrew: No. Most tables don't need one. Custom partitioning has background processing costs and is useful only for suitable query and data patterns. Measure a real bottleneck and evaluate the documented tradeoffs before enabling it.
+
+Bree: And on the Eventstream side?
+
+Andrew: Keep transformations purposeful, route only needed events to each destination, and choose a supported ingestion mode for the required processing. Watch source and destination rates, processing failures, backlog, and watermark delay. A slow destination can make an otherwise healthy source fall behind.
+
+Bree: Our alert shows the backlog rising after a new enrichment step.
+
+Andrew: Compare input rate with output rate, inspect node metrics and runtime errors, and benchmark that step. Simplify or move work when appropriate, then verify both throughput and event correctness.
+
+Bree: Retention controls lifetime, cache controls hot access, and precomputation trades maintenance for faster repeated queries.
+
+Andrew: One more distinction: a derived stream can provide a curated subset for particular consumers, but adding processing doesn't automatically make the system faster. Test whether the smaller downstream workload offsets the cost of filtering and routing.
+
+Bree: And if regulations require the original events, we retain them appropriately instead of assuming a transformed aggregate is an adequate replacement.
+
+Andrew: Precisely. The fastest dashboard is not a good design if the retention policy removes records the organization still needs for investigation or compliance.
+
+Andrew: Exactly. Check current policy settings for your workload. Thanks for listening!

@@ -1,0 +1,61 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're comparing scheduled and event-driven execution in Fabric.
+
+Bree: And I'm Bree. A finance pipeline must run every morning at six. That's a schedule, right?
+
+Andrew: Yes. Configure a schedule on the pipeline to run at the required times, and choose the appropriate time zone and recurrence. Make sure the schedule matches when the upstream data is actually ready.
+
+Bree: What if the file sometimes arrives at six and sometimes at eight?
+
+Andrew: A fixed schedule may run too early or waste time waiting. An event-driven trigger can start work when the relevant file event occurs. That can reduce delay, but you need to design for the events your source actually emits.
+
+Bree: How does Fabric connect an event to a pipeline?
+
+Andrew: Fabric Activator can evaluate supported events, such as OneLake or Azure Blob Storage events, and trigger supported Fabric items. The trigger definition is stored in a Reflex item. You specify conditions so the action responds to the events you care about.
+
+Bree: Could I filter for files created in a particular folder?
+
+Andrew: Yes, where the event source and trigger experience expose the needed fields. Use conditions to narrow the events. Test with realistic events so you understand the available path and file information.
+
+Bree: What's in an event?
+
+Andrew: It can include identifiers, the event type, source, subject, time, and event-specific data. For storage events, the details can identify a path or file. The exact schema depends on the event type, so inspect the actual event contract.
+
+Bree: The pipeline needs to know which file arrived. Do I hard-code the file name?
+
+Andrew: Avoid that. Use the trigger information and pass the relevant values to pipeline activities or parameters. Fabric exposes trigger event information for supported events. Use null-safe expressions or defaults when a manual or scheduled run might not have those event fields.
+
+Bree: So if I run the pipeline manually to test it, the event payload might be missing.
+
+Andrew: Exactly. Test both triggered and manual paths. A missing event shouldn't become a mysterious error because the design assumed every run had the same payload.
+
+Bree: Do events always arrive exactly once and in the perfect order?
+
+Andrew: Don't build a fragile solution around that assumption. Depending on the source, retries or duplicate events can occur, and ordering can be significant. Make processing idempotent where possible: processing the same input again should not corrupt your result.
+
+Bree: How could we do that?
+
+Andrew: For example, track processed event or file identifiers and use a durable state or merge strategy appropriate for your workload. Also handle incomplete files, retries, and error monitoring. The trigger starts the workflow; it doesn't solve every data-quality problem.
+
+Bree: For an ordinary scheduled pipeline, after editing do I need a separate publish operation?
+
+Andrew: Fabric's pipeline experience saves the changes directly; there isn't the separate publish step you might remember from other tools. Verify the saved pipeline, schedule, permissions, and any failure notifications.
+
+Bree: Let's practice. A job must run every day at a fixed time, whether or not a file arrives.
+
+Andrew: Choose a schedule.
+
+Bree: A job should run when a new eligible file lands in OneLake.
+
+Andrew: Use a supported OneLake event with an Activator trigger and appropriate conditions.
+
+Bree: The same event is received twice.
+
+Andrew: Your processing should tolerate duplicates, for example by recording what was already handled. Test that behavior rather than assuming it.
+
+Bree: And a manual test has no file name in the trigger payload.
+
+Andrew: Handle the missing event information explicitly with a null-safe expression or a suitable test input.
+
+Bree: So a schedule answers when on the clock; an event trigger answers when something happens.
+
+Andrew: Exactly. Add careful filtering, resilient processing, and monitoring to make either choice dependable. Thanks for listening, and happy studying!

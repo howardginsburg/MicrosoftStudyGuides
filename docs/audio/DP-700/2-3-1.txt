@@ -1,0 +1,55 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew, and today we're choosing a streaming engine in Microsoft Fabric. The question isn't which tool wins overall. It's which one fits the work.
+
+Bree: I'm Bree. Let's say a retailer receives a constant feed of store transactions. Managers want a live dashboard, while the data engineering team wants a lakehouse history. Where do we start?
+
+Andrew: Start with the problem: where events originate, how quickly results are needed, what transformations are necessary, and who will maintain them. Then consider Eventstream, Spark Structured Streaming, and Eventhouse with KQL. They can complement one another rather than compete.
+
+Bree: Suppose the team wants to filter out test transactions and route the rest to two destinations, with very little code.
+
+Andrew: Eventstream is a strong candidate. It connects supported streaming sources, applies processing operators, and routes events to destinations such as a lakehouse or Eventhouse. A team can configure filtering and field selection without writing a full streaming application.
+
+Bree: So I could send detailed events to a lakehouse for later analysis and a branch of the stream to an Eventhouse for operational queries?
+
+Andrew: Yes. Configure each branch and destination for its purpose. You still need to plan schemas, access, capacity, and operational monitoring. Low code doesn't mean no engineering.
+
+Bree: What if our enrichment is more involved? We have custom business logic, stateful processing, and an existing PySpark team building Delta tables.
+
+Andrew: Spark Structured Streaming is a good fit to evaluate. You describe transformations using Spark APIs, read from a streaming source, and write results to a supported sink. Spark can incrementally process data and maintain state for operations such as windowed aggregation, subject to the query's supported combinations.
+
+Bree: Does it have to run every second forever?
+
+Andrew: No. A processing-time trigger runs microbatches continuously at a chosen cadence. An available-now trigger processes the input available at startup and stops, which works well for scheduled incremental processing. Reusing the same durable checkpoint allows a compatible query to resume its progress on the next run.
+
+Bree: That makes the schedule a design decision, not a completely different programming model.
+
+Andrew: Exactly. And a checkpoint isn't a magic guarantee for every destination. Recovery and delivery guarantees depend on the source, sink, and how the application writes. For example, custom batch writes need their own idempotency strategy to handle retries.
+
+Bree: Now where does KQL fit? Is Eventhouse another way to write the same Spark job?
+
+Andrew: Think of Eventhouse as a specialized place to ingest, store, and analyze large volumes of event and time-series data using KQL. You can filter, aggregate, join, and investigate time patterns interactively. Update policies and materialized views can also support certain processing and preaggregation patterns.
+
+Bree: So Eventstream could move the events, and Eventhouse could make them useful for an operational dashboard?
+
+Andrew: Precisely. And Spark could separately prepare data in Delta for broader lakehouse processing. An architecture may use all three when each has a clear job.
+
+Bree: If someone says, “Choose Eventhouse because it's always the fastest,” should I be suspicious?
+
+Andrew: Yes. Performance depends on data shape, ingestion, query patterns, configuration, and workload. Eventhouse is a strong candidate for high-volume time-series exploration, but test it against the requirements rather than promising a universal result.
+
+Bree: Let's practice. A plant sends equipment readings through Event Hubs. The operations team wants a low-code filter and routing to an Eventhouse.
+
+Andrew: Start with Eventstream. Confirm that the source and destination meet the team's connectivity, security, and latency needs.
+
+Bree: Second: engineers must apply custom code, maintain state across events, and write a curated Delta table.
+
+Andrew: Spark Structured Streaming is the natural candidate. Check the exact source, sink, trigger, and recovery semantics before committing.
+
+Bree: Third: analysts need to investigate recent readings with time-based KQL queries.
+
+Andrew: Eventhouse and a KQL database are a strong fit. Remember that ingestion and query are distinct responsibilities, even when they form one end-to-end solution.
+
+Bree: So the memory hook is low-code routing for Eventstream, code-first incremental processing for Spark, and event analytics with Eventhouse and KQL.
+
+Andrew: Exactly. Start with the requirement, and combine the tools when the scenario calls for it.
+
+Bree: Thanks for joining us. Happy studying!

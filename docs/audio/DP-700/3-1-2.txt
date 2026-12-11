@@ -1,0 +1,45 @@
+Andrew: Welcome! I'm Andrew. Today we're monitoring transformations in Fabric, where a green status is helpful but not the whole story.
+
+Bree: I'm Bree. Our nightly process cleans customer data with Dataflow Gen2 and then runs a Spark notebook. How can we tell which part is slowing down?
+
+Andrew: Begin with the Monitoring hub for a cross-item view. Filter to the time window and workspace, identify the Dataflow and notebook runs, and compare their duration and status with earlier runs. Then open the relevant item-specific details.
+
+Bree: What can I learn from a Dataflow refresh?
+
+Andrew: Its refresh history shows individual attempts, including status, start time, and duration. Open a run to inspect its tables and activity statistics, such as endpoints involved and data read or written. Identifiers like the request and session IDs help correlate a problem with support or other logs.
+
+Bree: If it completed successfully, should I stop looking?
+
+Andrew: Not necessarily. Check whether the result is fresh, the expected tables were loaded, and the volume is plausible. A successful refresh can still process the wrong slice of data or take so long that a downstream deadline is missed.
+
+Bree: And if the error message is too vague?
+
+Andrew: Detailed mashup logs can provide deeper evidence. Download them from the refresh details when available, subject to permissions, diagnostic consent where applicable, and their limited availability window. Treat logs as potentially sensitive operational data.
+
+Bree: I've seen a red status beside a dataflow even though I couldn't find a failed refresh.
+
+Andrew: A status indicator can also reflect an authoring or validation problem. Inspect the details rather than assuming a refresh ran. An invalid definition may need correction before any new execution can succeed.
+
+Bree: Now for the notebook. The total duration grew from ten minutes to forty. What does the run detail tell me?
+
+Andrew: It links to Spark job information and logs. Start with the run's high-level error or duration, then open the Spark UI. Jobs show execution progress; Stages help identify a slow stage and the spread of task durations; Executors help reveal resource or executor problems.
+
+Bree: Why compare task durations instead of just stage duration?
+
+Andrew: A stage may wait for one exceptionally slow task. If most tasks finish quickly but a few process much more data, skew is a plausible cause. Compare input sizes and task metrics before deciding whether repartitioning or a different join strategy is appropriate.
+
+Bree: Can I spot a gradual regression without checking every run manually?
+
+Andrew: Spark run series can group recurring runs and show trends in duration and data volume, including anomalies where available. A growing dataset might explain a longer run; a sudden change at the same volume points you toward code, configuration, source, or capacity changes.
+
+Bree: Would more executors fix every slow notebook?
+
+Andrew: No. Startup delay, an overloaded source, skew, excessive shuffles, and memory pressure have different remedies. Use driver logs and stage-level evidence, make one change, then rerun a comparable workload.
+
+Bree: So the hub finds the suspect, refresh history or Spark details supply context, and trends show whether the problem is new or growing.
+
+Andrew: One more practical check: compare like with like. A run processing twice the usual input may legitimately take longer. If duration rises while input stays stable, examine recent changes to code, connections, configuration, or available capacity.
+
+Bree: That way the team can distinguish an expected increase in work from a performance regression and choose the right next investigation.
+
+Andrew: Exactly. Measure both execution and business outcome. Thanks for joining us!

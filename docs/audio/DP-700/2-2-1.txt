@@ -1,0 +1,53 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're choosing a Microsoft Fabric data store by starting with the workload, not just a familiar product name.
+
+Bree: And I'm Bree. My company has customer orders, factory sensor readings, scanned documents, and finance reports. Can one store do everything equally well?
+
+Andrew: It's better to ask what each workload needs. Consider data shape, how it's written and queried, transaction requirements, freshness, and the skills of the team. Fabric connects several experiences through OneLake, but their capabilities and tradeoffs aren't identical.
+
+Bree: Let's start with the scanned documents and a lot of semi-structured JSON.
+
+Andrew: A lakehouse is a strong candidate. Its Files area can hold structured, semi-structured, and unstructured data, while its Tables area supports analytical tables such as Delta. Spark notebooks can process files and write tables at scale. The SQL analytics endpoint offers T-SQL querying over eligible lakehouse tables, but it doesn't provide T-SQL data modification of those underlying tables.
+
+Bree: So an analyst can query a lakehouse table using SQL, but that doesn't make the endpoint a full writeable warehouse?
+
+Andrew: Correct. The read and write paths matter. An engineer might use Spark to cleanse JSON and write Delta, while an analyst queries the resulting table through the endpoint. Permissions must be designed for the relevant access path.
+
+Bree: Finance has SQL developers who want to update several related analytical tables within one transaction. What's a better fit?
+
+Andrew: A Fabric Warehouse. It is designed for relational analytics using T-SQL for both reading and writing, including multi-table transactions. It stores data in OneLake using open Delta format, but its managed tables aren't intended to be modified directly by Spark. Choose the supported Warehouse write interfaces, and use Spark for compatible read and engineering scenarios.
+
+Bree: Is Warehouse the same as a transactional application database?
+
+Andrew: No. Warehouse is oriented toward analytics. If an application needs frequent small transactions, point lookups, and operational updates, evaluate SQL database in Fabric instead. It uses the SQL engine for operational workloads and makes data available in OneLake for analytics through mirroring.
+
+Bree: Now for the sensors. The operations team wants to search a very large stream of time-stamped events soon after they arrive.
+
+Andrew: An eventhouse with a KQL database is a natural candidate. It's designed for high-volume event and time-series analysis, and KQL is well suited to filtering, parsing, and aggregating telemetry. It is generally an append-oriented analytical choice, not the first choice for a workload dominated by frequent individual row updates.
+
+Bree: Can Eventstream feed either the eventhouse or the lakehouse?
+
+Andrew: Both are supported destination patterns. Validate the specific source, destination, schema, and latency requirements. Don't assume every Fabric item supports the same ingestion method.
+
+Bree: Suppose the data already lives in another team's lakehouse. Do I have to copy it before I can use it?
+
+Andrew: Often a OneLake shortcut is an alternative. It references an existing location instead of creating another independent data copy. A lakehouse can host the shortcut, and a KQL database has supported shortcut options too. A Warehouse isn't where you create a OneLake shortcut, although a lakehouse shortcut can point to suitable Warehouse data.
+
+Bree: Does a shortcut remove the need for permissions?
+
+Andrew: No. The user or relevant connection identity needs the appropriate access, depending on the shortcut and query path. Check source ownership, availability, and security; zero-copy doesn't mean zero governance.
+
+Bree: Let's do three quick decisions. Images plus Spark-based preparation?
+
+Andrew: Lakehouse.
+
+Bree: Relational analytics, T-SQL writes, and multi-table transactions?
+
+Andrew: Warehouse.
+
+Bree: High-volume telemetry and fast time-series investigation?
+
+Andrew: Eventhouse. And for a transactional application doing frequent updates, consider SQL database. These are starting points, not guarantees of cost or performance: prototype the actual workload and verify current limits.
+
+Bree: So the key question is how the data is used and written, not just where it eventually appears in OneLake.
+
+Andrew: Exactly. Thanks for joining us, and happy studying!

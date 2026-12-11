@@ -1,0 +1,79 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we'll talk about Apache Airflow jobs in Microsoft Fabric, and how to choose the right workspace runtime for development and production.
+
+Bree: And I'm Bree. Imagine our team has a set of data engineering tasks that need to run in order: extract data, transform it, then run a quality check. Where does Airflow fit?
+
+Andrew: Apache Airflow orchestrates workflows described as directed acyclic graphs, usually called DAGs. A DAG describes tasks and their dependencies. Fabric provides an Apache Airflow Job item and a managed runtime for authoring, running, and monitoring those workflows.
+
+Bree: A directed acyclic graph sounds intimidating. Can you translate it?
+
+Andrew: Think of arrows showing which tasks must finish before others start. Directed means the dependencies have a direction. Acyclic means the dependency chain doesn't loop back on itself. Once the dependencies are defined, the scheduler can determine which tasks are ready to run.
+
+Bree: So Airflow coordinates the work. The actual work could still happen in other systems or Fabric items?
+
+Andrew: Exactly. An orchestration workflow can trigger and coordinate work rather than doing every data transformation inside the scheduler itself.
+
+Bree: What does the workspace need before I can create an Airflow Job?
+
+Andrew: The workspace must be assigned to supported capacity. Free and Premium Per User workspaces aren't supported for this item. Also, current documentation says private networks and virtual networks aren't supported for Fabric Airflow jobs. Check the latest requirements before designing production connectivity.
+
+Bree: Let's say the workspace is ready. Where do I choose the runtime?
+
+Andrew: In Workspace settings, open Data Factory and then Apache Airflow Runtime Settings. The default is the Starter Pool. You can also create a Custom Pool when customized compute configurations are allowed.
+
+Bree: Give me the difference in plain English.
+
+Andrew: The Starter Pool is designed for quick development and uses a large compute node. It starts quickly, and it shuts down after twenty minutes of inactivity. Resuming can take up to about five minutes.
+
+Bree: That sounds useful for a developer who tests a workflow and then goes home. What about an always-available production schedule?
+
+Andrew: A Custom Pool is the intended option to consider. It offers configurable sizing and stays on until manually paused. Unlike the Starter Pool's instant initial startup, a new custom pool starts in the stopped state, and resuming can take up to five minutes.
+
+Bree: Always-on is convenient, but I assume it also means we should pay attention to capacity consumption.
+
+Andrew: Absolutely. Availability has a cost. Match the pool to the operational need rather than leaving compute running unnecessarily.
+
+Bree: What can I configure on that custom pool?
+
+Andrew: A name, compute node size, autoscaling, and extra nodes. Small can suit simpler DAGs, while Large is a candidate for more complex or production workloads. Autoscaling lets the pool adjust nodes as needed.
+
+Bree: And what exactly do extra nodes buy me?
+
+Andrew: More capacity for concurrent work. The documented estimate is three additional workers per extra node. That's worker capacity, not a promise that every individual task runs three times faster.
+
+Bree: That's a good distinction. What if I can't select or create the custom configuration?
+
+Andrew: Check whether customization of compute configurations for items is enabled. If that setting is disabled, the Starter Pool is used for environments within the workspace.
+
+Bree: Let's get practical. I have a DAG that needs an extra Python package. Do I paste it into the DAG file?
+
+Andrew: Not as the installation mechanism. You can specify dependencies under Airflow requirements. For custom wheels or plugins, use the plugins folder and restart the job so the change takes effect. Keep those plugin files out of the managed DAGs folder.
+
+Bree: What if I need a deferrable operator that relies on triggers?
+
+Andrew: Review the job's environment configuration and enable triggers when needed. That environment configuration also includes runtime settings such as scheduler options.
+
+Bree: Our workflow needs to call Fabric APIs. Can I assume being able to create the Airflow Job gives it all the access it needs?
+
+Andrew: No. The workflow needs an appropriate identity and authorization. Supported approaches include a service principal or workspace identity, depending on the operation. For a service principal, check the relevant tenant setting and grant the necessary API and item permissions. Test the actual access path rather than assuming permissions are inherited.
+
+Bree: Let's try a few scenarios. You're experimenting with a DAG during the day and don't need a runtime running all night. What pool is a strong starting point?
+
+Andrew: The Starter Pool. It is designed for development and shuts down after twenty minutes of inactivity.
+
+Bree: A production workflow needs its Airflow runtime available continuously.
+
+Andrew: Consider a Custom Pool, sized for the workload, and remember it stays on until manually paused. Monitor both reliability and capacity use.
+
+Bree: A private Python wheel isn't loading when someone put it in the DAGs folder.
+
+Andrew: Place the custom wheel in the appropriate plugins location and restart the job. The DAGs folder is for workflow definitions, not the plugin installation location.
+
+Bree: And if a DAG calls a Fabric API but receives an authorization error?
+
+Andrew: Check the identity, the tenant settings, and the permissions required for that operation. A running Airflow environment doesn't automatically imply access to the target item.
+
+Bree: Let's wrap up. Airflow expresses task dependencies as DAGs. Starter Pool is a convenient development default with automatic idle shutdown.
+
+Andrew: Custom Pool gives you sizing and scaling options and remains on until paused. Separate runtime availability from connectivity and permissions, and remember to check current capacity and network limitations.
+
+Bree: Thanks for joining us. Happy studying!

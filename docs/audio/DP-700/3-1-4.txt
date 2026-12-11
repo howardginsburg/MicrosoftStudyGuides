@@ -1,0 +1,45 @@
+Andrew: Welcome! I'm Andrew, and today we're configuring alerts for Fabric operations. The goal is to turn a meaningful event into an action someone can use.
+
+Bree: I'm Bree. Our team currently discovers a failed pipeline when a manager asks why the dashboard is stale. What would a better design look like?
+
+Andrew: Decide what matters first: for example, any production pipeline failure, a prolonged delay, or a capacity threshold. Then choose a supported event or query, define the condition, and route the action to the right owner.
+
+Bree: Where does Fabric Activator fit?
+
+Andrew: Activator can monitor supported events or query results, evaluate conditions, and perform actions such as sending a notification or triggering a supported workflow. You might create a rule on a particular pipeline, or use workspace-level monitoring to cover a broader set of items.
+
+Bree: Let's say we add pipelines every week. I'd rather not maintain an alert on each one.
+
+Andrew: A workspace-wide approach can use workspace monitoring logs in an Eventhouse. Query the relevant job event records for pipeline failures, then configure an Activator rule on the query result. Confirm the logging and permissions are in place and that the query actually returns a test failure.
+
+Bree: Suppose my query only looks back nine minutes, but the rule checks every fifteen minutes.
+
+Andrew: That leaves gaps. A failure can enter and leave the query window between checks. Make the polling interval shorter than the lookback window and allow for ingestion delay. Overlapping windows improve coverage but can report the same event more than once.
+
+Bree: So we need deduplication too?
+
+Andrew: Where repeated notifications would be a problem, yes. Use a stable event or run identifier and appropriate rule behavior or downstream logic. Also monitor whether the rule is enabled and functioning; a paused rule doesn't protect the process.
+
+Bree: What should the notification contain?
+
+Andrew: Enough context to act: item name, workspace, failure time, run identifier, and a link or instructions for opening the run details. Avoid including secrets or unnecessary customer data. Direct it to the team responsible for the first response.
+
+Bree: Could an alert automatically rerun the pipeline?
+
+Andrew: A supported action or workflow can initiate remediation, but design it carefully. A transient timeout may be retryable; invalid credentials or a broken schema usually need a different response. Ensure retries are bounded and the operation is safe to repeat.
+
+Bree: What about capacity alerts?
+
+Andrew: Use the supported capacity event and define the threshold in the rule. Choose a threshold that represents a sustained operational concern, not every brief fluctuation. Test with a safe condition before trusting it in production.
+
+Bree: Are report data alerts the same as infrastructure alerts?
+
+Andrew: They answer different questions. A report or dashboard alert may watch a business value, while a job-event alert watches an execution. Their availability and permissions can differ, so check the current feature requirements.
+
+Bree: My takeaway: choose the signal, condition, action, and owner; then test coverage, timeliness, and duplicates.
+
+Andrew: Include a recovery exercise, too. Trigger a harmless test event, verify delivery to the intended recipient, and confirm the alert links to enough detail for investigation. Revisit thresholds when workloads change so the team doesn't learn to ignore constant noise.
+
+Bree: We should also know who owns the rule and who takes over when the usual recipient is away. An unattended notification isn't much of a recovery plan.
+
+Andrew: Exactly. An alert is only useful if it reaches someone with enough context to respond. Thanks for listening!

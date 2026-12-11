@@ -1,0 +1,43 @@
+Andrew: Welcome! I'm Andrew. Today we're diagnosing T-SQL errors in Fabric Warehouse, especially concurrency and compatibility problems.
+
+Bree: I'm Bree. Two pipelines update different rows of the same table, yet one sometimes rolls back. Isn't snapshot isolation supposed to prevent blocking?
+
+Andrew: Snapshot isolation provides consistent reads and reduces reader-writer blocking, but it doesn't eliminate write conflicts. Fabric Warehouse can detect conflicting changes at the table level, so different rows in the same table don't guarantee concurrent updates will both commit.
+
+Bree: How do I confirm that's what happened?
+
+Andrew: Read the actual error and correlate transaction timing and table names. If it reports a snapshot update conflict, identify the concurrent writers. Look at active requests and, when blocking is suspected, the lock information available through SQL dynamic management views.
+
+Bree: Should I immediately retry?
+
+Andrew: A bounded retry with backoff is a common response to a transient conflict, provided the whole transaction can safely be retried. Also consider scheduling overlapping updates separately or redesigning the workload to reduce contention. A retry isn't a substitute for fixing persistent overlap.
+
+Bree: Are reads never blocked in Fabric Warehouse?
+
+Andrew: Don't assume that. Snapshot isolation helps with data modifications, but schema changes take schema locks and can block or be blocked by other operations. Long transactions can make that worse. Schedule disruptive DDL carefully and keep transactions short.
+
+Bree: We're migrating a SQL Server script that uses distributed transactions and savepoints. Can we just run it unchanged?
+
+Andrew: Check the Fabric Warehouse T-SQL surface and transaction limitations. Distributed transactions and savepoints aren't supported in the same way. Redesign the workflow around supported operations and test its failure and rollback behavior.
+
+Bree: What if a query suddenly slows down after a large load but doesn't report an error?
+
+Andrew: That's a different diagnosis. Compare query history and data volume, inspect statistics and recent workload changes, and update statistics when appropriate. Check whether contention or a cold cache contributes. Don't assume every regression is a transaction conflict.
+
+Bree: A query says it completed, but my client never displays the result. Is that an engine failure?
+
+Andrew: It could be a result-delivery or client issue. Check request status and try an appropriate alternative client or a smaller result. Also inspect network and client timeout behavior. Distinguish execution failure from trouble returning or displaying results.
+
+Bree: How do I prevent an unsafe retry when a transaction does more than update a table?
+
+Andrew: Define its boundaries and side effects. External notifications or calls may not roll back with the database transaction. Use durable identifiers and idempotent handling so a retry doesn't send duplicates or repeat unintended work.
+
+Bree: So inspect the exact error, classify conflict versus blocking versus unsupported syntax, then choose a targeted fix.
+
+Andrew: One final distinction: a transaction groups supported changes into an atomic unit, so a failed transaction shouldn't be treated as a partially committed success. Check the transaction outcome and application error handling before deciding which work must be retried.
+
+Bree: And compare run times with concurrent pipelines and maintenance, because the conflicting writer may be another scheduled process rather than a person. Once identified, we can test a schedule change and confirm the conflict rate actually falls.
+
+Andrew: If an unsupported statement is the cause, validate the revised transaction with both success and failure cases. Migration compatibility means preserving the intended behavior, not merely getting the script to compile.
+
+Andrew: Yes. Check the current transaction behavior for your workload. Thanks for listening!

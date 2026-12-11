@@ -1,0 +1,83 @@
+Andrew: Welcome to the DP-700 audio classroom! I'm Andrew. Today we're tackling Git integration in Microsoft Fabric: how to version workspace items, collaborate safely, and understand which way changes are moving.
+
+Bree: And I'm Bree. My team has a notebook that works today, but we want to review changes and recover an earlier version if something breaks. Is Git integration the answer?
+
+Andrew: It's a good fit for managing supported Fabric item definitions as source-controlled files. You connect a Fabric workspace to a Git repository and branch. Your team can then commit changes, review history, and collaborate using normal Git practices.
+
+Bree: So this gives us a version history of our definitions. Does it automatically back up every row of data in every lakehouse?
+
+Andrew: No. Don't confuse versioning an item definition with backing up all the data it uses. Support and what gets serialized vary by item type. Check the current support documentation and maintain a separate data protection strategy.
+
+Bree: Which Git providers can we use?
+
+Andrew: Fabric supports cloud-based Azure DevOps and GitHub, including GitHub Enterprise cloud. You specify the repository, branch, and folder appropriate for your workspace. Some item types or features may be in preview, so verify their current support status.
+
+Bree: Who can make that connection?
+
+Andrew: A workspace admin manages the Git connection. People also need appropriate permissions in both the workspace and the repository to carry out their operations. Connecting the workspace doesn't magically grant everyone write access to Git.
+
+Bree: Once connected, I see Commit and Update. I always mix up their directions.
+
+Andrew: Here's the simplest memory hook: Commit sends workspace changes to the Git branch. Update brings changes from the Git branch into the workspace. Think workspace to Git for Commit, and Git to workspace for Update.
+
+Bree: Let me try. I edit a pipeline in Fabric, and I want my teammate to review the change in the repository. I commit it.
+
+Andrew: Correct, assuming you have the necessary permissions and the branch is in a state that permits the commit. Once the change is in Git, your team can use branches and pull requests according to its development process.
+
+Bree: Then my teammate merges a change into our connected branch. How do I get that change into the workspace?
+
+Andrew: Use Update from Git. Be careful: the update affects the workspace's synchronization with that branch, not just a single file you've casually selected. Read the changes and resolve any conflicts before proceeding.
+
+Bree: What happens if I've edited the same item in the workspace while someone else changed it in Git?
+
+Andrew: That's a conflict. Fabric can't safely assume which version you want. Review the conflicting changes and use a supported conflict-resolution approach, such as branching and resolving through Git, or discarding a change only when you intend to. Don't treat reconnecting the workspace as a harmless conflict-resolution shortcut.
+
+Bree: Why is reconnecting risky?
+
+Andrew: During synchronization you may choose which side supplies content, and that choice can overwrite more than the one conflicting item. Read the warnings, understand the full scope, and protect any work you need before taking an overwrite action.
+
+Bree: Let's talk branches. Suppose I want to try a change without disturbing everyone else's workspace.
+
+Andrew: A useful pattern is to develop on a separate branch, potentially using a separate workspace, then review and merge your changes. That provides isolation. Choose the workflow carefully so the workspace and the branch represent the work you intend to change.
+
+Bree: If I switch the workspace to another branch, does Fabric merge the two branches for me?
+
+Andrew: No. Switching changes which branch the workspace is synchronized with and can replace workspace content with the target branch's content. It is not a Git merge. Check for uncommitted changes and review the consequences before switching.
+
+Bree: Who can switch branches?
+
+Andrew: By default, branch operations require a workspace admin. But a workspace admin can enable a workspace setting that lets eligible Contributors or Members switch or create branches when they have the required item permissions. Don't confuse that option with the admin-only management of the Git connection itself.
+
+Bree: Are there limits when committing?
+
+Andrew: Yes. The documented combined size of files in a single commit is limited to fifty megabytes. If several items together exceed that, you may need multiple smaller commits. Other provider and file-size limits can apply, so consult the current documentation.
+
+Bree: What if our workspace contains an item that doesn't support Git integration?
+
+Andrew: An unsupported item doesn't necessarily prevent the workspace from connecting. It is ignored for Git synchronization rather than automatically becoming version-controlled. Check the supported-item list before assuming it can be committed or updated.
+
+Bree: Can the integration be automated?
+
+Andrew: Yes. Fabric provides Git integration APIs for operations such as connecting, committing, and updating. Automation still needs the proper identity and permissions, and it should handle failures and conflicts rather than blindly overwriting changes.
+
+Bree: Time for a quick quiz. I edited a notebook in the workspace and want to send the definition to my connected branch. Commit or Update?
+
+Andrew: Commit. The direction is workspace to Git.
+
+Bree: Someone else changed the branch and I want to bring the changes into the workspace.
+
+Andrew: Update. Git to workspace. First inspect the situation for conflicting workspace edits.
+
+Bree: The same pipeline changed on both sides. Should I simply force a reconnect?
+
+Andrew: No. Review and resolve the conflict deliberately. A synchronization or reconnection choice can have consequences beyond the individual pipeline.
+
+Bree: And if five changed items total sixty megabytes?
+
+Andrew: The combined commit exceeds the documented fifty-megabyte limit. If appropriate, split the items into smaller commits and check any per-file or provider restrictions.
+
+Bree: Final recap: Git gives us history and collaboration for supported definitions, not an automatic backup of every dataset.
+
+Andrew: Exactly. Remember the arrows: Commit goes from workspace to Git, Update comes from Git to workspace. Handle conflicts thoughtfully, and treat branch switches and overwrite choices as changes to shared workspace state.
+
+Bree: Thanks for joining us. Happy studying!

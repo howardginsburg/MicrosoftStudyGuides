@@ -1,0 +1,45 @@
+Andrew: Welcome! I'm Andrew. Today we're optimizing queries across Fabric engines, beginning with a simple principle: do less unnecessary work.
+
+Bree: I'm Bree. A KQL query scans months of telemetry even though the dashboard only needs the past hour. What's the first improvement?
+
+Andrew: Apply a selective time filter near the start of the query, immediately after selecting the relevant table. Then filter other real columns and project only what you need before expensive joins or aggregations. Confirm the result still answers the question.
+
+Bree: Why does the placement matter?
+
+Andrew: Early filters give the engine a better opportunity to eliminate irrelevant data before later operators process it. Avoid broad table unions when a specific table will do, and avoid computing a transformed version of a column just to filter it if a suitable direct comparison exists.
+
+Bree: We currently compare a lowercased device name to a constant.
+
+Andrew: For a case-insensitive equality test, KQL's case-insensitive comparison operator may avoid applying a function to every value. If your data and requirements allow case-sensitive matching, that can be preferable. Benchmark against the actual data.
+
+Bree: What about joins? We have a tiny device lookup and a huge event table.
+
+Andrew: Join strategy depends on which side is small and the operation. KQL offers broadcast strategies and the lookup operator for suitable small-side scenarios. High-cardinality keys may benefit from shuffle strategies. Inspect the documented limits and measure rather than applying a hint blindly.
+
+Bree: The dashboard also recomputes the same hourly aggregates every few seconds.
+
+Andrew: Consider an Eventhouse materialized view if the repeated savings justify the maintenance cost. The full view includes recent changes; querying just the materialized portion can be faster when some staleness is acceptable.
+
+Bree: How does this translate to Warehouse SQL?
+
+Andrew: Narrow the rows and columns, use sensible join conditions and data types, and make sure relevant statistics are useful. Compare similar runs, accounting for cold versus warm cache, concurrency, and result caching. Query Insights can help identify expensive or frequent requests.
+
+Bree: Our Direct Lake report slowed down after a table became very fragmented. Should we only rewrite the DAX?
+
+Andrew: Investigate the model and storage too. Too many active files can affect framing guardrails, and poorly maintained tables can add overhead. Compact where appropriate and check refresh status. Direct Lake on SQL can also fall back to DirectQuery under certain conditions; Direct Lake on OneLake doesn't support that fallback.
+
+Bree: Could DirectQuery always fix a large model?
+
+Andrew: No. It shifts work to the source and depends on source performance, query folding, latency, and concurrency. For Power BI over high-volume KQL, push suitable filters and aggregations to the source where supported, and test the interactive experience.
+
+Bree: What's the common tuning loop?
+
+Andrew: Establish a baseline, identify the expensive operation, reduce data early, choose an engine-appropriate strategy, and verify both correctness and performance under realistic load.
+
+Bree: So a hint isn't the answer by itself. If it makes one sample fast but causes memory pressure or changes behavior under concurrency, the production result may be worse.
+
+Andrew: Exactly. Compare representative data distributions and preserve the original business semantics before adopting a change. Then monitor latency and resource consumption after deployment, because production traffic can behave differently from a test.
+
+Bree: That applies whether we're tuning a KQL dashboard, a SQL warehouse query, or a semantic model: the right answer must stay right when the workload grows.
+
+Bree: Thanks for joining us. Happy studying!
