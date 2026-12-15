@@ -1,0 +1,29 @@
+Andrew: Bree, our product team says its Cosmos DB bill is climbing, but they don't know which operations are responsible. How would you start?
+
+Bree: I'd measure the request charge for representative operations. Cosmos DB uses Request Units, or RUs, as a common measure of the processing, memory, and I/O an operation consumes.
+
+Andrew: Good. A small point read—about a one-kilobyte item addressed by both id and partition key—is roughly one RU. That's a useful reference point, not a promise that every read costs one.
+
+Bree: Because item size and the kind of operation matter. A query can inspect more data than a point read, and a bigger item takes more work to return.
+
+Andrew: Exactly. Writes are affected by item size and indexing too. If the container indexes every property by default, adding or changing lots of indexed fields can raise write charges. Excluding paths the application never queries can lower that work.
+
+Bree: What about consistency? Does it affect the write charge?
+
+Andrew: Strong and Bounded staleness reads cost about twice as much as reads at the three weaker levels. Write RU cost is the same across consistency levels. Query complexity also matters: predicates, functions, result count, source data, and projection can all change the charge.
+
+Bree: Suppose I estimate a workload with 300 one-RU reads each second, 50 writes at about five RUs each, and 20 queries at around 15 RUs each. That's 300 plus 250 plus 300, or about 850 RU/s before headroom.
+
+Andrew: Right—and those are measured example charges, not constants to memorize. Capture the charge from SDK responses or response headers. For a paged query, add the charge from every page; looking only at the first page understates the total.
+
+Bree: If we exceed available throughput, does the service just make requests slower?
+
+Andrew: The service can return HTTP 429, meaning the request was rate-limited. The response includes a retry-after delay, and SDKs normally retry automatically. A small amount of retried throttling can be normal; sustained 429s deserve investigation.
+
+Bree: If the container's aggregate metrics show plenty of capacity, but one customer keeps getting 429s, that sounds like a hot partition rather than a whole-container shortage.
+
+Andrew: That's an important distinction. Throughput is divided across physical partitions. One busy logical partition can exhaust its physical partition's share while the rest of the container is quiet.
+
+Bree: Then I'd compare request charges, request mix, and partition-level metrics before simply raising RU/s. For a known item, I'd also make sure we're using a point read rather than a query filtered by id.
+
+Andrew: Exactly. Measure the actual workload, find which operation or partition consumes the budget, and optimize that cause. RUs make very different operations comparable, but the useful answer comes from your application's real data.

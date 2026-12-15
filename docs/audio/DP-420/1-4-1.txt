@@ -1,0 +1,45 @@
+Andrew: Hi, I'm Andrew. Today Bree and I are following changes out of a Cosmos DB container and into the systems that need to react to them.
+
+Bree: I'm Bree. Our order service writes to Cosmos DB, and we want to update a search index whenever an order changes. Is there a separate log I need to enable?
+
+Andrew: The change feed is already available on a container. You pay request units when you read it, but you don't switch on a separate logging feature for the basic feed. A consumer reads changes and can update the search index, build a projection, or send an event downstream.
+
+Bree: Does it give me a complete event history, including every update and delete?
+
+Andrew: Not by default. In latest version mode, the feed gives you creates and updates, generally as the newest state of each changed item. If an item changes several times between reads, intermediate versions aren't guaranteed to appear. Hard deletes aren't represented in this mode.
+
+Bree: That means I shouldn't use it as an audit log if I need every version.
+
+Andrew: Correct. For deletes or every change, consider all versions and deletes mode, which has extra prerequisites and retention limits. If latest version mode is enough but a deletion matters, a soft-delete flag can turn that into an update the consumer can observe.
+
+Bree: Can I rely on changes arriving in a single global order?
+
+Andrew: No. Ordering is maintained within a logical partition key value, not across the whole container. If two orders have different partition keys, their changes can be processed in either relative order.
+
+Bree: And what happens if my worker crashes after it updates the search index but before it records progress?
+
+Andrew: It may receive that change again after it restarts. Delivery is at least once, so make the handler idempotent. Upserting a search document by a stable ID is safer than blindly appending a duplicate. Persist or checkpoint progress only after the downstream effect is durable.
+
+Bree: How do I choose where a new consumer starts?
+
+Andrew: Choose based on the purpose. Starting from now is useful when you only care about new activity. Starting at the beginning can rebuild a projection from existing items. A point-in-time start is available with limited time precision, or you can resume from a checkpoint or continuation.
+
+Bree: If a processor already has saved leases, will changing its start time rewind it?
+
+Andrew: No. Existing progress takes precedence. To restart from a different position, you need to deliberately reset the relevant progress or use a new processor identity, and understand that this can replay data.
+
+Bree: What consumption choices do I have?
+
+Andrew: You can use the change feed processor for a managed push workflow, a pull model where your code requests pages, an Azure Functions trigger, or a Spark connector for analytics. The processor and pull model each suit different operational needs; we'll compare them separately.
+
+Bree: The same feed can support several downstream jobs, then?
+
+Andrew: Yes. One consumer might maintain a customer-facing view while another feeds search. Keep their progress independent so one slow sink doesn't hold up the other.
+
+Bree: What about cost? The source reads and destination writes both matter, right?
+
+Andrew: Exactly. Reading the feed consumes RUs on the monitored container, and writing the projection or search data has its own costs. Measure both sides, especially during an initial backfill.
+
+Bree: My rule of thumb is: know which mode I'm using, choose the correct start point, and design for duplicate deliveries and per-partition ordering.
+
+Andrew: Well put. And if the requirement includes hard deletes or every intermediate change, pause before assuming the default feed captures it all.

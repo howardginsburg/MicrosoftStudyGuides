@@ -1,0 +1,55 @@
+Andrew: Welcome. I'm Andrew, and Bree wants a reliable retrieval-augmented generation application, or RAG app.
+
+Bree: I have a language model that answers questions about product manuals. Why does it sometimes invent a feature?
+
+Andrew: A model's training doesn't guarantee it knows your current manuals. RAG retrieves relevant source material at question time and supplies it to the model as evidence.
+
+Bree: Walk me through the whole flow.
+
+Andrew: First prepare the content: connect to approved sources, extract text, split long documents into useful chunks, and index them. If you use vector search, generate embeddings for those chunks. At query time, retrieve relevant passages, combine them with the user's question, and ask the model to answer from that context.
+
+Bree: Should I use keyword search or vectors?
+
+Andrew: Test both against actual questions. Keyword search can be strong when users know exact product terms. Vector search can find passages that express the same idea differently. Hybrid retrieval combines both, and semantic ranking can improve ordering for some workloads.
+
+Bree: What if users ask questions with several parts or refer to something from earlier in the conversation?
+
+Andrew: Classic RAG lets your application control a direct search query and handoff to the model. Agentic retrieval can use query planning to break a complex question into focused searches across configured sources. It may improve complex, conversational retrieval, but it adds orchestration and can affect latency.
+
+Bree: What should I put in the prompt with the retrieved text?
+
+Andrew: Clearly distinguish the question from the evidence. Ask the model to answer only when the supplied material supports it, to say when evidence is insufficient, and to include citations tied to the retrieved sources.
+
+Bree: Will that instruction eliminate fabrication?
+
+Andrew: No prompt can guarantee that. Grounding reduces reliance on unsupported memory, but retrieval can miss the right passage and the model can still misinterpret what it sees. Test both retrieval and answer quality.
+
+Bree: How much retrieved text should I send?
+
+Andrew: Enough to support the answer, not the entire corpus. Use a sensible result limit, remove duplicate or irrelevant chunks, and fit the context budget. More material can increase cost and distract the model.
+
+Bree: What if a user asks about confidential account information?
+
+Andrew: Apply authorization before or during retrieval. Ensure the user can access every chunk that enters the model context. Never retrieve broadly and rely on the model to hide restricted facts in its response.
+
+Bree: How do we keep the index current?
+
+Andrew: Choose an ingestion and refresh strategy that matches how often sources change. Monitor indexer runs and document-level errors. With integrated vectorization, confirm chunking, embedding, mappings, and retry behavior are configured correctly.
+
+Bree: What should a test set measure?
+
+Andrew: Did the system retrieve the expected evidence? Was the answer supported by that evidence? Was it relevant and complete? Did it cite the right source? Include questions with no answer in the corpus so you can test abstention.
+
+Bree: Which evaluators might help?
+
+Andrew: Retrieval and document-retrieval evaluators can focus on search. Groundedness and relevance can assess generated answers. Add safety checks for the risks that matter. Use human review to validate automated scores.
+
+Bree: If the answer is wrong, how do I decide whether to tune search or the model?
+
+Andrew: Inspect the retrieved passages first. If the evidence is missing or poor, fix ingestion, query strategy, or ranking. If the evidence is good but the answer misuses it, tune the prompt or model and evaluate again.
+
+Bree: So RAG quality is a chain: content, indexing, retrieval, context assembly, and generation.
+
+Andrew: Exactly. Build the chain so you can inspect each stage, preserve source provenance, and measure evidence quality separately from answer quality.
+
+Bree: That gives us a practical path to a grounded assistant—not just a confident one.

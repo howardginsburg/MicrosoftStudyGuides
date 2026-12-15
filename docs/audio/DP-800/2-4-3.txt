@@ -1,0 +1,53 @@
+Andrew: I'm Andrew. Today we're choosing which DAB API endpoints to expose and how callers reach them.
+
+Bree: I'm Bree. If DAB supports REST, GraphQL, and MCP, does every application have to use all three?
+
+Andrew: No. Runtime settings can enable or disable protocols globally, and entity-level settings can control whether a particular object participates in each protocol. Turning a protocol off globally overrides an entity's local setting.
+
+Bree: What are the usual paths for REST and GraphQL?
+
+Andrew: By default, REST is served under an api path and GraphQL under a graphql path. You can configure the global base path and individual REST entity paths or GraphQL type names. Keep the externally published routes documented for clients and protected by the same authentication policy.
+
+Bree: How does REST represent a table?
+
+Andrew: It can expose collection and key-based routes, with operations such as GET, POST, PUT, PATCH, and DELETE depending on configuration and the role's permissions. A route existing doesn't mean every caller may use every verb.
+
+Bree: And GraphQL?
+
+Andrew: It uses a GraphQL endpoint where clients submit queries and mutations. DAB generates operations from configured entities, such as list and key lookups for tables, plus mutations permitted by the entity and role configuration.
+
+Bree: Are stored procedures exposed the same way as tables?
+
+Andrew: No. A procedure is a callable operation, not a row collection. REST uses POST by default, with GET available only when configured and suitable for the procedure's behavior. GraphQL exposes an execution field; the operation can be configured as a query for read-only behavior or as a mutation when it changes data.
+
+Bree: What permission should a caller need to invoke it?
+
+Andrew: The execute action. Don't grant table CRUD permissions just because the procedure reads or updates a table internally. Database permissions and DAB entity permissions are separate layers and both should be narrow.
+
+Bree: Can the whole REST API be disabled while leaving GraphQL active?
+
+Andrew: Yes. That can reduce the exposed attack surface when clients need only one protocol. Also disable unused protocols on individual entities, and validate the deployed runtime configuration so local development settings don't accidentally ship.
+
+Bree: What does strict request-body validation do?
+
+Andrew: When enabled, DAB can reject extra fields in request bodies rather than silently accepting values the client shouldn't be sending. Keep request validation on unless there's a clear compatibility reason to change it.
+
+Bree: Suppose a procedure returns data, but its REST route isn't responding as expected.
+
+Andrew: Check that the entity is configured as a stored procedure, the REST protocol and entity route are enabled, the HTTP method is allowed, and the caller has execute permission. Then inspect parameter names, request format, and the database connection.
+
+Bree: What about a GraphQL call returning a field error?
+
+Andrew: Confirm the GraphQL endpoint is enabled, the configured type or operation name matches the client query, and the operation is placed under query or mutation as intended. Also check the role's entity action and field permissions.
+
+Bree: Could I publish one protocol internally and another externally?
+
+Andrew: Yes, if the host and network architecture provide distinct routes and controls. But don't rely only on obscure paths to protect data. Authenticate clients, configure permissions, and restrict network access for each exposed endpoint.
+
+Bree: Let's summarize: global runtime settings control the protocol, while entity settings shape the route and operations for one database object.
+
+Andrew: Exactly. Configure only the endpoints the application needs, then test both the permitted methods and the methods that should be denied.
+
+Bree: And procedures need their own treatment because “execute a business operation” isn't the same contract as “browse a table.”
+
+Andrew: Right. Choosing the right API surface makes the permissions easier to reason about and the application behavior clearer.

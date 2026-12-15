@@ -1,0 +1,49 @@
+Andrew: I'm Andrew. Let's talk about a kind of data that isn't transactional, but can still break an application if it disappears: reference data.
+
+Bree: I'm Bree. You mean things like status codes, supported countries, or order types?
+
+Andrew: Exactly. Those rows are small, stable, and owned by the application. Code may depend on their keys or meanings, so every environment needs a consistent, versioned set.
+
+Bree: A SQL project already stores the table definition. Why not store the rows there too?
+
+Andrew: A SQL project model describes database objects, not arbitrary table contents. A common pattern is a post-deployment script that inserts or updates the reference rows after the schema is in place.
+
+Bree: Why post-deployment instead of pre-deployment?
+
+Andrew: The post-deployment script runs after the schema changes, so it can rely on the target table having its new shape. A pre-deployment script runs before the deployment plan is applied, which is useful for data preparation before a destructive schema change, but it doesn't recalculate that plan.
+
+Bree: Can we make one script per lookup table?
+
+Andrew: Yes. Keep those scripts in a clear folder and have the project's single post-deployment script include them with SQLCMD syntax. The included files must be excluded from normal model compilation, or the build may try to treat data scripts as object definitions.
+
+Bree: If the post-deployment script runs every time, how do I keep it from inserting duplicate rows?
+
+Andrew: Make it idempotent. Use stable keys and insert missing values or update the values that the application owns. Don't rely on “this is probably the first deployment.” A repeat deployment should leave the data in the intended state.
+
+Bree: What if an operator has added a local row to a lookup table?
+
+Andrew: Decide whether that row is application-owned or environment-owned. For application-owned rows, the source-controlled version should be authoritative. For environment-specific values, keep them out of a global script or parameterize them safely so deployments don't overwrite local configuration accidentally.
+
+Bree: What belongs in source control besides the post-deployment script?
+
+Andrew: The schema project, the main pre- and post-deployment files, the included reference-data scripts, and any safe deployment configuration. Review the project settings so included SQLCMD files aren't compiled into the schema model.
+
+Bree: Do the scripts run for a fresh database and an upgrade?
+
+Andrew: They can run on every publish, so they should support both. On a new database they establish the required rows; on an existing database they reconcile those rows without destroying unrelated data.
+
+Bree: How should a test prove the lookup data is correct?
+
+Andrew: Deploy to a disposable database, run the post-deployment script more than once, and assert that required keys exist with expected values and no duplicates. Also test what happens when a referenced row is renamed or retired.
+
+Bree: Is it safe to put a secret or production-specific identifier into a reference-data script?
+
+Andrew: No. Static data isn't a convenient place to hide credentials. Keep secrets in a managed secret store and pass environment-specific values through an approved deployment mechanism.
+
+Bree: I see why a missing “Pending” status can break a workflow even if every table compiled successfully.
+
+Andrew: Exactly. Build validation checks the model, while repeatable deployment scripts keep application-owned data in sync. Treat those rows like code: review, version, test, and deploy them consistently.
+
+Bree: And don't delete a lookup value just because it no longer appears in today's source list. Consider existing rows and the application's history first.
+
+Andrew: Well said. Reference data carries meaning, so changes need the same care as schema changes.

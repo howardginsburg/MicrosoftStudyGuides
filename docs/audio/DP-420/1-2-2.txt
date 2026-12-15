@@ -1,0 +1,29 @@
+Andrew: Bree, you already know an order's exact id and its full partition key. What is the most direct way to retrieve it?
+
+Bree: A point read. I give the SDK the id and partition-key value, and it can route straight to the logical partition instead of evaluating a query.
+
+Andrew: Exactly. For a small item, a point read is around one RU and is generally cheaper and lower latency than a query—even a query that filters on the same id.
+
+Bree: The id alone isn't globally unique in a container, though. It only has to be unique within its logical partition, so I need both values to identify the item unambiguously.
+
+Andrew: Right. If the partition key is hierarchical, the request must provide the complete key, not just its first level. SDKs have helpers for building that full value.
+
+Bree: And if I only have the id, I can't pretend that's a point read. I'd need a query or a model that makes the partition key derivable from what the caller knows.
+
+Andrew: Precisely. Repeatedly querying across partitions just to locate known ids can signal that the key design doesn't match a hot lookup pattern.
+
+Bree: In .NET, `ReadItemAsync` gives me an item response. I can inspect the resource and request charge, and keep the ETag if I might later perform a conditional update.
+
+Andrew: Good. Handle a not-found response as a normal possibility. A missing item is usually a 404, not a transient service error that should be retried forever.
+
+Bree: What if a screen needs a handful of independent records, and I know each one's id and partition key?
+
+Andrew: Use a read-many operation when supported by the SDK rather than building a broad query with an `IN` list. It can group those known point lookups efficiently.
+
+Bree: So the fast path is really a key/value lookup: one id, one complete partition key, and one item response. If I leave out the partition key, I'm asking the service to search.
+
+Andrew: Exactly. A useful design question is whether the application can supply both key parts at the moment it needs the data. If not, consider whether an alternate access pattern or data model is needed.
+
+Bree: For a customer order, carrying the customer key along with the order id makes the point read explicit and predictable.
+
+Andrew: That's the idea. Point reads reward a model that knows how to address the item directly.

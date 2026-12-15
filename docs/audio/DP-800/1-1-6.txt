@@ -1,0 +1,37 @@
+Andrew: Welcome. I'm Andrew, and this conversation is about partitioning tables and indexes. We'll use a large order-history table to see how partitions help with data management—and when they don't make a query faster.
+
+Bree: I picture partitioning as splitting one table into several smaller tables. Is that how SQL Server presents it?
+
+Andrew: Not to the query writer. Partitioning divides the rows of one table or index into horizontal groups, but applications still query one logical object. The design has three parts: a partition function defines boundaries on a column, a partition scheme maps the resulting partitions to filegroups, and the table or index is created on that scheme.
+
+Bree: Suppose we keep order history by month. Would OrderDate be a natural partitioning column?
+
+Andrew: Often, yes. It aligns with how the data arrives and how old data is archived or removed. A query that filters on OrderDate may benefit from partition elimination: the optimizer can skip partitions outside the requested date range.
+
+Bree: So dividing a table into more partitions always makes date queries faster?
+
+Andrew: No. The filter has to give the optimizer a useful way to eliminate partitions. A query without a predicate on the partitioning column may visit every partition, and can be slower than it was before. Partitioning is first a manageability technique; its performance effect depends on the query and design.
+
+Bree: I've heard about a sliding window. Walk me through that without assuming every monthly operation rewrites the whole table.
+
+Andrew: Keep empty partitions at the edges. Create the next boundary in an empty partition, load a staging table, then SWITCH that table into the matching partition. To age data out, SWITCH the oldest partition to an archive table, or truncate that partition, and then MERGE the now-empty boundary. Splitting or merging populated partitions can move lots of data and generate heavy logging.
+
+Bree: Where do RANGE LEFT and RANGE RIGHT come in?
+
+Andrew: They decide which side owns a boundary value. With RANGE RIGHT, the boundary belongs to the partition on its right. For date boundaries such as the first day of a month, that often makes monthly ranges intuitive: a row on the first is in the new month's partition. With RANGE LEFT, the boundary belongs to the partition on its left.
+
+Bree: If I define twelve boundary values, do I get twelve partitions?
+
+Andrew: You get thirteen. N boundaries create N plus one partitions. Before a SPLIT, make sure the scheme has a NEXT USED filegroup. Also keep indexes aligned: an aligned index uses the same partitioning function and column as the table, which makes partition-level operations much easier.
+
+Bree: Does every Azure SQL platform let me put each partition on a different filegroup?
+
+Andrew: No. SQL Server and Managed Instance can use multiple filegroups for tiered storage or restore strategies. Azure SQL Database and SQL database in Fabric have only the PRIMARY filegroup, so partitions there all map to PRIMARY. The partitioning concept still applies, but the filegroup design does not.
+
+Bree: Is there a limit I should keep in mind when planning partition counts?
+
+Andrew: SQL Server supports up to 15,000 partitions per table or index. Don't treat that as a target. Choose a sensible granularity based on retention, load, maintenance, and the queries that actually filter on the partition key.
+
+Bree: Then partitioning is most valuable when the data lifecycle and query predicates agree.
+
+Andrew: Precisely. Pick a boundary column that matches the business timeline, preserve empty edges for sliding-window maintenance, align your indexes, and verify partition elimination in actual plans rather than assuming it.

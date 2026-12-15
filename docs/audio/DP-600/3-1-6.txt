@@ -1,0 +1,53 @@
+Andrew: Welcome. I'm Andrew, and Bree and I are discussing large semantic model storage format: when it helps, how it affects growth, and what it doesn't change.
+
+Bree: I'm Bree. We have an Import model that has outgrown the usual service limit. What should we investigate first?
+
+Andrew: Check whether the workspace and capacity support large semantic models, and whether the model's Large semantic model storage format setting is enabled. With that format, the service can allow a model to grow beyond the default limit, subject to the capacity's per-model limits and administrator settings.
+
+Bree: Does turning it on mean the Power BI Desktop file can now be any size?
+
+Andrew: No. The Desktop upload limit remains 10 gigabytes. The important distinction is that after publishing, a supported model can grow past that size in the service through refresh when large format is enabled.
+
+Bree: What kind of scenario benefits from it?
+
+Andrew: An Import model whose compressed data is large enough to exceed the regular service limit, but whose workload benefits from VertiPaq query performance. A model with detailed history can grow over time, so incremental refresh may also be a useful companion.
+
+Bree: Is it available in every workspace?
+
+Andrew: No. It depends on the workspace and capacity arrangement. It's available on supported Fabric F, Premium P, and Embedded A capacities, and certain PPU or reserved-capacity Pro arrangements. Standard Pro and Free workspaces don't get the same large-model capability.
+
+Bree: What if the model is small today, but we want to deploy changes through XMLA?
+
+Andrew: Large storage format is a prerequisite for XMLA write operations on supported capacities, even when the model itself isn't large. But don't infer that it enables XMLA writes in every license tier; standard Pro workspaces still have their own limitations.
+
+Bree: How do I turn the setting on?
+
+Andrew: You can enable it in the semantic model's settings in the service. An administrator can also choose a workspace default for new models in supported environments. There are management options through PowerShell as well, but use the service settings and your organization's permissions as the starting point.
+
+Bree: If the model is larger than the capacity can handle, does the setting solve that?
+
+Andrew: No. It doesn't remove capacity limits. The per-model maximum is tied to capacity and may have an administrator-configured cap. Refresh also needs working memory, which can be much higher than the steady-state model size.
+
+Bree: So a model that just fits in memory might still fail while refreshing?
+
+Andrew: Correct. Refresh can require a substantial memory spike. A model near half of the capacity's available size may run into trouble depending on the operation, concurrency, and capacity configuration. Fine-grained partition refresh through the XMLA endpoint or enhanced refresh options can help reduce the working set.
+
+Bree: Does the storage format help with cold starts when models are evicted?
+
+Andrew: Large models can be evicted from memory when inactive, and on-demand loading can page relevant data back as queries need it. That may improve how an evicted model becomes available, but you should still account for reload behavior and memory limits.
+
+Bree: I've also heard about scale-out. Is that the same setting?
+
+Andrew: They're related but different. Scale-out creates read-only replicas to distribute query traffic, while the primary model handles writes and refreshes. Large semantic model storage format is a prerequisite for scale-out, along with an eligible Premium or Fabric capacity.
+
+Bree: If I disable large storage format later, what should I expect?
+
+Andrew: Scale-out is disabled as well. Treat this as a model architecture setting, not a cosmetic toggle.
+
+Bree: So the short version is: it raises the supported service-side growth ceiling, but not the Desktop upload cap or the capacity's real memory.
+
+Andrew: Exactly. Confirm the license and capacity, enable the setting where appropriate, plan refresh headroom, and consider incremental partition processing for large history.
+
+Bree: And XMLA write support and scale-out are reasons to consider the format even before a model reaches its maximum size.
+
+Andrew: Right, as long as the workspace tier supports those operations. Match the configuration to the actual deployment and workload requirements.

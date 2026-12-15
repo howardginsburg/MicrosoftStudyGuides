@@ -1,0 +1,33 @@
+Andrew: Hi, I'm Andrew, and today Bree and I are setting team instructions for GitHub Copilot. We'll distinguish instructions that apply automatically from reusable prompts that a developer invokes when needed.
+
+Bree: Why create an instruction file if I can just tell chat to use our SQL naming convention?
+
+Andrew: A repository instruction file makes those conventions available consistently across matching Copilot requests. It reduces repetitive reminders, but it is guidance for the model—not a security control or an enforcement mechanism.
+
+Bree: Which file applies across an entire repository?
+
+Andrew: The repository-wide file is .github/copilot-instructions.md. Put rules there that apply broadly, such as supported database platforms, security expectations, and how changes should be reviewed.
+
+Bree: Can I make one set of rules apply to SQL files and a different set apply to application code?
+
+Andrew: Yes. Add targeted files under .github/instructions with the required .instructions.md suffix. YAML front matter can include an applyTo glob, such as all SQL files or a migration folder, so Copilot attaches the rules only when they match the current context.
+
+Bree: And prompt files are a different feature?
+
+Andrew: Right. A reusable prompt file holds a task you explicitly call, like drafting a migration with a rollback plan. Instructions apply automatically when their scope matches; prompts run when the user asks for that specific workflow.
+
+Bree: What database conventions are worth writing down?
+
+Andrew: State the target SQL platforms and compatibility level, schema qualification and naming rules, preferred data types, required audit columns, and test expectations. Security rules can say to parameterize inputs, avoid concatenated dynamic SQL, use least-privilege grants, and avoid SELECT star.
+
+Bree: Should we put a sample production connection string in the instructions so Copilot knows which server to use?
+
+Andrew: Absolutely not. Instruction files are committed to the repository and may be included in model context. Never put passwords, connection strings, keys, or customer data in them. Store secrets in an approved secret manager and provide only safe configuration guidance.
+
+Bree: Can we write a long policy document and expect the model to enforce every rule exactly?
+
+Andrew: Keep the instructions concise, specific, and verifiable. The model may still make mistakes, and instructions don't prevent a user from writing or executing unsafe SQL. Use code review, automated checks, and database permissions for actual enforcement.
+
+Bree: So repository instructions, scoped instructions, and on-demand prompts solve related but distinct problems.
+
+Andrew: Exactly. Use the repository-wide file for universal conventions, targeted files for matching file types or folders, and prompt files for repeatable tasks that should run only on request. Keep secret material out of all of them.

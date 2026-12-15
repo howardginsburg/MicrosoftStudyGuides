@@ -1,0 +1,50 @@
+Andrew: Hi, I'm Andrew. Bree and I are comparing three ways to reuse Power BI work: templates, connection files, and shared semantic models.
+
+Bree: A regional team wants every report to start with the same layout, measures, and model structure, but each region will load its own data. What should we consider?
+
+Andrew: A Power BI template, or PBIT, is designed for that kind of starting point. It carries report pages, visuals, model definitions such as tables and measures, and query definitions, but it doesn't include the imported data cache.
+
+Bree: When a colleague opens the template, do they immediately see the original author's data?
+
+Andrew: No. Desktop may prompt for parameter values and data-source details or credentials, then loads from the source for that user's environment. The result is a working report based on the template, not a copy of the original data.
+
+Bree: That seems useful for standardizing a report while letting each region point to its own database. What if the main goal is just to hand out a connection target?
+
+Andrew: Then consider a PBIDS file, a Power BI data-source specification. It contains connection information such as the protocol and server or database address. It doesn't contain credentials or a complete schema definition. When opened, Desktop prompts for authentication and lets the author choose the tables or views.
+
+Bree: So PBIT says, “Start with this model and report design,” while PBIDS says, “Connect using this source address.”
+
+Andrew: Exactly. A PBIDS file is a connection convenience, not a secret store, and a single file is for a single data source. Never place passwords or client secrets in it.
+
+Bree: The third option is a shared semantic model in the service. When should we publish one rather than give everyone a template?
+
+Andrew: Use a shared semantic model when a team wants a centrally governed definition of measures, relationships, and business logic that report authors in multiple workspaces can reuse. It helps avoid each team creating a slightly different version of revenue or customer definitions.
+
+Bree: What permission does a report author need to create their own report from it?
+
+Andrew: Build permission. Read lets a person consume or view content associated with the model, but doesn't automatically enable them to author new reports from that model. Write is for changing the model itself, and Reshare allows passing access on. Grant the narrowest permission that matches the job.
+
+Bree: If a team creates three reports over the same shared model, do they duplicate the calculations?
+
+Andrew: They can build separate reports while the central model supplies common definitions. That gives the model owner a governance role and lets report authors focus on presentation. The trade-off is that changes to the shared model can affect downstream reports, so use lineage and impact analysis before making breaking changes.
+
+Bree: Where does PBIP fit among these options?
+
+Andrew: PBIP is a project-development format: editable text definitions for source control and collaboration. PBIT is a reusable report-and-model template with no data, PBIDS distributes source connection details, and a shared semantic model is a live service asset. They solve different stages of reuse.
+
+Bree: Suppose I have to distribute the same visual design to a dozen analysts and let them connect independently. PBIT sounds right. If I only need to standardize the server address without revealing credentials, PBIDS is a better fit. If I need one governed model for teams to build reports from, I share the semantic model and grant Build.
+
+Andrew: That's a great comparison. A template duplicates a starting structure for new reports; a shared semantic model centralizes the business logic; a data-source file reduces connection setup friction without carrying secrets.
+
+Bree: How should a team keep a PBIT consistent as the original model evolves?
+
+Andrew: Treat the template as a maintained release asset. Review its model and queries, test the updated file with representative source data, and tell consumers which revision to use. For central definitions that should stay synchronized, publishing a shared semantic model may be more appropriate than distributing many independent copies.
+
+Bree: And PBIDS doesn't decide who can access that source. It only tells Desktop where to connect; users still authenticate and need permission at the data source.
+
+Andrew: Correct. None of these formats bypass source authorization. Secure credentials separately, govern model permissions, and make the intended reuse pattern clear to report authors.
+
+Bree: That gives me a helpful decision: template for repeatable report structure, PBIDS for connection settings, and a shared semantic model for centrally managed analytics.
+
+Andrew: Exactly. Choose the reusable asset based on what you want to standardize, and pair it with the permissions and ownership that keep it trustworthy.
+

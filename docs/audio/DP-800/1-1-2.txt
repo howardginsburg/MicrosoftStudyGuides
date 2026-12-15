@@ -1,0 +1,69 @@
+Andrew: Welcome to the DP-800 audio classroom. I'm Andrew. Today we're choosing specialized SQL tables by the problem they solve: concurrency, history, outside data, tamper evidence, and relationships.
+
+Bree: I'm Bree. That sounds like five different shopping aisles. Can we start with a concrete decision?
+
+Andrew: Imagine a nightly import that reloads its staging data every time. The team wants a fast, high-concurrency staging area, and losing the rows after a restart is acceptable. On a supported platform, a memory-optimized table with schema-only durability is worth evaluating.
+
+Bree: What does schema-only actually preserve?
+
+Andrew: The table definition survives, but its data is not persisted for recovery. A restart or failover loses those rows. That's a poor choice for the only copy of customer orders. For data that must survive, the default schema-and-data durability persists changes for recovery.
+
+Bree: Does memory-optimized simply mean the table can never touch disk?
+
+Andrew: No. Its primary storage is memory, but durable memory-optimized tables use disk for durability and recovery. You also need to select suitable indexes. Hash indexes are designed for equality lookups; nonclustered indexes can support range access. Capacity, product tier, feature support, and workload testing matter before committing to the design.
+
+Bree: Next problem: an employee's job title changed several times, and I want to know what it was on a past date.
+
+Andrew: A system-versioned temporal table fits that question. It has a current table and a history table, with two datetime-two period columns managed by the engine. When a row is updated or deleted, its prior version is stored in history.
+
+Bree: How do I ask for the state at a particular point?
+
+Andrew: Query the temporal table using FOR SYSTEM_TIME AS OF, with the time expressed in UTC. The engine considers current and historical rows. An important detail: the period timestamps are based on the transaction's begin time, not necessarily the instant each individual statement finished.
+
+Bree: Can I treat that history as cryptographic proof that a privileged administrator never changed the records?
+
+Andrew: No. Temporal history is useful for tracking changes and reconstructing past values, but it isn't itself a tamper-evidence mechanism. For cryptographic verification, consider ledger where supported.
+
+Bree: What is different about ledger?
+
+Andrew: Ledger uses hashes of changes and database digests to help detect tampering. Those digests should be stored in a protected location outside the database and used in verification. It's evidence of integrity, not a substitute for access controls, backups, or a recovery plan.
+
+Bree: I hear about updatable and append-only ledger tables. When would I choose each?
+
+Andrew: Updatable ledger allows updates and deletes while retaining protected history. Append-only ledger is suited to insert-only records and blocks ordinary updates and deletes. Both support tamper evidence. You can't simply convert an existing ordinary table into a ledger table in place; plan a new table and data migration.
+
+Bree: Here's another scenario. The data already exists in storage, and I want to query it without first loading a permanent copy into my database.
+
+Andrew: An external table can describe data outside the database. Depending on the SQL product and source, setup can involve an external data source, credentials, and a file format. It's a way to query data where it lives; supported formats and write capabilities vary by platform.
+
+Bree: So an external table isn't the same thing as copying the data into a local table?
+
+Andrew: Correct. Changes to the external data can affect what you see. Consider source availability, permissions, performance, and format support. Don't assume that every feature available to a local table also applies to an external source.
+
+Bree: Our last problem is fraud analysis. We have people, accounts, and connections between them, and we need to follow several hops.
+
+Andrew: SQL graph features let you model entities as nodes and relationships as edges. Both are represented using tables, and an edge can carry attributes such as when a relationship began. You can use MATCH to express a relationship pattern and SHORTEST_PATH for supported multi-hop traversal.
+
+Bree: How do I prevent an edge meant for a person-to-account relationship from connecting the wrong types of nodes?
+
+Andrew: Consider an edge constraint to restrict which node table pairs the edge may connect. Ordinary relational modeling can represent these relationships too; graph syntax is useful when connected patterns and traversal are central to the workload.
+
+Bree: Are all these table types available on every SQL platform?
+
+Andrew: No. Check the target engine, version, service tier, and current documentation. For example, SQL database in Fabric supports temporal and graph features, but its support and OneLake mirroring behavior differ from other SQL products. Don't infer ledger or memory-optimized support from a feature's availability in SQL Server.
+
+Bree: Quick review. Recoverable table history at a past time?
+
+Andrew: System-versioned temporal, with the UTC period and transaction-time behavior in mind.
+
+Bree: Evidence that records haven't been altered?
+
+Andrew: Ledger with protected external digests and verification. Use append-only when the permitted workload is insert-only.
+
+Bree: Disposable staging rows in memory?
+
+Andrew: A schema-only memory-optimized table can fit, if the platform supports it and data loss is acceptable. For data that must survive, choose durable storage.
+
+Bree: And outside data or connected entities?
+
+Andrew: Consider external tables for supported remote sources and graph nodes and edges for relationship patterns. Choose by requirement, then verify platform support and operational trade-offs.

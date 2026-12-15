@@ -1,0 +1,41 @@
+Andrew: Welcome back to the Cosmos DB audio classroom. I’m Andrew, and today Bree and I are turning monitoring signals into useful Azure Monitor alerts. The goal isn’t to alert on every blip; it’s to notice the conditions that matter and route them to someone who can respond.
+
+Bree: I’m Bree. I’ll start with a familiar symptom: users say requests are slow, and the operations team wants to know before the complaint arrives. What does an alert rule actually contain?
+
+Andrew: Think of four pieces. Scope says which Azure Cosmos DB account or accounts the rule watches. Condition defines the signal and the threshold or logic, plus how often Azure evaluates it and the lookback period. An action group says what happens when the condition is met, such as sending email or invoking automation. Rule details give it a name, severity, description, and enabled state.
+
+Bree: So creating a condition alone doesn’t notify anybody. The action group is the connection from “we detected something” to “someone or something should react.”
+
+Andrew: Exactly. Choose the alert type to match the evidence. Metric alerts use platform metrics that Cosmos DB emits without you first setting up diagnostic logging. They’re near real time and stateful: an alert fires when the condition becomes true and resolves when it clears.
+
+Bree: Let’s use throttling. I see some 429 responses. Should I treat every one as an outage?
+
+Andrew: No. A 429 means a request was rate limited because the available throughput was used. A small proportion can be normal; it can even show that provisioned throughput is being used effectively. Look at the rate, the overall latency, and whether retries are succeeding before deciding that it signals a problem.
+
+Bree: If I want an alert for a high count of 429s, I can select a metric such as Total Requests or Total Request Units and use the StatusCode dimension to focus on 429. Then I decide the aggregation and threshold.
+
+Andrew: Right. Dimensions let you narrow a metric by attributes such as database, container, region, operation type, or status code. Be clear about the aggregation too: total count answers a different question from an average. For example, a short spike may cross a total-count threshold even when the average over the period looks low.
+
+Bree: What if I want an alert when the busiest partition is consistently close to its limit, rather than a single 429 count?
+
+Andrew: Normalized RU consumption is a useful signal. It reports throughput utilization for the busiest partition-key range as a percentage. A sustained high value can point to a hot partition or insufficient throughput. It’s a better clue about a skewed workload than an account-wide total by itself.
+
+Bree: And static versus dynamic thresholds? I see those terms in Azure Monitor and don’t want to confuse them.
+
+Andrew: A static threshold is a value you choose, such as more than a certain number of rate-limited requests during an evaluation window. A dynamic threshold uses Azure Monitor’s learned pattern for the metric and looks for behavior that departs from its baseline. Static is explicit; dynamic can adapt to normal variation, but you still need to review whether the learned behavior fits the workload.
+
+Bree: Some events aren’t performance metrics at all. For example, I may want to know when account keys are accessed or refreshed, or when throughput configuration changes.
+
+Andrew: Those are management-plane events, so an Activity Log alert is the natural fit. A metric alert watches measured behavior; an Activity Log alert reacts to a recorded Azure management event. Choose by what happened, not just by which alert screen you happen to open.
+
+Bree: And if the question depends on a particular query, client IP, or partition key, a metric may not have enough detail.
+
+Andrew: Then consider a log search alert. It evaluates a Log Analytics query, so first configure a diagnostic setting to send the needed resource logs to a Log Analytics workspace. Use metrics for fast, concise signals, and logs when the condition needs request-level evidence.
+
+Bree: New metric rules don’t become active instantly, either. There can be a short activation delay, so I shouldn’t test one and assume a few seconds without a notification means it’s broken.
+
+Andrew: Correct. A newly created metric alert can take about ten minutes to become active. Confirm its scope, signal, dimension filters, evaluation settings, and action group. Then test the response path deliberately, rather than waiting for a real incident.
+
+Bree: My takeaway is to match the signal to the question: metrics for near-real-time service behavior, Activity Log for management events, and Log Analytics when I need detailed request context.
+
+Andrew: And make the response actionable. Alert on a meaningful condition, set a sensible evaluation window and severity, and connect an action group that reaches the right people. That turns monitoring from a dashboard someone might check into a practical early-warning system.

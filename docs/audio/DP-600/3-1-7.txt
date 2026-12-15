@@ -1,0 +1,45 @@
+Andrew: Hi, I'm Andrew. Bree and I are designing a composite model, where different tables can use different storage modes or data sources.
+
+Bree: I'm Bree. Why would I intentionally mix modes instead of keeping every table in Import?
+
+Andrew: Perhaps your product dimension changes rarely and belongs in memory, while transactions need to reflect current source data. A composite design can combine the fast response of imported data with DirectQuery for the part that needs fresher results.
+
+Bree: Which modes can a table use in a composite model?
+
+Andrew: Common choices include Import, DirectQuery, and Dual. A model is composite when it mixes table modes or combines DirectQuery tables from different sources. The supported combinations also depend on how you're authoring and managing the model.
+
+Bree: Let's focus on Dual. Why not just keep the product dimension in Import?
+
+Andrew: A Dual dimension can act like Import when a report queries the dimension by itself, and like DirectQuery when it participates in a query with DirectQuery facts. That can allow a single efficient source query to join the dimension and fact instead of making separate requests.
+
+Bree: So Dual is often useful for dimensions beside DirectQuery fact tables.
+
+Andrew: Exactly. But don't set it blindly. Check the source, relationship design, and actual query plan. The correct mode depends on how users interact with the model.
+
+Bree: What about a report built on a published semantic model that we want to extend with a local table?
+
+Andrew: You can start with a live connection to the published model and choose the option to make changes to that model. That changes the connection into a DirectQuery connection to the published model, after which you can add local Import or DirectQuery tables.
+
+Bree: That's a way to build on a shared model rather than copy all its logic.
+
+Andrew: Right. It can help keep core definitions centralized, but understand the extra dependency and performance implications of chaining models.
+
+Bree: How do tables from separate sources relate to one another?
+
+Andrew: Those are cross-source relationships. They often default to many-to-many and can be slower than relationships within one source. The model also has limitations in retrieving one-side values across sources. Avoid assuming that a cross-source relationship behaves exactly like a simple same-source star relationship.
+
+Bree: Can I combine Direct Lake with another storage mode?
+
+Andrew: There are two Direct Lake paths, and they matter. Direct Lake on OneLake can be combined with Import in supported web modeling scenarios. Direct Lake on the SQL analytics endpoint is a single-source design and doesn't support mixing with DirectQuery or Dual in the same composite model.
+
+Bree: So if a project needs Direct Lake data plus an imported helper table, I should consider the OneLake path.
+
+Andrew: Yes, and verify that the modeling experience supports the precise combination you're building. Capabilities can vary by authoring surface and can evolve.
+
+Bree: If my facts are volatile but dimensions are stable, I'd start with a composite model and evaluate Dual dimensions.
+
+Andrew: That's a sensible starting hypothesis. Then test end-to-end report behavior, because every additional source boundary can affect latency, security, and query planning.
+
+Bree: The key is not to mix modes for its own sake. Each table should have a reason to be Import, DirectQuery, Dual, or Direct Lake.
+
+Andrew: Exactly. Keep the model's purpose clear, validate the supported combination, and measure performance with the interactions that real report users will make.

@@ -1,0 +1,57 @@
+Andrew: Welcome. I'm Andrew, and today Bree and I are working through a classic database trade-off: how much consistency do we need when several transactions run at once?
+
+Bree: I'm Bree. I know isolation levels have names like READ COMMITTED and SERIALIZABLE, but what behavior are they controlling?
+
+Andrew: They control how a transaction's reads interact with changes made by other transactions. The key anomalies are dirty reads of uncommitted data, nonrepeatable reads when a row changes between reads, and phantoms when new rows appear in a repeated range query.
+
+Bree: Let's start with the least restrictive level.
+
+Andrew: READ UNCOMMITTED can see uncommitted changes, so a transaction might read a value that is later rolled back. Those are dirty reads. The NOLOCK hint has similar consequences for a read; it isn't a magic way to get correct results without waiting.
+
+Bree: What's the ordinary default?
+
+Andrew: SQL Server defaults to READ COMMITTED. It prevents dirty reads, but a value can change between two statements, and new qualifying rows can appear. Its implementation depends on the database option READ_COMMITTED_SNAPSHOT.
+
+Bree: What changes when that option is on?
+
+Andrew: Under read committed snapshot isolation, each statement reads a committed version as of that statement's start. Readers generally don't take shared locks that block writers. But two separate statements in the same transaction can see different committed states.
+
+Bree: And SNAPSHOT gives the whole transaction a consistent view?
+
+Andrew: Yes. When snapshot isolation is enabled for the database, a transaction can read versions from its start point. A concurrent writer can still commit, but if your snapshot transaction later tries to update a row that changed after its snapshot began, it can receive an update conflict and must decide whether to retry.
+
+Bree: So snapshot reduces reader-writer blocking, but it doesn't eliminate every conflict.
+
+Andrew: Right. Writers still need coordination, and long-running transactions can retain old row versions. Use short transactions and monitor version-store costs.
+
+Bree: What do REPEATABLE READ and SERIALIZABLE add?
+
+Andrew: REPEATABLE READ holds read locks until the transaction completes, preventing the rows it read from being changed, but new matching rows can still appear. SERIALIZABLE also protects key ranges against inserts, preventing phantoms, at the cost of more restrictive locking and reduced concurrency.
+
+Bree: When do those stricter levels make sense?
+
+Andrew: When the business rule truly requires that stronger guarantee and the application can tolerate the resulting contention. For example, a range-based check followed by a write may need serialization, but first consider a unique constraint or another design that enforces the rule more directly.
+
+Bree: What other tools help with concurrency?
+
+Andrew: Keep transactions short, avoid user interaction while a transaction is open, and access shared objects in a consistent order. A rowversion column supports optimistic checks in an application: update only if the version still matches the one you read.
+
+Bree: And UPDLOCK?
+
+Andrew: It can help a read-then-update pattern reserve the row for a later update and avoid a lock-conversion deadlock. Use it with a clear transaction design; hints change locking behavior and shouldn't be sprinkled in without testing.
+
+Bree: Is read committed snapshot enabled everywhere?
+
+Andrew: No. It's on by default in Azure SQL Database and SQL database in Fabric, while SQL Server defaults differ. Check the target database options before assuming how a particular READ COMMITTED statement behaves.
+
+Bree: How should I think about optimized locking?
+
+Andrew: It's a database-engine feature that reduces certain lock duration and resource costs on supported services, including Azure SQL Database and Fabric SQL database. It can reduce blocking, but it doesn't change your application's correctness requirements or replace a suitable isolation strategy.
+
+Bree: So I should choose the weakest isolation that still preserves the business invariant, then use constraints and short transactions where possible.
+
+Andrew: Precisely. Consistency is not a single dial set to maximum. Understand the anomaly, choose the guarantee, and measure the concurrency cost.
+
+Bree: That distinction between statement snapshots and transaction snapshots will help me reason about what a sequence of reads can observe.
+
+Andrew: Good. When a workload blocks, check the database option and actual transaction behavior before changing the isolation level blindly.

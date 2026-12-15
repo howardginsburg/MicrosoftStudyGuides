@@ -1,0 +1,45 @@
+Andrew: I’m Andrew. Let’s talk about autonomy, the point where an agent can take actions rather than only suggest them. More autonomy can save time, but the cost of a wrong action can rise quickly.
+
+Bree: I’m Bree. Suppose an employee asks an assistant to clean up old support tickets. It might be fine to identify candidates, but closing a ticket could affect a customer. How do we decide what the agent may do?
+
+Andrew: Classify actions by consequence and reversibility. Reading a record is different from changing it. Drafting a reply is different from sending it. A reversible, low-impact action may need less friction than deleting data, issuing a refund, or changing an access grant.
+
+Bree: What does a human approval step look like in practice?
+
+Andrew: The agent proposes a specific action with the relevant evidence and expected effect. The application presents that proposal to an authorized person, who can approve, reject, or edit it. Only after approval does the application execute the action. Record who approved what and when.
+
+Bree: Should every tool call need approval?
+
+Andrew: Not necessarily. Use an approval policy matched to risk. A read-only product lookup may not need a prompt every time. Sending a customer message or changing a financial record may require explicit approval. The policy belongs in trusted application logic, not only in the agent’s instructions.
+
+Bree: Could an agent decide that it has approval because the user said “go ahead” earlier?
+
+Andrew: Don’t let ambiguous conversation text replace a well-defined approval event. Approval should identify the exact action and the person authorized to approve it. If the proposed operation changes after review, ask for approval again.
+
+Bree: What safeguards belong around the tool itself?
+
+Andrew: Validate every argument, enforce access control, use allowlists for permitted operations, and set limits such as maximum amounts or record counts. Make repeated submissions safe when possible. For an operation that cannot safely be repeated, use a unique request identifier and check whether it has already run.
+
+Bree: What if the model misunderstands the request?
+
+Andrew: Ask a clarifying question before preparing an action when a required detail is uncertain. You can also separate a planning step from execution: first produce a proposed plan, check it against policy, and only then allow approved steps to run.
+
+Bree: And guardrails?
+
+Andrew: Guardrails can detect or block categories of unsafe input and output, while task-adherence checks can help detect tool calls that drift away from the user’s request. Treat such features as additional controls, not a replacement for authorization, validation, or human judgment. Some capabilities are preview, so verify their current limitations and support status.
+
+Bree: If the user asks for an action outside the agent’s assigned role, should the agent try to improvise?
+
+Andrew: No. It should decline or route the request appropriately. Clear instructions should state the agent’s purpose and escalation path, but the application must still prevent unauthorized calls even if the model produces one.
+
+Bree: What should an audit record include?
+
+Andrew: The initiating request, proposed operation, validated parameters, approval identity if required, tool result, and any relevant policy decision. Protect the record because it may contain sensitive data. Keep enough detail to investigate without retaining unnecessary personal information.
+
+Bree: How do we decide whether to move from approval-every-time to more automation?
+
+Andrew: Gather evidence. Evaluate the agent on realistic examples, track error rates and near misses, and review outcomes with the people who own the process. Expand autonomy only for a well-tested set of actions, with monitoring and a way to stop the workflow quickly.
+
+Bree: So “autonomous” should mean bounded authority, not unchecked authority.
+
+Andrew: Exactly. Let the agent assist with judgment, but keep consequential permissions, approval, and execution under deliberate control.

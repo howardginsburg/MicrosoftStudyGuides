@@ -1,0 +1,45 @@
+Andrew: Welcome to the AI-103 audio classroom. I’m Andrew. This time we’re editing video, where a change has to make sense across both space and time.
+
+Bree: I’m Bree. Our team generated a short clip of a train crossing a bridge. We want to replace the background hills while keeping the train’s motion. Is that a video remix?
+
+Andrew: That is the kind of iterative edit supported by a video remix workflow: use an existing generated clip as source material and describe the desired change, rather than recreating the whole scene from scratch. Exact controls depend on the current video model and API.
+
+Bree: Can a still image be part of the source too?
+
+Andrew: Supported workflows can combine source video and reference images. A reference image can anchor an appearance or setting, while the video contributes motion and timing. Be clear about which elements to preserve and which ones to transform.
+
+Bree: I saw a parameter called crop bounds. What problem does it solve?
+
+Andrew: Spatial crop bounds can specify which portion of the source frame should guide the edit. The values describe fractions of the frame, such as left, top, right, and bottom boundaries. Choosing a region carefully can focus the source material, but the crop must retain the context the model needs.
+
+Bree: And a frame index?
+
+Andrew: It can indicate where the reference material begins in the output timeline. That matters when an input image or video should anchor a particular moment rather than the very first frame. Check the current API definition for defaults and constraints.
+
+Bree: How is video editing different from masking one still image?
+
+Andrew: A still mask identifies pixels in one frame. A video edit has to maintain continuity as objects move and viewpoints change. An edit that looks right in the opening frame may flicker or drift later, so inspect the complete clip, not just a thumbnail.
+
+Bree: Is the editing job asynchronous too?
+
+Andrew: Yes, treat video editing as an asynchronous generation job. Submit the request, track its status, retrieve the output when ready, and handle failure and timeout paths. Do not make a user wait on a single connection while the full video is processing.
+
+Bree: What should I tell the model to preserve?
+
+Andrew: Be explicit about stable elements such as the train’s shape, direction of travel, camera movement, and lighting. Then state the intended change—for example, replace only the landscape with snow-covered hills. A concise, consistent instruction is more useful than contradictory detail.
+
+Bree: What can go wrong?
+
+Andrew: The edit may alter the subject, introduce inconsistent scenery, change framing, or create temporal flicker. It may also fail policy checks or accept a source format the workflow does not support. Review the output and the request status before treating it as finished.
+
+Bree: How can a team make this process repeatable?
+
+Andrew: Store source references, prompt and control settings, output job identifiers, and review notes. Keep a versioned original and use a controlled approval step for public distribution. If the output misses the mark, adjust the prompt or spatial and temporal anchors in a deliberate iteration.
+
+Bree: And the responsible-use checks?
+
+Andrew: Apply the same rights, consent, privacy, and content-policy review as for generated video. A remix does not make the source exempt from those rules.
+
+Bree: So video remix is not simply “edit one frame.” It is a request to change a moving sequence while maintaining the parts that matter.
+
+Andrew: Exactly. Choose the source anchors with care, process it as a job, and watch the entire result for continuity before you ship it.

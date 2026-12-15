@@ -1,0 +1,41 @@
+Andrew: I’m Andrew. Today we’re moving from still images to generated video. The big operational distinction is that video generation is a job that takes time, not usually an instant response.
+
+Bree: I’m Bree. A marketing team wants a short clip of a runner moving through a misty mountain pass. What belongs in the prompt?
+
+Andrew: Describe the subject and action, setting, camera perspective, lighting, motion, and overall mood. Video prompts need temporal clarity: what happens at the beginning, how the action changes, and what the viewer should see at the end. Avoid asking for several incompatible scenes in a very short clip.
+
+Bree: Can the team provide a starting image too?
+
+Andrew: Sora 2 supports text-to-video and can use reference images or an existing video as input in supported workflows. An image can establish a starting visual; a video can provide source material for a video-to-video task. State what should remain consistent and what should change.
+
+Bree: What makes the API asynchronous?
+
+Andrew: The application submits a generation request and receives a job identifier. It checks the job’s status until the service reports completion or failure, then retrieves the resulting video. Your app should handle queued or running states, service errors, and timeouts without blocking a web request indefinitely.
+
+Bree: Should we poll every fraction of a second?
+
+Andrew: Use a sensible interval and backoff strategy that respects service guidance. Too-frequent status checks create unnecessary traffic. Set a maximum wait time, tell the user that generation is in progress, and provide a safe way to retrieve the result later.
+
+Bree: How do we know the video is ready to publish?
+
+Andrew: Completion means processing finished, not that the creative brief was satisfied. Play the output and check motion continuity, visual artifacts, duration, resolution, audio if requested, and any content or brand requirements. Keep review in the workflow before public release.
+
+Bree: Does Sora always produce sound?
+
+Andrew: Video generation may support optional audio, but confirm the current model and request options. A team that needs narration, music, or exact synchronization should test that requirement specifically rather than assume the soundtrack will match.
+
+Bree: What about protections on generated media?
+
+Andrew: Responsible AI restrictions can block some requests, including certain protected or photorealistic human content. Design the user experience to explain a blocked request without suggesting workarounds. Follow your organization’s media and consent policies for both references and outputs.
+
+Bree: A campaign team may need multiple aspect ratios. How should it plan?
+
+Andrew: Select supported dimensions and duration for the target placement before submitting. Video APIs can express size differently from image APIs, so don’t reuse a parameter format by assumption. Check the chosen model’s supported options and cost implications.
+
+Bree: What do we do if a job fails?
+
+Andrew: Capture the job’s error category and request correlation details, then decide whether the problem is invalid input, unsupported configuration, a content-policy block, or a transient service issue. Retry only when the failure is transient, and avoid submitting duplicate paid jobs after an uncertain network response.
+
+Bree: So the flow is create the job, track it responsibly, retrieve the result, and review it before use.
+
+Andrew: Precisely. Video takes time and carries creative and operational constraints. Treat generation as an asynchronous workflow, not a single prompt-and-forget call.

@@ -1,0 +1,37 @@
+Andrew: Welcome to the database workshop. I'm Andrew, and Bree and I are unpacking scalar user-defined functions: where they make code clearer, where they can slow a query, and what inlining changes.
+
+Bree: A scalar function returns one value, right? For example, a tax amount or a normalized code?
+
+Andrew: Exactly. You define its return type and can call it in places where an expression is allowed, such as a SELECT list or a predicate. It is a good place for reusable calculations, but it is not a substitute for a stored procedure that changes permanent data.
+
+Bree: Why not put an INSERT inside the function if I want the calculation and save to stay together?
+
+Andrew: T-SQL functions are designed to calculate and return values, not perform persistent side effects. They can't modify permanent tables or execute arbitrary dynamic SQL. If the operation must write data, use a procedure or another appropriate write path.
+
+Bree: I've heard that scalar functions used to cause a row-by-row performance problem. What's happening there?
+
+Andrew: In a traditional, non-inlined plan, the function can be invoked separately for many rows. Its internal work is opaque to the optimizer, which can underestimate its cost and constrain the calling query to serial execution. A function that reads another table can quietly behave like a row-by-row lookup.
+
+Bree: Does scalar UDF inlining mean every function now becomes fast?
+
+Andrew: No. Inlining is an optimization, not a guarantee. At database compatibility level 150 or higher, eligible functions can be transformed into relational expressions inside the calling query. That lets the optimizer reason about the work and potentially restore parallel execution.
+
+Bree: How do I tell whether my function qualifies?
+
+Andrew: Check sys.sql_modules.is_inlineable, then inspect the actual execution plan to confirm the function was actually inlined. The function can be eligible in isolation but blocked by its contents or by the way the query uses it.
+
+Bree: What kinds of things can block inlining?
+
+Andrew: Common examples include loops, table variables, common table expressions, time-dependent logic, and certain execution contexts. Using a scalar function in places such as a computed-column or CHECK-constraint definition can also prevent inlining for that calling context. Don't assume that simply being on a new compatibility level is enough.
+
+Bree: Is schema binding related to inlining?
+
+Andrew: It is related to a different property: it binds dependencies so referenced objects can't be changed in a way that breaks the function. For deterministic functions, schema binding is important, and deterministic, precise functions can be used in indexed or persisted computed-column scenarios when the other requirements are met.
+
+Bree: If the function runs quickly in a test with ten rows, is that enough to approve it?
+
+Andrew: Not necessarily. Measure it with representative data and inspect the plan. A per-row cost that looks tiny can become expensive over millions of rows; an inlined plan can also have different tradeoffs depending on query shape.
+
+Bree: Then a scalar UDF is a readability and reuse tool, but I should keep the optimizer in mind.
+
+Andrew: Well put. Use a function for a calculation, a procedure for state-changing work, and verify inlining rather than assuming it. That distinction helps you get reusable logic without hiding a performance problem inside an expression.

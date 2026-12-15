@@ -1,0 +1,29 @@
+Andrew: Bree's reporting team wants to search orders, show them in pages, and let a user resume where they left off. Let's talk through a Cosmos DB query without treating it like a relational join engine.
+
+Bree: A NoSQL query reads items from one container. I can use `SELECT`, `FROM`, and `WHERE` to project and filter JSON properties, and add an equality filter on the partition key to keep work targeted.
+
+Andrew: Good. Parameterize values supplied by users. In .NET, a `QueryDefinition` can bind named parameters; other SDKs have equivalent parameter support. That keeps values out of the query string and helps avoid injection.
+
+Bree: The query shape can be reused while values change, rather than concatenating an email address or search term into SQL-like text.
+
+Andrew: Exactly. And beware of the word `JOIN`: in the NoSQL query language it expands an array inside one item. It doesn't join two separate items or two containers like a relational database would.
+
+Bree: If I just need to check whether an array contains a tag, an array function may be clearer and avoid producing a row for every matching array element.
+
+Andrew: Right. Now about paging: queries return pages, not necessarily every result in one response. In .NET, the iterator reports whether more results may be available; each read retrieves another page.
+
+Bree: An empty page doesn't always mean the query is finished, so I should keep following the SDK's continuation state rather than stopping just because one page had no items.
+
+Andrew: Exactly. A continuation token is an opaque bookmark for resuming the same query. Store it as-is, and send it back with the same query text and parameter values when the user asks for the next page.
+
+Bree: That makes continuation tokens a better fit for deep paging than `OFFSET` and `LIMIT`. With a large offset, the service still has to work through the skipped results.
+
+Andrew: Yes. `MaxItemCount` is a requested upper bound for a page, not a promise that every page contains that many items or a cap on the overall result set.
+
+Bree: And if a query fans out across all physical partitions, I should consider whether its common filter can include the partition key.
+
+Andrew: Exactly. A partition-key filter can reduce fan-out and cost. Try this scenario: the UI needs page four of a large search result, with a “show me more” button. Use the continuation token, not a giant offset.
+
+Bree: And a user-entered filter goes in a parameter, not a string-concatenated query. Those two choices improve both safety and efficient paging.
+
+Andrew: Perfect. Think in terms of one container, parameterized filters, intentional partition routing, and resumable page state.

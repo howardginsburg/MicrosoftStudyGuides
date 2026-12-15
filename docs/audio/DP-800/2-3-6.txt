@@ -1,0 +1,53 @@
+Andrew: I'm Andrew. Today we're reviewing how a database deployment pipeline can authenticate without leaving credentials in the repository.
+
+Bree: I'm Bree. Does the SQL project need a database password in its publish profile?
+
+Andrew: No. A publish profile can hold safe options and target information, but it shouldn't contain a password, access token, or API key. Keep secrets out of the project, SQL scripts, workflow YAML, and build logs.
+
+Bree: What's the preferred option when the pipeline connects to Azure?
+
+Andrew: Avoid a long-lived secret when possible. GitHub Actions can use OpenID Connect federation through an Azure login action, and Azure Pipelines can use workload identity federation on a service connection. The job receives a short-lived token based on a trusted pipeline identity.
+
+Bree: How is that trust configured?
+
+Andrew: An Entra application or managed identity has a federated credential that trusts a specific repository, branch, environment, or pipeline identity. Scope that trust narrowly so a token from an unrelated project can't authenticate as the deployment identity.
+
+Bree: Does federated authentication eliminate the need for permissions?
+
+Andrew: Not at all. It proves which pipeline identity is running. You still grant that identity only the Azure and database permissions required for the deployment. A token is not a blank check.
+
+Bree: Can an Azure-hosted build agent use its own managed identity?
+
+Andrew: Yes, when the agent runs on a suitable Azure resource and the identity is configured for the job. Restrict who can control that agent and what workloads it runs, because any permitted job could potentially use its identity.
+
+Bree: What if we cannot remove a password yet?
+
+Andrew: Store it in an approved secret manager, such as a Key Vault-backed variable group or a protected CI secret. Limit access to the relevant job or environment, rotate the value, and prevent it from being printed in logs.
+
+Bree: How should production access differ from a test database?
+
+Andrew: Use separate identities and permissions. A production deployment can require an environment approval before its credentials or protected service connection become available. Don't let a pull request from an untrusted branch read production secrets.
+
+Bree: What SQL rights does the deployment identity need?
+
+Andrew: That depends on the operations in the dacpac and the target. Create a database principal for the identity and grant the narrow set of schema-change rights the release requires. Avoid giving the pipeline permanent sysadmin or broad owner access simply to make deployment convenient.
+
+Bree: Should the app's runtime identity and deployment identity be the same?
+
+Andrew: Usually not. The runtime app may need to execute procedures or read specific objects, while the pipeline needs schema deployment rights. Separate principals reduce the damage if either identity is compromised.
+
+Bree: Can a publish profile be shared across environments?
+
+Andrew: Store only safe, nonsecret defaults in source control, and supply environment-specific values securely at runtime. Review profiles for embedded connection strings or passwords before committing them.
+
+Bree: How do we know the OIDC trust actually works?
+
+Andrew: Run the pipeline in a nonproduction environment, verify it obtains the intended identity, and test that it cannot access unrelated resources. Also verify the release still succeeds when the identity is granted only its documented minimum permissions.
+
+Bree: So secrets management includes both storing unavoidable secrets and eliminating them where federation or managed identity can replace them.
+
+Andrew: Exactly. Secure the trust relationship, scope the identity, separate deployment from runtime, and put production approval in the path before sensitive credentials are available.
+
+Bree: That gives us a pipeline that can deploy without checking a password into the same repository it is supposed to protect.
+
+Andrew: That's the outcome. Treat the pipeline identity as a privileged service principal, not as a harmless build setting.

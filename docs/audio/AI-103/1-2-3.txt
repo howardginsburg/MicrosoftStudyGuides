@@ -1,0 +1,53 @@
+Andrew: I'm Andrew. Bree and I are separating two things that teams often configure together: model deployments and agents.
+
+Bree: I set up an agent, but it can't answer. Someone told me I need a model deployment first. Is that always how it works?
+
+Andrew: An agent needs access to a model that can serve its requests, whether that model is deployed in the project or made available through the selected service pattern. The model deployment provides inference capacity; the agent configuration describes the behavior and tools around that inference.
+
+Bree: What do I check when creating the model deployment?
+
+Andrew: Confirm the model and version are available in the target region and deployment type. Choose a unique deployment name, an appropriate SKU or deployment mode, and a capacity allocation within your quota. Review processing scope, rate limits, and any supported guardrail assignment.
+
+Bree: Why pay attention to the deployment name if the model already has a name?
+
+Andrew: Applications and agents often call the deployment by its configured name. Treat it as part of your app configuration. A model version identifies what you're using; the deployment name identifies the callable target in your resource.
+
+Bree: What about automatic model updates?
+
+Andrew: Check the model's version lifecycle and update policy. Automatic updates may reduce manual work, but can change behavior. For applications where repeatability matters, plan how you'll test a version change before it reaches production.
+
+Bree: Now for the agent. What does its configuration usually include?
+
+Andrew: A model choice, instructions that define its role and boundaries, generation settings where applicable, and a deliberate list of tools. Depending on the agent type, you may also configure safety controls, identity, memory, or hosting behavior.
+
+Bree: If I set a very low temperature, does that make the agent factual?
+
+Andrew: No. Generation parameters influence output variation; they don't guarantee correctness. Grounding, tool design, evaluation, and clear constraints are separate parts of reliability.
+
+Bree: How do I decide whether to run an agent on demand or host it?
+
+Andrew: Use the service's on-demand agent interaction when that fits the application's lifecycle. A hosted agent can provide a persistent endpoint or runtime pattern, but comes with hosting, identity, networking, and scaling considerations. The right option depends on how the application needs to invoke it.
+
+Bree: A developer changes the model in an agent and deploys directly to production. What would you recommend instead?
+
+Andrew: Test the new model and instructions against a dataset that represents users' requests. Check tool calls, safety behavior, latency, and cost. Then promote a known configuration through development, staging, and production, with a rollback path.
+
+Bree: What if the model deployment has one guardrail and the agent has another?
+
+Andrew: Understand which controls apply at each boundary and how inheritance or overrides work for that agent type. Don't assume a setting on the underlying model covers every tool interaction. Test input, proposed actions, tool responses, and final output where the service supports those checks.
+
+Bree: I also need to give the agent access to a search index. Can I put the search key in its instructions?
+
+Andrew: Absolutely not. Instructions are not a secret store. Configure an authorized connection or managed identity, grant only the needed role on the search service, and keep credentials out of prompts and source code.
+
+Bree: What are the most useful troubleshooting steps if the agent returns an error?
+
+Andrew: Check that the selected deployment exists and is available, the project identity or connection is authorized, the requested model features are supported, and quotas or rate limits aren't being exceeded. Use traces to identify whether the failure occurred during model inference, tool invocation, or application logic.
+
+Bree: In short, deployment is the inference target; agent configuration is the behavior and orchestration layer.
+
+Andrew: Precisely. Keep those responsibilities distinct, validate their connection, and promote model and agent changes as a tested unit.
+
+Bree: That's a useful way to reason about configuration rather than hunting through settings at random.
+
+Andrew: And it gives you a repeatable checklist whenever a model or agent changes.

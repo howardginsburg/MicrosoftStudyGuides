@@ -1,0 +1,33 @@
+Andrew: Bree, a user asks an assistant, “Which plan meets the requirements we discussed, and how does its cancellation policy compare with the other one?” A single search query may miss the conversation context and the comparison. What kind of retrieval can help?
+
+Bree: Agentic retrieval can use the conversation history to plan several focused subqueries. It runs those searches in parallel, reranks the results, and brings the strongest evidence together for the assistant.
+
+Andrew: Exactly. The knowledge base coordinates retrieval settings and the model configuration. Knowledge sources tell it what content to search. A source may be indexed in Azure AI Search or remote content retrieved from another platform.
+
+Bree: Then the application calls the retrieval operation with a query and, where appropriate, conversation context. It gets back grounding material and can also use source references and an activity log.
+
+Andrew: Right. The application or agent uses that evidence to form an answer. Don't confuse retrieval with answer generation: the retrieval system finds and organizes evidence; a model may separately synthesize a response.
+
+Bree: What controls how much query planning happens?
+
+Andrew: Reasoning effort. Minimal effort avoids model-based planning and sends simpler queries directly. Low and medium involve model-based planning; medium can expand the search iteratively for tougher questions. More effort can improve coverage but generally adds latency and model usage.
+
+Bree: We should set the effort deliberately instead of assuming the default behaves the same across every API version or client.
+
+Andrew: Exactly. The supported behavior depends on the API and experience, so specify what you need and verify it against the version you're using. For basic single-intent lookups, minimal may be enough; complex questions that span sources or depend on context may justify more planning.
+
+Bree: Does agentic retrieval replace a traditional single-query RAG pipeline?
+
+Andrew: No. It is an option for harder, multi-part questions. A classic query is simpler and can be faster for straightforward lookup. Agentic retrieval adds planning and parallel searches, which can cost more and take longer.
+
+Bree: The underlying search index still needs a useful schema, semantic settings, and vectors if we expect hybrid retrieval. An agent can't make missing or poor source data magically relevant.
+
+Andrew: Precisely. Build the index well, protect access at the source boundary, and inspect references in the result. If the evidence doesn't support an answer, the assistant should say so rather than fill the gap with a guess.
+
+Bree: And the integration can happen through direct retrieval APIs or by exposing the knowledge base through a managed Foundry agent experience.
+
+Andrew: Yes. The specific surface may change, but the core pattern remains: sources contain evidence, the knowledge base plans and retrieves, and the agent uses that evidence within its workflow.
+
+Bree: So use agentic retrieval when a compound question needs conversation-aware decomposition; keep a single query for simpler tasks; and always check provenance and cost.
+
+Andrew: Exactly. Retrieval is strongest when its complexity matches the question and its results remain inspectable.

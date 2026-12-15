@@ -1,0 +1,37 @@
+Andrew: Hi, I'm Andrew. Today's topic is table-valued functions, or TVFs. Bree and I will compare the two T-SQL forms and show how APPLY lets a query use a function for each row.
+
+Bree: A TVF returns rows instead of one value. How does a caller use it?
+
+Andrew: In a FROM clause, much like a parameterized view. The function can accept inputs, run a query based on them, and return a table-shaped result that the outer query can join or filter.
+
+Bree: What is an inline TVF?
+
+Andrew: It returns the result of one SELECT statement. There is no procedural body to fill a return table. The optimizer can expand the query into its caller, which makes predicate pushdown and useful estimates much more likely. When practical, this is usually the form to prefer.
+
+Bree: And the multi-statement version can build a table variable over several steps?
+
+Andrew: Right. An MSTVF declares a return table variable, inserts rows into it through multiple statements, then returns that table. That flexibility has historically made the function more of a black box to the optimizer, which commonly estimates 100 rows—or one row with the older cardinality estimator.
+
+Bree: Doesn't interleaved execution improve that estimate?
+
+Andrew: It can. At compatibility level 140 or higher, supported SQL Server and Azure SQL Database plans can pause optimization, execute the MSTVF, and use its actual row count for the rest of the plan. That can improve join choices and memory grants, but it doesn't make the multi-statement function equivalent to an inline TVF.
+
+Bree: How do I call a parameterized function for every customer in a query?
+
+Andrew: Use APPLY. CROSS APPLY evaluates the right-hand table expression using each left-hand row and drops a customer if the function returns nothing. OUTER APPLY also evaluates per left row, but preserves customers with no match and fills the function's columns with NULL.
+
+Bree: That sounds like inner-join versus left-join behavior.
+
+Andrew: That's a useful comparison. APPLY is particularly handy for a top-N-per-customer query, a TVF that takes the customer's key, or OPENJSON that shreds a JSON column separately for each row.
+
+Bree: Are TVFs a way around the restrictions on ordinary functions?
+
+Andrew: No. Functions still calculate and return results; they aren't a general mechanism for updating permanent tables, running stored procedures, using dynamic SQL, or handling errors with TRY...CATCH. Use a stored procedure when the task needs those capabilities.
+
+Bree: You also mentioned that row-level security uses a function.
+
+Andrew: Its security predicate is an inline table-valued function attached to a security policy. The function returns a row when access is allowed. Keep it simple, schema-bound where required, and make sure the predicate column is supported by an appropriate index.
+
+Bree: So if I have a choice, inline TVF for an optimizer-visible query, and MSTVF only when procedural construction is genuinely needed.
+
+Andrew: Exactly. Then choose CROSS or OUTER APPLY according to whether unmatched left-side rows should disappear or remain. Those are the two design decisions that prevent most TVF surprises.

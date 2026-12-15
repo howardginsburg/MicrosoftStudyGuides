@@ -1,0 +1,29 @@
+Andrew: Bree, imagine a field-service voice agent that hears street names and equipment terms the general speech recognizer regularly confuses. How would we improve recognition without building a new speech stack?
+
+Bree: Custom Speech can adapt recognition to a domain. We can provide text or transcripts, audio paired with reference transcripts, structured text for pattern-based phrases, or custom pronunciations, depending on what the model needs to learn.
+
+Andrew: Exactly. The workflow begins with representative test data. Create a project, upload data, train a model, and compare its output with trusted transcripts. Word Error Rate, or WER, gives a quantitative way to evaluate recognition: lower WER means fewer word-level errors.
+
+Bree: We should evaluate on audio that reflects real conditions, not just the samples the model trained on. Otherwise, a good training score might not translate to noisy equipment rooms or different speakers.
+
+Andrew: Right. Use held-out material with relevant accents, microphones, background noise, and the actual vocabulary. If your domain has distinct subfields with very different language, several focused models can outperform one generalized model.
+
+Bree: Once we approve the model, how does a live recognizer use it?
+
+Andrew: Real-time recognition with a custom model requires a deployed custom endpoint. The standard Speech SDK can use that endpoint by setting the endpoint identifier in its speech configuration; the rest of the recognizer flow stays familiar.
+
+Bree: Does every workload need a hosted endpoint? I want to avoid paying for a service that only runs once per night.
+
+Andrew: Batch transcription is the exception. It can reference a custom model without hosting a dedicated endpoint. For real-time speech, the endpoint is required; for batch work, using the model directly can avoid ongoing endpoint-hosting cost.
+
+Bree: So deployment differs by scenario, even when both use the same trained model. That's a useful operational distinction.
+
+Andrew: It is. Also note that a deployed model remains fixed until you choose to update it. That makes its behavior more stable than automatically following each new base-model release, which is valuable when an agent needs predictable recognition.
+
+Bree: But stable doesn't mean permanently valid. We should watch model lifecycle, retrain or redeploy when needed, and avoid using outdated models indefinitely.
+
+Andrew: Exactly. Compare the custom model to the current base model, measure on real data, and promote only if the improvement is worth the added maintenance. Keep the approved model version and endpoint configuration clear for troubleshooting.
+
+Bree: Let me put the design into a sentence: customize with representative labeled or transcribed data, use WER to evaluate, deploy an endpoint for live recognition, and use direct model reference for batch transcription.
+
+Andrew: Perfect. Domain adaptation improves the words your agent hears, but evaluation, deployment choice, and model lifecycle are what make that improvement reliable in production.

@@ -1,0 +1,49 @@
+Andrew: Welcome to the Fabric audio classroom. I'm Andrew. Today we're choosing a data store by matching the workload to what each store is designed to do.
+
+Bree: And I'm Bree. My team has streaming device events, a large curated sales model, and a small operational app. It would be convenient to put everything in the same kind of database. Why shouldn't we?
+
+Andrew: One store rarely fits every workload equally well. Start with the problem: Is this operational transaction processing, broad data engineering, SQL-based analytics, or time-series analysis on streaming events? Then consider the team's skills, write patterns, latency, and data shape.
+
+Bree: Let's start with the streaming device events. They arrive continuously, and analysts need recent time-series queries.
+
+Andrew: An Eventhouse with a KQL database is a strong fit. It's optimized for high-throughput event ingestion and interactive analysis with KQL. It works well for telemetry, logs, and time-based event patterns.
+
+Bree: Is it a SQL database where I can update a customer row whenever a field changes?
+
+Andrew: No. Eventhouse is optimized around event ingestion and analytical queries, not ordinary row-by-row OLTP updates. If you need a streaming event table in another Fabric engine, OneLake availability can expose its data in Delta format, but that is an opt-in integration, not a way to make the KQL table writable from Spark.
+
+Bree: What if I'm building the curated sales warehouse, where the team knows T-SQL and needs merges and updates?
+
+Andrew: Fabric Data Warehouse is designed for SQL-based analytics and relational data warehousing. It supports T-SQL data modification, including INSERT, UPDATE, DELETE, and MERGE, alongside analytical queries and dimensional models.
+
+Bree: Could a Lakehouse serve the same team?
+
+Andrew: A Lakehouse is a better fit when the work involves large-scale data engineering, flexible file formats, or Spark-based transformation. It stores data in OneLake and supports notebook workflows that read and write Delta tables. It also exposes a SQL analytics endpoint for consumers who want SQL queries.
+
+Bree: Does that SQL analytics endpoint allow me to run INSERT statements into a Lakehouse table?
+
+Andrew: No. The Lakehouse SQL analytics endpoint is read-only for table data. It supports SELECT and certain SQL objects, but table writes through that endpoint aren't supported. Use Spark or another supported write path for Lakehouse data; use a Warehouse if the job specifically needs T-SQL DML.
+
+Bree: So a Lakehouse and Warehouse can both use OneLake and both present SQL, but their write contracts are different.
+
+Andrew: Exactly. Don't choose based only on the fact that both have a SQL surface. Think about whether the workload expects Spark-oriented file engineering or a T-SQL analytical warehouse with relational DML.
+
+Bree: Then there's our operational app. It needs quick inserts and updates, transactions across rows, and regular application reads.
+
+Andrew: That's an OLTP workload. A SQL database in Fabric is designed for transactional application data and relational operations. Its data is also made available through OneLake for analytics, so you can separate application transactions from broad reporting queries.
+
+Bree: Would I put huge historical scans on that operational database just because the data can be analyzed?
+
+Andrew: Not by default. Keep the primary engine focused on operational transactions, and use an analytical store suited to large scans or curated reporting when scale and concurrency call for it.
+
+Bree: Let me try a quick matching exercise. Spark transformations across structured and unstructured data point toward a Lakehouse. SQL analytics with warehouse-style writes points toward a Warehouse.
+
+Andrew: Correct.
+
+Bree: High-volume telemetry and time-series analysis point toward Eventhouse. Application transactions point toward the SQL database.
+
+Andrew: Exactly. Shared OneLake storage helps Fabric engines work together, but it doesn't erase the differences in query language, transaction model, or write capability.
+
+Bree: So the best question isn't "Which store is best?" It's "Which store is best for this workload and its constraints?"
+
+Andrew: That's the whole decision. Match ingestion and query patterns, write requirements, latency, scale, and team skills. When one solution has several distinct workload types, use the stores that fit each part and integrate them through Fabric.

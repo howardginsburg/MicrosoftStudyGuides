@@ -1,0 +1,37 @@
+Andrew: Hi, I'm Andrew. When rows change in a database, downstream systems may need to refresh a cache, update a search index, or trigger a workflow. The first design question is what information the consumer actually needs.
+
+Bree: I'm Bree. Suppose a product description changes and I need to keep an external catalog current. Is there one change feature that fits every case?
+
+Andrew: No. Change Tracking is the lightweight option when you need to know which rows changed and what operation occurred. It records keys and change metadata, not old and new copies of every value. A consumer reads the current row by joining back to the table.
+
+Bree: So if a row changes three times before my poller runs, I shouldn't expect three separate historical versions from Change Tracking.
+
+Andrew: Correct. It can coalesce those updates into the row's current state. That makes it useful for keeping a cache or mobile client synchronized when the latest value matters more than every intermediate edit.
+
+Bree: What if I really do need the history of each insert, update, and delete?
+
+Andrew: Consider Change Data Capture. CDC reads the transaction log asynchronously and writes change records to change tables. You can read all changes, including update before-and-after values, or ask for net changes when you only need the net result. That works well for replayable ETL and history-oriented consumers.
+
+Bree: And for multiple independent consumers that should receive changes as events?
+
+Andrew: Change Event Streaming, currently a preview feature, publishes changes from tracked tables to Azure Event Hubs or Fabric Eventstream as CloudEvents. It supports inserts, updates, and deletes and is designed for near-real-time streaming without polling a change table. Think decoupled services or stream analytics.
+
+Bree: I also see Azure Functions with a SQL trigger binding. Is that the same thing as streaming?
+
+Andrew: No. The SQL trigger binding is built on Change Tracking. It polls for changes, manages progress in lease tables, and invokes your Function with batches of changed rows. It's convenient for custom code and serverless scaling, but its coalescing behavior follows Change Tracking.
+
+Bree: How should I choose between that and Logic Apps?
+
+Andrew: Choose Functions when you need code, custom processing, or throughput control. Logic Apps are attractive when the work is primarily orchestration across connectors such as email, Teams, or Dynamics. The built-in SQL trigger in Standard Logic Apps also relies on Change Tracking. Some managed SQL connector triggers have different requirements: item-created uses an IDENTITY column, while item-modified uses ROWVERSION.
+
+Bree: Could I just calculate the embedding inside an update trigger and keep everything perfectly fresh?
+
+Andrew: You could, but an external model call inside the writing transaction makes the user's database write wait on the network. A timeout, throttling response, or model outage can also cause that write to fail. For many workloads, a trigger that queues a key or marks a row dirty, followed by an asynchronous worker, is safer.
+
+Bree: If I poll Change Tracking myself, what happens if my worker is down for too long?
+
+Andrew: Change Tracking has a retention window. Compare your saved version with the minimum valid version; if your checkpoint has fallen behind retention, you need to resynchronize rather than pretend you can recover every missed change.
+
+Bree: So my short decision tree is: current row state, Change Tracking; full change history, CDC; push events to several consumers, CES; custom code, Functions; connector-based workflow, Logic Apps.
+
+Andrew: Exactly. Decide first whether you need state, history, or a stream. Then choose the delivery style that matches your latency, coupling, and operational needs, and verify feature availability for the database platform you run.

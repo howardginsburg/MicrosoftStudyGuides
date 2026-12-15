@@ -1,0 +1,37 @@
+Andrew: Hi, I'm Andrew. To send database search results to a language model, put the retrieved context and the user's question into the message structure expected by the endpoint.
+
+Bree: I'm Bree. Could you describe a simple request shape?
+
+Andrew: It typically has a system message with rules, then a user message containing the question and retrieved context. Top-level settings might include a token limit or temperature, depending on the API.
+
+Bree: Does sp_invoke_external_rest_endpoint return the answer directly?
+
+Andrew: It returns a response envelope. The stored procedure's integer return value tells you whether the HTTP request succeeded; the response output variable contains metadata and the service response body. Handle both layers.
+
+Bree: What return values should I expect?
+
+Andrew: A return value of zero indicates a successful HTTP 2xx response. Other values can be HTTP status codes such as 400, 401, 403, 429, or 500. If the request can't be made at all because of a connection or endpoint problem, the procedure can raise an error, so use TRY and CATCH as well.
+
+Bree: A 429 suggests throttling, while a 401 or 403 suggests authentication or permission.
+
+Andrew: Right. A 400 may indicate an invalid body, a prompt that's too large, or content filtering. A 404 can mean a wrong deployment path. Diagnose the class of failure before changing retry settings.
+
+Bree: How do I keep the prompt within the model's context window?
+
+Andrew: Count system text, question, retrieved passages, and the requested output budget together. Limit candidates, select only needed fields, and use concise chunks. Avoid truncating in the middle of a JSON document because that can corrupt the request.
+
+Bree: The procedure waits for the response, so should I call it while a transaction is open?
+
+Andrew: Avoid a long explicit transaction. Locks can remain held during the network round trip, and the model may be slower or unavailable. Call after retrieval when possible, and design the application to handle timeouts.
+
+Bree: What about auditability and troubleshooting?
+
+Andrew: Log the request's correlation identifier, endpoint or deployment name, status, duration, retry behavior, and token usage where available. Be careful not to log secrets or sensitive full prompts unnecessarily.
+
+Bree: Is retry_count a replacement for application-level resilience?
+
+Andrew: No. It can retry selected transient failures and honor Retry-After, but your application still needs an end-to-end timeout and a clear fallback or user message when the service remains unavailable.
+
+Bree: So sending results safely means a valid API payload, bounded context, correct authorization, and deliberate handling for both HTTP errors and connection exceptions.
+
+Andrew: Exactly. A model call is a synchronous external dependency; treat it with the same operational care as any other remote service.

@@ -1,0 +1,49 @@
+Andrew: Welcome to the API design bench. I'm Andrew, and today we're configuring a DAB entity so callers can retrieve useful data without receiving unlimited access.
+
+Bree: I'm Bree. What exactly is an entity?
+
+Andrew: It's the named API representation of a database table, view, or stored procedure. Its configuration identifies the source object, the actions allowed for each role, and any mapping or response behavior the API should apply.
+
+Bree: If a caller can read an entity, can they request every column?
+
+Andrew: Not necessarily. Permissions can restrict fields for actions such as read or update. The caller can only select, filter, or sort on fields allowed by that role, so field permissions are part of the API contract as well as a security control.
+
+Bree: How do clients ask for a smaller set of rows?
+
+Andrew: REST supports OData-style query options such as selecting fields, filtering, and ordering. GraphQL clients pass filter and order arguments to generated queries. DAB translates supported operations into database queries rather than downloading every row and filtering it in the API process.
+
+Bree: Does a filter give me full-text search?
+
+Andrew: No. DAB's filtering and string operators are useful for predicates such as “starts with” or “contains,” but they're not a relevance-ranked search engine. If you need full-text or vector search, expose a database view or stored procedure that implements that operation.
+
+Bree: What happens when the result set is bigger than one response?
+
+Andrew: DAB uses cursor-based pagination. REST provides a continuation link with an after cursor; GraphQL returns page information such as whether another page exists and the cursor to continue from. The client sends that cursor back to request the next segment.
+
+Bree: Why use a cursor rather than a page number?
+
+Andrew: A cursor is based on the ordered result rather than repeatedly skipping a growing number of rows. It can reduce duplicate or missing results when data changes between page requests, though the client still needs a stable ordering for predictable navigation.
+
+Bree: Is pagination optional?
+
+Andrew: The runtime applies a default page size and a maximum page size. Configure those values to balance response size and database load. Don't let a client request an enormous result set just because the API can technically form the query.
+
+Bree: Could a cache reduce repeated reads?
+
+Andrew: Yes. Entity or runtime caching can improve latency and reduce repeated database work, especially for reference data that changes infrequently. But cache duration affects freshness. Avoid caching highly sensitive or rapidly changing data without a clear invalidation and consistency plan.
+
+Bree: What if I have a table with an owner column and users should see only their own rows?
+
+Andrew: Configure a role policy that compares the row's owner to a trusted token claim, and ensure the identity provider issues the claim you expect. For stronger enforcement, pass user context into the database and use row-level security where supported.
+
+Bree: Does GraphQL let me bypass the role's field restrictions by nesting relationships?
+
+Andrew: It shouldn't. The same authorization model applies to the entity fields and related entities, but test nested queries as each role. A relationship can expand what a caller can reach, so configure permissions on every entity in the path.
+
+Bree: Let's say a client needs only active orders, sorted newest first, in small batches.
+
+Andrew: Give its role read access to the necessary fields, use an allowed filter for the active status, request a supported ordering, and follow the cursor until the result is complete. Tune page sizes and caching based on measured traffic and freshness needs.
+
+Bree: So an entity is more than a table name. It defines what is exposed, what can be queried, and how much data each response returns.
+
+Andrew: Exactly. Design for least privilege, bounded result sizes, stable pagination, and a cache policy that matches the data's change rate.

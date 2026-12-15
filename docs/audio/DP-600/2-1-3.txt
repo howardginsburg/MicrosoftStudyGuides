@@ -1,0 +1,54 @@
+Andrew: Welcome. I'm Andrew, and today Bree and I are choosing how to bring data into Fabric—or whether to copy it at all.
+
+Bree: I have a small CSV someone sent me, a recurring cloud extract, a very large set of external files, and sensor events arriving continuously. I assume one ingestion tool can handle all four?
+
+Andrew: Fabric has several options because those situations have different volumes, latency, and transformation needs. The first question is whether data must be copied into a Fabric destination or can be accessed in place.
+
+Bree: Let's start with the small CSV.
+
+Andrew: For a small, one-off file, uploading it to a Lakehouse can be convenient. That's not the pattern for large recurring loads; manually repeating an upload is hard to monitor and automate.
+
+Bree: For a recurring transformation that analysts can express with Power Query?
+
+Andrew: Dataflows Gen2 are a low-code option. They use Power Query transformations and can write results to supported destinations such as a Lakehouse or Warehouse. When query folding is available, Power Query can push some operations back to the source rather than downloading everything to transform locally.
+
+Bree: And if I need orchestration—copy from several sources, run a notebook, handle retries, and schedule a workflow?
+
+Andrew: Use a Data Factory pipeline. A Copy activity moves data between supported stores; other activities can call notebooks, dataflows, stored procedures, or service operations. The pipeline is the orchestrator, not necessarily where every complex transformation is implemented.
+
+Bree: When would a notebook be a better fit?
+
+Andrew: For complex transformations, large-scale distributed processing, or logic that benefits from Spark and code, a notebook using PySpark or Scala is a natural choice. It can read files or tables, transform them, and write Delta data back to a Lakehouse. A pipeline can schedule and monitor that notebook as part of a larger process.
+
+Bree: What about data already sitting in external storage? I don't want a second copy if I can avoid it.
+
+Andrew: Consider an OneLake shortcut. It creates a pointer so supported data appears in a Lakehouse without being copied into it. That can reduce duplication and make an existing source available to Fabric engines. An internal shortcut uses the caller's identity; an external shortcut can use the cloud connection configured for it, so pay attention to the shortcut's security model.
+
+Bree: If the data needs extensive cleansing or a stable snapshot for compliance, a shortcut may not be the best fit.
+
+Andrew: Right. Copying can be the better choice when you need to transform and own a curated copy, control schema evolution, or keep data in a particular region. A shortcut leaves the data in its source location, so it doesn't solve a requirement that data be physically relocated.
+
+Bree: For a flat bulk load into a Fabric Warehouse, can I use SQL?
+
+Andrew: Yes. Warehouse `COPY INTO` is a T-SQL bulk-loading option for supported file sources such as CSV or Parquet. It targets the Warehouse; it's not a command for the Lakehouse SQL analytics endpoint. For more orchestration or varied destinations, a pipeline Copy activity may fit better.
+
+Bree: And sensor events shouldn't wait for a nightly batch.
+
+Andrew: Correct. Eventstream is designed for continuous streaming ingestion. It can process events as they arrive and route them to destinations such as an Eventhouse or Lakehouse, or into an alerting workflow. That is a different latency and operating model from a scheduled batch pipeline.
+
+Bree: How do the Bronze, Silver, and Gold layers help me make this decision?
+
+Andrew: They describe the progression of the data, not a mandatory product mapping. Bronze holds source-shaped or raw arrivals, Silver is cleaned and conformed, and Gold is curated for business consumption. You might land source data with a pipeline or stream, use Spark or Power Query to refine it, and publish useful aggregates downstream.
+
+Bree: Could I use a Dataflow for the whole workflow just because it has a friendly interface?
+
+Andrew: You could use it where it fits, but don't force a tool beyond its strengths. Consider refresh frequency, source and destination support, query folding, scale, complex logic, incremental patterns, and operational monitoring. Use pipelines for orchestration, Spark for distributed or complex transformations, shortcuts for in-place access, and streaming tools for continuous events.
+
+Bree: Here's my decision: upload only for small ad hoc files; use a dataflow for low-code repeatable transformations; use a pipeline for coordinated movement and orchestration; use Spark for substantial code-driven processing; use a shortcut when in-place access is appropriate; and use Eventstream for continuous events.
+
+Andrew: Well put. Add Warehouse `COPY INTO` when a direct bulk load into a Warehouse is the right fit. Then validate security, schema, error handling, and refresh behavior for whichever path you choose.
+
+Bree: That gives me a set of options based on the problem instead of a one-tool-fits-all rule.
+
+Andrew: Exactly. The best ingestion design moves only what needs to move, uses the right processing engine, and makes data quality and operations part of the plan from the beginning.
+

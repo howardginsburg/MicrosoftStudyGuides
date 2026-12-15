@@ -1,0 +1,41 @@
+Andrew: I'm Andrew, and today we're joining data. A join looks like a line of SQL, but choosing the right join kind determines which records survive.
+
+Bree: I'm Bree. I have a Sales table and a Customer table. I want each sale with customer details, but what should I check first?
+
+Andrew: Check the key and the grain. Confirm the customer key means the same thing in both tables, and check that the customer table has one row per key if that is what your model expects. Duplicate keys on the lookup side can multiply sales rows and inflate totals.
+
+Bree: If I use an inner join, I only get sales where both sides match?
+
+Andrew: Correct. A left outer join keeps every row from the left input and adds matching columns from the right. When there is no match, the right-side values are null. A full outer join retains unmatched rows from both inputs, which is useful when reconciling two inventories or feeds.
+
+Bree: And a cross join gives every possible pair?
+
+Andrew: Yes, it's a Cartesian product. Ten products and twelve months produce one hundred twenty pairs. That can be intentional for a complete reporting grid, but it can also create a huge result by accident.
+
+Bree: What are semi and anti joins? I see those in Spark and Power Query.
+
+Andrew: A left semi join returns left-side rows that have a match, without adding the right-side columns. A left anti join returns left-side rows that have no match. The anti join is handy for finding orphan sales whose customer key is missing from the customer dimension.
+
+Bree: Can I do that in SQL with an anti join?
+
+Andrew: The same logic can be expressed with NOT EXISTS or a carefully written LEFT JOIN followed by a null check. In PySpark, join types include left_semi and left_anti. In Power Query, Merge Queries offers several join kinds, including anti joins, then you expand the matching columns you actually need.
+
+Bree: Where does the SQL MERGE statement fit? Its name makes it sound like another join.
+
+Andrew: Great distinction. A JOIN combines query rows for a result. MERGE is a data-changing statement that compares a source with a target and can apply updates or inserts under specified conditions. In a Warehouse, it is useful for upsert patterns. It doesn't mean the same thing as joining tables in a SELECT.
+
+Bree: If a MERGE fails because the same target row matches the source more than once, what would you investigate?
+
+Andrew: Check for duplicate source keys. Before applying changes, make sure your staging input produces at most one intended source row per target key, perhaps by ranking records by an update timestamp and choosing one. Also test the matching condition so you don't update the wrong entity.
+
+Bree: Let's walk a small example. For a list of all customers, including those without an order, I use Customers as the left side and left join Sales.
+
+Andrew: Right. For only customers with at least one sale, use an inner join or an existence check. For sales with no valid customer, use an anti join or NOT EXISTS. Choose based on which side must be preserved, not just on whichever syntax is familiar.
+
+Bree: And if I'm combining two lists of the same shape, that's append or UNION, not join.
+
+Andrew: Exactly. A join aligns columns horizontally using keys; a union or append stacks rows vertically. Power Query's Merge Queries is a join, while Append Queries stacks compatible tables.
+
+Bree: My checklist is key quality, input grain, join type, and row-count validation before I trust the output.
+
+Andrew: Perfect. Compare counts and totals before and after the operation, inspect unmatched keys, and confirm whether nulls are expected. Those checks catch the most common join errors before they reach a report.

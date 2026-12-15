@@ -1,0 +1,45 @@
+Andrew: Hi, I’m Andrew. Today we’re choosing tools for an agent. The key question is not “Which tools sound impressive?” It’s “What capability does the task require, and what is the safest, clearest way to provide it?”
+
+Bree: I’m Bree. Suppose our agent needs to answer from policy documents, check a customer record, and occasionally call an internal service. Are those all the same kind of integration?
+
+Andrew: No. A knowledge search tool finds relevant information in an index or document store. An API tool calls a service through a defined interface. A custom function delegates a specific operation to your application code. A content-understanding service can turn complex files—such as forms, images, or recordings—into structured information before an agent reasons over them.
+
+Bree: Start with the documents. When would I use a built-in file search rather than a search index?
+
+Andrew: File search is convenient when you want an agent to retrieve from uploaded files without building a custom retrieval pipeline. A dedicated search service is a better fit when you need control over indexing, metadata filters, vector or hybrid retrieval, relevance tuning, or an established enterprise search experience. In both cases, validate that the returned passages actually support the response.
+
+Bree: Could the agent call an existing web API without writing a function wrapper for every endpoint?
+
+Andrew: An OpenAPI-based tool can expose operations described by an OpenAPI specification. The specification tells the agent what operations exist and which parameters they accept. Authentication still matters: use an appropriate supported method and least privilege. Treat the specification like a contract; keep it accurate, narrow, and explicit about side effects.
+
+Bree: How is that different from a custom function?
+
+Andrew: With function calling, the model proposes a structured call, but your application executes the function. That is useful when your code needs to validate business rules, combine services, or control exactly what happens. It also gives you a natural place to reject unsafe arguments and log the action.
+
+Bree: And a code-execution tool?
+
+Andrew: A code interpreter can help with calculations, file transformations, or analysis tasks in a managed execution environment. It is not a general permission slip to run arbitrary production commands. Decide which files and actions it can access, and check its outputs before using them in consequential workflows.
+
+Bree: Let’s include content understanding. I have a photo of a damaged package and a scanned claim form.
+
+Andrew: A content-understanding workflow can extract fields or descriptions from unstructured inputs, producing a more predictable result for downstream reasoning. Define the fields you need, such as package condition, claim number, or date, and distinguish direct extraction from classification or model-generated descriptions. A person may still need to verify uncertain values.
+
+Bree: What about using more than one tool? The agent could search a policy and then call the claim system.
+
+Andrew: Yes, but constrain the sequence. Search the relevant rule, determine which fields are supported, then prepare a proposed update. If the update changes a customer record or triggers payment, require application-side validation and possibly human approval. Don’t expose a broad “do anything” API when the agent needs only a few narrow operations.
+
+Bree: How do I make the model choose the right integration?
+
+Andrew: Give each tool a distinct name and description. State what it can do, what information it expects, when to call it, and when not to call it. Avoid overlapping tools with vague descriptions. Then test realistic cases and inspect the tool selection and arguments, not just whether the final response sounds plausible.
+
+Bree: What about identity and permissions?
+
+Andrew: Use scoped credentials or managed identity where available, and grant only the actions the agent needs. Keep secrets out of prompts and conversation history. The model can request a tool call, but your service must enforce authorization every time; tool descriptions are not access control.
+
+Bree: So we should also think about errors: unavailable services, bad input, or no search results.
+
+Andrew: Right. Return clear, bounded errors that help the agent respond honestly. Add timeouts and retry rules appropriate to the operation, and make non-idempotent actions safe against accidental duplicate execution.
+
+Bree: My takeaway is that search retrieves evidence, APIs connect services, custom functions enforce application logic, and content understanding makes unstructured media usable.
+
+Andrew: Well put. Choose the narrowest tool that solves the need, secure it outside the model, and verify how it behaves before you trust it with real work.

@@ -1,0 +1,53 @@
+Andrew: I'm Andrew. Let's imagine our application is slow, and someone immediately proposes buying a bigger database. Before we scale, what should we ask?
+
+Bree: I'm Bree. What the bottleneck is?
+
+Andrew: Exactly. A configuration recommendation should begin with evidence about the workload: CPU, data and log I/O, memory, latency, concurrency, and how predictable demand is. Then select the lever that addresses that symptom.
+
+Bree: What are the broad Azure SQL Database purchasing choices?
+
+Andrew: You can think in terms of a service objective and compute model. The vCore model gives explicit control over compute size and service tier; the DTU model bundles resources into a simpler measure. The right choice depends on workload requirements, predictability, licensing and cost preferences.
+
+Bree: How do the common service tiers differ?
+
+Andrew: General Purpose emphasizes balanced cost with remote storage. Business Critical uses local storage for lower latency and offers a built-in readable secondary, making it a candidate for latency-sensitive workloads. Hyperscale targets very large databases and rapid storage and compute scaling, with additional replica options.
+
+Bree: Would Hyperscale automatically make any slow query faster?
+
+Andrew: No. A large storage limit or flexible scaling doesn't repair an inefficient query. Review the execution plan, indexes, and query pattern first. Choose a tier for the capacity and availability characteristics you need, not as a substitute for tuning.
+
+Bree: When is serverless compute useful?
+
+Andrew: For a single database with intermittent demand, serverless can scale compute based on workload and can pause after inactivity when configured to do so. The first request after a pause may have a resume delay. For consistently busy workloads, provisioned compute may offer more predictable performance and cost.
+
+Bree: And an elastic pool?
+
+Andrew: It shares a resource budget among multiple databases whose peaks happen at different times. That can use capacity efficiently, but it doesn't provide unlimited resources to each member. Monitor the pool and its busiest databases to make sure they don't contend during overlapping peaks.
+
+Bree: Our reporting queries compete with the transactional workload. Is there a read option?
+
+Andrew: For a supported Azure SQL Database configuration, read scale-out can direct read-only connections to a secondary replica. The connection must request read-only intent, and the application needs to tolerate replica lag and the semantics of that routing.
+
+Bree: What about database-scoped settings? Are those similar to resizing the service tier?
+
+Andrew: No. They change database engine behavior rather than purchased capacity. MAXDOP affects parallel execution, compatibility level determines the optimizer behavior and feature level, and READ_COMMITTED_SNAPSHOT changes how read committed handles concurrent changes.
+
+Bree: Is it a good idea to change several of those options whenever a query slows down?
+
+Andrew: Not without a hypothesis and a test. Capture a baseline, alter one relevant setting, and compare the results under representative load. Query Store and automatic tuning can help identify or respond to plan changes, but you still need to understand whether the intervention suits your workload.
+
+Bree: What clues help distinguish compute pressure from a poor plan?
+
+Andrew: Sustained CPU usage plus a costly plan may indicate a query or index problem before a capacity problem. High log-write waits can point to write intensity or a log-rate limit. Storage latency can make a different service tier worth evaluating. Interpret waits and resource metrics together.
+
+Bree: Does this map the same way to SQL database in Fabric?
+
+Andrew: Not exactly. Fabric manages compute scaling differently, so focus on workload behavior, query plans, and supported database settings instead of assuming every Azure SQL Database purchasing choice applies.
+
+Bree: Then a solid recommendation should say what symptom it targets and what trade-off comes with the change.
+
+Andrew: Yes. Explain the evidence, the expected benefit, cost or latency trade-offs, and how you'll measure success after the change.
+
+Bree: Bigger isn't the first answer. Match the configuration to the measured bottleneck and the pattern of demand.
+
+Andrew: That's the habit to build. Tune the query when the query is the problem; scale or change the tier when measurements show the resource boundary is the problem.

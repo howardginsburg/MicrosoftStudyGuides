@@ -1,0 +1,45 @@
+Andrew: Hi, I’m Andrew. A deployed agent is a software system, so we need to observe how it behaves in production and evaluate whether it is useful—not just whether it can produce a fluent answer.
+
+Bree: I’m Bree. A team says its agent “feels slower this week.” What would you measure first?
+
+Andrew: Start with operational signals: request volume, completion rate, failures, latency, and token use. For an agent, break the run into meaningful spans—model calls, retrieval, and tool executions—so you can see which part is slow rather than staring only at one overall duration.
+
+Bree: Where does that telemetry go?
+
+Andrew: A Foundry project can connect to Application Insights, which supports the monitoring experience and cross-service investigation. Agent traces can be viewed in the Foundry experience and correlated with Azure Monitor telemetry. Confirm the right resource and permissions are configured before concluding that missing charts mean no activity.
+
+Bree: What’s the difference between monitoring and evaluation?
+
+Andrew: Monitoring tells you what is happening operationally, such as a rise in latency or failed runs. Evaluation asks whether the outputs meet quality criteria: are answers grounded, relevant, complete, safe, and faithful to the task? A system can have perfect uptime and still give poor answers.
+
+Bree: How do you build an evaluation that represents real use?
+
+Andrew: Assemble examples from the kinds of requests people actually make, including edge cases. Keep expected outcomes or scoring criteria clear. Use evaluators suited to each question—for example, groundedness when evidence matters, or task completion when the agent must follow a workflow. Review samples with domain experts.
+
+Bree: Should we score every answer by asking another model?
+
+Andrew: Model-based evaluators can scale review, but they can also be wrong or biased. Calibrate them against human judgments and inspect borderline cases. For sensitive domains, use human review and deterministic checks where possible.
+
+Bree: The dashboard shows an evaluation score dropping. How do we investigate?
+
+Andrew: Narrow the time window and compare it with changes to prompts, models, tools, data, or traffic mix. Inspect representative traces and the evaluator’s evidence. Maybe retrieval began returning older documents; maybe a tool started timing out; maybe a model update changed response style.
+
+Bree: How can we tell a tool failure from a bad answer?
+
+Andrew: Follow the trace. Did the model select the right tool? Were the arguments valid? Did the tool return an error or empty result? Did the model accurately handle that result? Those are separate failure stages and often need different fixes.
+
+Bree: What about token use?
+
+Andrew: Track input and output tokens by model and run. A sudden increase can point to longer prompts, oversized retrieved passages, repeated calls, or verbose answers. Compare token changes with quality and latency; reducing tokens is useful only if you preserve the evidence and capability the task needs.
+
+Bree: And safety signals?
+
+Andrew: Monitor refusals, guardrail events, and red-team or policy-evaluation results where configured. Treat changes as a reason to inspect examples, not as a single number that explains itself. Protect telemetry access because traces may contain prompts, user data, or tool results.
+
+Bree: What would you do before releasing a prompt or tool change?
+
+Andrew: Run the evaluation set, compare results with the previous version, examine failures, and deploy gradually if the risk warrants it. Keep a rollback path. After release, watch both quality and operations because a small prompt change can alter routing, tool usage, or cost.
+
+Bree: So traces explain the path, operational metrics reveal health, and evaluations judge behavior.
+
+Andrew: Exactly. Use all three to turn a vague complaint into evidence, a root cause, and a controlled improvement.

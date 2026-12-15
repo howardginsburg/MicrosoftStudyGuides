@@ -1,0 +1,37 @@
+Andrew: I’m Andrew, and Bree and I are designing vector storage for a Cosmos DB for NoSQL application. We’re going to focus on the choices made before the first similarity query: the vector property, its dimensions and numeric type, and the index.
+
+Bree: I’m Bree. An embedding is a list of numbers produced by a model to represent text, an image, or another input. Why store it in the same item as the source content?
+
+Andrew: Co-location keeps the source record, metadata, access attributes, and embedding together. A single query can combine similarity search with ordinary filters, and the application doesn’t have to keep a separate vector database synchronized with the operational record.
+
+Bree: That sounds convenient, but Cosmos DB can’t guess the meaning of every numeric array. What do I declare?
+
+Andrew: A container vector policy identifies the property path, data type, dimension count, and distance function. Every vector at a given path needs the same length and the policy needs to match the embeddings your model produces.
+
+Bree: The default dimension count is 1,536, but choosing that just because it’s the default could be a mistake if my embedding model emits a different size.
+
+Andrew: Exactly. Check the model output. A mismatch in dimensions or preprocessing means the query vector and stored vectors do not represent comparable points. For distance, cosine is a common default; dot product and Euclidean distance are also options. Their scores have different ranges and interpretations, so don’t compare raw scores across different distance functions.
+
+Bree: What about numeric precision? I often see float32 embeddings.
+
+Andrew: Float32 is a common high-precision representation. Float16 can reduce vector storage substantially, often with a modest relevance trade-off. Other supported types include int8 and uint8, but any move to lower precision should be measured against the accuracy your application needs.
+
+Bree: Then there’s the vector index. How should I think about flat, quantizedFlat, and DiskANN?
+
+Andrew: Flat performs an exact brute-force search and provides full recall, but it supports at most 505 dimensions and is intended for small or tightly filtered sets. QuantizedFlat compresses vectors and still searches them in a brute-force manner; it can reduce cost and improve speed, with some possible loss from quantization. It supports up to 4,096 dimensions.
+
+Bree: DiskANN builds an approximate-nearest-neighbor index for larger collections. It can reduce query work while maintaining strong recall, but it doesn’t promise the exact top results on every run.
+
+Andrew: Correct. Both quantizedFlat and DiskANN need at least about a thousand vectors for their index behavior; below that, Cosmos DB can use a full scan instead. Keep that in mind when testing on a tiny development dataset.
+
+Bree: I also need to define the vector index in the indexing policy, not just add the vector policy and assume that indexing will happen.
+
+Andrew: Right. The policy describes the vector shape; the vector index describes how the engine should search it. You can have multiple vector paths, but vector policy and index settings are not freely mutable after creation. Changing them can require replacing the container, so plan the schema and migration path carefully.
+
+Bree: And shared-throughput databases are a limitation for this vector-search feature, so I should confirm the container’s throughput arrangement before designing around it.
+
+Andrew: Yes. Start with the embedding model and realistic data shape, then choose a vector path and index that fit the expected scope and accuracy target. Store source fields and filters alongside the embedding, but don’t treat vector search as a drop-in replacement for every ordinary index.
+
+Bree: Our design checklist is: model-compatible dimensions, appropriate precision and distance function, a vector policy plus vector index, and a dataset size that makes the chosen index worthwhile.
+
+Andrew: Exactly. Make those decisions before production data accumulates. A deliberate vector schema is easier to operate than trying to retrofit a large collection after the application has already committed to an incompatible embedding shape.

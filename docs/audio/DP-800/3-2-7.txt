@@ -1,0 +1,41 @@
+Andrew: Welcome. I'm Andrew. A practical vector search pipeline has three stages: create a query vector compatible with stored vectors, retrieve nearest rows, and turn those rows into useful, permitted results.
+
+Bree: I'm Bree. How do I make the query vector compatible?
+
+Andrew: Use the same embedding model and dimension configuration that generated the stored vectors. Generate the query embedding into a vector variable, then pass that variable to the search function. VECTOR_SEARCH expects a vector value, not raw natural-language text.
+
+Bree: I can use VECTOR_DISTANCE for a small exact search or VECTOR_SEARCH for an indexed approximate search.
+
+Andrew: Right. For exact search, order by VECTOR_DISTANCE ascending and limit the results. For an approximate query on the latest index version, use SELECT TOP with APPROXIMATE and order by the generated distance ascending.
+
+Bree: What does the approximate syntax require?
+
+Andrew: The approximate query needs VECTOR_SEARCH and the distance ordering. On current index versions, use the SELECT-level TOP with APPROXIMATE syntax. The older TOP_N argument belongs to earlier index formats and is deprecated for new implementations.
+
+Bree: Can I order approximate results by distance and then title?
+
+Andrew: Put the approximate query in a subquery or common table expression, then sort its limited result set in the outer query. The approximate clause expects distance ordering, so extra sort keys belong outside that retrieval step.
+
+Bree: How do filters work?
+
+Andrew: Apply business predicates such as tenant, status, or category in the query, and confirm the behavior of your index version. Latest-version indexes support iterative filtering during the search; older versions may filter after gathering candidates and return fewer matching rows than requested.
+
+Bree: And how do I return a passage and its source rather than just a vector?
+
+Andrew: Join the retrieved chunk key back to its document table. Select the passage, title, source identifier, and any metadata the application needs. Keep authorization filters in the query, even when similarity retrieval looks convincing.
+
+Bree: I heard the table alias used inside VECTOR_SEARCH and the result alias can be confusing.
+
+Andrew: It can. Reference base-table columns using the table alias supplied to the TABLE argument. Use the function's result alias for the generated distance column. Clear aliases also avoid ambiguity if your own table already has a column named distance.
+
+Bree: Does VECTOR_SEARCH work over a view or temporary table?
+
+Andrew: It requires a base table, so don't assume a view or temp table can replace the indexed source table. Keep the index on the actual table holding the vectors.
+
+Bree: And if no compatible index exists?
+
+Andrew: The query might fall back to exact search, which can be much slower than expected. Confirm index usage in the execution plan and validate the metric, vector column, and platform's supported version.
+
+Bree: So a complete result includes more than a distance: it carries back a useful source and respects the same filters as the rest of the application.
+
+Andrew: Exactly. The vector score finds candidates; relational joins, filtering, and authorization turn those candidates into a reliable answer.

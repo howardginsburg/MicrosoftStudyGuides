@@ -1,0 +1,49 @@
+Andrew: Welcome to the collaboration room. I'm Andrew, and today we're using Git branches and pull requests to review database changes before they reach a protected branch.
+
+Bree: I'm Bree. Why does a SQL project fit a regular Git workflow?
+
+Andrew: Its objects are source files, just like application code. A developer can make a short-lived feature branch, change the relevant object definitions, and open a pull request that shows the exact schema diff.
+
+Bree: What should happen before that pull request is merged?
+
+Andrew: Review the T-SQL change and run automated build validation against the project's target platform. The build catches syntax and reference problems early. Teams may also require unit tests, security checks, linked work items, or other status checks.
+
+Bree: How do branch policies enforce that?
+
+Andrew: Azure Repos and GitHub both support protected-branch controls such as required reviewers and successful checks. Azure Repos calls these branch policies; GitHub uses branch protection rules or rulesets. Configure the repository's actual platform rather than assuming the control names are identical.
+
+Bree: What if I want CI feedback before the change is ready for final review?
+
+Andrew: Open a draft pull request. It can invite early feedback and run checks, but it signals that the work isn't ready to merge. Publish it for full review when it is ready.
+
+Bree: We have a merge conflict in a table definition. Should I simply choose “ours” or “theirs”?
+
+Andrew: Not blindly. Each file describes the whole intended object, so a conflict may represent two legitimate changes to one table. Understand both changes, combine the intended schema, and then rebuild and review the result.
+
+Bree: For example, one branch adds a nullable address column and another adds an index?
+
+Andrew: Then the combined definition may need both, but verify the index is appropriate for the new shape and that neither branch made incompatible assumptions. A successful text merge isn't proof of a correct database model.
+
+Bree: Could two developers avoid these conflicts by splitting work by object?
+
+Andrew: Often. One object per file reduces conflicts when work is independent. SDK-style projects also include SQL files by default, which can reduce project-file conflicts when a new object is added. But simultaneous changes to the same object still require design discussion.
+
+Bree: What do we do after resolving a conflict?
+
+Andrew: Inspect the complete object, build the SQL project, run relevant tests, and examine the pull request diff again. If a rename or object relationship is involved, verify that the deployment tooling can identify the intended transition.
+
+Bree: Are approvals just a formality once the build is green?
+
+Andrew: No. The build validates technical structure; a reviewer evaluates intent, compatibility, security, and operational risk. The reviewer should understand possible data loss, lock impact, and rollback or recovery expectations.
+
+Bree: Can path-specific reviewers help?
+
+Andrew: Yes. Azure Repos can use path-filtered reviewers, while GitHub can use a CODEOWNERS file and require code-owner reviews. Route security-sensitive or shared schema changes to people who understand them.
+
+Bree: Let's say a conflict was resolved by dropping a column from one side. How do we catch the mistake?
+
+Andrew: The review should compare the final definition with both branches' intended changes, and deployment previews should flag potentially destructive operations. Tests can verify dependent objects and application behavior, but they don't replace careful review of the schema diff.
+
+Bree: The branch is a workspace for the change; the PR is the gate; and the build is a repeatable check.
+
+Andrew: That's a good summary. Keep branches focused, policies enforce the minimum checks, and resolve conflicts by preserving intent rather than by choosing a side automatically.

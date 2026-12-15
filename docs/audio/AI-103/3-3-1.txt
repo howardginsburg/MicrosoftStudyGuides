@@ -1,0 +1,29 @@
+Andrew: Welcome to a short session on visual safety. Bree, a moderation team receives user-uploaded images and needs to decide whether they can be shown publicly. What should the system measure?
+
+Bree: It should evaluate the kinds of harm relevant to the service, then apply a policy to the resulting severity information. Azure AI Content Safety classifies image content across hate and fairness, sexual, violence, and self-harm categories.
+
+Andrew: Right. For standalone images, the severity values use four levels: zero, two, four, or six. A larger value indicates a more severe signal. That scale is different from text moderation, so don't assume image results use every text severity value.
+
+Bree: And the score isn't the policy decision by itself. A product still needs thresholds or review rules that fit its audience and use case.
+
+Andrew: Exactly. A conservative setting might block severe matches and send borderline cases to a trained reviewer. Another product might allow low-severity content but log it. The threshold is part of the guardrail configuration, not a substitute for thinking about the impact of a false positive or a missed detection.
+
+Bree: What about AI-generated images? Does the application have to submit the prompt and the resulting image to the same moderation endpoint?
+
+Andrew: Azure OpenAI image generation has a built-in content filter that checks both the prompt and generated output. If a violation is detected, the generation request returns a content-filter error and no image is produced. The caller should handle that outcome clearly, rather than assuming every response contains an image.
+
+Bree: So that control protects the generation flow, while Content Safety is useful when I need to assess images coming from elsewhere or apply a broader review policy.
+
+Andrew: That's a useful distinction. If you only need a simpler adult-or-racy signal in a legacy image workflow, Azure Vision's older Adult feature reports flags and confidence. It is not equivalent to Content Safety's category-by-category severity assessment, so don't use it where the richer policy signal is required.
+
+Bree: A safety score also shouldn't become a claim about a person's intent or character. It describes content for a workflow, and people may be affected by the decisions that follow.
+
+Andrew: Absolutely. Test thresholds on representative content, monitor disagreement and edge cases, and provide an appeal or review path where blocking has meaningful consequences. Safety evaluation should be continuously revisited as a product and its user population change.
+
+Bree: If a reviewer sees a score of six for one category, that means the content may warrant a stronger response under policy, but it doesn't itself tell us whether to reject, escalate, or annotate.
+
+Andrew: Correct. The application maps category scores to actions, using the configured guardrails and appropriate human oversight. For a generation flow, be prepared to report a filter refusal and offer a safe recovery path without trying to bypass the filter.
+
+Bree: That gives us the complete picture: identify the four image categories, understand the four-level image scale, and design what happens after a score is returned.
+
+Andrew: And always separate moderation from generation: the built-in generation filter can reject a request before the product receives an image, while standalone content assessment supplies signals for your own governed workflow.

@@ -1,0 +1,49 @@
+Andrew: Welcome back. I'm Andrew, and today we're securing APIs that expose database data through REST, GraphQL, or the SQL MCP interface.
+
+Bree: I'm Bree. If REST is protected, does that automatically secure the GraphQL endpoint too?
+
+Andrew: DAB uses a shared entity and authorization model across its API surfaces, but you still need to configure authentication, entity permissions, and protocol exposure deliberately. Don't assume that hiding one route secures the other routes.
+
+Bree: Let's start with authentication. What does it establish?
+
+Andrew: Authentication identifies the caller or establishes that no identity was supplied. A provider might validate Entra tokens, use a custom identity provider, or trust platform-injected EasyAuth headers. Simulator is for local testing, not production identity validation.
+
+Bree: And an unauthenticated provider?
+
+Andrew: It can be appropriate behind a trusted gateway that authenticates and protects every request, but DAB then sees anonymous requests. If that gateway is bypassable or misconfigured, data may be exposed. Configure the trust boundary explicitly and grant anonymous access only when intended.
+
+Bree: How are entity permissions connected to a caller?
+
+Andrew: Each entity lists roles and allowed actions, such as read or update for a table, or execute for a stored procedure. You can also narrow accessible fields and apply row policies based on claims. An entity not exposed by the configuration isn't automatically available just because the database contains it.
+
+Bree: What if a signed-in client needs a custom role, like analyst?
+
+Andrew: The token must contain that role, and the client selects it using the X-MS-API-ROLE header. A valid token with a role that isn't in its claims should be rejected with 403. An invalid or expired token is an authentication failure and normally produces 401.
+
+Bree: Is authorization simply a union of every role the user has?
+
+Andrew: Not necessarily. DAB evaluates the request in one effective role, selected by the system role or the requested role header, and checks that role's entity permissions. Keep that distinct from SQL's database role membership, which governs DAB's own database connection.
+
+Bree: I heard DAB 2.0 adds role inheritance. Does that mean a new role always has access?
+
+Andrew: No. Version 2.0 can inherit permissions through named role, authenticated, and anonymous levels, but access still depends on permissions configured somewhere along that chain. No entity action should be treated as allowed by default; inspect the effective permissions for the deployed configuration.
+
+Bree: How does the MCP interface change this design?
+
+Andrew: MCP tools that read or change records must follow the same entity authorization rules. You can further reduce the tool surface by disabling specific data-manipulation tools globally or excluding an entity from those tools. Only expose operations that an agent actually needs.
+
+Bree: Could the database itself enforce row restrictions too?
+
+Andrew: Yes. DAB can pass user context into SQL session context in supported configurations, allowing row-level security policies in the database to enforce another layer. Keep the database identity least-privileged, and test that the context is correctly set for each request.
+
+Bree: Give me a concrete example for an order service that should see only its own customers' orders.
+
+Andrew: Require an Entra token, map the service or user to a role present in the token, allow that role to read the orders entity, and apply a row policy based on a trusted claim such as the caller's object identifier. If possible, reinforce the boundary with database row-level security.
+
+Bree: What mistakes would you check first in a 403 incident?
+
+Andrew: Verify that the token has the expected roles claim, that the request's role header matches it, and that the selected entity action is configured. Then review field restrictions and policies. For a 401, first investigate token validity, audience, issuer, and provider configuration.
+
+Bree: So authentication answers who the request represents, authorization answers what that identity may do, and a safe deployment also limits what the API exposes.
+
+Andrew: Exactly. Apply the same model across REST, GraphQL, and MCP, avoid defaulting to anonymous access, and use the database as an additional enforcement boundary where appropriate.

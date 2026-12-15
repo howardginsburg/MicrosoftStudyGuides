@@ -1,0 +1,49 @@
+Andrew: Hi, I'm Andrew. Bree has a deployment decision to make, and it starts with traffic, residency, and capacity.
+
+Bree: We have a model that the application will call. What are the major deployment choices?
+
+Andrew: For models supported in Foundry resources, standard deployments can offer pay-per-token and provisioned-throughput options, with processing scopes such as regional, data zone, or global where available. Other model collections and resource types can expose serverless API or managed-compute deployments. Check the model's actual choices rather than assuming every option applies.
+
+Bree: Explain standard versus provisioned in everyday terms.
+
+Andrew: A standard pay-per-token deployment charges for usage and can fit variable demand. A provisioned deployment reserves throughput capacity, commonly measured in provisioned throughput units, or PTUs. It can suit sustained, predictable workloads, but you need to plan the reservation and its cost.
+
+Bree: If I have PTU quota, does that mean the deployment is ready to create?
+
+Andrew: Not necessarily. Quota is permission to request a certain amount; physical capacity must also be available for that model and deployment type in the chosen region. Check both before promising a launch date.
+
+Bree: What do global, data-zone, and regional mean for my decision?
+
+Andrew: They describe where inference processing can occur. Global can use a broader set of Azure regions; a data-zone choice constrains processing to a defined zone; regional keeps it within a selected region. The trade-offs can include capacity, routing, latency, and compliance. Verify the current model-specific terms with your organization's requirements.
+
+Bree: We need to score a million records overnight, but users don't need answers immediately. Do we need an interactive endpoint?
+
+Andrew: Consider a batch option when the model and workload support it. Batch is designed for asynchronous processing, not a live request-response experience. It can have different price and availability characteristics, so compare those before committing.
+
+Bree: What about serverless API?
+
+Andrew: It abstracts the hosting compute and charges based on the service's usage model. It's convenient for supported models and demand that doesn't justify managing dedicated compute. Availability depends on the model, resource type, and deployment path.
+
+Bree: And managed compute?
+
+Andrew: That runs a supported model on dedicated endpoint compute that you provision or scale. It can be required for certain open or customized models, but you take on instance sizing, scaling, and endpoint operations.
+
+Bree: Our traffic is unpredictable. Should we choose standard even if we expect a few large spikes?
+
+Andrew: Model your baseline and peak. Standard may handle variable traffic well, but you still face quotas and rate limits. For a sustained high baseline, compare a PTU reservation. If a spillover or fallback path is available and configured, test its behavior and cost; don't assume overflow happens automatically.
+
+Bree: What if data residency is the primary constraint?
+
+Andrew: Filter candidates by approved processing scope first, then compare price and throughput among what remains. An option that's inexpensive but violates the workload's residency requirement is not a valid choice.
+
+Bree: How should I test a candidate deployment?
+
+Andrew: Use representative prompts and peak traffic. Measure latency, throughput, throttling, quality, and cost. Verify the deployment has enough quota and capacity, and confirm the model version and endpoint behavior fit the client.
+
+Bree: So no single deployment type wins for every application.
+
+Andrew: Right. Select based on workload pattern, model availability, processing boundary, service-level needs, and operational capability. Recheck the portal and current service documentation because options change.
+
+Bree: That's a much better decision process than simply choosing the first “Deploy” button.
+
+Andrew: Exactly. A deployment choice is a production trade-off, not just a way to make a model appear online.

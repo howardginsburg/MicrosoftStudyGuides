@@ -1,0 +1,41 @@
+Andrew: Welcome back. I'm Andrew, and Bree and I are reading query execution metrics to find out what the database actually did.
+
+Bree: I'm Bree. A report tells me the query returned twelve items and used a lot of request units. How do I tell whether the filter is using an index?
+
+Andrew: Start with Retrieved Document Count and Output Document Count. Retrieved counts the documents the query engine loaded; Output counts what the query returned. If retrieved is dramatically higher, the engine did far more work than the result size suggests.
+
+Bree: What might cause that gap?
+
+Andrew: A filter that can't use an index is one possibility. Check whether the indexed path was excluded, whether the query wraps a property in a function, or whether the query needs a composite index. Then compare the query shape with the indexing policy.
+
+Bree: And if those counts are close?
+
+Andrew: Then the index may be filtering effectively, and the remaining cost might come from large result documents, selecting unnecessary properties, or querying across many partitions. Look at the metrics and request options in context rather than treating one number as the whole explanation.
+
+Bree: Where do I see the metrics?
+
+Andrew: In the portal's Data Explorer, the Query Stats view shows execution details. In the .NET SDK, supported versions expose query metrics through the response diagnostics. In Python, you can request query metrics and inspect the response headers.
+
+Bree: Does the metrics response include each partition?
+
+Andrew: With the .NET SDK's cumulative metrics, you can look at an aggregate across the partitions and a breakdown by partition. You can also inspect total request charge for that response page.
+
+Bree: Is one page's request charge the total cost of the query?
+
+Andrew: Not if the query returns multiple pages. Each response has its own charge. Drain the iterator and add the request charges across all pages when you want the total.
+
+Bree: Can the metrics point to document loading versus query computation?
+
+Andrew: Yes. The time breakdown can help. High document-load time can mean many documents were read; high runtime execution time can point to expensive expressions or user-defined functions. Interpret index-lookup time alongside how selective the query is.
+
+Bree: What about a query that's fast on the server but slow in our application?
+
+Andrew: Query metrics are about backend work. They won't explain all client time. Network distance, serialization, retries, or processing results in the application can add latency outside the server-side measurement.
+
+Bree: How should we compare a change we made to the filter?
+
+Andrew: Run the old and new queries with the same parameters and representative data. Compare the total RU charge across pages, the relevant execution metrics, and end-to-end latency. Also confirm both versions return the same required results.
+
+Bree: So retrieved-versus-output is my first clue, and the rest of the metrics help explain where the work went.
+
+Andrew: Exactly. Metrics diagnose the query's behavior; combine them with index metrics when you need to identify which paths were used or might help.

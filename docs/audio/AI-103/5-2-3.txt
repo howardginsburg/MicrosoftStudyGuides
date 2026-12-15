@@ -1,0 +1,29 @@
+Andrew: Welcome to the last lesson in this set, Bree. We want reusable analyzers that can process different content types and return either exact fields or a readable representation. What does an analyzer define?
+
+Bree: It's a versioned configuration for a particular kind of analysis. It describes the content type, extraction settings, field schema, output format, and the models the workflow can use.
+
+Andrew: Exactly. The analyzer is the unit you submit content to. There are several categories: content-extraction analyzers for OCR and layout, base analyzers that provide modality foundations, RAG analyzers that create retrieval-friendly content, and domain-specific analyzers designed around common documents.
+
+Bree: So a plain layout analyzer and a RAG analyzer are not interchangeable. The first can extract text and structure without invoking generative AI, while the latter may add generated descriptions and summaries.
+
+Andrew: Right. Select based on the downstream need. A basic extraction pipeline may not need a language model at all. A RAG workflow may need Markdown that explains figures and organizes content for retrieval.
+
+Bree: Within a custom analyzer, each field can describe a different extraction method. I can use Extract when I want a value from the source, Classify when I want one label from a set, and Generate when I want the model to produce a derived result.
+
+Andrew: Exactly. For example, a document analyzer might extract a date, classify a document type from an allowed list, and generate a concise summary. These methods can coexist in one schema, so the workflow can return different kinds of results together.
+
+Bree: The distinction matters because Generate invokes a model to derive new content, while Extract aims to locate source information and Classify assigns a constrained category.
+
+Andrew: Yes. Design each field deliberately, and don't use a generated summary where the requirement is a verbatim value. If your application needs a finite set of labels, make the categories explicit and review uncertain classifications.
+
+Bree: What about custom analyzers? Do we have to start from nothing?
+
+Andrew: They can build on a base analyzer, then add or override fields. You can also copy a prebuilt definition before customizing it. That creates a stable snapshot so a later change to a prebuilt definition doesn't silently alter your production configuration.
+
+Bree: Audio and video analyzers can also create semantically useful segments instead of dividing everything into arbitrary equal time intervals.
+
+Andrew: That's right. RAG-oriented audio and video analyzers can transcribe content, segment around topics or scene changes, and generate summaries for those segments. The resulting passages are more useful for retrieval when their boundaries align with meaning.
+
+Bree: So the stable pattern is: choose a base analyzer and content type, define only the fields we need, select Extract, Classify, or Generate for each one, and version the result.
+
+Andrew: Exactly. Then inspect confidence and grounding data, test with representative content, and keep an eye on model usage. A well-designed analyzer returns content that's both useful to an application and traceable to its source.

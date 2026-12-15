@@ -1,0 +1,29 @@
+Andrew: Bree, a file indexer can extract text and metadata, but our scanned reports also contain handwriting, charts, and domain-specific labels. How do we enrich that raw content before indexing it?
+
+Bree: Attach a skillset to the indexer. A skillset is a collection of transformations that operate on an enriched document tree, adding results such as OCR text, image descriptions, entities, or embeddings.
+
+Andrew: Exactly. Built-in skills cover common processing tasks: OCR, image analysis, language detection, entity recognition, key phrases, sentiment, translation, and PII detection. A skill's outputs become nodes in the enriched document, which later steps can consume.
+
+Bree: A custom skill is useful when our own classifier or model needs to participate in the pipeline.
+
+Andrew: Right. A custom skill calls an external web API that follows the expected request and response contract. It isn't just an arbitrary HTTP call; the endpoint needs to implement the skill interface so the indexer can pass records and match the returned results.
+
+Bree: And after a skill runs, its output doesn't automatically appear as a normal field in the index. We have to map the enriched output to the index schema.
+
+Andrew: Correct. Input field mappings route source values before enrichment. Output field mappings select values from the enriched document tree after skill execution. Keeping those roles distinct makes the pipeline much easier to troubleshoot.
+
+Bree: Where else can we send the enriched information?
+
+Andrew: The search index is the retrieval destination. A knowledge store is optional and saves projections in Azure Storage, which can be useful for Power BI or data science workflows. An enrichment cache is another optional component; it can avoid rerunning expensive work on unchanged content while you iterate.
+
+Bree: OCR and image analysis can be costly, so caching those results could make development cycles less wasteful.
+
+Andrew: Exactly, though you still need to monitor what changed and whether a skill definition requires recomputation. Also confirm billing: many Foundry-backed built-in skills require an attached billable resource when usage exceeds free allowances.
+
+Bree: For a report with a scanned diagram, the sequence could be image extraction, OCR or image description, then output mapping into searchable fields. A proprietary classification can follow as a custom skill.
+
+Andrew: Yes. Sequence matters because one skill may need another's output. For example, text split can create chunks that an embedding skill then vectorizes. Design the data paths and fields explicitly instead of treating the skillset as a black box.
+
+Bree: My rule of thumb is built-in skills for established common tasks, custom skills for bespoke logic, and explicit output mappings whenever enriched results need to become searchable.
+
+Andrew: That's it. Skillsets extend indexing into a real enrichment pipeline, and a clear schema plus cache and billing plan makes that pipeline manageable.

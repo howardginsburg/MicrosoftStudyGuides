@@ -1,0 +1,37 @@
+Andrew: Hi, I'm Andrew. Today Bree and I are using index metrics to decide whether an index policy change is justified.
+
+Bree: I'm Bree. Query metrics say a query is reading many documents. How do index metrics help?
+
+Andrew: Index metrics describe which index paths a particular query used and which paths might improve it. In .NET, request them for the query and inspect the response's index metrics. Python has a corresponding option and response header.
+
+Bree: Do I want them enabled for every request in production?
+
+Andrew: Usually not. Gathering index metrics adds overhead, so turn them on when diagnosing a particular query. For ongoing monitoring, track measures such as request charge and latency instead.
+
+Bree: What should I look for in the output?
+
+Andrew: There are four useful categories: utilized single indexes, utilized composite indexes, potential single indexes, and potential composite indexes. The utilized entries show what the query actually used. Potential entries are recommendations to consider adding.
+
+Bree: The potential index says "high impact." Is that a guarantee my RU charge will fall?
+
+Andrew: No. The impact score reflects the query shape, not the distribution of your data. A high-impact recommendation is a sensible one to test first, but if nearly every item matches the filter, that index may not help much in practice.
+
+Bree: Should I add every potential index that appears?
+
+Andrew: No. Each included path and composite index can add storage and write request units. Prioritize indexes for important queries, measure the effect, and remove indexes that aren't needed across your workload.
+
+Bree: If a path isn't listed as utilized, can I safely remove it?
+
+Andrew: Not based on one query alone. It might serve a different query that's important. Review the wider workload before changing the policy.
+
+Bree: How long before a new index starts helping?
+
+Andrew: A policy change triggers an online index transformation. The service builds it in the background, and new index behavior only helps after the transformation completes. Check the transformation progress before judging the result.
+
+Bree: What does indexing mode set to none mean?
+
+Andrew: It means the container isn't maintaining its normal indexes. That can reduce write cost for a key-value workload or a bulk load, but queries other than point reads may need scans. The default consistent mode keeps indexes current with writes.
+
+Bree: So I use index metrics to form a targeted hypothesis, account for write costs, wait for the transformation, then compare actual performance.
+
+Andrew: Exactly. The metrics are a diagnostic aid, not an instruction to keep adding indexes. Measure both the query improvement and the effect on writes.

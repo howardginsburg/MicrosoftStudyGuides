@@ -1,0 +1,49 @@
+Andrew: Hi, I'm Andrew. Bree and I are comparing the two Direct Lake connection paths: Direct Lake on OneLake and Direct Lake on the SQL analytics endpoint.
+
+Bree: I'm Bree. They both use the Direct Lake engine, so why does the connection choice matter?
+
+Andrew: It changes which data items the model can read, what security layer applies, whether queries can fall back to DirectQuery, and which composite-model designs are supported.
+
+Bree: Let's start with the source scope.
+
+Andrew: Direct Lake on OneLake can read Delta-backed Fabric items and can work across multiple items. Direct Lake on the SQL analytics endpoint is tied to a single lakehouse or warehouse through that endpoint.
+
+Bree: If I need tables from two lakehouses, OneLake is the clear fit.
+
+Andrew: Yes. It's also the recommended choice for new Direct Lake semantic models in current Microsoft guidance, especially when you want to avoid silent DirectQuery fallback.
+
+Bree: Because it never falls back?
+
+Andrew: Correct. Direct Lake on OneLake runs in DirectLakeOnly mode. If it can't satisfy the query within its constraints, you don't get a hidden switch to DirectQuery. Direct Lake on the SQL endpoint can fall back when conditions such as SQL security, an unmaterialized view, or capacity guardrails prevent Direct Lake execution.
+
+Bree: How does that change security?
+
+Andrew: OneLake connections use OneLake security. SQL endpoint RLS and OLS aren't applied through that path, so design appropriate semantic-model security when users should see different rows or objects. The SQL endpoint path honors its SQL security, but that can trigger DirectQuery fallback.
+
+Bree: So if a team specifically requires endpoint-level row security, they may choose the SQL path and accept the performance consequence.
+
+Andrew: That's one possible tradeoff. They should confirm the required security semantics and measure the fallback impact. Don't assume that changing paths preserves every permission behavior.
+
+Bree: What about combining a Direct Lake table with a small imported table?
+
+Andrew: Direct Lake on OneLake supports certain composite models with Import tables through web modeling. Direct Lake on the SQL analytics endpoint is a single-source design and doesn't support mixing with Import, DirectQuery, or Dual in that composite pattern.
+
+Bree: Are there other modeling differences worth knowing?
+
+Andrew: The exact capabilities differ and can evolve. For example, some calculated table and calculated column scenarios are available in preview for the OneLake path, while the SQL endpoint path has different limitations. Verify the current support before designing around a preview feature.
+
+Bree: Both paths still rely on Fabric capacity and Delta data, but the access layer is different.
+
+Andrew: Right. The OneLake path connects more directly to OneLake data and security. The SQL endpoint path goes through the SQL analytics endpoint, which provides a useful integration point but brings its own security and fallback behavior.
+
+Bree: Could I use OneLake and then expect SQL permissions to protect a user's report query?
+
+Andrew: No. OneLake does not apply the SQL endpoint's RLS or OLS. Implement and test the right security at the model or OneLake layer for that architecture.
+
+Bree: And if fallback must never be silent, OneLake's behavior is predictable, but it can fail when a constraint is exceeded.
+
+Andrew: Exactly. The SQL path can continue through DirectQuery under Automatic behavior, but the query may become slower. OneLake avoids that fallback but requires its supported feature and guardrail conditions to be met.
+
+Bree: So my choice depends on source scope, security requirements, composite modeling, and what should happen when Direct Lake cannot run.
+
+Andrew: That's a strong decision framework. Choose OneLake for the recommended new-model path and multi-item flexibility; choose the SQL endpoint only when its specific integration behavior is needed and the tradeoffs are understood.

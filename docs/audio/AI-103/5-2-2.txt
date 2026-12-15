@@ -1,0 +1,29 @@
+Andrew: Bree, we're building an assistant that answers questions from reports with charts, tables, and scanned notes. Plain OCR may recover words, but what happens when the evidence is in a chart or the layout matters?
+
+Bree: Azure AI Content Understanding can analyze documents, images, audio, and video into structured output. For retrieval, it can also produce Markdown that preserves layout context and adds descriptions of figures that ordinary text extraction might miss.
+
+Andrew: Exactly. That gives the language model a readable representation of more than just a page's printed text. The output can describe charts and diagrams, preserve tables, and summarize the content in a way that can be indexed for grounding.
+
+Bree: It also returns evidence about where extracted values came from, doesn't it?
+
+Andrew: Yes. Field values can include grounding references such as a bounding region for document or image content, or a timestamp for audio and video. Those references help an application cite the source and let a reviewer verify the extraction.
+
+Bree: Confidence scores can guide whether an automated workflow should accept a value or send it to a person.
+
+Andrew: Right. A high score might support straight-through processing if the policy allows it; a low score can trigger review. But a score is not a guarantee of truth, so calibrate thresholds against representative documents and the cost of errors.
+
+Bree: What about a collection that contains different document types? We might want contracts sent to one analyzer and invoices to another.
+
+Andrew: Content Understanding can classify at ingestion time and route content to a suitable analyzer. That supports a heterogeneous intake pipeline while keeping the downstream extraction configuration specific to each document category.
+
+Bree: And for a RAG workflow, a prebuilt document-search analyzer is designed to provide more context than a basic OCR-only pass.
+
+Andrew: Exactly. It can provide paragraphs, tables, figure descriptions, annotations, and a document summary in a retrieval-friendly representation. Choose the analyzer according to the purpose: pure extraction when you need text and layout, or a RAG-oriented analyzer when grounding requires richer descriptions.
+
+Bree: Can the same analyzer return structured fields as well as a readable representation?
+
+Andrew: Output is configurable, and a workflow may use both Markdown for retrieval and structured JSON for application logic. Keep the two consumers in mind: a person or model needs readable context, while software needs a stable schema.
+
+Bree: Then an agent can cite the original region, answer from a clean representation, and send uncertain values to a reviewer instead of presenting them as certain.
+
+Andrew: Precisely. Content Understanding helps make multimodal evidence usable, but responsible RAG still depends on preserving provenance, checking extraction quality, and grounding the final response in retrieved material.

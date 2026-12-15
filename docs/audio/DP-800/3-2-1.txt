@@ -1,0 +1,33 @@
+Andrew: Welcome. I'm Andrew. A search box can match exact words, related meanings, or a mixture of both. Choosing among full-text, vector, and hybrid search starts with asking what users actually type.
+
+Bree: I'm Bree. If an engineer searches for an error code like 0x80070005, I probably want exact matching rather than semantic similarity.
+
+Andrew: Right. Full-text search is strong for required words, phrases, prefixes, Boolean expressions, and proximity. It uses language-aware tokenization and can rank matches. It's also deterministic and doesn't require calling an embedding model.
+
+Bree: But if I search for “laptop won't power on” and the article says “notebook fails to boot,” full-text might miss the relationship.
+
+Andrew: Exactly. Those words differ even though the intent is close. Vector search embeds the query and compares it with stored passage vectors, so it can find paraphrases and, with a multilingual model, related content across languages.
+
+Bree: What are the downsides of vector search?
+
+Andrew: Quality depends on the model, chunking, and data. Rare codes and exact identifiers can be weak signals. A nearest neighbor is always the nearest candidate, even if it's not truly relevant. You also pay in embedding calls, vector storage, and sometimes index memory.
+
+Bree: So for “error 0x80070005 while syncing files,” I'd want both the exact code and the meaning of the rest of the question.
+
+Andrew: That's a classic hybrid-search case. Run a lexical query and a semantic query, then fuse their ranked results. The keyword side protects exact names and codes; the vector side handles different wording.
+
+Bree: Can I just add the full-text rank to the vector distance?
+
+Andrew: Don't. Full-text ranks are higher-is-better, while vector distances are lower-is-better, and their scales aren't comparable. Use a sound fusion method, such as Reciprocal Rank Fusion, which combines positions rather than raw scores.
+
+Bree: What if the user asks for an exact customer ID or all orders from a date range?
+
+Andrew: Ordinary relational SQL is the right tool for that. Full-text and vector search are retrieval methods for text; structured predicates and joins should still handle exact IDs, dates, tenant rules, categories, and other business constraints.
+
+Bree: Can I combine those filters with semantic retrieval?
+
+Andrew: Yes. Apply structured conditions alongside the retrieval query so results satisfy the user's permissions and business constraints. Search relevance never replaces authorization.
+
+Bree: Then full-text is for words and exact tokens, vector is for meaning, and hybrid is useful when both signals matter.
+
+Andrew: That's the selection rule. Match the method to the query, keep structured filters in SQL, and evaluate retrieval quality with realistic examples before deciding a single approach is always best.

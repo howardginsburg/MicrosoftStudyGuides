@@ -1,0 +1,45 @@
+Andrew: Hello, I'm Andrew. Let's talk about aggregating data: turning detailed rows into useful summaries without losing sight of what the summary means.
+
+Bree: I'm Bree. Suppose I have one row per sales order line and need revenue by product category. What should I decide before writing the query?
+
+Andrew: Decide the output grain. If the output has one row per category, then the detail rows have been collapsed into category-level groups. The result is not at order-line grain anymore, so it can't answer every question about individual orders.
+
+Bree: In T-SQL that means GROUP BY category with SUM for the sales amount?
+
+Andrew: Correct. Every selected column must either be aggregated or included in GROUP BY. You might calculate SUM of revenue, COUNT of rows, or COUNT DISTINCT of customers, depending on the business question.
+
+Bree: Where do WHERE and HAVING fit? I keep wanting to filter the total in WHERE.
+
+Andrew: WHERE filters input rows before grouping. HAVING filters the groups after aggregation. For example, use WHERE to limit orders to the current year, then GROUP BY product category, then HAVING to keep categories whose total revenue exceeds a threshold.
+
+Bree: That makes the order of the logic clear: narrow the facts, make the groups, then test the group totals.
+
+Andrew: Exactly. A common error is selecting a descriptive column, like product name, without grouping by it or aggregating it. SQL cannot infer which product name to show for a category-level row.
+
+Bree: Is every aggregation a grouped query?
+
+Andrew: No. A window function can calculate a value across a related set of rows while keeping each original row. A running total partitioned by product category adds a running-total value to each sale row. GROUP BY collapses rows; a window function preserves row-level detail.
+
+Bree: So if a visual needs every order line plus a category running total, a window function is the right mental model.
+
+Andrew: Right. If it needs one row per category, GROUP BY is the natural choice.
+
+Bree: What do the other Fabric tools call this? My team switches between SQL, Power Query, and notebooks.
+
+Andrew: In Power Query, Table.Group groups by chosen keys and applies aggregations. In PySpark, groupBy followed by agg returns a new DataFrame with the grouped result. In KQL, summarize groups input rows and computes aggregations. The syntax changes, but always ask which columns define a group and what the output grain becomes.
+
+Bree: Could I aggregate in a semantic model instead of in a data pipeline?
+
+Andrew: Yes, depending on the need. A measure calculates in the current filter context at query time. A pre-aggregated table stores summarized rows and can serve high-level queries efficiently, but it must be refreshed and may not contain the detail required by lower-level queries.
+
+Bree: I also see ROLLUP and CUBE mentioned. Are those just more ways to group?
+
+Andrew: They add subtotal combinations to a grouped result. They can be useful for hierarchical totals, but don't add them automatically. Ensure consumers understand which rows are subtotals and which are detail groups.
+
+Bree: Let's test the idea with a dashboard request. It wants monthly sales per region, but only months above a minimum revenue. I group by month and region, calculate SUM, and filter that total with HAVING.
+
+Andrew: Exactly. And if the request instead says "only include transactions over a minimum amount," apply that row filter before aggregation with WHERE. Small wording changes can change the correct stage.
+
+Bree: My takeaway is to name the target grain first, choose group-by keys and aggregation functions, and distinguish collapsed summaries from per-row windows.
+
+Andrew: That's it. Then compare a few totals against the detailed data and document any refresh or precision assumptions before using the summary for decisions.

@@ -1,0 +1,37 @@
+Andrew: Hi, I'm Andrew. Today Bree and I are talking about SQL views: a reusable query surface, a possible security boundary, and a materialized option that trades extra write work for faster reads.
+
+Bree: When I create a view, does SQL Server save a copy of the query results?
+
+Andrew: A regular view stores its definition, not the rows. When you query it, the optimizer expands that SELECT into the calling query. That makes a view a useful way to name a complicated join or give applications a stable interface over changing base tables.
+
+Bree: Could it also limit which customer details a support role sees?
+
+Andrew: Yes. You could grant SELECT on a view exposing only approved columns and rows, while withholding direct access to the underlying table. When the objects share an owner, ownership chaining can let SQL Server check permission on the view without separately checking the base table.
+
+Bree: That sounds like a strong boundary. Is the view itself enough if users can still query the table?
+
+Andrew: No. The permission design matters. If a user has direct table permissions, the view can't hide those columns from that user's direct query. Grant the intended access path and avoid broader grants that bypass it.
+
+Bree: What does WITH SCHEMABINDING add?
+
+Andrew: It binds the view definition to the schema of referenced objects. You use two-part object names and explicit columns rather than SELECT star. SQL Server then prevents changes to a referenced object that would break the view until you change or drop the view.
+
+Bree: And an indexed view is different from an ordinary view because it stores results?
+
+Andrew: Correct. First create the schema-bound view, then create a unique clustered index on it. That materializes the result, and you can add nonclustered indexes afterward. The engine maintains that stored result whenever base data changes, so it can help read-heavy workloads but adds work to writes.
+
+Bree: Can the optimizer use that index when a query names only the base table?
+
+Andrew: On SQL Server Enterprise and Developer editions, and on Azure SQL Database and Managed Instance, the optimizer can match an eligible query to the indexed view automatically. On SQL Server Standard edition, the NOEXPAND hint is needed to query the view and use its index. Check platform-specific behavior before relying on automatic matching.
+
+Bree: Can an application update through any view?
+
+Andrew: No. A simple view over one base table can often be updatable when the changed columns map directly to base columns. Aggregates, grouping, DISTINCT, set operators, and derived expressions commonly prevent a direct update. An INSTEAD OF trigger can define how a more complex view handles modifications.
+
+Bree: What is WITH CHECK OPTION protecting?
+
+Andrew: It rejects an insert or update through a filtered view if the changed row would no longer satisfy the view's filter. Imagine a view showing only open cases: without CHECK OPTION, an update through the view could change a case to closed, making it disappear from that view. It only governs writes through the view, not direct writes to the base table.
+
+Bree: So regular views help organize and expose data, while indexed views add maintained storage.
+
+Andrew: Exactly. Use a regular view for a clean interface or carefully designed permission boundary. Consider an indexed view only when the read benefit justifies maintenance overhead, and remember that schema binding and updatability each have their own rules.

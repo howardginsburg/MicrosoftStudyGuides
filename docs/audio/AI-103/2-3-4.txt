@@ -1,0 +1,41 @@
+Andrew: Hi, I’m Andrew. Today we’re combining models, workflows, and ordinary application logic. A good system does not have to make the language model responsible for every decision.
+
+Bree: I’m Bree. Our incoming messages include routine account questions, difficult troubleshooting, and requests that must follow strict rules. How might we route them?
+
+Andrew: One option is deterministic routing. An application rule can send messages with a known category to a fixed handler. Another option is a model router, which evaluates a request and chooses an appropriate model from an available set. A workflow can connect these decisions to retrieval, tools, approvals, and later steps.
+
+Bree: When is deterministic routing preferable?
+
+Andrew: When the condition is explicit and must be applied consistently. If a request contains a required field, a normal parser can check it. If an account is not authorized, a policy service should enforce that. Those rules should not be left to a probabilistic model.
+
+Bree: What does a model router add?
+
+Andrew: It can use a single endpoint or deployment while selecting a model suited to the request. Simple tasks may go to a faster, lower-cost model; demanding reasoning may need a stronger one. Current routing options can emphasize balanced cost and quality, quality, or cost. The actual responding model can be visible in response metadata, which helps with analysis.
+
+Bree: So the router chooses the best model every time?
+
+Andrew: It makes a routing decision based on its configuration and available models; that is not a guarantee of perfect quality. Test it on your own workload. Compare the selected outputs, latency, and cost against a fixed-model baseline, and verify any regional, model, quota, and parameter constraints.
+
+Bree: How do workflows fit into the picture?
+
+Andrew: A workflow can sequence tasks, branch on conditions, run independent steps, or ask for approval. For example, a rules check first confirms the caller’s permissions. Then a retrieval step gathers policy evidence. A model summarizes it. If the requested operation changes a record, a human can review the proposed change before an authorized tool executes it.
+
+Bree: Could a model make that first permission decision?
+
+Andrew: It can help interpret a natural-language request, but the access-control decision should be enforced by trusted application logic or an identity-aware service. Keep policy enforcement deterministic and auditable.
+
+Bree: What about using a cheaper model for every first pass, then escalating only when uncertain?
+
+Andrew: That can work if you define a measurable escalation condition, such as low confidence from a validated classifier, missing evidence, or a task category. Be careful with model-generated confidence; it may not be calibrated. Evaluate the escalation rate and missed difficult cases.
+
+Bree: Can several models work on one task at the same time?
+
+Andrew: They can, but parallelism adds cost and may produce conflicting answers. It makes sense when independent analyses are valuable, such as separate extraction and risk review. Define how you reconcile disagreement and which source of truth wins.
+
+Bree: What should be tested before choosing a routing strategy?
+
+Andrew: Build a representative evaluation set. Measure accuracy, groundedness, latency, cost, error handling, and stability across model choices. Include edge cases and requests that should be refused or escalated.
+
+Bree: My rule of thumb is deterministic code for fixed rules, a router for flexible model selection, and a workflow for coordinating the whole task.
+
+Andrew: Exactly. Use each component for what it does best, make handoffs explicit, and measure the complete system rather than just the model’s final sentence.

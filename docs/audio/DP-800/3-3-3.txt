@@ -1,0 +1,41 @@
+Andrew: Welcome. I'm Andrew. Before sending database results to a chat model, you often need to serialize them into the JSON shape the API expects. SQL has ways to do that without hand-building escaped strings.
+
+Bree: I'm Bree. What goes wrong if I concatenate JSON text from columns?
+
+Andrew: A quote, backslash, or control character in a product description can break the document or change its structure. SQL's JSON formatting and constructor functions handle escaping for you.
+
+Bree: When should I use FOR JSON PATH?
+
+Andrew: Use PATH when you want explicit control over property names and nesting. For example, a dot-separated alias can create a nested property. Add ROOT if you want a named wrapper around the returned array.
+
+Bree: And FOR JSON AUTO derives the shape from the query's tables and joins?
+
+Andrew: Correct. It's convenient for straightforward results, but PATH gives you more deliberate control over the output contract.
+
+Bree: If my query returns exactly one row, how do I return a single object instead of a one-item array?
+
+Andrew: WITHOUT_ARRAY_WRAPPER removes the outer array wrapper. Make sure the query really returns one row, because multiple rows without a wrapper can produce invalid JSON.
+
+Bree: Are there inline constructors too?
+
+Andrew: Yes. JSON_OBJECT and JSON_ARRAY build values from expressions, and JSON_ARRAYAGG builds an array from multiple rows. Those are handy when assembling a larger request body or generating nested data.
+
+Bree: How are NULL columns handled?
+
+Andrew: By default, FOR JSON omits them. Use INCLUDE_NULL_VALUES when the API contract requires explicit null properties. Also remember an empty FOR JSON result can be NULL rather than an empty array, so use ISNULL when you need to guarantee an array such as empty brackets.
+
+Bree: If I put one JSON result inside another, won't SQL escape it as a string?
+
+Andrew: It can. Use JSON_QUERY for an existing JSON fragment so it is embedded as JSON rather than quoted as ordinary text. JSON constructors and properly nested FOR JSON queries can help too.
+
+Bree: Does the model need every column and the entire text from every matching row?
+
+Andrew: Usually not. Select only useful properties, limit to the best-ranked passages, and keep names and text concise. That reduces token use and lowers the chance of hitting the model's context limit.
+
+Bree: What if the model just needs a compact readable context and not machine-readable fields?
+
+Andrew: A delimited text string can be enough; use STRING_AGG when that shape better suits the prompt. But if downstream code depends on structure, preserve JSON rather than hoping it can parse an informal paragraph.
+
+Bree: So use JSON functions to create a valid payload, choose PATH for control, and trim the data before it reaches the model.
+
+Andrew: Exactly. Serialization is part of the API contract. Correct escaping and a deliberate shape are more reliable than manual string concatenation.

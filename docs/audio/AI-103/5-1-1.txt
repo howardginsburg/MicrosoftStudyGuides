@@ -1,0 +1,29 @@
+Andrew: Bree, our team wants an assistant to answer questions from manuals stored in cloud files. How do those files become searchable content in Azure AI Search?
+
+Bree: One option is an indexer. It uses a pull model: it reads from a supported data source and loads content into a search index, so we don't have to write a custom crawler for common sources.
+
+Andrew: Right. Think of the indexer as a small ingestion pipeline with four stages. First it cracks a document to extract content. Next it maps source fields to index fields. Then an optional skillset enriches the data. Finally, output field mappings copy the enrichment results into the index.
+
+Bree: I remember a common constraint: one indexer connects one data source to one destination index. If we need a second source or a second index, we'd design another indexer rather than expect one job to fan out.
+
+Andrew: Exactly. Each indexer has one source and one target. Several indexers can contribute to the same index, but plan and monitor those jobs separately.
+
+Bree: What happens when the source includes images or a scanned document?
+
+Andrew: Document cracking can extract text and metadata, but image extraction is disabled by default. When image content must be processed, configure the appropriate image action, and add skills such as OCR to turn visible text into searchable text. For richer multimodal analysis, Content Understanding can help preserve layout, tables, and figure descriptions.
+
+Bree: So merely pointing an indexer at a PDF doesn't guarantee that the small text embedded in a scan becomes searchable.
+
+Andrew: Correct. The indexer stages need the right configuration and enrichment. Also decide where to store outputs: a search index is for retrieval, while a knowledge store can hold enriched projections in Azure Storage for downstream analytics.
+
+Bree: How often can an indexer refresh data?
+
+Andrew: Indexers can run on demand or on a schedule, as often as every five minutes. If a workload needs more frequent updates, a push-based ingestion approach may be more appropriate. Indexing and querying also share service capacity, so large jobs can affect query performance.
+
+Bree: That means I should plan around the service's execution model, not imagine the indexer is a dedicated high-throughput stream processor.
+
+Andrew: Exactly. Monitor indexer status and query the resulting index to confirm what was actually ingested. A run can succeed but still produce missing or poorly mapped content if the schema or enrichment paths are wrong.
+
+Bree: The end-to-end flow is source connection, index schema, indexer configuration, optional skills, then output mappings and verification. For images, enable extraction and add OCR or other suitable visual processing.
+
+Andrew: Nicely summarized. Choose indexers for supported pull-based sources and scheduled refresh, and use an explicit ingestion design when the update cadence or transformation needs exceed that pattern.

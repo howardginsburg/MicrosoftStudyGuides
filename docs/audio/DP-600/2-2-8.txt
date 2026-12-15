@@ -1,0 +1,41 @@
+Andrew: Welcome back. I'm Andrew, and today we're converting column data types so values behave the way analysis expects.
+
+Bree: And I'm Bree. Our sales file arrived with order dates stored as text, prices stored as text, and quantities that look like numbers. Why not just leave them as strings until the report needs them?
+
+Andrew: Because type affects operations. Text dates sort lexically rather than chronologically, text numbers can't be safely summed, and an approximate floating-point type may not represent financial values exactly. Assigning meaningful types early makes validation and downstream calculations more reliable.
+
+Bree: What does a conversion look like in T-SQL?
+
+Andrew: CAST is the standard explicit conversion: CAST of a value AS a target type. CONVERT is also available in T-SQL and offers style options for certain date and numeric formats. If every source value is guaranteed valid, CAST is straightforward.
+
+Bree: But real feeds aren't always guaranteed. A price column might contain "unknown".
+
+Andrew: That's where TRY_CAST or TRY_CONVERT helps. When a permitted conversion can't parse a particular value, the result is null rather than an error for that value. You can separate valid conversions from rows that became null and send those rows for review.
+
+Bree: Does TRY_CAST turn every possible error into null?
+
+Andrew: No. If the conversion itself is explicitly not permitted, it can still raise an error. It protects against malformed values for supported conversions; it doesn't make incompatible types magically compatible.
+
+Bree: Let's talk dates. The string 04/05/2026 could mean April fifth or May fourth, depending on locale.
+
+Andrew: Exactly. Prefer an unambiguous representation such as ISO year-month-day when you control the source. When parsing locale-specific text, use a known format or style and validate the results. A conversion can succeed but still produce the wrong date if the assumed locale is wrong.
+
+Bree: How does Power Query handle types?
+
+Andrew: Its type-change step commonly uses Table.TransformColumnTypes. You can specify culture for conversions that depend on local date or number formats. If values don't convert, the step can produce errors that need handling; decide whether to replace, quarantine, or correct them.
+
+Bree: In a notebook, I might use a Spark cast or a date parsing function. Should I assume every invalid value behaves the same across runtimes?
+
+Andrew: Don't assume that. Spark behavior can depend on the expression and runtime settings. Test representative malformed values, inspect the resulting schema and errors, and explicitly flag values that fail conversion. Keep the original raw value when it helps diagnose the problem.
+
+Bree: For a financial amount, use a fixed-precision decimal rather than floating point?
+
+Andrew: Usually, yes. A decimal type with a chosen precision and scale is generally appropriate for exact currency calculations. Choose a sufficient range and number of fractional digits for the business rules, and be aware that rounding policy is separate from the data type.
+
+Bree: What should the conversion pipeline report?
+
+Andrew: Count input rows, successful conversions, invalid values, and nulls that were already present. Check min and max values for range issues, and validate a sample against the source. A null after conversion may indicate malformed input, but it could also be a genuine missing value.
+
+Bree: So I should treat type conversion as a validation step, not just a formatting choice.
+
+Andrew: Precisely. Pick the analytical type, parse using the correct culture and format, preserve evidence of failures, and confirm the converted values before using them in measures.

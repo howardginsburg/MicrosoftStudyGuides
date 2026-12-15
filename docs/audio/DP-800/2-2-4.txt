@@ -1,0 +1,53 @@
+Andrew: Hi, I'm Andrew. Today we're distinguishing two database symptoms that are often confused: blocking and deadlocks.
+
+Bree: I'm Bree. If a request is waiting for a lock, is that already a deadlock?
+
+Andrew: No. Blocking is one session waiting because another session holds a lock it needs. It can be brief and completely normal. It becomes a problem when a long-running transaction holds locks long enough to make other work queue up.
+
+Bree: What creates a head blocker?
+
+Andrew: Common causes include a transaction left open while an application waits for a user, an update that scans many rows because an index is missing, or a batch doing more work than necessary before it commits. The first session in the chain may be blocking many others.
+
+Bree: How would I find it?
+
+Andrew: Start with live requests and their blocking session identifiers. Follow the chain to the session that isn't itself waiting on another one, then inspect its statement, transaction count, and application context. DMVs can help, though exact permissions and available views vary by platform.
+
+Bree: What does a deadlock look like instead?
+
+Andrew: It's a cycle. Session A holds a resource that B needs, while B holds another resource that A needs. Neither can make progress, so the lock monitor chooses a victim and rolls back that transaction. The application receives error 1205.
+
+Bree: How do I find out which statements formed the cycle?
+
+Andrew: Capture and inspect the deadlock graph. SQL Server and Managed Instance can use the built-in system_health Extended Events session; Azure SQL Database has deadlock events available through its monitoring options, including Log Analytics or Extended Events. The graph shows the resources, statements, and owners and waiters.
+
+Bree: Does the victim always lose the most work?
+
+Andrew: The engine chooses a victim based on rollback cost and deadlock priority, not business importance. An application should be ready to retry the entire transaction after a deadlock, with bounded backoff and idempotent behavior where necessary.
+
+Bree: What changes reduce blocking?
+
+Andrew: Keep transactions short, commit promptly, and use indexes that let statements touch fewer rows. Avoid waiting on a user or remote service while locks are held. If readers are blocked by writers, read committed snapshot may be appropriate when its semantics fit the application.
+
+Bree: And for a read-then-update sequence?
+
+Andrew: You may need to protect the row consistently, perhaps with UPDLOCK, and retry safely if a conflict still occurs. Also have related code paths access shared objects in the same order; inconsistent ordering is a common source of deadlock cycles.
+
+Bree: Could I just set a short lock timeout so users don't wait?
+
+Andrew: SET LOCK_TIMEOUT can bound a statement's wait, but it doesn't resolve the underlying contention. The application must handle the error, and you still need to investigate the head blocker or the competing workload.
+
+Bree: What about optimized locking in Azure SQL Database and Fabric?
+
+Andrew: It can reduce certain lock resources and writer-to-writer blocking on supported services. It helps the engine manage concurrency, but a long transaction or poor access pattern can still cause delays. Diagnose first and apply workload-level fixes.
+
+Bree: The monitoring clue is different too. LCK_M waits can indicate lock contention, while a deadlock is a cycle resolved by the engine.
+
+Andrew: Exactly. A blocked request may eventually proceed. A deadlocked transaction is rolled back, so the application must respond to that failure.
+
+Bree: Suppose an order update and inventory update deadlock because they take locks in opposite order. We could make both paths update order first and inventory second.
+
+Andrew: That's a good example. Shorten both transactions, align the access order, check indexes, and still implement a safe retry. Then capture another deadlock graph if the issue persists.
+
+Bree: So don't treat every wait as an incident, but don't ignore growing queues or repeatable victim errors.
+
+Andrew: Right. Use the blocker chain for blocking, the deadlock graph for cycles, and the application logs to understand the business operation that must be retried.

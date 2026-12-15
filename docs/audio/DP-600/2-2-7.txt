@@ -1,0 +1,41 @@
+Andrew: Hi, I'm Andrew. Let's look at three data conditions that often get lumped together: duplicate records, missing values, and nulls.
+
+Bree: I'm Bree. My order feed has a repeated order, some blank customer names, and some database nulls. Are those all the same kind of problem?
+
+Andrew: No. A duplicate is about repeated rows or repeated business keys. A blank string is a value with zero characters. A null means the value is unknown or absent. Those cases may need different rules, so profile them before cleaning.
+
+Bree: Start with duplicates. If two rows have the same order ID, can I just remove one?
+
+Andrew: First ask what makes an order row unique. If the table is one row per order line, order ID alone may not be enough. You might need order ID plus line number. Then decide which record to keep if two versions differ, for example the one with the latest trusted modification timestamp.
+
+Bree: How can I do that deterministically in SQL?
+
+Andrew: Assign ROW_NUMBER within the business key, ordered by the timestamp and a tie-breaker, then keep row number one. If you use PySpark dropDuplicates with a subset of columns, it removes duplicates for that subset, but it doesn't express a reliable "keep the newest" rule. Use a window and explicit ordering when the survivor matters.
+
+Bree: And calling dropDuplicates with no columns compares all the columns?
+
+Andrew: Yes. Two rows with the same order ID but different timestamps are not identical full rows, so both can remain. In Power Query, Table.Distinct can similarly deduplicate using chosen columns or the full row. Always state the key intentionally.
+
+Bree: Now for the missing customer name. Could that be an empty string or a null?
+
+Andrew: It could be either. A SQL predicate like Name equals an empty string won't match null. In SQL, comparisons with null produce UNKNOWN, so test with IS NULL or IS NOT NULL. Also remember COUNT of a column skips nulls, while COUNT star counts rows.
+
+Bree: How do I replace null when the business has a safe fallback?
+
+Andrew: COALESCE returns the first non-null expression in a list, which is useful for trying preferred name, billing name, then a label like Unknown. ISNULL is a SQL Server-style two-argument option. In Spark, na.fill replaces selected nulls, and na.drop removes rows according to your selected criteria. Power Query has replace and fill operations too.
+
+Bree: Should I always replace missing values with zero or Unknown?
+
+Andrew: No. Zero can mean a measured quantity of none, while null might mean not measured. Replacing one with the other can change averages and business meaning. Ask the data owner what absence means, and preserve a quality flag if consumers need to distinguish imputed values.
+
+Bree: What if we can't safely repair a bad row?
+
+Andrew: Quarantine it rather than silently discarding it. Keep a reason code and counts, then let the pipeline publish valid rows separately. That makes data-quality failures visible and allows the source team to correct recurring issues.
+
+Bree: I should compare counts before and after cleanup, and test that each business key has only one current record.
+
+Andrew: Exactly. Also compare important totals, check null rates in required fields, and document your survivor rule. Cleaning is a business rule as much as a technical transformation.
+
+Bree: So the flow is profile, define keys and meaning, resolve records deliberately, handle nulls with a justified policy, and monitor what changed.
+
+Andrew: That's the reliable approach. A tidy table is not automatically a correct table; the rules must preserve the meaning of the data.

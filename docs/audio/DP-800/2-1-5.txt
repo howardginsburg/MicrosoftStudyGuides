@@ -1,0 +1,49 @@
+Andrew: Hi, I'm Andrew. Let's talk about an application connecting to Azure SQL without carrying a database password around.
+
+Bree: I'm Bree. Is “passwordless” just a different way of storing the same password?
+
+Andrew: No. The application obtains a Microsoft Entra access token and presents that token to the database. A managed identity is often the best option for code running in Azure because Azure handles its credentials and renewal; your app doesn't keep a client secret in a file.
+
+Bree: There are system-assigned and user-assigned managed identities. Which should I choose?
+
+Andrew: A system-assigned identity belongs to one Azure resource and is removed when that resource is deleted. A user-assigned identity is a separate resource that can be shared or prepared in advance. Use the latter when you need the identity to outlive a host or be authorized before the host is deployed, while weighing the broader sharing implications.
+
+Bree: I enabled the identity on my Function App. Does that alone grant access to the database?
+
+Andrew: No. Authentication proves which identity is calling; authorization decides what it can do. A Microsoft Entra administrator for the database creates a contained database user for the identity, typically with CREATE USER from EXTERNAL PROVIDER, and then grants the least permissions the app requires.
+
+Bree: Could I create one database user for an Entra group and add app identities to the group?
+
+Andrew: Yes, where that fits your identity-management model. Granting a group can simplify membership changes, but the database role or object grants still need to be scoped narrowly. Avoid assuming that a successful token exchange grants data access by itself.
+
+Bree: What should the connection string contain if there's no password?
+
+Andrew: It identifies the server and database and selects an Entra authentication mode, such as Active Directory Managed Identity. For a user-assigned identity, the client ID identifies which identity to use. The application still needs the proper SQL driver and token support.
+
+Bree: Developers aren't running inside Azure. How can they exercise the same code?
+
+Andrew: During local development, DefaultAzureCredential or an Active Directory Default connection can use the developer's signed-in Entra credentials. The credential chain can select an available credential for the environment. The developer still needs a database user or group membership and appropriate permissions.
+
+Bree: Can an Azure SQL administrator turn off SQL logins entirely?
+
+Andrew: Azure SQL Database and Managed Instance support Microsoft Entra-only authentication, which disables SQL authentication for that resource. SQL database in Fabric also uses Entra authentication. Consider compatibility and recovery access before enforcing an organization-wide setting.
+
+Bree: Identity isn't the only part of the connection. What about the network?
+
+Andrew: Limit reachability with private endpoints or carefully managed firewall rules, and disable public network access when your design allows it. Keep TLS encryption enabled; current drivers encrypt by default, but verify the actual client settings and certificate validation.
+
+Bree: Suppose an app gets “login failed” even though its managed identity is enabled. Where should I look?
+
+Andrew: Confirm which identity the host is actually using, whether the database contains that identity or its group, and whether the app is connecting to the intended database. Then check token audience, server firewall or private networking, and the database grants. Separate an authentication failure from a permission failure.
+
+Bree: Does this make SQL authentication obsolete in every situation?
+
+Andrew: Not universally. You may have legacy clients or environments without Entra support. If a password remains necessary, store it in a managed secret store, restrict who can retrieve it, rotate it, and never commit it to source control. Passwordless removes a class of secret-management risk, not the need for access controls.
+
+Bree: Let's compare the two identity lifecycles one more time. A host-specific identity is system-assigned; a reusable identity is user-assigned.
+
+Andrew: Right. And both must be provisioned as database principals and granted only the necessary SQL permissions. An Azure role on the server resource isn't a substitute for database authorization.
+
+Bree: So the full path is host identity, Entra token, database user, and least-privilege SQL permissions, with a protected network and encrypted transport.
+
+Andrew: Precisely. Once you treat identity and permission as separate steps, passwordless access becomes easier to design and troubleshoot.

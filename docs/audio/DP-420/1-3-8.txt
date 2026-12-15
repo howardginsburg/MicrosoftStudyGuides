@@ -1,0 +1,45 @@
+Andrew: Welcome back to the Cosmos DB audio classroom. I'm Andrew, and today Bree and I are turning a workload description into a sensible cost estimate. The key is to model what the application actually does, not just how much data it stores.
+
+Bree: I'm Bree. I know our app has a few hundred gigabytes of orders and customers. Can I use that number to estimate the bill?
+
+Andrew: It's a start, but not enough. Separate storage from throughput. Storage includes the data and its indexes, and is charged in each region. Throughput is the request-unit capacity your operations need, or the request units they consume in a serverless account.
+
+Bree: So I should list the operations too: point reads, creates, updates, deletes, and queries?
+
+Andrew: Exactly. For each kind, estimate the rate at peak and the request units per operation. Multiply those, then add the categories. For instance, if a workload does hundreds of point reads each second and a smaller number of more expensive queries, those queries can still be a large part of the total.
+
+Bree: Is there a universal RU price for a query? Could I just assume every query costs ten units?
+
+Andrew: No. Query cost depends on the data examined, the filter, the index, partition fan-out, and the result. A point read for a small item with both its ID and partition key is very efficient, but even its charge changes with item size. Measure representative operations with the request charge returned by the SDK, then use those measurements in your estimate.
+
+Bree: How do I get an initial estimate before the application is built?
+
+Andrew: Use the Cosmos DB Cost Estimator or capacity planner. Describe your API, item shapes and sizes, operation rates, storage, backup, consistency, number of regions, and whether writes happen in one region or many. It can compare capacity models and produce an estimate to refine with load-test results.
+
+Bree: Let's distinguish the capacity models. Manual throughput means I reserve a fixed RU-per-second level?
+
+Andrew: Right. Manual provisioned throughput is billed for the configured amount each hour, whether you use all of it or not. It tends to suit a steady, predictable workload. It's easy to forecast, but the bill doesn't shrink just because a quiet hour arrived.
+
+Bree: And autoscale follows demand?
+
+Andrew: It scales within a configured maximum. The bill for each hour is based on the highest throughput level reached that hour, with a higher per-unit rate than standard manual throughput. That trade-off can be worthwhile when traffic has pronounced peaks and long quieter periods. If demand stays near the maximum most of the day, compare the cost with manual throughput.
+
+Bree: What about serverless? It sounds like the obvious cheapest option if traffic is low.
+
+Andrew: It's attractive for intermittent workloads, prototypes, or development environments because you're charged for the request units consumed rather than a provisioned throughput level. But it isn't a magic discount for every workload. Check its limits and regional constraints, and don't choose it for sustained high traffic that needs predictable capacity.
+
+Bree: A global app has the same provisioned throughput in three regions. Does it share one RU budget?
+
+Andrew: No. Each replicated region has its own throughput and storage charges. Three regions can therefore multiply those parts of the cost. Multi-region writes can improve local write availability and latency, but they have their own throughput pricing as well.
+
+Bree: What other line items should I remember?
+
+Andrew: Index storage and write overhead, backup storage beyond included allowances, analytical storage, dedicated gateway, and network egress can matter. A broad indexing policy can increase both storage and the RU charge of writes. Reservations may discount eligible provisioned throughput, but they aren't a discount on every kind of charge.
+
+Bree: So a good estimate has a workload table, actual RU measurements where possible, capacity model, regions, and storage—not just a monthly operation count.
+
+Andrew: That's it. Estimate for the peak you need to serve, include regional replication, and validate the model under representative load. The Cost Estimator is a planning aid, not a quote or a substitute for checking your actual usage.
+
+Bree: Then I'll compare a steady manual baseline with autoscale for our evening spikes, and test the assumptions before calling the forecast done.
+
+Andrew: Perfect. Measure first, model the whole workload, and revisit the estimate as real traffic teaches you more.

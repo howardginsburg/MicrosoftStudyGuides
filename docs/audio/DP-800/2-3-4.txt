@@ -1,0 +1,49 @@
+Andrew: Hi, I'm Andrew. Today we're arranging a SQL Database Project so that Git history tells a useful story instead of looking like one giant database dump.
+
+Bree: I'm Bree. What's a good starting layout?
+
+Andrew: Put one database object in each source file: a table definition in one file, a view in another, and a stored procedure in its own file. Organize by schema and, if useful, by object type. A reviewer can then focus on the object that changed.
+
+Bree: Why not put every procedure in one long script?
+
+Andrew: Large shared files create noisy diffs and conflicts when people edit different procedures. Separate files make reviews, blame, and reverting a single change much easier.
+
+Bree: Does the folder arrangement change how the database is built?
+
+Andrew: In SDK-style projects, SQL files are usually included through default globbing under the project folder. That means you can organize files into folders without adding every path manually to the project file. Confirm that deployment scripts are excluded from model compilation.
+
+Bree: What about projects that list every file explicitly?
+
+Andrew: Older project formats can require project-file updates when files are added or moved. Those project-file edits can conflict when multiple branches change at once. Follow the conventions of the project format you're actually using.
+
+Bree: If we're starting from an existing database, can we extract the schema?
+
+Andrew: Yes. Tooling can extract a database into a project layout, but extraction is a starting point, not a substitute for review. Check object organization, target platform, deployment scripts, and whether generated output or environment-specific settings slipped into the repository.
+
+Bree: What should Git track?
+
+Andrew: Human-authored schema files, the project definition, code-analysis settings, source-controlled deployment scripts, and publish profiles that contain no secrets. Exclude generated build output such as bin and obj directories, plus dacpacs and other files that can be regenerated.
+
+Bree: Are publish profiles safe to check in?
+
+Andrew: They can be, if they contain only nonsecret deployment options and environment placeholders. A profile should never contain a password, token, or key. Inject credentials at runtime through an approved identity or secret mechanism.
+
+Bree: Where do reference-data scripts fit?
+
+Andrew: Keep them in their own folder and invoke them from the project's post-deployment script. Make sure the project configuration excludes the included files from ordinary schema compilation while still making them available to deployment.
+
+Bree: How should we review a rename?
+
+Andrew: Use the project's refactoring support when possible so the change can be represented clearly and the deployment tool can distinguish a rename from a drop followed by a new object. Review the generated deployment plan because a mistaken rename can have data-loss consequences.
+
+Bree: What makes a source-controlled project the source of truth?
+
+Andrew: Changes to schema should be proposed and reviewed in the repository, then deployed from the approved artifact. Avoid editing production directly and letting that change become the only copy of the definition.
+
+Bree: And if an emergency hotfix must happen in production?
+
+Andrew: Record it, compare the live schema to the project, and bring the intended change back into source control promptly. Otherwise the next publish can overwrite it or behave differently than expected.
+
+Bree: The main payoff is more than neat folders. It's reviewable changes and a reproducible schema history.
+
+Andrew: Exactly. A consistent one-object-per-file layout, clear exclusions, and clean generated-file rules make the project easier to collaborate on and safer to deploy.

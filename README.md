@@ -20,8 +20,8 @@ The catalog is generated from each guide's `config.json` — browse the live sit
 
 Each guide is a single self-contained interactive HTML file (sidebar TOC, per-objective progress
 checkboxes, search, reveal-answer practice, copy-code buttons, light/dark toggle, Print button).
-DP-700 includes two-voice podcast lessons for its objectives. Open the collapsed audio playlist,
-then expand a domain and subdomain, or play a lesson within its objective. The shared player supports
+DP-700, DP-800, DP-600, DP-420, and AI-103 include two-voice podcast lessons for their objectives.
+Open the collapsed audio playlist, then expand a domain and subdomain, or play a lesson within its objective. The shared player supports
 lesson navigation, playback speed, downloading, and resuming in the same browser; it automatically
 starts the next available lesson. Background playback and automatic advancement depend on the browser
 and device. Streaming requires access to the separately served audio files; downloaded MP3s can be
@@ -32,9 +32,9 @@ played offline.
 ## Optional podcast workflow
 
 Audio is **opt-in per exam**. Creating or refreshing a guide never generates speech, creates Azure
-resources, or incurs Speech charges as part of a normal build. The DP-700 pilot uses Andrew as
-instructor and Bree as co-host, with Azure Dragon HD voices; its transcripts and MP3s are in
-`docs/audio/DP-700/`. Scripts must be original, grounded in public Learn, engaging, and understandable
+resources, or incurs Speech charges as part of a normal build. The existing lessons use Andrew as
+instructor and Bree as co-host, with Azure Dragon HD voices; transcripts and MP3s are in
+`docs/audio/<EXAM>/`. Scripts must be original, grounded in public Learn, engaging, and understandable
 without the guide, diagrams, or spoken URLs. Use the existing research and objective text as context,
 but verify technical claims and explain visual or code-dependent concepts in words.
 

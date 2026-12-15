@@ -1,0 +1,37 @@
+Andrew: Hi, I'm Andrew. Bree and I are comparing the two backup modes for Cosmos DB and what recovery looks like after an accidental change.
+
+Bree: I'm Bree. We replicate our database to several regions. If someone deletes an important container, can we just fail over to another region?
+
+Andrew: No. Replication copies the deletion too. Replication helps with regional availability; backup is what you use to recover from accidental deletes or corrupting changes.
+
+Bree: Which backup modes can I choose?
+
+Andrew: Periodic backup is the default. It takes snapshots on a schedule. You can tune the interval, retention, and storage redundancy, but restoring generally requires a support request and the restored data goes to a new account.
+
+Bree: So recovery point objective depends on the interval between snapshots?
+
+Andrew: That's the idea. There can be a gap between the last usable snapshot and the mistake. Retention determines how far back those snapshots remain available, and support turnaround affects how quickly you can recover.
+
+Bree: What if our recovery requirement says "restore to a specific second"?
+
+Andrew: Continuous backup supports point-in-time restore within the selected retention window. The available tiers include seven-, thirty-, and thirty-five-day windows. Restoration is self-service through supported management tools, and every restore has a cost.
+
+Bree: Can I restore an entire account or just a deleted container?
+
+Andrew: Continuous restore can restore account contents to another account, and deleted databases or containers can be restored into an existing account in supported scenarios. Check the target, subscription, and region requirements before relying on a particular recovery plan.
+
+Bree: Can the team move from periodic to continuous and switch back if it doesn't work out?
+
+Andrew: Moving from periodic to continuous is one-way. You can move between continuous tiers, but choosing a shorter window can remove older restore points. Decide based on the retention and recovery needs, not just on the immediate restore workflow.
+
+Bree: Are backups included for every part of the platform?
+
+Andrew: Not everything. For example, analytical store data isn't included in these transactional backups. Plan how to rebuild or recover components that aren't part of the restore.
+
+Bree: And once the data has been restored, can we immediately send traffic to it?
+
+Andrew: First validate the data, then review what else must be reconfigured—network rules, private endpoints, role assignments, throughput, and application secrets or connection settings. Check TTL as well, so restored items don't expire unexpectedly.
+
+Bree: Periodic is scheduled snapshots with support-assisted restore; continuous is point-in-time recovery within a retention window.
+
+Andrew: Exactly. Practice the restore process, know its limits and costs, and keep a recovery plan separate from your regional availability plan.

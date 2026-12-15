@@ -1,0 +1,41 @@
+Andrew: Welcome in. I'm Andrew. Our topic is data enrichment: adding useful attributes or tables that a source system didn't provide in the shape analysts need.
+
+Bree: And I'm Bree. Suppose raw orders have a product key, revenue, cost, and order date. The business wants profit margin, order year, and a product category. How would you build that up?
+
+Andrew: Start by deciding whether each result belongs as a new column or a separate table. Profit margin and order year are derived attributes, so they can be columns. Product category comes from a related lookup, so you need to bring in reference data by joining the product dimension on its key.
+
+Bree: Could I add the derived fields in a notebook?
+
+Andrew: Yes. In PySpark, withColumn adds a column computed from an expression, and you can chain several calls. For example, derive the year from OrderDate or calculate profit as revenue minus cost. Spark transformations are lazy: writing the result, displaying it, or running another action is what triggers execution.
+
+Bree: And if I'm working visually rather than writing Python?
+
+Andrew: Dataflow Gen2 uses Power Query steps. You can add a custom or conditional column, merge a query to bring in lookup attributes, or build a separate query and load it as a destination table. Simple expressions may fold back to the source; more complex steps may run in the mashup engine.
+
+Bree: What about using T-SQL in the Warehouse?
+
+Andrew: The Warehouse gives you several options. A view can calculate attributes at query time without storing another copy. CTAS, or CREATE TABLE AS SELECT, can create a new table from a query. To add a column to an existing Warehouse table, ALTER TABLE ADD supports nullable columns; then you can populate those columns with an UPDATE.
+
+Bree: So the change is not simply ALTER TABLE ADD a non-nullable column with a default and be done?
+
+Andrew: Right. Fabric Warehouse has specific table-alteration limitations. If the desired shape can't be added that way, build a replacement table with CTAS or use another supported transformation path. The Lakehouse SQL analytics endpoint can't alter or update the underlying Delta table; use Spark or a Warehouse to write table data.
+
+Bree: Let's make the example more complete. I could enrich each order with category, derive order year and gross profit, then save an enriched Gold table for reporting.
+
+Andrew: That's a reasonable flow. Keep raw source data intact in the Bronze landing layer, apply cleansing and enrichment in a curated layer, and choose a destination that matches how consumers will use it. If the reference mapping changes over time, decide whether reports need the current mapping or a historical version.
+
+Bree: How do I avoid multiplying orders accidentally when I join product data?
+
+Andrew: Check the lookup's key uniqueness first. If a product key appears several times in the dimension, joining it to one order can duplicate that order and inflate sums. Validate the grain on both sides, resolve duplicates, and test row counts and totals after the join.
+
+Bree: What if the computed column is only needed by one report?
+
+Andrew: You might calculate it in a view or semantic model rather than persist it in every row. Persisting a derived table can make repeated consumption simpler, but it adds storage and a refresh responsibility. A query-time expression avoids a separate stored result but is recalculated when queried.
+
+Bree: So enrichment isn't automatically "add every possible field to the fact table." It is a choice about reuse, compute cost, history, and where the transformation should run.
+
+Andrew: Exactly. Need a computed column? Use an expression in Power Query, Spark, a view, or a Warehouse update depending on the workflow. Need a lookup attribute? Join to reference data. Need a reusable result table? Persist it with an appropriate destination such as a Delta table or Warehouse table.
+
+Bree: And always verify the join doesn't change the grain or double-count measures.
+
+Andrew: That's the operational check that turns an enrichment step from plausible to trustworthy.

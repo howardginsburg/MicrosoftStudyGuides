@@ -1,0 +1,65 @@
+Andrew: Welcome. I'm Andrew, and Bree and I are untangling several DAX tools that often show up together: variables, iterators, filter functions, time intelligence, window functions, and information functions.
+
+Bree: I'm Bree. Before we get to functions, give me the big idea behind DAX context.
+
+Andrew: A measure is evaluated in a filter context: the current report selections, visual row, and any filters added by the formula. Iterators also create row context as they visit rows. Understanding which context a value comes from is essential to getting the intended result.
+
+Bree: Let's start with a familiar business calculation: year-over-year growth.
+
+Andrew: A readable pattern is to store prior-year sales in a VAR, then use it in the RETURN expression. In words: calculate the comparable prior-year amount once, subtract it from current sales, and divide the difference by that prior-year value.
+
+Bree: Why use a variable if the same calculation could be written inline twice?
+
+Andrew: It avoids repeating the same expression, can improve performance, and makes the formula easier to debug. You can temporarily return the variable by itself to check whether it contains the number you expect.
+
+Bree: Does the variable get recalculated under any new filters I add after RETURN?
+
+Andrew: No. A variable is evaluated where it is defined. If you define prior-year sales before a later CALCULATE changes context, the variable doesn't magically recalculate inside that modified context. Place the definition where the intended context applies.
+
+Bree: When do I need an iterator such as SUMX?
+
+Andrew: When you need to calculate something row by row and then aggregate the results. Suppose each sales row has Quantity and Unit Price. SUMX over Sales evaluates Quantity times Unit Price for each row and adds those products. SUM on one column alone can't do that cross-column arithmetic.
+
+Bree: What does CALCULATE add to the picture?
+
+Andrew: CALCULATE evaluates an expression after modifying filter context. For a simple condition such as Product Color equals Red, a Boolean column filter is usually the efficient, clear choice. FILTER is useful when a table expression is needed, especially for logic involving a measure or more complex row-by-row conditions.
+
+Bree: If a report already filters Color to Blue, what happens when the measure adds Color equals Red?
+
+Andrew: By default, a CALCULATE filter on that same column can replace the existing filter. Wrap the Boolean condition in KEEPFILTERS when you want it to intersect with the current selection instead.
+
+Bree: And how do ALL and ALLEXCEPT fit?
+
+Andrew: ALL removes filters from a table or chosen columns. ALLEXCEPT removes filters from a table while keeping filters on the listed columns. That's useful for a share-of-category calculation: keep the current category, remove other product filters from the denominator, and compare the current sales with that broader category total.
+
+Bree: What's the DAX pattern for year-to-date?
+
+Andrew: Use DATESYTD over a proper date column inside CALCULATE. If your fiscal year ends in June, for example, you can pass the fiscal year-end date so the calculation follows that calendar. Check function support if you're considering it in DirectQuery calculated columns or row-level security rules.
+
+Bree: I also see WINDOW, OFFSET, and INDEX. How do I remember the distinction?
+
+Andrew: WINDOW describes a range of rows, so it returns multiple rows. OFFSET returns the row at a relative position, such as the prior row in a date ordering. INDEX returns a row at an absolute position. An ordering is crucial: without a meaningful order, "previous" has no business meaning.
+
+Bree: Could I use OFFSET to compare a month with the one before it?
+
+Andrew: Yes. Define the relevant date ordering, obtain the prior row's value, and compare it with the current measure. If the rows are partitioned by product, each product can have its own sequence rather than comparing across product boundaries.
+
+Bree: How should a measure handle a slicer that might contain one country, several countries, or none?
+
+Andrew: SELECTEDVALUE returns the single visible value when exactly one exists; otherwise it returns blank or a fallback you provide. HASONEVALUE is useful when you want a Boolean test instead. For example, conditionally compute a tax only when the country selection is Australia.
+
+Bree: And USERPRINCIPALNAME?
+
+Andrew: It returns the signed-in user's principal name at query time. It can support personalization or user-based security patterns, but the security design still needs to be configured and tested properly; returning a user name by itself doesn't secure data.
+
+Bree: Should I use the slash operator for every division?
+
+Andrew: Use DIVIDE when the denominator might be zero or blank. It returns blank by default, or an alternate result if supplied. For a known nonzero constant denominator, the slash operator is fine and avoids an unnecessary zero check.
+
+Bree: Let me recap: variables name and reuse values, iterators perform row-by-row expressions, and CALCULATE changes filter context.
+
+Andrew: Right. Add KEEPFILTERS when you need to preserve an existing selection, use ALL or ALLEXCEPT intentionally, and choose a DAX function according to whether your result needs a scalar, a row, or a table of rows.
+
+Bree: And before I optimize anything, I'll verify the context and test the measure against a simple example where I can predict the answer.
+
+Andrew: Excellent. Clear context assumptions and small, testable formulas are usually more valuable than clever syntax.

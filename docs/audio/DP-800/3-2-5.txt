@@ -1,0 +1,33 @@
+Andrew: Hi, I'm Andrew. Exact and approximate nearest-neighbor search are two different cost-and-quality choices. Start by asking how many vectors remain after your filters, not only how many rows the whole table contains.
+
+Bree: I'm Bree. Exact search computes the distance to every candidate and returns the closest results. So it gives me the true top neighbors, but the work grows with the candidate count.
+
+Andrew: Exactly. In T-SQL, VECTOR_DISTANCE with TOP and ORDER BY gives exact k-nearest neighbors. It doesn't need a vector index. That's ideal for a small candidate set and provides a ground truth for evaluation.
+
+Bree: But at millions of vectors, scanning them all for every query could be expensive.
+
+Andrew: That's where approximate nearest-neighbor search can help. A DiskANN index navigates a graph to find likely neighbors without comparing every vector. It can reduce latency and resource use at scale, but it may miss some exact neighbors.
+
+Bree: How do I ask for approximate search on the current index format?
+
+Andrew: Use VECTOR_SEARCH with a matching vector index and request TOP results WITH APPROXIMATE. Earlier index versions used a TOP_N argument inside the function; don't mix the old form with a latest-version index.
+
+Bree: Is approximate always better as soon as I have an index?
+
+Andrew: Not necessarily. For a small number of vectors to compare, exact search can be simpler and very fast. General guidance often starts favoring exact search below roughly fifty thousand candidates, but treat that as a starting point, not a universal cutoff.
+
+Bree: Because a huge table can become small after a tenant or category filter.
+
+Andrew: Right. If relational filters reduce a million rows to a few thousand candidates, exact search may be the right choice. The candidate count after filtering is what matters.
+
+Bree: How can I quantify what approximation cost me?
+
+Andrew: Run both methods on the same data, metric, filters, and query vectors. Recall at k is the number of approximate results also present in the exact top k, divided by k. If nine of the exact top ten appear, recall at ten is 0.9.
+
+Bree: Does high recall guarantee the results are relevant to users?
+
+Andrew: No. Recall at k measures agreement with exact vector search, not business relevance. Use labeled queries to assess whether the results answer the real question, and consider lexical or hybrid baselines too.
+
+Bree: So exact is exhaustive and perfect relative to the vector metric; approximate trades some recall for speed when the search space is large.
+
+Andrew: Precisely. Filter first, compare latency and recall on representative data, and choose the least expensive approach that meets your quality and response-time targets.

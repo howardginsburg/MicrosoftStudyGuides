@@ -1,0 +1,37 @@
+Andrew: Welcome back. I’m Andrew, and Bree and I are building a retrieval-augmented generation flow with Azure Cosmos DB. We’ll follow a document from ingestion to a grounded answer and talk about the places where a technically working pipeline can still produce a poor or unsafe response.
+
+Bree: I’m Bree. A language model knows a lot from training, but it doesn’t automatically know our latest product manuals or internal procedures. RAG retrieves relevant passages and gives them to the model as evidence.
+
+Andrew: Exactly. The application ingests source material, retrieves a small set of relevant chunks for a user’s question, and supplies those chunks as context to the model. The answer can then be grounded in current application data rather than relying only on model memory.
+
+Bree: Why use Cosmos DB for this pattern?
+
+Andrew: It can keep operational records, text, metadata, and embeddings together. The same query can rank by semantic or hybrid relevance and filter by attributes such as tenant, product, document version, or access scope.
+
+Bree: Let’s start with ingestion. I shouldn’t embed an entire book as one giant vector if I expect to retrieve a particular paragraph.
+
+Andrew: Right. Split source content into chunks that fit the embedding model and the prompt budget. Preserve enough context for each chunk to make sense, and use modest overlap where a boundary might otherwise split an important thought.
+
+Bree: Each chunk should keep its source identity and location too. I’d store an id, sourceId, chunkIndex, text, embedding, tenant or access metadata, title, and a version or timestamp.
+
+Andrew: That makes retrieval useful and auditable. The container’s vector policy must match the embedding model’s dimensions and data type, and the vector index should match your expected search scale. If exact terminology matters, configure a full-text policy and index as well.
+
+Bree: At query time, I embed the user’s question using the compatible model and retrieve a top set of chunks with VectorDistance or hybrid ranking. Then I include the relevant passages in a prompt that asks for an answer grounded in them.
+
+Andrew: Yes, and use regular filters to constrain retrieval. In a multitenant system, enforce tenant and access-control filters before the model sees the results. Don’t rely on a prompt instruction or a similarity score to protect data.
+
+Bree: After the model responds, I can include citations based on the source metadata, so the user can see which document or passage supports the answer.
+
+Andrew: Exactly. RAG quality depends on retrieval quality and prompt construction, not only on the language model. Evaluate whether the right passages appear in the top results and whether the answer is supported by those passages.
+
+Bree: What if the source document changes? I don’t want an old embedding to keep surfacing after the new version is published.
+
+Andrew: Version the content and define an update strategy. You might replace or supersede chunks, retain provenance for audit, and ensure the query filters to the current version where appropriate. The change feed can help drive downstream processing when records change.
+
+Bree: And sensitive data needs its own lifecycle. If access changes, deletion is requested, or a document is withdrawn, those changes need to affect stored chunks and retrieval filters.
+
+Andrew: Right. RAG is a data pipeline with security, freshness, and governance requirements. Treat chunk storage and embeddings as derived data that must follow the source’s access and retention rules.
+
+Bree: So the pipeline is ingest and chunk, embed, store with provenance, retrieve within the authorized scope, construct grounded context, generate an answer, and evaluate both retrieval and response.
+
+Andrew: That’s the whole picture. Cosmos DB provides the operational store and retrieval building blocks; your application remains responsible for model calls, chunk design, authorization, citations, and quality checks. When those parts work together, answers become more current, relevant, and explainable.

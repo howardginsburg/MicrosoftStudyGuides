@@ -1,0 +1,73 @@
+Andrew: Welcome to the DP-800 audio classroom. I'm Andrew. Today we're looking at database constraints: rules the database engine can enforce even when several different applications write to the same table.
+
+Bree: I'm Bree. Our application validates its input already. Why add rules to the database too?
+
+Andrew: Application validation improves the user experience, but another client, batch process, or future version could bypass it. A database constraint provides an additional enforcement point close to the data. It's still important to handle errors and explain them clearly in the application.
+
+Bree: Let's start with primary keys.
+
+Andrew: A primary key identifies a row using one or more columns. Its values must be unique and not null. A table has one primary key constraint, although that key can contain multiple columns. SQL Server uses a unique index to enforce it.
+
+Bree: What if customers have both a customer number and an email address, and each must be unique?
+
+Andrew: The customer number might be the primary key, while a separate UNIQUE constraint protects the email as an alternate key. You can define multiple unique constraints on a table. Think carefully about whether email is required and whether its collation matches your intended comparison rules.
+
+Bree: What happens when a unique column allows nulls?
+
+Andrew: For a single nullable column, a regular UNIQUE constraint permits only one null in SQL Server. If many customers can omit a tax identifier, but supplied identifiers must be unique, a unique filtered index on rows where the identifier IS NOT NULL can express that requirement.
+
+Bree: A filtered unique index is not quite the same object as a unique constraint, then.
+
+Andrew: Right. It still enforces uniqueness for the rows covered by its filter, but make sure the requirement is really about that subset.
+
+Bree: Now suppose each invoice must refer to an existing customer.
+
+Andrew: A foreign key can reference an appropriate primary key or unique key in the parent table. It protects referential integrity: you can't insert a non-null customer reference that doesn't match a parent row.
+
+Bree: Does the foreign key automatically create an index on the invoice's customer column?
+
+Andrew: No. A separate child-side index is often useful for joins and for checking related rows when parent keys change or parent rows are deleted. Whether to add it depends on the workload and maintenance cost.
+
+Bree: What if the customer is deleted?
+
+Andrew: The default action is NO ACTION: reject the parent change when it would leave dependent rows without a valid parent. Depending on the design, you can configure CASCADE, SET NULL, or SET DEFAULT instead. Each has consequences: SET NULL needs nullable child columns, and a non-null default must satisfy the foreign key.
+
+Bree: Cascading deletes sound convenient. Is there a catch?
+
+Andrew: A single parent change can affect many child rows. Understand the business consequences and transaction size. SQL Server also rejects configurations that create unsupported cycles or multiple cascade paths. Test the behavior with representative relationships.
+
+Bree: Let's say an invoice amount cannot be negative. Which constraint?
+
+Andrew: A CHECK constraint can enforce an expression such as amount greater than or equal to zero. A table-level check can compare columns in the same row, for example ensuring a due date isn't earlier than an issue date.
+
+Bree: If amount is null, does the nonnegative check reject it?
+
+Andrew: Not by itself. In SQL's three-valued logic, comparing null with zero yields UNKNOWN. A CHECK rejects FALSE; UNKNOWN passes. Add NOT NULL when the amount must be present.
+
+Bree: A DEFAULT could fill in the amount instead, couldn't it?
+
+Andrew: A default supplies a value when the insert omits that column or explicitly requests DEFAULT. It doesn't silently replace an explicitly supplied null. If null is forbidden, use NOT NULL too.
+
+Bree: During a bulk load, an administrator disables a foreign key and later enables it. Is that enough to prove the existing data is valid?
+
+Andrew: Not necessarily. Enabling enforcement for future changes is different from validating existing rows and restoring trust. In SQL Server, WITH CHECK CHECK CONSTRAINT revalidates existing data and enables the constraint. If invalid rows exist, validation fails and those rows need attention.
+
+Bree: Why does the trusted status matter once new changes are checked?
+
+Andrew: An untrusted constraint doesn't establish that all existing rows satisfy the rule, so the optimizer can't rely on it in the same way. You can inspect the trust state in the catalog views for foreign key and check constraints.
+
+Bree: Let's review with a few decisions. One row identifier that must never be null or duplicated?
+
+Andrew: A primary key. For another independently unique value, consider a UNIQUE constraint.
+
+Bree: Many missing identifiers, but no duplicates among values that are provided?
+
+Andrew: A filtered unique index excluding nulls.
+
+Bree: An invoice must refer to an existing customer, and we don't want accidental parent deletion to remove invoices?
+
+Andrew: A foreign key with an appropriate parent key, using NO ACTION if rejection is the desired behavior. Consider a child-side index for the workload.
+
+Bree: And a nonnegative amount that must be supplied?
+
+Andrew: Combine a nonnegative CHECK with NOT NULL. A default is a separate choice for omitted values. Together, these constraints turn business rules into consistently enforced database rules.

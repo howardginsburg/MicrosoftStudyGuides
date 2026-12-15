@@ -1,0 +1,37 @@
+Andrew: I’m Andrew, and today Bree and I are following a vector search request from the user’s question all the way to the Cosmos DB query. The key idea is that the application creates the query embedding; Cosmos DB compares vectors that the application supplies.
+
+Bree: I’m Bree. The product catalog stores each description with an embedding. A customer asks, “Which jacket is warm enough for a rainy hike?” How do we turn that into a search?
+
+Andrew: First, send the user’s text through the embedding model used for the stored content, with compatible dimensions and preprocessing. That model produces a query vector. Cosmos DB doesn’t call the embedding model on your behalf when it runs the vector query.
+
+Bree: Why must it be the same model? Couldn’t I use any vector model as long as it outputs a list of numbers?
+
+Andrew: No. Each embedding model defines its own vector space. Coordinates from unrelated models don’t share a reliable meaning, even if they happen to have the same number of dimensions. Model, dimension, and preprocessing compatibility matter.
+
+Bree: Then I pass the query vector as a parameter and use VectorDistance against the stored embedding path.
+
+Andrew: Correct. A typical query selects the top few items and orders by VectorDistance. That returns the closest matches according to the configured distance function. In Cosmos DB’s vector-search ordering, the function is designed to bring the more similar items forward; don’t reverse the order based on a mistaken assumption that every distance function has a “higher means better” scale.
+
+Bree: I should include TOP N. If I ask for every item in similarity order, I’m asking the system to do far more work than a search page needs.
+
+Andrew: Exactly. TOP limits the candidate results you return and helps control latency and RU consumption. Choose a value suited to the application, such as the number of passages you can actually put into a downstream prompt.
+
+Bree: Can I combine similarity with regular filters? For the jacket example, I might limit by tenant, inventory status, or a date range.
+
+Andrew: Yes. Vector search can be combined with ordinary Cosmos DB query filters. A partition-key filter can also help scope the search and reduce fan-out. Be careful to apply security-relevant tenant or access filters as part of the trusted query path rather than relying on a ranking result to hide unauthorized data.
+
+Bree: What should I include in the result? I don’t always need to transfer the whole item and its large embedding back to the application.
+
+Andrew: Project the identifiers, source text or citation fields, and any useful metadata. You can project a similarity score if the application needs it for a threshold, ranking explanation, or troubleshooting, but don’t return the embedding itself unless there’s a clear reason.
+
+Bree: And the container needs the matching vector embedding policy and a vector index on that path for efficient search.
+
+Andrew: Right. The policy states the vector dimensions, data type, and distance function; the index supplies the search structure. The query’s path and vector must agree with that configuration.
+
+Bree: If results seem unrelated, I should inspect more than the SQL. Check that the right model generated both stored and query embeddings, that the data was normalized consistently, and that tenant and category filters are correct.
+
+Andrew: Precisely. Then evaluate top-result relevance, recall, latency, and RU charge on representative questions. Vector search is a database primitive, but the quality still depends on the embedding model, the stored content, and the query design.
+
+Bree: So the flow is: embed with the compatible model, pass the vector as a parameter, filter to the allowed scope, rank with VectorDistance, and return only the top useful matches.
+
+Andrew: That’s the practical pattern. Keep model work on the application side, database work in the query, and always bound the result set. A well-designed vector query is both more useful to the user and easier to operate at scale.

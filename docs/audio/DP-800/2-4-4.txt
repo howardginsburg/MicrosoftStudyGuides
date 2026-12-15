@@ -1,0 +1,49 @@
+Andrew: Welcome back. I'm Andrew, and today we're exposing database objects through DAB while keeping the differences between tables, views, and procedures clear.
+
+Bree: I'm Bree. Can't I configure all three as if they were tables?
+
+Andrew: They have different behavior. A table has a key that DAB can use to identify rows and can support CRUD operations when permissions allow them. A view is usually read-oriented, and DAB needs you to identify its key fields because a view doesn't provide the same table metadata.
+
+Bree: What makes a suitable key for a view?
+
+Andrew: It must uniquely identify each row returned by the view. If the chosen columns aren't unique, key-based queries and updates can target the wrong row. Declare the key using the configuration syntax supported by your DAB version.
+
+Bree: I remember seeing key-fields and a newer fields array. Can both be set?
+
+Andrew: The configuration has evolved. Older DAB versions use key-fields for views, while DAB 2.0 uses field metadata with a primary-key designation and deprecates the older form. Follow the schema for the runtime version you deploy, and don't combine incompatible formats.
+
+Bree: What about stored procedures?
+
+Andrew: They expose an operation that callers can execute, with parameters and a result. Grant the execute action rather than table-style create or read actions. REST commonly uses POST; GraphQL can expose a procedure operation under query or mutation, depending on whether its behavior is read-only or changes data.
+
+Bree: Can DAB paginate or filter a procedure's results like a table?
+
+Andrew: Procedure entities don't support the same collection operations such as pagination, filtering, ordering, or relationships. DAB reads the procedure's first result set. If clients need those capabilities, consider a view or table entity, or design a purpose-built API operation.
+
+Bree: How do related objects become a GraphQL relationship?
+
+Andrew: Configure a relationship on an entity that names the target entity, the relationship cardinality, and the column mapping. A one-to-one or many-to-one relationship maps a row to a related object; one-to-many maps it to a collection.
+
+Bree: Does SQL Server's foreign key automatically expose that relationship?
+
+Andrew: Don't assume so. Define and validate the API relationship explicitly. A database foreign key is useful evidence about the data model, but the GraphQL surface still needs a correct mapping and both entities need suitable permissions.
+
+Bree: How do I avoid returning sensitive related data through a nested query?
+
+Andrew: Apply role and field permissions to each entity, and test nested traversals for every role. A caller allowed to read orders shouldn't automatically gain access to every field in a related customer entity.
+
+Bree: Can a view be writable?
+
+Andrew: Some views can support updates under specific database conditions, but don't assume it. Grant create, update, or delete only if the underlying view is intentionally updatable and those operations have been tested. A read-only view is often the safer projection.
+
+Bree: Give me a design for a catalog API with products and categories.
+
+Andrew: Expose products and categories as separate entities, ensure each has a unique key, and define the relationship using the category identifier. Grant the client role read access only to the fields it needs, then test a nested product-to-category query.
+
+Bree: And if a client wants to submit an order through a stored procedure?
+
+Andrew: Expose that procedure as an execute operation with validated parameters. Avoid giving the client direct create or update access to the underlying order tables unless the application needs those actions independently.
+
+Bree: So object type determines the API behavior: tables have row operations, views need an explicit key, and procedures are callable operations.
+
+Andrew: Exactly. Configure relationships deliberately, keep permissions scoped across nested data, and check the version-specific schema before publishing.

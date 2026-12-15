@@ -1,0 +1,53 @@
+Andrew: I'm Andrew. When a query slows down, people often ask for one tool that will explain everything. In practice, we combine several views of the workload.
+
+Bree: I'm Bree. Let's begin with an execution plan. What question does it answer?
+
+Andrew: It shows how the optimizer intends to retrieve or change data: which operators it chose, how they connect, and what work it expects. An estimated plan shows the optimizer's choice without running the statement. An actual plan adds runtime information such as actual row counts and warnings.
+
+Bree: What should make me pause when I read a plan?
+
+Andrew: A large difference between estimated and actual rows can lead to poor join or memory choices. Scans may be appropriate, but if a selective lookup scans a large table, review predicates and indexes. Look for implicit conversions, expensive key lookups, spills, and sorts that consume more resources than expected.
+
+Bree: If the estimated number of rows is wrong, do I just add an index?
+
+Andrew: Not automatically. Check statistics, parameter values, data skew, and whether the predicate is sargable. An index can help one query but add storage and write cost. Confirm the plan and workload evidence before adding one.
+
+Bree: Where do dynamic management views fit?
+
+Andrew: DMVs provide current or cached evidence. For live requests and sessions, start with sys dot dm underscore exec underscore requests and sys dot dm underscore exec underscore sessions. For cached query statistics, join sys dot dm underscore exec underscore query underscore stats with the SQL text and plan functions. That can identify a current hot spot quickly.
+
+Bree: Can I rely on that cached information next month?
+
+Andrew: No. Cache-based evidence can disappear after a restart, failover, memory pressure, or plan eviction. Use it to investigate what is happening now, but don't treat it as a durable history.
+
+Bree: That's where Query Store comes in?
+
+Andrew: Exactly. Query Store retains query text, plans, runtime statistics, and—when enabled—wait statistics over time intervals. It can show that a previously fast query began using a slower plan after a change, and it can help compare behavior across time.
+
+Bree: Can Query Store fix a regression?
+
+Andrew: It can force a known-good retained plan or use a Query Store hint in supported scenarios, which can buy time without changing application code. That's a controlled intervention, not a substitute for understanding why the new plan regressed.
+
+Bree: Is Query Store always collecting?
+
+Andrew: Check its state and mode. It needs to be capturing in read-write mode to gather new information, and storage limits or configuration can affect collection. Azure services often enable it by default, but verify the actual target rather than assuming.
+
+Bree: How does Query Performance Insight differ?
+
+Andrew: It's an Azure portal experience for Azure SQL Database built on Query Store data. It helps visualize top resource-consuming or long-running queries over time. It doesn't replace the detailed plan or a targeted query against the underlying diagnostic views.
+
+Bree: Let's say a team sees CPU rise at 10 a.m. What's a sensible sequence?
+
+Andrew: Use resource metrics to locate the time window, Query Performance Insight or Query Store to identify costly queries and plan changes, and actual execution plans to inspect the specific work. DMVs can reveal what is still running now. Then test a targeted change against a representative workload.
+
+Bree: And if the database restarted after the incident?
+
+Andrew: The plan cache may have lost useful evidence, but Query Store can preserve history across that event if it was collecting. That's one reason to configure durable performance history before an outage happens.
+
+Bree: So the tools complement each other: plan for the mechanics of one execution, DMVs for live or cached state, and Query Store for trends.
+
+Andrew: Well summarized. Always anchor conclusions in the same time window, because a plan from today and waits from yesterday don't explain one another.
+
+Bree: Better diagnosis should come before the quick fix. A larger tier or an index might help, but first we need to know why the work is expensive.
+
+Andrew: Exactly. Gather evidence, form a hypothesis, make one change, and compare the outcome.

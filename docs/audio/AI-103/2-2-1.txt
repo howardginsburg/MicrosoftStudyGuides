@@ -1,0 +1,45 @@
+Andrew: Welcome to the AI-103 audio classroom. I’m Andrew. Today we’re designing an agent before we wire it into a product. A good agent is not just a model with a clever prompt; it needs a clear job, boundaries, and carefully described tools.
+
+Bree: I’m Bree. Let me try a concrete example. A retailer wants an assistant that answers questions about inventory. What should the team decide first?
+
+Andrew: Start with the role and goal. The role tells the agent what kind of assistant it is; the goal defines the useful outcome. For example, it can help store employees check stock and explain availability. Then define scope: it may answer inventory questions, but it should not promise delivery dates unless it has an approved source for them.
+
+Bree: And boundaries are more than a friendly tone, right?
+
+Andrew: Exactly. Instructions should say what the agent may and may not do, when it must ask a clarifying question, and when it should hand off to a person. You might require it to use the inventory tool for quantities and to say when a product identifier is missing. That is stronger than asking it to “be accurate” and hoping for the best.
+
+Bree: Where does the model fit into this design?
+
+Andrew: Choose a model suited to the job’s language, reasoning, latency, and cost needs. The other major pieces are instructions and tools. Tools give the agent capabilities, such as looking up inventory or searching approved product information. Without a tool, the model can only answer from the information in its context and learned patterns.
+
+Bree: I’ve heard “prompt agent” and “hosted agent.” How do I distinguish them?
+
+Andrew: A prompt agent is managed by the service: you configure it and the service runs its agent behavior. A hosted agent runs code that you package and operate through a managed hosting experience. The choice depends on how much custom runtime behavior you need; it is not a measure of how intelligent the agent is.
+
+Bree: Let’s talk about those tools. What makes a tool definition useful to a model?
+
+Andrew: Give it a stable, descriptive name, a precise description of what it does and when it should be used, and a parameter schema. A JSON Schema-style definition can identify each field’s type, whether it is required, and what the value means. For inventory lookup, a required SKU string is clearer than a generic field called “input.”
+
+Bree: So the description is part of the agent’s decision-making, not decorative documentation.
+
+Andrew: Right. If the description says “gets data,” the model has little basis for choosing it. If it says “returns the current available quantity for one exact SKU; use it for stock questions, not for shipping estimates,” the intended boundary is much clearer.
+
+Bree: And what keeps the conversation together over multiple turns?
+
+Andrew: A conversation thread can retain ordered messages and agent responses across turns. The app can add a new user message to that thread instead of rebuilding and resending the entire history each time. Still, decide how long to retain conversations and what data should be excluded. Persistent state is useful, but it also creates privacy and data-governance responsibilities.
+
+Bree: Could two users accidentally share that thread?
+
+Andrew: They should not. Treat a thread as belonging to the intended conversation and enforce access checks in your application. Never assume that a conversation identifier is a substitute for authorization.
+
+Bree: How would you know the design is ready before real employees depend on it?
+
+Andrew: Exercise it in an interactive test environment with normal requests, ambiguous requests, missing data, and attempts to push it outside scope. Check whether it chooses the right tool, supplies valid parameters, and admits uncertainty. Refine instructions and descriptions based on observed behavior.
+
+Bree: So the design checklist is model, role and goals, boundaries, tool definitions, and a deliberate plan for conversation state.
+
+Andrew: Yes. And keep each responsibility testable. A clear role helps shape answers; a schema makes tool calls interpretable; a thread supports continuity; and permissions and retention rules keep that convenience from becoming a liability.
+
+Bree: That’s a much stronger starting point than “let’s add a chatbot.” Thanks, Andrew.
+
+Andrew: You’re welcome. Design the agent’s job first, then give it only the capabilities and memory it needs.

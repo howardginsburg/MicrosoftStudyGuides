@@ -1,0 +1,41 @@
+Andrew: Welcome to the next Cosmos DB conversation. I’m Andrew, and Bree and I are looking at a multitenant design where each customer has its own database account. We’ll see how fleet-level throughput management can share spare capacity without pretending every tenant is the same workload.
+
+Bree: I’m Bree. A dedicated account per tenant gives us strong isolation, but a quiet tenant may have unused throughput while another tenant is getting throttled. Do fleets pool everything into one shared database?
+
+Andrew: No. A fleet is a management grouping for the accounts that support a multitenant application. The hierarchy is fleet, then fleetspace, then the accounts in that fleetspace. Each tenant can keep a separate account; pooling is an optional way to share additional RU/s among resources within a fleetspace.
+
+Bree: So the fleetspace is the important level for throughput sharing. And an account belongs to a fleetspace rather than becoming a loose member of a fleet?
+
+Andrew: Correct. Each account in a fleet belongs to a fleetspace, and an account can be in only one fleet and one fleetspace at a time. If you want to move it, remove it from its existing membership first. Fleetspaces are useful for grouping accounts with similar performance needs.
+
+Bree: How does the pool interact with the throughput already provisioned on a container or database? I don’t want the pool to take away a tenant’s baseline.
+
+Andrew: The resource keeps its dedicated provisioned throughput. It uses that allocation first. If demand exceeds it, the resource can draw additional RU/s from the fleetspace’s shared pool, subject to the pool’s available capacity and limits.
+
+Bree: In other words, the pool adds a shared overflow buffer; it doesn’t replace the dedicated RU/s or combine the tenants into one account.
+
+Andrew: Exactly. Imagine a fleetspace with several accounts whose demand peaks at different times. One account may temporarily need more than its baseline while others are quiet. Shared throughput can absorb that burst, helping avoid provisioning every tenant for its individual worst-case peak.
+
+Bree: Does that make a 429 impossible?
+
+Andrew: No. A pool is not an unlimited guarantee. If the resource exceeds its dedicated allocation and the shared pool doesn’t have enough available throughput, requests can still be rate limited. You should size and monitor the pool, and keep an eye on how demand changes across tenants.
+
+Bree: Then when diagnosing 429s, I should separate the questions: is the account’s dedicated throughput sufficient, is the fleetspace pool configured with room, and is one partition key hot?
+
+Andrew: That’s a strong troubleshooting sequence. A shared pool can relieve account-level bursts, but it does not automatically repair a poor partition key or an uneven hot partition. Use normalized RU consumption and request diagnostics to see whether the issue is broader capacity or concentrated workload skew.
+
+Bree: What about choosing the fleet’s Azure region? Does that decide where all the tenant data lives?
+
+Andrew: No. The fleet resource’s region is for its management metadata. It doesn’t relocate, replicate, or constrain the data in the member database accounts. Each account retains its own regional configuration.
+
+Bree: And fleets can group accounts that live across subscriptions and resource groups, which is important for a large SaaS provider with many customer subscriptions.
+
+Andrew: Right. Keep the boundaries straight: fleet organizes a multitenant application; fleetspace groups accounts and optionally owns a shared pool; each account still represents its own database boundary. This arrangement helps centralized management while preserving per-tenant account isolation.
+
+Bree: Before enabling a pool, I’d group tenants thoughtfully. Accounts with similar traffic shapes and service expectations belong together more naturally than a random assortment.
+
+Andrew: Exactly. Then size the pool from observed burst patterns, set realistic expectations about what it can absorb, and monitor consumption at both the tenant and fleetspace levels. The design decision is about sharing headroom, not removing the need for capacity planning.
+
+Bree: That’s the distinction I wanted: dedicated throughput remains the baseline, and fleetspace pooling supplies optional shared headroom for bursts.
+
+Andrew: And if the scenario mentions many isolated tenant accounts, fleetspaces, and shared RU/s, think fleet throughput management. If the problem is a hot key or a single overloaded account, investigate that separately rather than assuming a pool is a universal fix.

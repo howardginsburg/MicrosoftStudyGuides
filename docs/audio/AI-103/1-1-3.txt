@@ -1,0 +1,53 @@
+Andrew: Welcome back. I'm Andrew, and Bree is here to untangle retrieval and indexing choices.
+
+Bree: Our prototype searches policy documents. Someone suggested embeddings, another person said keyword search, and now I have three different index designs. Where should I begin?
+
+Andrew: Begin with the questions people ask and the language in the source material. Keyword search, often associated with BM25 ranking, is good when matching terms matters. Vector search can find semantic similarity even when the query and document use different wording.
+
+Bree: So vector search replaces keyword search?
+
+Andrew: Not necessarily. Hybrid search combines lexical and vector signals, and semantic ranking can further reorder candidates by meaning. The right combination depends on the corpus, query patterns, relevance goals, latency, and search-service capabilities.
+
+Bree: How does text become searchable as vectors?
+
+Andrew: An embedding model converts a piece of text into a numeric representation. At indexing time, you split or otherwise prepare documents, create embeddings, and store vectors alongside useful text and metadata. At query time, you encode the user's query with a compatible model and search for nearby vectors.
+
+Bree: You said “compatible.” What can go wrong there?
+
+Andrew: The query vector needs to match the index's embedding setup, including the model and vector dimensions. If the indexing and query paths use incompatible representations, similarity results won't mean what you expect.
+
+Bree: And chunking?
+
+Andrew: Long documents are usually divided into smaller passages so a relevant section can be retrieved without sending an entire file to the model. Chunk size and overlap affect both retrieval precision and context. Keep useful metadata—such as title, source, and access information—associated with each chunk.
+
+Bree: Does Azure AI Search handle the whole pipeline?
+
+Andrew: Integrated vectorization can coordinate parts of it. An indexer reads supported sources, a skillset can split and enrich content and call an embedding model, and the index stores the resulting fields. A vectorizer can also encode a text query automatically when that query path is configured.
+
+Bree: That saves me from maintaining a separate embedding job?
+
+Andrew: It can simplify ingestion and query processing, but you still design the index, verify permissions, monitor failures, and confirm the vectorizer matches the indexing model. Automation doesn't mean there are no operational responsibilities.
+
+Bree: I heard about classic retrieval and agentic retrieval. What's the distinction?
+
+Andrew: In a classic pattern, your application sends a search query and then decides how to give the results to a language model. It's direct and offers fine-grained control. Agentic retrieval can use a language model to interpret a complex question, create focused subqueries, and retrieve across configured knowledge sources. That can help with multi-part or conversational questions, but introduces extra orchestration and may increase latency.
+
+Bree: So for a simple lookup, a classic query may be preferable; for a complicated question spanning sources, agentic retrieval could help.
+
+Andrew: That's a sensible starting hypothesis. Test it. Compare answers against expected evidence, measure relevance and latency, and inspect what was retrieved. Product capabilities and availability can vary, so verify them for the target region and service.
+
+Bree: What role does semantic ranking play in all this?
+
+Andrew: It can re-score a candidate set using a model of meaning. It doesn't create missing documents or guarantee factual answers. Think of it as another ranking stage, not a substitute for good source data and query design.
+
+Bree: How do I stop retrieval from exposing a document a user isn't allowed to read?
+
+Andrew: Enforce access controls at retrieval time. Use supported security trimming or permission-aware knowledge sources, and ensure the identity and filters represent the user correctly. Hiding a citation after retrieval is not enough if restricted content already reached the model.
+
+Bree: Then the answer path is only as trustworthy as ingestion, retrieval, and access checks.
+
+Andrew: Exactly. Monitor indexer errors and freshness, test representative questions, inspect the returned passages, and include citations or provenance so a person can verify the response.
+
+Bree: Keyword, vector, hybrid, ranking, and agentic planning—each is a tool for a particular retrieval problem, not a magic setting.
+
+Andrew: Well said. Design from the questions backward, then measure whether the system finds the right evidence.

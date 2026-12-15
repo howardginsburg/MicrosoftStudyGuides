@@ -1,0 +1,53 @@
+Andrew: I'm Andrew. Today Bree and I are designing an audit trail that helps answer a very practical question: how did this agent reach that result?
+
+Bree: The final answer is stored in our app. Isn't that enough?
+
+Andrew: It tells you what the user saw, but not which model version ran, what information was retrieved, whether a tool was called, or where the delay or error occurred. Tracing can provide a structured view of the execution.
+
+Bree: What is a trace in this context?
+
+Andrew: A trace represents a request's journey through the application. It contains spans for individual operations—such as an agent run, a model call, or a tool execution—and attributes that add useful context.
+
+Bree: Foundry tracing uses OpenTelemetry, right?
+
+Andrew: Yes. OpenTelemetry provides shared conventions for collecting and correlating telemetry. Foundry can send tracing data to the project's connected Application Insights resource, where authorized operators can inspect the run.
+
+Bree: What information should we include to support an audit?
+
+Andrew: Consider a request or correlation ID, timestamp, agent and model deployment versions, tool name, source-document identifiers, result status, latency, and approval outcome. Add enough provenance to reproduce the path without indiscriminately recording every sensitive value.
+
+Bree: But prompts and tool arguments can explain the behavior. Should we log them all?
+
+Andrew: They can also contain personal information, credentials, or confidential business data. Minimize and redact sensitive fields before they enter telemetry. Restrict access, set retention, and treat traces as production data.
+
+Bree: How do spans help troubleshoot a suspicious answer?
+
+Andrew: Their parent-child structure shows sequence and nesting. You can see whether the answer followed a retrieval call, which tool returned data, and whether a later model call used that result. Correlation IDs help connect work across services when the instrumentation propagates context.
+
+Bree: Can I use trace data as the only audit mechanism?
+
+Andrew: Not always. Traces are observability data; they may be sampled, retained for a limited period, or subject to service configuration. For regulated workflows, define the authoritative audit record and make sure approval events and business actions are durably recorded.
+
+Bree: Suppose an agent asks for permission before issuing a refund. What should the audit capture?
+
+Andrew: Record the proposed action, the policy or threshold that required approval, who approved or rejected it, the time, and the final outcome. Keep sensitive details appropriately protected, and ensure the actual payment system independently enforces authorization.
+
+Bree: How do we preserve source provenance for a RAG answer?
+
+Andrew: Have the application capture identifiers and versions for retrieved documents, along with the relevant query and retrieval metadata. Return citations that can be resolved to approved sources. A citation is useful only if it points to the evidence actually used.
+
+Bree: Does tracing automatically reveal the model's internal reasoning?
+
+Andrew: No, and it shouldn't be treated that way. Traces record observable operations and data you choose to instrument, such as inputs, outputs, tools, timing, and metadata. They are for understanding execution, not exposing hidden reasoning.
+
+Bree: How do we keep telemetry useful rather than overwhelming?
+
+Andrew: Use consistent attributes, correlate evaluation runs, sample where appropriate, and set clear retention. Define which teams can read operational metrics versus sensitive prompt content.
+
+Bree: So an audit trail needs trace context, provenance, approvals, privacy controls, and a durable record for important actions.
+
+Andrew: Exactly. Design for the incident you may need to investigate, but collect only what you can protect and retain responsibly.
+
+Bree: That gives us evidence without turning logs into an uncontrolled copy of the application data.
+
+Andrew: That's the balance: enough visibility to explain operations, with deliberate protection for people and information.

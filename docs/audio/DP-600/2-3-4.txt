@@ -1,0 +1,65 @@
+Andrew: Welcome back. I'm Andrew, and today Bree and I are working with DAX queries: how to select rows and columns, apply filters, and summarize model data without changing the model itself.
+
+Bree: I'm Bree. I tend to think of DAX as measures in a report, so what makes a DAX query different?
+
+Andrew: A measure is a reusable calculation stored in the model. A DAX query asks the model for a result table. You can run one in DAX query view, or copy a visual's query from Performance Analyzer when you want to inspect what that visual requested.
+
+Bree: So what does a simple query look like?
+
+Andrew: It needs an EVALUATE statement followed by a table expression. For example, EVALUATE followed by the Sales table returns a table of sales rows. The key is that EVALUATE expects a table, not a single scalar value.
+
+Bree: If I wanted total sales, could I write EVALUATE SUM of Sales Amount?
+
+Andrew: Not directly, because SUM returns one number. Put that scalar inside a table constructor, with braces, and EVALUATE can return it as a one-cell table. That's a small syntax distinction that saves a lot of head scratching.
+
+Bree: What if I want a few useful columns from Sales instead of every column?
+
+Andrew: Use SELECTCOLUMNS. Imagine selecting Order ID, Order Date, and Amount, and assigning friendly result names. It's projection: you're shaping which columns appear. To keep only orders above a threshold, wrap the source table in FILTER with a condition.
+
+Bree: So SELECTCOLUMNS chooses the output fields, while FILTER decides which rows survive. Can I make a list of distinct product categories too?
+
+Andrew: Yes. VALUES or DISTINCT can return the unique values of a column. They're handy for a compact lookup or for checking what members are present, rather than returning repeated category names from every sales row.
+
+Bree: And when I need totals by category and year, I need a different tool?
+
+Andrew: That's a natural fit for SUMMARIZECOLUMNS. Provide the grouping columns, then named expressions such as Total Sales and Order Count. You can add filters to the query and compute several results per group.
+
+Bree: If one category has no sales, will the result still show it with a blank?
+
+Andrew: SUMMARIZECOLUMNS generally omits a group when all of its expressions return blank. If you need a predictable list of categories regardless of the measures, think carefully about the table expression and how you want blanks represented.
+
+Bree: I remember seeing DEFINE before EVALUATE. What is it defining?
+
+Andrew: DEFINE creates query-scoped items, commonly a measure or variable, that are available to the query. A useful test is to define a revised Total Sales measure and compare it with the existing logic. If its name matches a model measure, the query definition takes precedence only while this query runs; it doesn't overwrite the saved measure.
+
+Bree: Could one query contain more than one result table?
+
+Andrew: It can have multiple EVALUATE statements, while a query has at most one DEFINE block and that block belongs before the first EVALUATE. That means you can define a measure once and use it in more than one result.
+
+Bree: Let's say I need the five best categories by sales. I can use TOPN around the grouped table?
+
+Andrew: Exactly. TOPN chooses the top rows based on the sort expression you give it. Then add ORDER BY if you want the returned rows displayed in a particular order. TOPN selects; ORDER BY arranges the final result.
+
+Bree: Does TOPN always return precisely five rows?
+
+Andrew: Not necessarily. If rows tie at the cutoff, TOPN can return more than the requested number. And don't assume its selection order is the display order; specify ORDER BY explicitly when output order matters.
+
+Bree: How should I filter a table expression using a region slicer equivalent?
+
+Andrew: CALCULATETABLE is the table-returning counterpart to CALCULATE. It evaluates a table expression under modified filter context. For example, return order IDs and amounts where Geography Region is West.
+
+Bree: Do those filters automatically reach Sales?
+
+Andrew: Only through relationships that are active and allow the filter to flow. A filter on a Geography column can affect Sales when the model relationship connects them in the expected direction. A DAX query doesn't repair a missing or inactive relationship.
+
+Bree: And if a filter should add to an existing selection rather than replace it?
+
+Andrew: Wrap the filter in KEEPFILTERS. Without that, a CALCULATE or CALCULATETABLE filter can replace an existing filter on the same column. KEEPFILTERS tells DAX to intersect it with the current selection instead.
+
+Bree: It sounds like the fastest way to work is to match the question to the shape of the result.
+
+Andrew: That's a good habit. Pick columns with SELECTCOLUMNS, keep rows with FILTER, group and aggregate with SUMMARIZECOLUMNS, and use TOPN when you need the leading records. Then add ORDER BY when the presentation order is part of the task.
+
+Bree: And test a measure with DEFINE when I want to experiment safely, remembering that the definition is temporary.
+
+Andrew: Right. Keep the table-versus-scalar rule in mind, pay attention to filter context and active relationships, and read the output as a result set. Those habits make DAX queries useful for validation as well as analysis.

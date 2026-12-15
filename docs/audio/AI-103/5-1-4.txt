@@ -1,0 +1,29 @@
+Andrew: Welcome, Bree. Let's build a retrieval pipeline for a collection of long policy documents, including some scanned pages. How do we turn those files into useful search evidence?
+
+Bree: First make the content readable. For image-only pages, OCR must happen before any text chunking. If tables and headings matter, a layout-aware extraction step can preserve those boundaries better than splitting raw characters blindly.
+
+Andrew: Exactly. Once the text is available, chunk it into pieces that fit the embedding model and make good retrieval units. Integrated vectorization in Azure AI Search can combine indexer-driven chunking and embedding, so the ingestion flow doesn't need a separate custom orchestration service for every step.
+
+Bree: The Text Split skill can make fixed-size pages with overlap or divide text into sentences. The right unit depends on the source structure and how users ask questions.
+
+Andrew: Right. Long documents usually need chunks because embedding models have input limits. A modest overlap can preserve context across chunk boundaries, but the amount should be tested. Too little can split related ideas; too much repeats content and may reduce retrieval precision.
+
+Bree: After chunking, the embedding skill converts each chunk to a vector. We also keep normal text fields, because the vector itself isn't a readable answer.
+
+Andrew: Exactly. At query time, a vectorizer can turn the user's text into a vector automatically. It must use a compatible embedding model with the one used for indexing; a mismatch means the query and stored vectors may not share the same semantic space.
+
+Bree: For a scanned policy with a table, I'd want OCR and perhaps layout extraction to preserve the table, then chunk around sections rather than arbitrary positions.
+
+Andrew: That's a good approach. Document Intelligence can return layout-rich output, including Markdown for headings and tables. A downstream splitter can use those structural cues. In Search, index projections can place chunks in a child index while retaining document-level metadata in a parent index.
+
+Bree: Then retrieval can find the specific chunk, while the parent carries context such as title, date, and source identity.
+
+Andrew: Precisely. Keep links between them so the answer can cite the original source and the application can retrieve broader context when necessary.
+
+Bree: Which embedding options can be used in integrated vectorization?
+
+Andrew: Depending on the workload, Azure OpenAI embedding skills, custom web API skills, Azure Vision multimodal embedding skills, and selected model catalog options are available. Confirm that the embedding skill and its matching query-time vectorizer support the same model.
+
+Bree: So the flow is parse or OCR, chunk, embed, store both text and vector fields, then vectorize queries consistently. Hybrid search can combine those vectors with exact text matching later.
+
+Andrew: Exactly. Treat chunk size, overlap, metadata, model compatibility, and source references as design decisions. Retrieval quality starts during ingestion, not when the final prompt is written.

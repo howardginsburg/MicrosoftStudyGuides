@@ -1,0 +1,45 @@
+Andrew: Welcome to the next conversation. I'm Andrew, and Bree and I are comparing two ways to consume the Cosmos DB change feed: the processor and the pull model.
+
+Bree: I'm Bree. Both read changes, so what is the practical difference?
+
+Andrew: Think about who manages coordination. The change feed processor is a push-style library. Your handler receives batches, and the library manages polling, checkpoints, and distributing work across running instances.
+
+Bree: So I don't have to assign every partition range to a worker myself?
+
+Andrew: Right. The processor uses lease records to divide partition-key ranges among instances that share a processor name and lease container. Add another instance and the library can rebalance the work. If an instance stops, its work can be reassigned.
+
+Bree: Which SDKs include that processor library?
+
+Andrew: The processor is available in the .NET and Java SDKs. The Azure Functions Cosmos DB trigger also gives you a managed way to react to changes. Don't assume that Python or Node.js has the same processor library; in those languages, use the pull model or an appropriate Functions trigger.
+
+Bree: What does the pull model change?
+
+Andrew: Your code asks for pages when it's ready, processes them, and saves the continuation token needed to resume. That gives you direct control over pacing and checkpoint storage, but also makes you responsible for polling, persistence, retries, and coordinating parallel workers.
+
+Bree: Does pull mode always mean just one worker?
+
+Andrew: No. You can divide work by feed ranges and assign each range to a worker. You can also scope a pull read to a particular partition key, which is useful when a job should process just one tenant or customer.
+
+Bree: Can I use the pull model for a one-time migration?
+
+Andrew: Yes. A backfill is a good fit when you want to read at your own pace and manage each continuation. The processor is usually more convenient for continuous, fault-tolerant service processing when its SDK support fits.
+
+Bree: How does the processor know where it left off?
+
+Andrew: It stores progress in leases. After your handler succeeds, the processor advances the lease checkpoint. If the handler fails, the batch can be delivered again, so idempotency still matters.
+
+Bree: Pull mode has a different bookmark: the continuation token?
+
+Andrew: Exactly. Your application persists it, perhaps in a database or durable store. A pull token and processor lease are different formats and aren't interchangeable.
+
+Bree: A pull worker reaches the end of what's currently available. Is the feed over?
+
+Andrew: No. It's a live feed. The SDK can report that no changes are available right now, but new changes may arrive later. Back off sensibly and continue polling rather than treating the container's feed as a finite file.
+
+Bree: So processor for managed continuous distribution and checkpoints; pull for explicit control, selective partition reads, or a one-time job.
+
+Andrew: That's the distinction. Choose based on language support and operational ownership—not just on whether both APIs can return the same changed items.
+
+Bree: And for either choice, write the downstream effect first, then persist progress, and make replay safe.
+
+Andrew: Exactly. That small design choice is what turns a change-feed demo into a reliable integration.

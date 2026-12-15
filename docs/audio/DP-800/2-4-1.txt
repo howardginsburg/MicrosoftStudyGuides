@@ -1,0 +1,49 @@
+Andrew: I'm Andrew. Let's build a mental model of Data API builder, or DAB, before we expose a database through REST or GraphQL.
+
+Bree: I'm Bree. Is DAB a custom API service that we have to write from scratch?
+
+Andrew: No. It's a configuration-driven service. You describe the database connection, runtime behavior, and entities in a JSON configuration file; DAB then exposes the configured objects through the enabled API protocols.
+
+Bree: What are the main sections in that file?
+
+Andrew: The schema reference helps editors validate the JSON. The data-source section identifies the database type and connection settings. Runtime controls global behavior such as hosting and the REST or GraphQL interfaces. Entities define which database objects are exposed and their permissions.
+
+Bree: Which database type should I use for the SQL platforms in this exam?
+
+Andrew: For SQL Server, Azure SQL Database, Managed Instance, and SQL database in Fabric, the data source type is mssql. The dwsql type is intended for Fabric Warehouse or a SQL analytics endpoint, which is a different target.
+
+Bree: How do teams create the first file?
+
+Andrew: The DAB command-line interface can initialize a configuration with dab init, add an entity with dab add, and update or configure settings through its other commands. Validate the configuration and run the service locally before deploying it.
+
+Bree: Does validation mean the API is ready for production?
+
+Andrew: It checks that the configuration is structurally valid and, depending on the operation, can verify connectivity and entity sources. You still need to review permissions, network exposure, authentication, and secret handling.
+
+Bree: Where does the connection string belong?
+
+Andrew: In the configuration, reference an environment variable rather than writing a password directly into the JSON. For example, DAB supports environment-variable substitutions. Supply the actual value through a secure host configuration or use an identity-based connection when supported.
+
+Bree: Should the configuration file be in source control?
+
+Andrew: Yes, the nonsecret structure should be reviewed and versioned alongside the SQL project. Keep environment-specific values external, and don't commit local .env files that contain real credentials.
+
+Bree: How do I avoid exposing an object unintentionally?
+
+Andrew: Add only the entities the API needs. Configure each one's role-based actions explicitly, and disable REST, GraphQL, or MCP globally or at the entity level when the protocol isn't needed.
+
+Bree: What should a deployment pipeline validate?
+
+Andrew: Parse and validate the JSON, check that configured sources exist in the target schema, and test the connection using the intended identity. Also test that unauthorized requests fail and that allowed roles can perform only the expected actions.
+
+Bree: Could one configuration serve development and production?
+
+Andrew: A base configuration can be shared, but isolate environment values and credentials. If the configuration changes by environment, use the supported environment-specific configuration mechanism and validate the effective settings rather than guessing which file wins.
+
+Bree: Is configuration-driven API generation a shortcut around API security design?
+
+Andrew: Quite the opposite. The config determines which data is reachable and who may read or change it. Treat it as security-sensitive application code, require review, and deploy it through the same controlled process as the database.
+
+Bree: So the four big pieces are schema, data source, runtime, and entities, with credentials supplied separately.
+
+Andrew: Exactly. Start with a minimal configuration, expose only approved objects, validate the result, and then choose a host that can protect its identity and network boundary.

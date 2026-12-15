@@ -1,0 +1,45 @@
+Andrew: I'm Andrew, and we're going to design a star schema by starting with the question modelers should ask before drawing tables: what does one row represent?
+
+Bree: I'm Bree. Our sales team wants to analyze orders by date, customer, product, and region. I might start by listing those fields, but you're saying define the grain first?
+
+Andrew: Yes. Suppose the grain is one row per order line. That statement tells us what each fact row means. It prevents us from mixing order-level totals with line-level quantities and accidentally counting an order several times.
+
+Bree: Then the center table is the sales fact table?
+
+Andrew: Right. The fact table stores observations at that grain: order-line quantity, sales amount, discount, perhaps cost. It also contains keys that point to descriptive dimensions. The measures should be additive at the grain or have their limits understood.
+
+Bree: And dimensions describe the things users slice by: product, customer, date, and geography?
+
+Andrew: Exactly. A product dimension might contain product name, category, and color. The date dimension can hold calendar and fiscal attributes. Rather than putting every descriptive attribute in the fact table, you store them once in dimension tables and connect them through keys.
+
+Bree: That's the star shape: facts in the center and dimensions around them. What makes it a good analytical design?
+
+Andrew: It gives reports a clear route from filters to measurements. It avoids many unnecessary joins, supports intuitive browsing, and makes it easier to add attributes or new facts over time. Star schemas are a strong design choice for Warehouse analytics and semantic models.
+
+Bree: You mentioned dimension keys. Why not just use the product ID from the source system as the key?
+
+Andrew: A source business key is meaningful to the source, but it can change or be reused. A surrogate key is a warehouse-generated identifier for a dimension row. It separates analytics relationships from source-system key behavior and is especially useful when you preserve historical versions.
+
+Bree: That leads to slowly changing dimensions. When an address changes, what are the choices?
+
+Andrew: Type 1 overwrites the old attribute. It corrects the current row, but history disappears. Type 2 preserves history by expiring the old version and inserting a new dimension row with a new surrogate key. Effective start and end dates, or an is-current flag, help identify which version is active.
+
+Bree: So an old sales fact still points to the old customer version, while new sales use the new key?
+
+Andrew: That's the idea. It lets you ask what the customer attributes were at the time of each transaction. It also means your load process must look up the correct dimension version before assigning the foreign key.
+
+Bree: When would Type 1 be better?
+
+Andrew: For a correction that should apply to all historical reporting, like fixing a typo in a product description, overwriting can be appropriate. If the business needs "as it was then" analysis, Type 2 is the fit. Some dimensions mix strategies by attribute.
+
+Bree: What about role-playing dimensions?
+
+Andrew: One physical date dimension can relate to the fact table through order date, ship date, or delivery date. Those are different roles of the same kind of dimension. A model may use separate relationships or role-specific copies depending on the query and model design.
+
+Bree: And if there are many tiny yes-or-no flags?
+
+Andrew: A junk dimension can combine low-cardinality flags into a dimension instead of carrying many separate columns and keys in the fact. Use it when that grouping makes the model clearer, not as a rule for every indicator.
+
+Bree: The design checklist is: declare the grain, identify facts and dimensions, define stable keys, and decide how attribute history should behave.
+
+Andrew: Well said. Then test that each fact row links to the intended dimension version and that totals stay correct at the declared grain. A star schema is not just a picture; it's a contract about what each row means.

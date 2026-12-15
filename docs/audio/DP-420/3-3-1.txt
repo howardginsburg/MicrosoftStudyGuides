@@ -1,0 +1,37 @@
+Andrew: I’m Andrew, and Bree and I are choosing between Azure Cosmos DB and Cosmos DB in Microsoft Fabric for a new application. They share a database engine, but they come with different operating models, so the choice is more than a product-name comparison.
+
+Bree: I’m Bree. Both use the NoSQL API, JSON items, partition keys, and the familiar query language and SDKs. So a developer may recognize the same application patterns in either place.
+
+Andrew: Correct. Both products also offer integrated vector, full-text, and hybrid-search capabilities. The big difference is who manages the surrounding resource and which platform capabilities the workload needs.
+
+Bree: Azure Cosmos DB is an Azure PaaS account. The team chooses account-level configuration and works with Azure resource management, throughput, networking, backup, and regional distribution.
+
+Andrew: Exactly. It gives you granular control over account configuration, including multi-region deployment options and choices such as provisioned, autoscale, or serverless throughput where supported. It’s the natural fit when the application needs Azure-native operations or specific regional and network requirements.
+
+Bree: Cosmos DB in Fabric is a database item inside a Fabric workspace. It has optimized managed defaults and its data is automatically available in OneLake for analytics.
+
+Andrew: Right. That can be attractive when an application team already works in Fabric and wants operational NoSQL data alongside notebooks, SQL analytics, and Power BI without building a separate integration pipeline.
+
+Bree: The billing model is different too. Azure Cosmos DB uses its Azure throughput and storage model; the Fabric database is billed through Fabric capacity consumption.
+
+Andrew: Correct. Compare the total cost model and expected workload, not just a single unit price. Fabric also requires the appropriate Fabric or trial capacity, whereas an Azure Cosmos DB account is provisioned as an Azure resource.
+
+Bree: Are there capability trade-offs?
+
+Andrew: Yes. Cosmos DB in Fabric has a simpler, more managed operating model and is designed around a single region with availability zones. It doesn’t offer the same multi-region replication and multi-region writes design available with Azure Cosmos DB. It uses Microsoft Entra authentication rather than account primary and secondary keys.
+
+Bree: So if a service needs multi-region writes, explicit private endpoint configuration, a particular account-level backup mode, or detailed regional failover control, I should lean toward Azure Cosmos DB.
+
+Andrew: Exactly. Also consider compliance requirements, network isolation, throughput controls, existing Azure integrations, and the service-level objectives the application must meet.
+
+Bree: What if our app already runs on Azure Cosmos DB, but the analysts want fresh data in Fabric?
+
+Andrew: That doesn’t automatically mean migrating the application database. Keep the operational workload in Azure Cosmos DB and consider Fabric mirroring for analytical access. Mirroring is a separate integration path; it’s not the same product as creating a Cosmos DB database item directly in a Fabric workspace.
+
+Bree: That distinction is important. One choice places the operational database itself in Fabric; the other keeps the Azure account and mirrors its data into OneLake.
+
+Andrew: Exactly. Choose Cosmos DB in Fabric when the managed Fabric experience and OneLake integration fit the application. Choose Azure Cosmos DB when its broader account-level control, global distribution, and Azure-specific capabilities are requirements.
+
+Bree: I’d make a requirements matrix before picking: region model, identity, network boundaries, backup, throughput, billing, and analytics integration.
+
+Andrew: That’s the right way to decide. Shared engine and query familiarity make the products related, not interchangeable in every operational scenario. Start with the workload’s non-negotiable requirements, then choose the platform whose control plane and service capabilities fit them.

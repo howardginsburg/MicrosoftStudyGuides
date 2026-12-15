@@ -1,0 +1,46 @@
+Andrew: Welcome back. I'm Andrew, and this conversation is about item-level permissions in Microsoft Fabric. Bree, suppose a partner analyst needs one semantic model but must not browse the rest of the workspace. Does that person need a workspace role?
+
+Bree: Not necessarily. An item can be shared directly, so someone with no workspace role can open the particular item they were given access to. That keeps the permission scoped to the item rather than exposing the workspace as a whole.
+
+Andrew: Exactly. Workspace roles and item permissions are separate ways to reach content. A workspace role applies across the workspace; an item permission applies to the specific artifact. Fabric checks the access the person has through those paths, then the data-layer security that applies to the request.
+
+Bree: What does the basic Read permission on a shared item actually mean? People often assume “read” means they can query every underlying table.
+
+Andrew: That's the trap. Read lets a recipient see the item's metadata and, for example, view reports that use a shared semantic model. By itself, it doesn't necessarily grant direct access to the underlying data through SQL or OneLake. A report can open while a direct data query is still denied.
+
+Bree: That difference is particularly visible with Direct Lake, right? The report reads Delta tables in OneLake, so item sharing alone might not grant the storage access the report needs.
+
+Andrew: Right. The user needs the appropriate data permissions for the model's access path as well. Depending on the design, that might mean permissions on the underlying Lakehouse or OneLake role assignments, or a supported identity configuration. The important diagnostic is to separate “Can I open this report?” from “Can the query reach its source data?”
+
+Bree: Now imagine the analyst wants to create their own report from the shared model. Do I grant Write?
+
+Andrew: Usually Build is the permission to look at first. Build lets someone create new reports and other downstream content based on the semantic model. It doesn't mean they can change the model definition. Write is for modifying the item itself, which is a materially broader authoring capability.
+
+Bree: And Reshare?
+
+Andrew: Reshare lets the recipient pass access on to others. Grant it only when the person should be allowed to distribute the item further. These permissions solve different needs: Read to consume, Build to author on top, Write to edit the artifact, and Reshare to grant access onward.
+
+Bree: Let's say I share a semantic model with Read and the analyst can open an existing report, but they can't build a new report from the model. Is something broken?
+
+Andrew: Probably not. Read doesn't substitute for Build. If self-service report creation is the intended scenario, grant Build deliberately and confirm the recipient also has access to any required source data.
+
+Bree: Another common mistake is revoking the share and assuming the person is completely blocked. What if they still have Viewer in the workspace?
+
+Andrew: Then they can still see the item through the workspace role. Removing an item-level permission doesn't cancel an independent workspace assignment. To remove all access, review and remove every applicable path: the item's direct permission, group-based workspace access, and any other relevant grants.
+
+Bree: So if a person has no workspace role but has a direct item share, the link can still take them to that one item. But if they have Viewer on the workspace, a direct share revocation by itself changes nothing about their workspace access.
+
+Andrew: Correct. That's why access reviews should ask, “What permission paths remain?” rather than, “Did I remove the share?” It's also useful to remember that SQL analytics endpoints can have their own SQL grants and denials, which control data access through that engine independently of a report share.
+
+Bree: Could you give me a practical sequence for troubleshooting a failed access request?
+
+Andrew: First confirm the person authenticated with the expected Microsoft Entra identity. Next check whether the item is reachable through a workspace role or item permission. Then inspect data security: semantic-model permissions, RLS or OLS, OneLake roles, and SQL endpoint grants as applicable. Finally, test the exact operation the person needs, because viewing a report, creating a new one, editing the model, and querying a table are different operations.
+
+Bree: That means the answer isn't always “add them to the workspace.” Sometimes that would be much broader than necessary.
+
+Andrew: Exactly. Share an individual item when that is enough, grant Build for report authors, and use Write only for people who must change the model. Item permission doesn't automatically expose the workspace or override data-layer controls.
+
+Bree: I like that distinction: reach the item, author from the item, edit the item, and query its source are separate capabilities.
+
+Andrew: Keep those separate and permission design becomes much easier to reason about. The safest access grant is the narrowest one that still supports the user's real task.
+

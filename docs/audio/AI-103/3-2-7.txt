@@ -1,0 +1,29 @@
+Andrew: Welcome back to the Azure AI workshop. Today we're sorting out Content Understanding workflows. Bree, a simple invoice extraction and a contract that needs several facts reconciled across pages sound like the same job at first. Should they use the same analysis mode?
+
+Bree: I would start by asking how much reasoning the output requires. If the task is to read a known field from a straightforward document, a standard analyzer is a better fit. If the answer has to connect evidence in different places, check consistency, or calculate a value, a more advanced workflow may be worth considering.
+
+Andrew: Exactly. A standard document analyzer is aimed at extraction: identify the fields you need and let the service return values with evidence. The newer agentic workflow is for more demanding document reasoning. In the current preview API, an analyzer can select that workflow with its configuration. It can reason across related material inside the input, validate values against field descriptions, and use visual information such as complex tables.
+
+Bree: The certification language still uses the phrase “pro mode,” though. Is that another name for segmentation, or can I just flip the old pro-mode switch?
+
+Andrew: Neither. Pro mode belonged to an older preview API that has been retired. Agentic mode is the documented migration path, but it is not a drop-in replacement; the analyzer definition and schema need to be reviewed. And segmentation is an independent setting. One choice controls how the document is analyzed; the other determines whether content is divided into classified parts.
+
+Bree: So if I want one overall result from a complete contract, I should keep the content together. If I want separate outputs for different portions of a recording, segmentation may be the relevant capability.
+
+Andrew: Right. With segmentation enabled, the service divides supported content according to categories you define. A category description explains what kind of segment to recognize. You can also link a category to another analyzer when every segment needs its own field extraction. Without segmentation, the analyzer treats the input as a whole rather than inventing boundaries.
+
+Bree: That distinction matters for video too. A team could divide a long program into meaningful topics, then send each part through an analyzer to pull out its own title or details.
+
+Andrew: Yes, but choose the configuration to match the supported content type and workflow. For video, segmentation can classify the segments. A linked analyzer is the additional step when the segments need extracted fields, not just labels.
+
+Bree: What should an engineer test before switching a complex document job to agentic mode?
+
+Andrew: Preview limits, cost, and latency. The current agentic preview supports one input file per request and document analyzers only. It also does not support fields that use the extract method, so schemas relying on verbatim extraction need a careful redesign or a standard workflow. Agentic analysis typically consumes more model tokens and takes longer.
+
+Bree: Then the sensible design is to reserve advanced reasoning for cases that need it, rather than making every document pipeline agentic.
+
+Andrew: Precisely. Begin with the simplest standard analyzer that meets the requirement. Add segmentation only when meaningful chunks are needed. Consider agentic mode when the answer requires cross-document reasoning, calculations, validation, or visual interpretation, and verify preview constraints with representative files.
+
+Bree: My takeaway is that “analyze the whole thing,” “split it into parts,” and “reason deeply over it” are three different decisions. Keeping them separate makes the pipeline easier to reason about and much easier to troubleshoot.
+
+Andrew: Well put. Match the analyzer workflow to the reasoning task, the segmentation setting to the boundaries you want, and the schema to what the selected mode actually supports.

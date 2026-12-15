@@ -1,0 +1,41 @@
+Andrew: I'm Andrew. Full-text search is a database feature for finding words in documents without scanning every character with a pattern like percent-term-percent.
+
+Bree: I'm Bree. How does it understand words rather than just strings?
+
+Andrew: A full-text index uses language-specific word breakers, stemming, and a stoplist. So a search can recognize related word forms, while common words such as “the” can be ignored. It can index character data and certain other document-oriented types.
+
+Bree: What's the first prerequisite when I create the index?
+
+Andrew: The table needs a unique, single-column, non-nullable index to identify rows. Usually that's the primary key. The full-text index uses it as its key index and returns that key when you search.
+
+Bree: Does the catalog hold the index?
+
+Andrew: Yes. A full-text catalog is a logical container for full-text indexes. After creating or choosing a catalog, create a full-text index on one or more eligible columns and choose the language for each indexed column when appropriate.
+
+Bree: Which query should I use when exact control matters?
+
+Andrew: CONTAINS. It supports phrases, prefix terms, Boolean logic, proximity with NEAR, and inflectional or thesaurus forms with FORMSOF. That makes it useful when you need to express a specific lexical condition.
+
+Bree: And FREETEXT is a more natural-language option?
+
+Andrew: Correct. FREETEXT accepts a phrase and expands terms through linguistic processing, including inflections and thesaurus behavior. It is convenient, though less precise than spelling out a structured CONTAINS expression.
+
+Bree: Both of those predicates just tell me whether a row matched, right?
+
+Andrew: Yes. When you need ranked rows, use CONTAINSTABLE or FREETEXTTABLE. They return a key and a relative rank. Join that key back to the source table and sort by rank descending.
+
+Bree: That rank could be one branch in a hybrid search.
+
+Andrew: Exactly. A ranked full-text result can be fused with vector candidates. The predicate alone doesn't provide the ranking value that fusion needs.
+
+Bree: How do inserts and updates get into the full-text index?
+
+Andrew: Change tracking set to AUTO updates the index in the background. Population is asynchronous, so a row may take a short time to appear. MANUAL requires you to start population yourself; OFF requires a full repopulation after changes.
+
+Bree: Is one full-text index allowed per table?
+
+Andrew: Yes, one index per table, although it can cover multiple columns. Remember the unique key requirement, and don't expect LIKE substring matching to behave like word search or provide linguistic ranking.
+
+Bree: So I choose CONTAINS for control, FREETEXT for easier free text, and the table-valued versions when I need rank.
+
+Andrew: Exactly. That's the practical set of distinctions to carry into query design.

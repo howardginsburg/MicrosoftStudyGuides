@@ -1,0 +1,41 @@
+Andrew: Welcome back. I'm Andrew. Today we're exploring denormalization: deliberately combining or precomputing data to make analytical access simpler or faster.
+
+Bree: I'm Bree. Our Power BI report repeatedly joins a sales fact table to product, customer, and date dimensions. Would a single wide table solve that?
+
+Andrew: It can reduce query-time joins, but there is a trade-off. A wide sales table can repeat product names, customer regions, and calendar labels on every order line. That costs storage and creates duplicated values that need to stay synchronized with their sources.
+
+Bree: So denormalizing is not a free performance button. If a product changes category, the older copies in my wide table won't update automatically.
+
+Andrew: Exactly. A materialized denormalized table is a snapshot of the joined result until your pipeline rebuilds or updates it. You need a clear refresh or merge strategy, particularly if dimension attributes change.
+
+Bree: How is that different from an ordinary view that joins the same tables?
+
+Andrew: A regular view stores its query definition, not the result rows. It can simplify the consumer's query, but the join is still evaluated when the view is queried. A physical denormalized table stores the combined rows; it can reduce repeated joins at read time, but the pipeline owns the cost of building and maintaining them.
+
+Bree: What about a summary table with totals by month and product category?
+
+Andrew: That's another form of precomputation. You store a coarser grain, such as one row per month and category, rather than one row per order line. It can make common high-level reports faster, but it cannot answer every detail question. It also needs refreshes, and users may see stale data between updates.
+
+Bree: Would I create such a table with CTAS in a Warehouse?
+
+Andrew: Yes. CREATE TABLE AS SELECT can create and populate a Warehouse table from a SELECT query. In Spark, you can join DataFrames and write the result as a Delta table. Choose the engine and destination based on the transformations and consumers.
+
+Bree: Does denormalization mean I should flatten every nested value and throw away the normalized tables?
+
+Andrew: No. Keep the normalized or dimensional source tables when they are useful for controlled updates, history, and flexible analysis. Add a denormalized serving table when a known workload benefits from it. The original clean star schema can coexist with a purpose-built wide or aggregate table.
+
+Bree: Let's make the decision concrete. Our dashboard mostly shows revenue by month, region, and product category, and it doesn't drill into individual transactions.
+
+Andrew: A monthly summary might be a better fit than repeating every customer and product attribute across a huge wide fact table. But if analysts need customer-level drill-through or changing filters, you may need the detail model as well.
+
+Bree: What if the report needs current product names but the transaction table is historical?
+
+Andrew: Decide whether the report asks for the product's current description or the description at the time of sale. That is a slowly changing dimension question. If you preserve history, the model's relationship to the correct dimension version matters; denormalization should preserve that meaning rather than erase it.
+
+Bree: So I should compare query savings with storage, refresh complexity, freshness, and the analytical detail users need.
+
+Andrew: Exactly. Denormalization is a workload-specific trade. It can reduce joins and simplify access, but duplicated values and pre-aggregated results introduce maintenance obligations.
+
+Bree: I'll keep the clean model, add a summary only for a well-understood reporting pattern, and validate the totals and refresh behavior.
+
+Andrew: That's a practical design. When you hear "flatten the data," ask which repeated query it improves, what information it sacrifices, and how the flattened result stays current.

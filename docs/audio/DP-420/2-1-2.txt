@@ -1,0 +1,41 @@
+Andrew: I'm Andrew. Bree and I are moving from authentication to authorization: once an identity is known, what is it allowed to do?
+
+Bree: I'm Bree. A developer has Contributor on the Azure Cosmos DB account, but an SDK call using Entra ID gets a forbidden response. How can both be true?
+
+Andrew: Because Cosmos DB has two distinct permission planes. Azure RBAC in the Azure portal's Access control area governs management operations: creating resources, changing throughput, viewing account settings, and similar tasks.
+
+Bree: And permissions for reading items are separate?
+
+Andrew: Yes. Data operations with an Entra token use Cosmos DB's native data-plane role-based access control. Those roles cover actions such as reading items, running queries, writing data, or reading the change feed.
+
+Bree: So an Azure Contributor role doesn't automatically let an SDK query a container?
+
+Andrew: Correct. It is a control-plane role. A token can be valid and still receive a 403 because no data-plane role has been assigned.
+
+Bree: What built-in data roles are available?
+
+Andrew: The built-in Data Reader is designed for reading metadata and items, querying, and reading the change feed. Data Contributor includes broader data and container operations. If neither matches the application, create a custom role with only the required data actions.
+
+Bree: Suppose an ingestion service can read and insert, but must never delete. Would a custom role help?
+
+Andrew: Yes. Include the specific actions it needs—such as metadata access, item reads, creates, and queries if applicable—and omit delete. Then assign it at the narrowest useful scope, perhaps just the target container.
+
+Bree: Does scope work like the hierarchy in Azure RBAC?
+
+Andrew: The data-plane role assignment can be scoped at the account, database, or container level. Use a container scope when the application only needs that container, rather than granting an account-wide assignment without a reason.
+
+Bree: Which roles handle management without exposing account keys?
+
+Andrew: The Cosmos DB Operator role is useful for resource management when the operator shouldn't read keys or access data. Be careful with broader account-contributor permissions, which can include key retrieval.
+
+Bree: Can a data-plane Data Contributor create a database or change provisioned throughput through an Entra-authenticated SDK?
+
+Andrew: No. Those are management operations in the control plane. Provision them through ARM, Bicep, or another management interface under an appropriate Azure RBAC role.
+
+Bree: And creating a data role definition or assignment is itself a management task?
+
+Andrew: Exactly. You need control-plane permission to create or assign the data-plane role, even though that role will later authorize item operations.
+
+Bree: Let me keep the troubleshooting order straight: confirm the credential, then check whether the identity has the right data role, actions, and scope.
+
+Andrew: That's a useful mental model. Azure RBAC manages the resource; Cosmos DB data-plane RBAC governs the data. Mixing those up is a common reason for a valid identity to get denied.

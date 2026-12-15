@@ -1,0 +1,33 @@
+Andrew: Hi, I'm Andrew, and today Bree and I are separating two products that are easy to call by the same name: GitHub Copilot for developers and Copilot in Microsoft Fabric.
+
+Bree: If I turn on one, does that automatically turn on the other?
+
+Andrew: No. GitHub Copilot is tied to a GitHub account or organization entitlement and is used in development tools such as Visual Studio Code or SQL Server Management Studio. Copilot in Fabric is a platform feature controlled by Fabric tenant and capacity settings. Enabling one doesn't grant access to the other.
+
+Bree: What does a developer do to use GitHub Copilot with SQL?
+
+Andrew: In Visual Studio Code, install the GitHub Copilot and MSSQL extensions, sign in with an eligible GitHub account, and connect the editor to the database when you need database context. In SSMS, install or enable the Copilot AI Assistance workload and sign in. The available experience depends on the client version, account plan, and organization policy.
+
+Bree: Does signing into Copilot itself connect it to my SQL database?
+
+Andrew: No. Authentication to GitHub and authentication to SQL are separate. The SQL connection supplies the database context and permissions. If you're working with sensitive data, choose a least-privileged SQL identity even when your Copilot account is fully entitled.
+
+Bree: What has to happen before a Fabric user can use Fabric Copilot?
+
+Andrew: An administrator checks the Fabric tenant settings for Copilot and scopes them to the intended users or security groups. If settings are delegated, the capacity administrator may need to enable the relevant capacity-level setting as well. Then the workspace must be assigned to an eligible paid capacity and the user needs access to that workspace.
+
+Bree: Is any Fabric capacity enough?
+
+Andrew: The standard prerequisite is a paid Fabric capacity of at least F2, or Power BI Premium capacity P1 or higher, plus a supported region. There are also special Fabric Copilot capacity arrangements for some licensing scenarios, so check the current eligibility rules for the specific workload.
+
+Bree: Why is there a separate data-processing setting?
+
+Andrew: Copilot can send data to Azure OpenAI or other configured model processing. Depending on capacity region and compliance requirements, administrators may need to explicitly allow processing outside that region or boundary. Review the tenant settings and your organization's data-residency obligations rather than assuming every region behaves the same.
+
+Bree: Can a workspace administrator flip the tenant setting for everyone?
+
+Andrew: No. Tenant controls belong to Fabric administrators; delegated capacity settings belong to capacity administrators. Workspace assignment and user access are separate steps. These layers explain why a tenant can allow Copilot while a particular workspace still isn't ready.
+
+Bree: So I should identify the product first, then check its own account or tenant controls, and then confirm the connected resource and permissions.
+
+Andrew: Exactly. GitHub Copilot entitlement and SQL connection are different from Fabric tenant enablement, capacity, and workspace access. Keeping those prerequisites separate makes setup and troubleshooting much more straightforward.

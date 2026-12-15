@@ -1,0 +1,37 @@
+Andrew: Welcome back. I’m Andrew, and Bree and I are combining two search signals in one Cosmos DB for NoSQL query. Our example is a repair technician looking for a part: the exact part number matters, but so does understanding that “a leaking pump” is related to “fluid escaping from the pump assembly.”
+
+Bree: I’m Bree. Full-text search can reward literal terms and vector search can find semantic similarity. Why not just add their scores together?
+
+Andrew: Because the scores live on different scales and mean different things. Instead, hybrid search uses Reciprocal Rank Fusion, or RRF, to combine rank positions from the separate result lists. A document that ranks well by both signals can rise toward the top.
+
+Bree: So RRF fuses the ordering rather than pretending a BM25 score and a vector distance are directly comparable.
+
+Andrew: Exactly. On the vector side, define a container vector policy and a vector index. On the lexical side, define a full-text policy and a full-text index for the text fields. Store the searchable text and its embedding with the same item when that fits the data model.
+
+Bree: Then the query uses VectorDistance for the vector component, FullTextScore for the text component, and wraps them in RRF under ORDER BY RANK.
+
+Andrew: Right. Use TOP to bound the number of results. You can also add ordinary filters, such as tenant, status, or product family, so the combined ranking operates within the intended set.
+
+Bree: The example query can match on meaning and exact words at the same time. A user who knows the part number gets a strong lexical match, while a user who describes the symptom still gets conceptually related records.
+
+Andrew: That’s the benefit. Hybrid search is useful when a single retrieval method has a predictable blind spot. Vector-only ranking can blur identifiers and rare technical terms. Keyword-only ranking can miss a good match when the user paraphrases the source.
+
+Bree: Can I give one signal more influence than the other?
+
+Andrew: RRF supports weights so you can bias the combined ranking. For instance, if exact terminology is especially important, you can increase the weight of the full-text signal. Don’t choose weights by intuition alone; compare relevance on a representative set of queries.
+
+Bree: There’s also a lifecycle consideration. The vector policy and vector index have immutability constraints after creation, so a change to their configuration may mean building a new container and migrating data.
+
+Andrew: Correct. Treat those settings as an up-front design decision. Full-text and other indexing choices have their own mutability rules, but don’t assume all vector configuration is easy to edit after production traffic arrives.
+
+Bree: How should I evaluate a hybrid query?
+
+Andrew: Create queries that stress each side: exact identifiers, common words, synonyms, paraphrases, and filters. Check whether relevant items appear in the top results, and measure latency and RU charge. If ranking is off, inspect the embedding model and fields, the full-text policy, the query terms, and the fusion weights.
+
+Bree: One more safety point: when results are tenant-specific, the tenant constraint belongs in the trusted query filter. A ranking function is not an access-control mechanism.
+
+Andrew: Exactly. Hybrid search ranks eligible candidates; authorization determines which candidates are eligible. Keep the two concerns separate.
+
+Bree: The concise distinction: use one search signal when it fits, and use RRF to combine lexical relevance with semantic similarity when both contribute useful evidence.
+
+Andrew: Well summarized. Configure both indexes, let RRF fuse rankings rather than incompatible scores, and tune with real queries. That gives the application a balanced search experience without forcing users to know the exact words used in every stored document.

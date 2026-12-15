@@ -1,0 +1,29 @@
+Andrew: Bree, a device container uses `/deviceId` as its partition key, but one device sends nearly all of the current telemetry. Could the application create a different partition value from the data it already has?
+
+Bree: Yes. A synthetic partition key is an application-created property—say, device ID combined with a time window or a calculated bucket—that the container uses as its one partition-key path.
+
+Andrew: Right. Cosmos DB treats the result as an ordinary value. The application must compute it consistently for every write and for any later read that needs to find the item.
+
+Bree: One option is a calculated suffix based on a stable hash of the device ID. That can distribute one device's writes across a fixed number of buckets, and the same device maps to the same bucket.
+
+Andrew: Exactly. Another option is a random suffix. That can spread writes further, but a reader who doesn't know which suffix was chosen may have to check every bucket.
+
+Bree: So random buckets trade easier write distribution for more expensive targeted reads. I should choose that only if the workload can afford the fan-out or already knows the bucket.
+
+Andrew: Correct. A deterministic bucket can make reads predictable, but it won't help if the query doesn't know the input used to calculate it.
+
+Bree: What about using a programming language's built-in hash function?
+
+Andrew: Be careful. Some runtime hash implementations vary between processes. Use a documented, stable hash algorithm and consistent input encoding so the same logical key always produces the same synthetic value.
+
+Bree: The bucket count is part of the design too. If I change it later, existing items won't magically move, and new writes may compute a different partition value.
+
+Andrew: Exactly. Plan for headroom and remember that a written item's partition key isn't something you update in place. Moving an item to another key means creating it under the new key and removing the old copy safely.
+
+Bree: And a synthetic string like `tenant_user` is still one key. It doesn't provide the prefix routing of a hierarchical partition key.
+
+Andrew: Well spotted. If queries need tenant-level or tenant-and-user prefixes, hierarchy may be more useful. If the central problem is spreading writes for a hot value and the application can reconstruct the key, a synthetic bucket may fit.
+
+Bree: The trade-off is clear: improve distribution, but account for how every read locates the bucket and how migrations would work.
+
+Andrew: That's the right evaluation. A synthetic key is only helpful when both its computation and its read consequences are part of the application design.

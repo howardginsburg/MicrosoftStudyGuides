@@ -1,0 +1,41 @@
+Andrew: Welcome back. I'm Andrew, and Bree and I are comparing an application's user-perceived latency with the latency reported by Cosmos DB.
+
+Bree: I'm Bree. Our dashboard says reads take 160 milliseconds, but the service-side latency metric is only a few milliseconds. Which number is wrong?
+
+Andrew: They measure different things. Your application measures end-to-end latency: client work, connection handling, network travel, SDK retries, and server processing. The service-side metric covers only the server's part of that path.
+
+Bree: Is the under-ten-millisecond figure I hear about the total time users experience?
+
+Andrew: No. Cosmos DB's latency SLA is for the service side under specified conditions, including small items and a client in the same Azure region. Cross-region network travel and client-side work aren't included.
+
+Bree: What should we measure to compare against our own service-level objective?
+
+Andrew: Instrument each SDK call and calculate percentiles such as p95 and p99 by operation, region, and status. An average can look healthy while the slowest requests violate your objective.
+
+Bree: And use the server-side metrics to isolate the database's share?
+
+Andrew: Right. Choose Server Side Latency Direct for direct-mode clients and Server Side Latency Gateway for gateway-mode clients. These platform metrics are collected automatically; they don't tell you the whole user-facing story.
+
+Bree: If server latency is low but application latency is high, where do I investigate first?
+
+Andrew: Check whether compute is far from the database, whether each request creates a new client, whether the client is CPU-bound, and whether retries are adding delays. HTTP 429 responses are particularly useful to inspect because the SDK waits and retries.
+
+Bree: So a successful server request might be fast while the application waits through one or more retry intervals.
+
+Andrew: Exactly. The retry delay contributes to end-to-end time even though the successful attempt's server latency is small. Look at the status codes and retry behavior before blaming the query engine.
+
+Bree: What if server-side latency itself is high?
+
+Andrew: Then examine query work, item size, and partition distribution. Query metrics and request charge can help distinguish an expensive query from a hot partition or a workload that needs more throughput.
+
+Bree: The .NET SDK has detailed diagnostics. Should we log the full trace for every read?
+
+Andrew: Prefer targeted diagnostics. You can set thresholds so detailed traces are emitted for operations that exceed your chosen point-read or non-point-operation latency. Logging everything adds overhead and produces a lot of data.
+
+Bree: And if we enable verbose SDK logging, could it include sensitive information?
+
+Andrew: It can. Treat detailed traces and debug logs carefully, restrict access, and avoid sending sensitive values to places where they don't belong.
+
+Bree: So we need both views: client percentiles for the SLO, server metrics for database time, and diagnostics when slow calls cross a useful threshold.
+
+Andrew: Exactly. Compare the two, then investigate the part of the path that is actually adding the delay.

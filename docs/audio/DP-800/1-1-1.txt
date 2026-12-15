@@ -1,0 +1,69 @@
+Andrew: Welcome to the DP-800 audio classroom. I'm Andrew, and today we're designing tables and indexes for SQL workloads. We'll start with the shape of the data, then work through a busy order system and a large reporting table.
+
+Bree: I'm Bree. My first instinct is to create the table and add indexes later. Why spend so much time on the columns themselves?
+
+Andrew: Because every row and many indexes carry those choices. Pick a type that holds the values your application actually needs, with room for growth. An integer is useful for whole numbers; a date is sufficient when you don't need a time of day. For exact financial amounts, use decimal with appropriate precision and scale rather than floating point, which is approximate.
+
+Bree: What about character data? Is a larger column always harmless if the value is short?
+
+Andrew: Not always. The right choice depends on the type, actual values, collation, and workload. Define a sensible maximum instead of using the largest type everywhere. Unicode support matters too: nvarchar supports Unicode, and varchar can store Unicode with a suitable UTF-8 collation. Test your design with representative data.
+
+Bree: And nullability?
+
+Andrew: Decide it intentionally. If a value must exist, use NOT NULL and validate that the application supplies it. A nullable column means the value can be missing or unknown, not necessarily zero or an empty string. That distinction affects comparisons and aggregates.
+
+Bree: Suppose an order line has a quantity and a unit price. Should I store a separate total?
+
+Andrew: A computed column can define the total as quantity multiplied by unit price. A non-persisted computed column is evaluated when needed, while a persisted one stores the result. Indexing computed columns has requirements including determinism and precision; check those rules for your expression and platform rather than assuming every expression can be indexed.
+
+Bree: Now let's find an order quickly. What's the difference between clustered and nonclustered rowstore indexes?
+
+Andrew: A clustered rowstore index organizes the table's data rows by its key. A table can have only one clustered index; without one, its rowstore is a heap. A nonclustered index is a separate structure containing its own key and a row locator. On a clustered table, that locator uses the clustered key.
+
+Bree: Does that make the clustered key choice important beyond the clustered index?
+
+Andrew: Yes. Because nonclustered indexes use the clustered key to locate rows, a wide or frequently changing clustered key can add storage and maintenance costs. A narrow, stable key is often a good starting point, but measure against the actual workload. An increasing key can help insertion patterns, though very high concurrent insert rates can bring their own contention.
+
+Bree: I have a query that finds orders for a customer and returns the order date and status. It seeks in an index, then repeatedly goes back to the table. What is happening?
+
+Andrew: Those are likely lookups for columns the nonclustered index doesn't provide. You could create or adjust an index with customer as a key and include the returned columns at the leaf level. That can cover the query, so the engine may avoid those lookups. Confirm with the actual execution plan and compare read and write costs.
+
+Bree: Why not put every column in every index and cover everything?
+
+Andrew: Each additional index uses storage and must be maintained as data changes. Very wide indexes can also increase reads and memory use. Focus on important queries, avoid near-duplicate indexes, and validate the benefit. The optimizer still chooses whether an index is useful for a particular query.
+
+Bree: Our support team mostly searches for open orders, but nearly all orders are closed. Is there a more targeted option?
+
+Andrew: Consider a filtered nonclustered index containing only open orders. It's smaller than indexing every row when that subset is small. The query predicate must be compatible with the filter for the optimizer to use it, and parameterized queries can complicate that choice. Check the plan rather than assuming the filtered index will always be selected.
+
+Bree: Let's switch to a reporting workload. We have a very large sales fact table and people aggregate revenue over months. Would the same rowstore design be ideal?
+
+Andrew: A clustered columnstore index is often a strong candidate for large analytic fact tables. It is the table's primary storage and organizes compressed data by column in rowgroups. Queries that read a few columns across many rows can benefit from compression, segment elimination, and batch processing.
+
+Bree: What happens when new rows arrive in small batches? Do they immediately land in fully compressed column groups?
+
+Andrew: Not necessarily. Smaller writes can go to a deltastore first, and background processes later move eligible rows into compressed rowgroups. Large bulk loads can go directly into compressed columnstore. The engine combines the relevant data when answering a query.
+
+Bree: Our order system needs fast individual lookups, but analysts also want current summaries. Do we have to replace its rowstore with a clustered columnstore?
+
+Andrew: No. A nonclustered columnstore index can add a column-oriented copy of selected columns on a rowstore table. Transactional queries can continue using rowstore indexes, while suitable analytics can use the columnstore. That extra copy has a maintenance cost, so test the impact on the write workload.
+
+Bree: Could a clustered columnstore itself enforce a primary key?
+
+Andrew: Not directly. When a table needs uniqueness enforcement alongside clustered columnstore storage, a suitable rowstore index can support the primary key or unique constraint. Check the exact capabilities of your SQL product and version.
+
+Bree: Let's try three quick scenarios. Exact currency amounts?
+
+Andrew: Choose an appropriately sized decimal type and scale; don't use approximate floating point for amounts that must be exact.
+
+Bree: A transactional customer lookup with repeated key lookups?
+
+Andrew: Consider a covering nonclustered rowstore index, then verify the execution plan and the cost of maintaining it.
+
+Bree: A large fact table scanned for aggregates?
+
+Andrew: Consider clustered columnstore. For analytics on an existing transactional rowstore, consider nonclustered columnstore instead. Neither is automatically best for every workload.
+
+Bree: So the design starts with accurate column types and nullability, then follows how the data is queried and changed.
+
+Andrew: Exactly. Choose indexes for observed access patterns, balance reads against writes, and check product-specific support. Thanks for listening, and happy studying.

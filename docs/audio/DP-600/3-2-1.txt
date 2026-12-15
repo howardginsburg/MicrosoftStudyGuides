@@ -1,0 +1,53 @@
+Andrew: Welcome. I'm Andrew, and Bree and I are diagnosing a slow report page by separating query time from visual rendering time.
+
+Bree: I'm Bree. The team says a page feels sluggish, but nobody knows which chart is responsible. Where do we start?
+
+Andrew: Open Performance Analyzer in Power BI Desktop from the Optimize ribbon. In the service, open the report for editing and find it in the View menu. Start recording, then repeat the interaction that users say is slow, such as changing a slicer.
+
+Bree: What will the recording tell me?
+
+Andrew: It logs the load duration for each visual and breaks it into categories. DAX query time measures the time between a visual sending a query and the semantic model returning results. Direct query time applies when the table uses DirectQuery and reflects the external query. Visual display time covers drawing the visual, including things such as images or geocoding.
+
+Bree: And the Other category?
+
+Andrew: It includes work such as query preparation, waiting for other visuals, and background processing. You may also see evaluated-parameter time for field parameters. Those categories help you decide whether the issue is the model, the source, the visual, or something else.
+
+Bree: Suppose a table visual spends most of its time waiting for a DAX query. Can I see the exact request?
+
+Andrew: Yes. Use Copy query to put the visual's DAX on the clipboard, or Run in DAX query view to investigate it directly in Desktop. You can also export the timing log as JSON for deeper comparison.
+
+Bree: If DirectQuery time dominates instead, should I rewrite the DAX measure first?
+
+Andrew: Not automatically. Check the source query and its execution time, the source system's capacity, and the translated query. A slow external query may need source indexes, simpler transformations, fewer concurrent requests, or another storage-mode decision.
+
+Bree: What if Visual display is the largest category?
+
+Andrew: Simplify the rendering work. Reduce unnecessary data points, labels, images, or complicated custom visuals. A measure rewrite won't fix a chart that spends most of its time drawing a very dense result.
+
+Bree: Can reducing the number of visuals on the page help?
+
+Andrew: Often. Each visual generally requests data from the model, and interactions can trigger more queries. Remove visuals that don't add value, and avoid sending dozens of fields to a visual when only a few are needed.
+
+Bree: What else can I simplify in a report query?
+
+Andrew: Remove unused columns from the visual, filter data earlier when appropriate, and avoid loading detail that the report doesn't need. For a large DirectQuery model, aggregation tables can let common summaries answer from a more efficient structure.
+
+Bree: Should I compare timings after making a change?
+
+Andrew: Definitely, but control the test. Clear or account for caches and repeat the same interaction under comparable conditions. A warm-cache run and a cold-cache run can tell different stories.
+
+Bree: Does the analyzer only capture a full page load?
+
+Andrew: No. You can record interactions like slicer changes, refresh the visuals on a page, or analyze an individual visual. Focus on the action that reproduces the complaint so the capture is relevant.
+
+Bree: If I find one slow measure in the copied DAX, can I test it separately?
+
+Andrew: Yes. Query view lets you inspect the result and change the query. You can isolate a measure or filter and compare alternatives, then update the model only after verifying that the result still means the same thing.
+
+Bree: So I shouldn't assume every slow page has a slow measure.
+
+Andrew: Exactly. Read the categories first. DAX-heavy points toward model or measure investigation; DirectQuery points toward the source path; Visual display points toward rendering complexity.
+
+Bree: Then optimize the measured bottleneck, not the part I'm most familiar with.
+
+Andrew: That's the heart of performance troubleshooting. Capture a repeatable case, separate the timing categories, make a focused change, and measure again.

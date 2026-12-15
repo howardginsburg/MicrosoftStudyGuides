@@ -1,0 +1,29 @@
+Andrew: Two support agents open the same case. They each read “assigned to Jordan,” then one assigns it to Mei while the other adds a note based on what they saw. How do we avoid one update silently erasing the other?
+
+Bree: Use optimistic concurrency control. Cosmos DB gives an item an ETag, a version marker that changes whenever the item is written.
+
+Andrew: Exactly. The client includes the ETag it read as an If-Match condition on its update. If the item still has that version, the write can proceed. If another writer changed it first, the service rejects the stale write with HTTP 412.
+
+Bree: Then the losing agent should re-read the current item, apply their intended note to the latest state, and try again with the new ETag.
+
+Andrew: Right. The application owns that retry logic. A 412 isn't the same as a temporary 429 that the SDK retries automatically; blindly resending the same stale update won't fix it.
+
+Bree: Is it enough to use Strong consistency? That should ensure the agent reads the newest version, shouldn't it?
+
+Andrew: Strong consistency affects what reads return. It doesn't make a later write conditional on the version the client originally read. ETags protect the read-modify-write sequence from lost updates.
+
+Bree: What if I only need to change one property when another property still has a particular value?
+
+Andrew: A conditional Patch can use a filter predicate. If the current item doesn't satisfy the predicate, the patch doesn't apply and the response signals a precondition failure.
+
+Bree: That's useful for an atomic “claim this job if it's still unclaimed” action, rather than doing a separate read and hoping no one else acts between the read and write.
+
+Andrew: Exactly. Keep retries bounded: re-read, recompute from current state, and retry only when the business operation can safely be reapplied.
+
+Bree: How do conflict policies fit in? I hear about last-writer-wins and custom merge logic.
+
+Andrew: Those address write conflicts in multi-region-write accounts. They're separate from an ETag condition used by an individual client to prevent overwriting a stale version. Container conflict-resolution policies are planned as part of the container design.
+
+Bree: So for one item with competing clients, use ETag plus If-Match and handle 412. For writes arriving in multiple regions, understand the account's conflict-resolution policy too.
+
+Andrew: Precisely. Consistency, concurrency control, and multi-region conflict resolution solve related but different problems. Naming which one you need points to the right mechanism.

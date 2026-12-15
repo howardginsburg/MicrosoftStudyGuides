@@ -1,0 +1,37 @@
+Andrew: Welcome. I'm Andrew. Vector search uses a handful of related SQL features, but each one has a distinct job. Let's sort out which function to reach for.
+
+Bree: I'm Bree. Suppose I want to check whether a stored vector has the same number of dimensions as our model. Which one helps?
+
+Andrew: VECTORPROPERTY. Ask for the Dimensions or BaseType property to inspect a vector's shape and element type. It's a validation tool, not a search function.
+
+Bree: What if my model doesn't produce unit-length vectors and I want to normalize them?
+
+Andrew: VECTOR_NORMALIZE returns a vector scaled to a chosen norm, such as norm2. VECTOR_NORM returns a scalar magnitude. Keep those names straight: normalize produces a vector; norm measures one.
+
+Bree: Do I always need to normalize embeddings?
+
+Andrew: No. Many embedding models already return normalized vectors. Follow the model's specifications. Normalization can matter when a metric assumes unit length, particularly when you want dot product to behave like cosine similarity.
+
+Bree: How do I get an exact similarity ordering for a small table?
+
+Andrew: Use VECTOR_DISTANCE with a metric, the query vector, and the stored vector. It returns a scalar distance, so you can select it, filter by a threshold, or order by it. Lower distance means more similar for the supported cosine, Euclidean, and dot metrics.
+
+Bree: Does VECTOR_DISTANCE use my vector index?
+
+Andrew: No. It's the scalar exact-distance function. It compares candidates directly, which is useful for exact nearest-neighbor search and for measuring an approximate search against a reference.
+
+Bree: Then what's VECTOR_SEARCH?
+
+Andrew: It's a table-valued function designed for approximate nearest-neighbor retrieval with a compatible DiskANN vector index. It returns the searched table's columns along with a generated distance value.
+
+Bree: Are there platform differences I need to check?
+
+Andrew: Yes. VECTOR_SEARCH and vector-index support are generally available on some SQL platforms and remain preview on SQL Server 2025 and certain Managed Instance configurations. Preview features can require enabling a database-scoped setting. Check the current support matrix for the exact engine and update policy.
+
+Bree: If I use VECTOR_SEARCH with no matching index, should I assume it's still fast?
+
+Andrew: No. A mismatch in column or metric can prevent index use and lead to an exact fallback or warning. Confirm the plan and match the query's metric to the index definition.
+
+Bree: Give me the quick map: metadata, magnitude, normalization, exact distance, approximate retrieval.
+
+Andrew: VECTORPROPERTY, VECTOR_NORM, VECTOR_NORMALIZE, VECTOR_DISTANCE, and VECTOR_SEARCH, in that order. Knowing the return type and purpose of each prevents you from treating them as interchangeable.

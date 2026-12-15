@@ -1,0 +1,33 @@
+Andrew: Hi, I'm Andrew. Today Bree and I are separating the ways an application can prove its identity to Azure Cosmos DB.
+
+Bree: I'm Bree. Our service runs in Azure. Should I put the account key in an app setting and rotate it every few months?
+
+Andrew: Prefer Microsoft Entra ID with a managed identity when the workload supports it. Your service obtains a token for its identity, and the SDK can use a credential chain such as DefaultAzureCredential. In Azure, that can resolve to the managed identity; locally, it can use a developer sign-in.
+
+Bree: So I can keep the same client initialization in development and deployment?
+
+Andrew: Often, yes, while the credential source changes with the environment. Reuse a long-lived CosmosClient rather than constructing one for every request. And remember: having a valid token proves identity, but it doesn't automatically grant data access.
+
+Bree: We'll need to assign the identity the right data-plane role, then.
+
+Andrew: Correct. We'll cover authorization separately. This conversation is about authentication: who is calling, not which operations that caller may perform.
+
+Bree: What are the alternatives if a client can't use Entra ID?
+
+Andrew: Account keys are supported, including read-write and read-only variants, but they are broad credentials for the account. Protect them in a managed secret store, keep them out of source code and prompts, and rotate them deliberately.
+
+Bree: What does a safe key rotation look like?
+
+Andrew: First move clients to the other key and confirm they work. Then regenerate the key that is no longer in use, switch clients back if desired, and rotate the second key later. Safe key rotation can block regeneration of a recently used key, which can reveal a client you forgot to migrate.
+
+Bree: A mobile application shouldn't hold an account-wide key at all. Is there a scoped option?
+
+Andrew: A trusted middle tier can issue resource tokens for specific resources, such as a container, partition, or item. Those tokens are temporary and limited compared with an account key. Keep the master credential on the trusted service, never in the mobile client.
+
+Bree: Once every application has moved to Entra ID, can we reject local authentication entirely?
+
+Andrew: Yes, an account can disable local authentication. But inventory every client first—including scheduled jobs, developer tools, deployment scripts, and infrequently run integrations. Otherwise, a forgotten key-based connection will start failing.
+
+Bree: So Entra ID plus managed identity is the preferred service pattern; keys are broad secrets to manage carefully; and resource tokens are for brokered, scoped access.
+
+Andrew: Nicely put. Whichever credential you use, pair it with the right authorization assignment and test the full access path before tightening the account.

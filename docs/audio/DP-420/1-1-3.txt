@@ -1,0 +1,41 @@
+Andrew: Welcome to the capacity-planning table. Bree has a service with a calm overnight period and a sharp traffic spike every morning. What throughput model should she compare?
+
+Bree: I would compare manual provisioned throughput, autoscale, and serverless—but the right answer depends on the shape of the workload and its availability requirements.
+
+Andrew: Exactly. With manual provisioned throughput, you choose a fixed RU/s level and pay for that provisioned capacity by the hour, whether you use all of it or not. It suits steady, predictable workloads that keep the capacity busy.
+
+Bree: Autoscale still uses provisioned throughput, but I choose a maximum instead of holding the same level all the time?
+
+Andrew: Yes. The resource can scale between ten percent of its maximum and that maximum. It adjusts with demand, and billing for an hour is based on the highest level reached during that hour, not the average across the month.
+
+Bree: So if I set a maximum of 20,000 RU/s, I shouldn't expect billing to fall below the 2,000 RU/s floor while the resource is active. And a brief peak can affect that hour's bill.
+
+Andrew: That's the right mental model. Autoscale can be helpful when traffic is variable or hard to predict, but it doesn't mean you pay only for each individual request.
+
+Bree: Serverless sounds different: no throughput setting, with charges based on the RUs actually consumed plus storage.
+
+Andrew: Correct. It can be convenient for intermittent or low-volume workloads. But it has service limits, doesn't provide a provisioned-throughput SLA, and is limited to a single region. If a design needs multiple regions or guaranteed provisioned capacity, serverless is the wrong fit.
+
+Bree: And database-level throughput is another dimension, separate from manual versus autoscale.
+
+Andrew: Right. With dedicated container throughput, that container has reserved capacity. With shared database throughput, its containers share a pool, and no individual container is guaranteed a particular slice. A busy neighbor can affect a quieter one.
+
+Bree: So I should use shared throughput only when sharing is acceptable, not as a way to promise per-container performance.
+
+Andrew: Exactly. There's also burst capacity: eligible provisioned resources can bank a limited amount of unused throughput and use it to absorb short spikes. It complements provisioned throughput; it isn't a replacement for choosing a suitable baseline.
+
+Bree: What if the team has user-facing requests and a background import sharing one container? Can it make the background work less important during a rush?
+
+Andrew: Yes. Priority-based execution lets requests be marked High or Low. When demand exceeds the container's throughput, low-priority requests are throttled first on a best-effort basis. It doesn't add capacity or guarantee that a high-priority request will never be throttled.
+
+Bree: So burst capacity absorbs some short demand from previously unused capacity, while priority determines which requests are throttled first when pressure remains.
+
+Andrew: Exactly. Let me test the trade-offs. Steady traffic with predictable utilization: consider manual. Spiky traffic with a known ceiling: consider autoscale. A small single-region application with intermittent use and no throughput SLA requirement: serverless might fit.
+
+Bree: And shared throughput is appropriate only when containers can share capacity without per-container guarantees; otherwise, dedicated container throughput gives more predictable isolation.
+
+Andrew: Well summarized. Also remember that provisioned RU/s is available in every account region, so adding regions affects the overall capacity cost. Estimate representative operations, consider region count and workload peaks, then validate with measurements.
+
+Bree: In other words, capacity is not just a single number. Billing model, sharing scope, region design, traffic shape, and request priority all matter.
+
+Andrew: That's the useful way to approach it. Choose the model that matches the workload rather than choosing the one with the most appealing label.

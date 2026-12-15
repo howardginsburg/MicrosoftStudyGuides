@@ -1,0 +1,29 @@
+Andrew: A team is choosing a partition key for a new orders container. Bree, which property would you pick?
+
+Bree: I need more than the property names. I'd check the common reads, how many distinct values it has, how storage is distributed, and whether requests are spread evenly at the same time.
+
+Andrew: Exactly. Cosmos DB hashes the partition-key value to place each logical partition. Those logical partitions are mapped onto physical partitions, and each physical partition has a share of the container's throughput.
+
+Bree: A key like country might have millions of orders but only a few values, so it won't spread the data or traffic very well.
+
+Andrew: Right. A good candidate usually has high cardinality, but that alone isn't enough. If nearly all current writes use one of those many values, it can still create a hot partition.
+
+Bree: I also want the key to appear in frequent query filters. A query that supplies the partition key can be routed to the right place; one without it may need to search across partitions.
+
+Andrew: Exactly. There are limits worth remembering: a logical partition is limited to 20 gigabytes and to the throughput a physical partition can serve, while physical partitions can split automatically as a container grows.
+
+Bree: But a single logical partition doesn't split just because I increased the container's overall RU/s.
+
+Andrew: Correct. And the partition-key path is immutable after container creation. Changing it means creating another container and migrating the items.
+
+Bree: For an orders workload, customer ID could be promising if customer-scoped queries are common and one customer's data and traffic stay within the limits.
+
+Andrew: Good reasoning. If one customer has millions of active writes or a huge history, that value could become hot or too large. A different key or a hierarchical design might be needed.
+
+Bree: So I should test candidate keys against cardinality, evenness, storage growth, current request distribution, and query patterns—not just choose the property that sounds most descriptive.
+
+Andrew: Exactly. A key is both a routing strategy and a limit on how data and throughput can scale. Pick it from evidence about the workload.
+
+Bree: And if a later product change makes a different key necessary, plan a migration. There isn't a switch that repartitions the existing container in place.
+
+Andrew: Well summarized. Partition-key design is easiest to change before the first production item is written.

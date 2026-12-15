@@ -1,0 +1,53 @@
+Andrew: Welcome to the release room. I'm Andrew, and today we're taking a change from a SQL project file to a deployed database.
+
+Bree: I'm Bree. Do I write an ALTER TABLE statement in the project when I add a column?
+
+Andrew: No. Update the declarative CREATE definition for the table in the project. Build that desired model into a dacpac; the deployment tool compares it with the target and generates the incremental operations.
+
+Bree: So the project describes the destination, not a handwritten history of every ALTER?
+
+Andrew: Correct. That makes the same model useful for creating a new database or updating an existing one, as long as you carefully review the generated changes and any data-migration requirements.
+
+Bree: What does a typical release sequence look like?
+
+Andrew: Build once, produce the dacpac, generate a deployment script or report for review, obtain approval where needed, and publish that same artifact to the intended environment. Promoting one artifact avoids rebuilding different content for test and production.
+
+Bree: What are the main SqlPackage actions?
+
+Andrew: Publish applies the deployment plan. Script generates the SQL without changing the target. DeployReport produces a summary of planned operations. A script is useful for detailed review, while a report is useful for a higher-level view of what will happen.
+
+Bree: Can publish profiles hold the environment-specific settings?
+
+Andrew: Yes. A profile can hold safe target settings, SQLCMD variables, and deployment options. Keep passwords and tokens out of it; provide authentication separately through a secure pipeline identity.
+
+Bree: Which option helps prevent accidental data loss?
+
+Andrew: BlockOnPossibleDataLoss is true by default in common SqlPackage publish settings. It stops changes that may lose data, such as dropping a column or narrowing a type. Treat that warning seriously and plan a deliberate migration if data must be transformed.
+
+Bree: And DropObjectsNotInSource?
+
+Andrew: It is false by default. If enabled, target-only objects may be dropped to make the database match the model. Don't enable it just to make a deployment “clean” unless you understand what those objects are and have approval to remove them.
+
+Bree: What about a table rename? Could SQLPackage infer that correctly?
+
+Andrew: Use refactoring support and review the deployment plan. Without a recorded rename, the tool could interpret a rename as dropping an old table and creating a new one, which can threaten existing data.
+
+Bree: Do pre- and post-deployment scripts run only once?
+
+Andrew: They run on every publish. Keep them repeatable. Pre-deployment scripts run before the schema plan is executed; post-deployment scripts run after it. Use them for preparation, reference data, or other deliberate operations, not for unreviewed changes.
+
+Bree: Can a pre-deployment script alter what the plan contains?
+
+Andrew: No. The plan is calculated before the pre-deployment script runs. If you need the plan to recognize a schema change, make that change in the model rather than expecting the script to rewrite the deployment calculation.
+
+Bree: Should every environment use identical profiles?
+
+Andrew: Keep the schema artifact identical, but supply appropriate nonsecret target settings per environment. Review SQLCMD values and options carefully; the same script can be safe in test and dangerous in production if it points to the wrong database.
+
+Bree: What checks belong around a publish?
+
+Andrew: Build and tests before release, a deployment preview, review of data-loss and drift warnings, authorization through a least-privilege identity, and approval before protected environments. Afterward, verify the expected schema and application health.
+
+Bree: So publishing isn't just pressing a button. It is a compare-and-apply operation whose plan deserves review.
+
+Andrew: Precisely. Keep the artifact fixed, understand the plan, protect existing data, and make the target environment explicit.

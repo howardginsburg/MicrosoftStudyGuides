@@ -1,0 +1,33 @@
+Andrew: Bree, you're reviewing a proposed container with partition key `/status`. The developer says, “There are lots of records, so distribution will take care of itself.” What would you ask?
+
+Bree: How many distinct status values there are, and how requests are distributed across them. A container can hold millions of items, but a low-cardinality key may still concentrate them into just a few logical partitions.
+
+Andrew: Exactly. Common risky choices include a Boolean, a small set of statuses, or a region code when there are only a few regions. Each value may gather a large share of the data and activity.
+
+Bree: A date key can have many values over time, but a write-heavy system may send all of today's traffic to the same date partition.
+
+Andrew: Right. Date keys aren't universally wrong. They can work for read-mostly archives, but they're risky when current-period writes are concentrated on one value.
+
+Bree: What if a key has millions of values but one customer or device is much busier than all the others?
+
+Andrew: That's a skewed distribution. High cardinality is necessary for many workloads, but it isn't sufficient; the active request volume must also spread out.
+
+Bree: I'd look for 429 responses, overall RU utilization, and normalized RU consumption by partition-key range. If one range is saturated while the container average is low, that's a hot-partition signal.
+
+Andrew: Good. Normalized RU consumption reflects the busiest range, so a brief high reading by itself doesn't prove the container is failing. Correlate sustained saturation with throttling and the actual traffic.
+
+Bree: If our most frequent query filters on `customerId` but the container is partitioned by `/status`, we could also be forcing broad cross-partition searches.
+
+Andrew: Exactly. A good key should distribute storage and requests and help route important queries. There's no single property that works for every workload.
+
+Bree: If we need a different key, that means a new container and a migration. We'll need to account for copying items, keeping changes in sync, and switching readers and writers safely.
+
+Andrew: Right. Don't promise an in-place key change or assume that simply adding more RU/s fixes one hot logical partition.
+
+Bree: And the opposite mistake would be picking `/id` reflexively. It's excellent for direct item lookups, but not necessarily a good fit when the main queries group by a different access pattern.
+
+Andrew: Well summarized. During a review, test proposed keys against cardinality, hot-write distribution, storage limits, query routing, and transaction scope. Then verify the design against real or representative workload metrics.
+
+Bree: That turns “looks unique” into a useful engineering decision—and makes the cost of a poor choice visible before the container fills with production data.
+
+Andrew: Exactly. A sound partition review asks how data and work move, not just what the field is called.

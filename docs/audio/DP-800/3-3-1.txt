@@ -1,0 +1,37 @@
+Andrew: Welcome. I'm Andrew. Retrieval-augmented generation, or RAG, combines a search step with a language-model response. The database supplies current, relevant information at inference time; the model's weights don't change.
+
+Bree: I'm Bree. So this is useful when a company needs answers from private policies or recently updated product data that the model didn't know during training.
+
+Andrew: Exactly. Retrieve permitted content first, then include it with instructions in the prompt. A well-designed answer can point back to the retrieved source so the user can verify it.
+
+Bree: Would every natural-language question benefit from RAG?
+
+Andrew: No. If someone asks for the number of open orders for customer forty-two, use a normal SQL query. It's exact, deterministic, and cheaper than asking a model to interpret a total.
+
+Bree: But a question like “What does our return policy say about damaged items?” is a better RAG fit.
+
+Andrew: Right. That is a natural-language question over text where phrasing may vary and the content may change. RAG can retrieve the current approved policy passages and ask a model to answer only from them.
+
+Bree: When would fine-tuning be more appropriate?
+
+Andrew: Fine-tuning is mainly for changing the model's behavior, style, or specialized task performance. It doesn't automatically make the model know the latest private records, and it doesn't enforce per-user access or produce citations. Fine-tuning and RAG can also be combined.
+
+Bree: Could SQL be both the retrieval store and the transactional system?
+
+Andrew: Yes. Supported SQL Database Engine platforms can store source records, chunks, and vectors alongside application data. Retrieval may use relational filters, full-text search, vector search, or hybrid search, and the query can apply database security rules.
+
+Bree: Does a good RAG design make those security rules optional because the prompt says “only answer for this user”?
+
+Andrew: Absolutely not. Retrieve only rows the user is authorized to see. Prompt instructions are not an access-control mechanism. Enforce row-level security or explicit tenant and permission filters before the context reaches the model.
+
+Bree: How do I avoid stale answers after a document changes?
+
+Andrew: Maintain the chunks and embeddings when the source changes, using an appropriate trigger, queue, Change Tracking, CDC, or another pipeline. If the vector is stale, retrieval can be stale even when the language model is working perfectly.
+
+Bree: And keeping the source identifier or title with each passage makes citations possible.
+
+Andrew: Exactly. Include provenance in the retrieval result, then let the answer identify the sources it used. That gives people a way to verify an answer rather than treating fluent text as proof.
+
+Bree: So use plain SQL for exact structured questions, RAG for grounded questions over evolving content, and fine-tuning to adapt behavior.
+
+Andrew: That's the distinction. Choose the simplest pattern that meets the need, enforce authorization before generation, and keep retrieved content fresh and traceable.

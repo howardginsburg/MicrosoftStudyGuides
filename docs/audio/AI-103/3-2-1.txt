@@ -1,0 +1,45 @@
+Andrew: Welcome to the AI-103 audio classroom. I’m Andrew. Today we’re asking a multimodal model to understand what is in an image, not just what the words around it say.
+
+Bree: I’m Bree. A field technician uploads a photo of a control panel and asks, “Which indicator is lit?” What happens in a vision-enabled chat request?
+
+Andrew: The user message contains both the text question and an image input. The model processes the visual content along with the language and returns a textual answer. Depending on the model and API, the image can be supplied through an accessible image reference or encoded image data.
+
+Bree: Does the model need a separate computer-vision service for every visual question?
+
+Andrew: Not always. A vision-capable multimodal chat model can answer open-ended questions, describe a scene, read some visible text, identify objects, or interpret a chart in a conversational interaction. A dedicated vision service may still be a better fit for specific structured tasks such as object detection with coordinates or image captioning.
+
+Bree: How should I phrase the technician’s question?
+
+Andrew: Be precise about the visual evidence you need. “Which indicator is lit?” is more answerable than “What’s wrong with this machine?” For the broader question, ask the model to describe visible evidence first and distinguish observation from diagnosis. It cannot infer an electrical fault with certainty from a photo alone.
+
+Bree: What if the uploaded image contains tiny labels?
+
+Andrew: Image resolution and detail settings matter. Some APIs let you request a low- or high-detail image mode; higher detail can help with small visual elements but may increase processing cost or latency. Crop or resize thoughtfully, and test with the actual image conditions your users produce.
+
+Bree: Can the conversation continue with follow-up questions?
+
+Andrew: Yes, if the application maintains the conversation context and the model supports the interaction. The user might ask, “What about the indicator on the lower right?” The system needs to preserve the right image and prior context for that follow-up, while still keeping the conversation scoped to the correct user.
+
+Bree: Could I send a private image by putting its address in the request?
+
+Andrew: The model service needs a way to access the image. A publicly accessible URL may be inappropriate for private content. Use an approved secure input method, such as a supported data payload, and enforce access checks before a file is sent to the model.
+
+Bree: What kinds of visual questions are a good fit?
+
+Andrew: Questions about visible objects, scene context, broad layout, text that is legible, or relationships that can be supported from the image. For exact measurements, regulated decisions, or small text, consider a specialized tool or human review.
+
+Bree: How do we keep the answer grounded?
+
+Andrew: Ask the model to cite visual cues in ordinary language—“the green light beside the power label is illuminated”—and to say when the image is unclear. Then compare its answer with known examples. A fluent response can still misread a label or confuse two similar objects.
+
+Bree: Could multiple images help?
+
+Andrew: They can provide context, such as a wide shot plus a close-up, when the API supports them. Label their purpose clearly in the conversation, and ensure the model knows which image a question refers to.
+
+Bree: What should an application do with the result?
+
+Andrew: Validate any structured fields, handle refusals and errors, and avoid using visual interpretation as the sole basis for a high-impact decision. Protect uploaded media and make its retention policy clear.
+
+Bree: So multimodal chat combines the question and picture, but the application still owns secure access and high-stakes verification.
+
+Andrew: Exactly. Give the model clear visual context, ask a focused question, and treat its description as an interpretation to validate—not as infallible sight.

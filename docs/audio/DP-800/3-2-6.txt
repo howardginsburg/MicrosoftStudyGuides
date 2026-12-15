@@ -1,0 +1,37 @@
+Andrew: I'm Andrew. A SQL vector index is not a B-tree for sorting values. It is an approximate-search structure built with DiskANN, designed to locate near vectors efficiently.
+
+Bree: I'm Bree. Can I pick HNSW because I've seen it in another search product?
+
+Andrew: Not for the SQL Database Engine's vector index. DiskANN is the supported type here. Other products may expose different index families, so don't transfer their index syntax or choices into T-SQL.
+
+Bree: What decisions do I make when I create the index?
+
+Andrew: Select a base table and a vector column, then choose a metric such as cosine, Euclidean, or dot. The metric is part of the index definition, and the VECTOR_SEARCH query needs to use a matching column and metric for that index to serve it.
+
+Bree: Which metric should I start with for text embeddings?
+
+Andrew: Cosine is a common default because it compares direction while ignoring magnitude, but use the embedding model's guidance. Euclidean measures straight-line distance. Dot product is inexpensive and equivalent to cosine for unit-length vectors; without normalization, vector magnitude influences the result.
+
+Bree: What happens if I accidentally query with a different metric than the index uses?
+
+Andrew: The index may not be used, and the engine can warn and fall back to exact nearest-neighbor work. That's why checking the actual execution plan and performance is part of implementation, not just tuning.
+
+Bree: I've heard that older vector indexes had more restrictions than the latest ones.
+
+Andrew: Correct. Capabilities depend on index version and platform. The latest version adds full DML support with real-time maintenance, iterative filtering, optimizer choice between index search and exact search, and quantization features.
+
+Bree: So on older or preview configurations, writes or filters might behave differently?
+
+Andrew: Yes. Earlier versions could make indexed tables read-only after creation unless a specific stale-index configuration was used, and filtering could be post-filtered rather than iterative. SQL Server 2025 vector indexing is preview, while support and availability vary across Azure SQL and Managed Instance update policies.
+
+Bree: How should I avoid memorizing stale behavior?
+
+Andrew: Check the current index-version and feature availability for the product you deploy. For a new implementation, prefer the latest supported version, and don't assume that a GA feature on one platform is GA on another.
+
+Bree: What about index build cost?
+
+Andrew: DiskANN construction can use significant CPU and memory on large tables. Plan a representative build, monitor its duration and footprint, and check any minimum data or key requirements documented for that index version.
+
+Bree: So my three checks are supported index version, matching column and metric, and measured behavior on the actual platform.
+
+Andrew: Exactly. The metric defines what “near” means, DiskANN provides the approximate access path, and the version determines the operational capabilities you can rely on.

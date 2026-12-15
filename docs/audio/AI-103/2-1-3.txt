@@ -1,0 +1,57 @@
+Andrew: Hi, I'm Andrew, and Bree is designing a workflow where a model can use tools and complete more than one step.
+
+Bree: When a model needs to check an order and then update its status, should it generate the entire workflow as prose?
+
+Andrew: No. A tool-augmented flow gives the model a structured set of available functions. It can request a tool call with arguments; trusted application code validates and executes that request, then returns the result for the model to continue.
+
+Bree: So the model doesn't directly execute the API?
+
+Andrew: The model proposes the call. Your application or agent runtime controls execution. That distinction is important because you must validate authorization, arguments, and business rules before any action occurs.
+
+Bree: What are the steps in the loop?
+
+Andrew: Send the request and tool definitions, receive either a normal response or a tool-call request, execute an authorized tool if requested, return its result, and let the model continue. The flow ends when the model produces a final response or the application reaches a safe limit.
+
+Bree: Could the model call the same tool repeatedly?
+
+Andrew: It could. Put bounds on the number of steps, handle duplicates, use timeouts, and stop if the workflow enters an unexpected state. For high-impact actions, require approval rather than trusting a plausible-sounding plan.
+
+Bree: Which orchestration options are available?
+
+Andrew: Foundry provides APIs and integrates with frameworks such as Microsoft Agent Framework and other supported orchestration libraries. The Responses API is a modern way to handle conversational interactions and tool calls in supported scenarios. Choose the surface that matches the lifecycle and deployment model.
+
+Bree: I heard that Prompt Flow used to be the default workflow choice.
+
+Andrew: It's an older workflow surface, and lifecycle status can change. For new development, verify current Microsoft guidance and the support status of the framework you're considering. Don't start a production project on a deprecated path without a migration plan.
+
+Bree: When should I use a deterministic workflow instead of giving an agent freedom?
+
+Andrew: If steps, approvals, or order are predictable, explicit application logic is easier to test and govern. Let a model handle natural-language interpretation or bounded decisions. Use more autonomous planning only when it solves a real problem and you can constrain its actions.
+
+Bree: What if two agents need to collaborate?
+
+Andrew: Assign each a narrow responsibility and define the message contract. A coordinator can delegate a subtask, receive its result, and decide what to do next. Trace the handoffs and apply access controls to each agent, not just the coordinator.
+
+Bree: How do I prevent a bad tool result from corrupting the next step?
+
+Andrew: Validate the response schema, include provenance, and treat external content as untrusted. If a tool returns an error or incomplete data, represent that clearly so the model doesn't mistake failure text for a successful result.
+
+Bree: What should I log?
+
+Andrew: The chosen tool, validated arguments, execution outcome, duration, and correlation ID—while redacting secrets and unnecessary personal data. Traces can help explain where a multi-step run spent time or failed.
+
+Bree: Can I make the model reveal its reasoning so I can audit the plan?
+
+Andrew: Prefer observable evidence: tool requests, tool results, explicit state transitions, and evaluation outcomes. You don't need hidden reasoning text to enforce permissions or understand which operation was performed.
+
+Bree: What's a good development test?
+
+Andrew: Test successful paths, denied permissions, malformed arguments, missing data, tool timeouts, retries, and requests that should stop or escalate. Check both the final response and the underlying actions.
+
+Bree: So the model proposes, the application enforces, and tools perform bounded work.
+
+Andrew: Exactly. That separation gives you flexible language understanding without surrendering control of the workflow.
+
+Bree: A helpful distinction for any agent that touches real systems.
+
+Andrew: And the foundation for workflows that are observable, testable, and safe to operate.

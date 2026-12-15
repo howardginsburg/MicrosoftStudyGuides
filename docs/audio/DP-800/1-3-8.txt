@@ -1,0 +1,33 @@
+Andrew: Hi, I'm Andrew, and Bree and I are talking about T-SQL error handling. We'll focus on what TRY...CATCH can catch, how to judge a transaction after an error, and when THROW is the right way to pass the problem back.
+
+Bree: Does any error inside TRY automatically jump to CATCH?
+
+Andrew: Many execution errors with severity above ten do, as long as they don't close the connection. Informational messages don't. Severe errors that terminate a connection also can't be handled in the ordinary way.
+
+Bree: Are syntax errors caught if I put the statement inside TRY?
+
+Andrew: Not if the error is detected at the same compilation level. A misspelled statement or certain name-resolution errors can occur before the TRY block executes. If a lower-level procedure or dynamic batch encounters the error, the caller's TRY...CATCH can sometimes catch it.
+
+Bree: What details should I capture inside CATCH?
+
+Andrew: The ERROR_NUMBER, ERROR_MESSAGE, ERROR_SEVERITY, ERROR_STATE, ERROR_LINE, and ERROR_PROCEDURE functions provide useful context. They return meaningful values in the CATCH block, so that's the natural place to log diagnostics.
+
+Bree: Once an error happens, can I just check @@TRANCOUNT to see whether I can commit?
+
+Andrew: @@TRANCOUNT tells you whether a transaction is open, but not whether it is committable. Use XACT_STATE. A value of one means there is an active, committable transaction; zero means no transaction; minus one means the transaction is uncommittable and must be rolled back.
+
+Bree: How does SET XACT_ABORT fit into this?
+
+Andrew: When it is ON, many run-time errors cause the whole transaction to roll back, or leave it doomed inside TRY so you roll it back in CATCH. With it OFF, which is the common default in a batch, an error may roll back only the failed statement and leave a transaction open for later statements.
+
+Bree: Can it help if a client times out and cancels a request?
+
+Andrew: Yes. A client cancellation doesn't necessarily run the CATCH block. XACT_ABORT ON helps ensure an open transaction is rolled back rather than left holding locks.
+
+Bree: Why do you recommend THROW rather than RAISERROR for new code?
+
+Andrew: THROW honors XACT_ABORT, while RAISERROR doesn't. A bare THROW inside CATCH rethrows the original error with its number and message. A new THROW needs an error number of at least 50,000, and the statement before THROW must end with a semicolon.
+
+Bree: So a safe pattern is not just TRY, then CATCH, then continue as if nothing happened.
+
+Andrew: Correct. Decide whether to roll back based on XACT_STATE, preserve the original error with THROW when appropriate, and don't accidentally commit partial work. Error handling is part of transaction design, not just a way to print a message.

@@ -1,0 +1,53 @@
+Andrew: Hi, I'm Andrew, and this is Bree. We're mapping common AI application needs to the right Microsoft Foundry capabilities.
+
+Bree: I see model deployments, agents, search, and several AI services. If I start with one big platform, do I still need to understand which component does what?
+
+Andrew: Definitely. A shared platform doesn't make the components interchangeable. Begin by naming the job. Is the application generating a response, finding evidence, taking an action, or analyzing a particular kind of media?
+
+Bree: Let's say a user asks a question about company procedures and expects a natural-language answer.
+
+Andrew: A language model can generate the answer. But if it must reflect current company material, pair generation with retrieval. Azure AI Search can index content and return relevant passages; Foundry IQ can provide a managed knowledge layer for supported retrieval scenarios.
+
+Bree: So search finds evidence and the model turns that evidence into an answer?
+
+Andrew: That's the useful distinction. Retrieval doesn't guarantee a correct answer by itself, and generation doesn't magically know private facts. Pass useful results as context, keep the source information, and evaluate whether the answer is supported.
+
+Bree: When would an agent be the right choice instead of a plain model call?
+
+Andrew: When the task needs a controlled cycle of reasoning and tool use. An agent might search a knowledge source, call a business function, inspect the result, and then respond. For a one-shot rewrite or classification, a direct model request may be simpler and easier to govern.
+
+Bree: What about Foundry Tools?
+
+Andrew: That umbrella includes capabilities such as speech, vision, language, translation, and content understanding. Use a specialized service when the problem is transcription, speech synthesis, image analysis, translation, or structured extraction from documents. A general model may help with some of those tasks, but it isn't automatically the best service.
+
+Bree: A product manager wants an assistant that answers a question using a scanned invoice and a spoken request. Is that one service?
+
+Andrew: It could be a composed workflow. Speech recognition can turn the spoken request into text; document processing or vision can extract useful invoice content; retrieval or application logic can locate relevant records; then a model can explain the result. Choose the combination based on accuracy, privacy, and latency requirements.
+
+Bree: And moderation belongs where?
+
+Andrew: Content Safety and Foundry guardrails can inspect supported content at configured points. They complement application validation and access control. They don't replace authorization, and a filter can't guarantee every unsafe or misleading output will be caught.
+
+Bree: How do I choose between an agent knowledge tool and directly wiring Azure AI Search into my app?
+
+Andrew: Consider how much control you need. Direct search integration lets the application decide when and how to query, filter, and format results. An agent knowledge tool can make retrieval part of the agent's work. Either way, confirm the retrieval path enforces the right permissions and returns citations or provenance you can inspect.
+
+Bree: It sounds as if the first design question is “what responsibility belongs to each component?”
+
+Andrew: Exactly. Separate inference, retrieval, orchestration, media processing, and safety. Then assign each responsibility to the simplest suitable capability. This makes failures easier to diagnose: a poor answer could come from the wrong source, weak retrieval, or generation—not necessarily the same component.
+
+Bree: Let's test that. I need real-time stock counts from a database, not general knowledge. Is a chat model enough?
+
+Andrew: No. Connect an authorized data tool or service that can retrieve the current count. The model may explain the result, but the database remains the source of truth.
+
+Bree: What if I only need to translate a batch of short messages?
+
+Andrew: Compare a translation capability with a general model, then evaluate language quality, throughput, and cost. Use the specialized service if it meets the requirement more directly.
+
+Bree: So we match the service to the job, and compose services only when the scenario calls for it.
+
+Andrew: That's the core idea. A clear responsibility map helps you build a smaller, safer system and avoid expecting one model to be a search engine, a database, a speech recognizer, and an administrator all at once.
+
+Bree: A useful map for both architecture and exam scenarios.
+
+Andrew: Exactly. Ask what the component must do, then choose the Foundry service that actually performs that job.

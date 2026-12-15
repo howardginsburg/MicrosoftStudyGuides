@@ -1,0 +1,37 @@
+Andrew: Hi, I'm Andrew, and Bree and I are discussing Row-Level Security, or RLS. It lets the database enforce which rows a user can access, regardless of whether the query comes from an application, a report, or an ad hoc tool.
+
+Bree: What does an RLS design consist of?
+
+Andrew: An inline table-valued predicate function and a security policy. The function returns a row when access is allowed. The policy attaches that predicate to a table, so SQL Server applies it automatically to queries against that table.
+
+Bree: Can you give an example with tenants?
+
+Andrew: Imagine an Orders table with a TenantId column. A predicate can compare that value to the current user's identity or to a tenant value in session context. If the values match, the function returns a row; if not, the policy filters it out.
+
+Bree: Is every RLS predicate a filter predicate?
+
+Andrew: There are two types. A filter predicate silently removes rows from SELECT, UPDATE, and DELETE operations. A block predicate rejects writes that would violate the rule, with options for insert and update checks before or after the change, and delete checks before deletion.
+
+Bree: Why might a filter alone be insufficient?
+
+Andrew: A user might insert a row for another tenant. The filter can make that row invisible afterward, but invisibility doesn't undo the unauthorized insert. Add an appropriate AFTER INSERT block predicate, and block updates that could move a row across tenant boundaries.
+
+Bree: Our web application uses one shared SQL login for every customer. Can session context distinguish them?
+
+Andrew: It can. The trusted middle tier can set a tenant key with sp_set_session_context when it opens or initializes a session, and the predicate can read it. Setting @read_only to one can prevent the value from being changed again in that session.
+
+Bree: Is the session value automatically trustworthy just because RLS reads it?
+
+Andrew: No. Protect the application path that sets it and prevent untrusted users from changing the context. A policy is only as trustworthy as the identity or context it evaluates. Also protect the predicate function and security policy from users who could alter or disable them.
+
+Bree: Do RLS policies grant a user permission to read the table?
+
+Andrew: No. RLS restricts which rows are visible or writable; it doesn't grant SELECT, INSERT, UPDATE, or DELETE. Users still need the ordinary permissions for the operation, and the policy further limits the rows.
+
+Bree: What about performance?
+
+Andrew: Keep the inline predicate simple, avoid unnecessary work, and index the columns used by it. Test representative queries and plans. A complicated predicate can add cost to every access, because the policy is applied consistently.
+
+Bree: So RLS centralizes row restrictions, while ordinary permissions decide which operations are allowed at all.
+
+Andrew: Exactly. Use filter predicates for visibility, block predicates for invalid writes, and secure the context and policy definitions. Then the same row rule follows the data across applications and query tools.

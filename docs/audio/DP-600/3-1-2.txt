@@ -1,0 +1,45 @@
+Andrew: Welcome. I'm Andrew, and Bree and I are designing a semantic model around a star schema. We'll use an online shop as our running example.
+
+Bree: I'm Bree. We have orders, products, customers, and dates. Is the star shape just a diagram convention, or does it change how the model behaves?
+
+Andrew: It shapes the way filters and calculations work. A star separates descriptive dimensions, such as Product and Customer, from the events and measurements stored in a fact table, such as Sales.
+
+Bree: What belongs in the Product dimension?
+
+Andrew: The product's descriptive attributes: name, brand, color, category, perhaps size. Each product needs a unique key. Product is the one side of a one-to-many relationship, and it helps users filter and group the sales facts.
+
+Bree: And Sales holds the numeric values?
+
+Andrew: Yes. It stores observations at a defined grain, with keys that refer to dimensions and numeric values such as quantity or sales amount. The grain might be one row per order line. Decide that before loading data; mixing daily totals and individual order lines in one fact table makes measures much harder to interpret.
+
+Bree: The source product ID is text and can be reused by different source systems. Would a surrogate key help?
+
+Andrew: Often. Create a stable numeric key in the dimension, then use the matching key in the fact rows. Power Query can create an index for a small example, but in production you need a durable key-mapping process so refreshes don't assign a different identity to the same product.
+
+Bree: Why not leave categories in their own table, with a separate category key?
+
+Andrew: That makes a snowflake dimension. It can be appropriate in some cases, but for many Power BI models, flattening category and subcategory attributes into Product makes filtering paths simpler and can improve usability and compression.
+
+Bree: So dimensions describe and filter, facts record and aggregate. How should I expose calculations?
+
+Andrew: Prefer explicit measures for important business logic. A named measure such as Net Sales has a clear definition and can be reused across visuals. An implicit measure is the automatic sum or count that a visual creates when someone drops a column into Values. That's convenient for exploration but less controlled in a managed model.
+
+Bree: Our date table needs to support Order Date and Ship Date. Should I copy it?
+
+Andrew: You can use one Date dimension with separate relationships to Sales. One relationship is active; another can be inactive. A measure can use USERELATIONSHIP inside CALCULATE to evaluate sales by Ship Date instead of the active Order Date relationship.
+
+Bree: That avoids two copies of the same calendar. What about an order number?
+
+Andrew: If it identifies an order but doesn't need its own set of descriptive attributes, it can remain in the fact table as a degenerate dimension. You can still use it for detail, distinct counts, or drill-through.
+
+Bree: I also have customers who belong to several accounts, and each account has many customers. Where do I put that association?
+
+Andrew: A bridge table can represent the pairs. It has one row for each account-customer association and may contain only keys. Then each entity has a one-to-many relationship to the bridge. That's a factless fact table: it records that an association exists without carrying a numeric measure.
+
+Bree: If I remember the purpose of each table and keep a consistent fact grain, most of the design becomes clearer.
+
+Andrew: Exactly. Build dimensions for the questions users ask and facts for the events they measure. Keep keys unique on the one side, make relationships easy to follow, and define important calculations explicitly.
+
+Bree: And a star model isn't about making a pretty picture. It's about making filters, totals, and user questions behave predictably.
+
+Andrew: Well said. With the grain settled, the dimension keys stable, and the facts separated from descriptive attributes, your DAX and reports have a much stronger foundation.

@@ -1,0 +1,41 @@
+Andrew: Welcome back. I'm Andrew, and today we're designing observability for an application that uses a SQL database. The application and database are two different things to watch, even when a user experiences them as one service.
+
+Bree: I'm Bree. Let me try a scenario: customers say that searching for a product is slow. I need to know whether the API is delayed, the SQL query is slow, or both. Where do I start?
+
+Andrew: At the application layer, use Application Insights. It can show incoming requests, response times, failures, dependency calls such as SQL requests, traces, and exceptions. At the database layer, Azure Monitor gives you automatically collected platform metrics and, when configured, resource logs.
+
+Bree: What's the practical difference between a metric and a resource log?
+
+Andrew: A metric is a lightweight numeric time series, such as CPU percentage, data I/O, storage, connections, or deadlocks. Azure collects platform metrics automatically. Resource logs contain richer diagnostic events, but you have to create a diagnostic setting to select categories and send them somewhere.
+
+Bree: And those destinations aren't interchangeable, are they?
+
+Andrew: Right. Send logs to Log Analytics when you want to query with KQL, correlate database events with application telemetry, build workbooks, or create log search alerts. Send them to a storage account for low-cost long-term retention. Send them to Event Hubs to stream them to a SIEM or another external system.
+
+Bree: So if I want to investigate deadlocks next to slow API requests, I need more than a CPU chart.
+
+Andrew: Exactly. Configure a diagnostic setting for relevant SQL categories, such as Deadlocks or Query Store runtime statistics, and route them to Log Analytics. For correlation, use workspace-based Application Insights in the same workspace. Query Store diagnostic categories require Query Store to be enabled; Azure SQL Database has it enabled by default.
+
+Bree: What about alerts? If the database CPU stays high, should I run a KQL query every few minutes?
+
+Andrew: Usually not. A metric alert is a good fit for a straightforward threshold, like CPU above 80 percent for fifteen minutes. It is low-latency and doesn't require you to ingest logs. A log search alert is for a condition that needs a query, such as counting deadlocks or detecting a particular SQL error number.
+
+Bree: Both can notify the same on-call team?
+
+Andrew: Yes. Connect either alert to an action group, which can notify people or trigger an integration such as a webhook, Logic App, or Function. For API availability, Application Insights availability tests and smart detection offer application-level signals.
+
+Bree: Our API uses Data API builder. Can it send its own telemetry too?
+
+Andrew: It can. In its runtime telemetry settings, enable Application Insights and provide a connection string, preferably from an environment variable. Or enable OpenTelemetry and specify an OTLP endpoint, a service name, and the exporter protocol. The command-line setup is the add-telemetry command.
+
+Bree: Is it safe to turn the setting on and fill in the connection string later?
+
+Andrew: No. An enabled Application Insights exporter with an empty connection string can make Data API builder fail during startup. Check the startup logs if telemetry doesn't appear, and don't confuse the Application Insights connection string with the older instrumentation-key-only approach.
+
+Bree: One platform wrinkle: would I configure Azure diagnostic settings for SQL database in Fabric?
+
+Andrew: No. Fabric SQL database doesn't use Azure diagnostic settings. Use its Fabric performance dashboard, Query Store, database DMVs, and the Capacity Metrics app. For Azure SQL Database and Managed Instance, Azure Monitor diagnostic settings are the relevant database-log route.
+
+Bree: Let me recap the troubleshooting path. Application Insights explains requests and dependencies; platform metrics are ready automatically; database resource logs need a diagnostic setting. Then choose the destination according to whether I need queries, archival, or streaming.
+
+Andrew: That's it. For fast numeric thresholds, think metric alert. For conditions expressed in SQL diagnostic data, think KQL log search alert. And when the question spans API and database, put their telemetry where you can correlate it.

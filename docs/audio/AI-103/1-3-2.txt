@@ -1,0 +1,53 @@
+Andrew: Welcome. I'm Andrew, and Bree is figuring out how to monitor a model-powered agent after launch.
+
+Bree: Our agent's answers feel slower this week. Which metric should I look at first?
+
+Andrew: Start with the operational picture: latency, run success, token usage, request volume, and errors. The Foundry monitoring dashboard can surface agent activity and evaluation results when the project is connected to Application Insights and the required permissions are in place.
+
+Bree: If latency rose, does that prove the model is the problem?
+
+Andrew: No. A run can include retrieval, multiple model calls, tools, retries, or network waits. Traces help locate which step added time. Compare model-call duration with tool duration and total run duration before changing the model.
+
+Bree: What does “drift” mean for an AI application?
+
+Andrew: It means performance or behavior changes as users, data, or operating conditions change. A gradual drop in groundedness or task completion may matter even if infrastructure metrics remain healthy. Track quality measures over time against a baseline.
+
+Bree: Can I evaluate every production response?
+
+Andrew: You can configure continuous evaluation for supported scenarios, but evaluating everything may add cost and load. Sampling can provide useful signals at lower volume. Choose a sample rate and evaluators that answer a real operational question.
+
+Bree: What evaluators might help with an agent?
+
+Andrew: Groundedness and relevance can help with retrieval-backed answers. Task adherence, tool-call accuracy, or completion measures can help reveal agent behavior. Safety evaluators address specific risks. Choose the metric to match the failure you're investigating.
+
+Bree: The dashboard says our success rate is lower than yesterday. What do I do next?
+
+Andrew: Segment the failures. Look at error type, model, deployment, tool, agent version, and time window. A broad metric tells you where to ask a question; trace and log details help answer it.
+
+Bree: Could token usage be a quality problem too?
+
+Andrew: It can be a clue. A sudden increase might mean an oversized prompt, verbose responses, or repeated tool loops. But lower tokens are not always better; compare usage with task success and groundedness.
+
+Bree: What does Application Insights contribute?
+
+Andrew: It can store telemetry such as traces and support analysis of application behavior. Retention and access follow its configuration, and monitoring can incur cost. Treat trace data as sensitive: it may contain user prompts, outputs, and tool details.
+
+Bree: How do I set a useful alert?
+
+Andrew: Establish an expected baseline, then alert on sustained or meaningful deviations—such as latency, failure rate, or evaluation scores. Avoid arbitrary thresholds that page someone for normal variability. Test that the alert reaches an owner who can act.
+
+Bree: If the quality metric drops, should I immediately switch to another model?
+
+Andrew: Not before isolating the cause. The knowledge base may have changed, a data source may be stale, instructions may have shifted, or a tool may be returning different content. Compare with a fixed test set and inspect the trace.
+
+Bree: What's the difference between evaluation and monitoring, then?
+
+Andrew: Evaluation measures outputs against chosen criteria. Monitoring observes the live system's operational and quality signals over time. They work together: recurring evaluations can turn quality checks into ongoing production evidence.
+
+Bree: So a dashboard is a starting point, traces explain an individual run, and evaluation trends reveal quality change.
+
+Andrew: Exactly. Connect each signal to a question, protect telemetry, and investigate correlated changes rather than treating one number as the whole story.
+
+Bree: That's a far more useful incident response than saying “the AI got worse.”
+
+Andrew: And it gives the team evidence to make a focused fix.

@@ -1,0 +1,29 @@
+Andrew: Hi, Bree. An international help desk wants to understand a caller and respond in another language. Should we think of speech translation as only “recognize words, then send them to a text translator”?
+
+Bree: That's one possible architecture, but Azure AI Speech also has speech translation capabilities that can return translated text or synthesized translated speech. The right choice depends on whether the application needs captions, spoken output, or both.
+
+Andrew: Exactly. The standard Speech Translation API supports up to two target languages in one call. If a conversation needs more simultaneous target languages, the resource setup and billing model need to be checked; the documented workflow uses a multi-service Foundry resource for the additional targets.
+
+Bree: And there are costs beyond transcription. Additional target languages can incur Translator character-based charges, so the team should estimate usage rather than assuming a single audio price covers everything.
+
+Andrew: Right. For multilingual conversations where the input language is not known ahead of time, Live Interpreter is designed to identify the language continuously and provide speech-to-speech translated output. That is different from a workflow where we know the source locale and configure it in advance.
+
+Bree: If the domain has specialized vocabulary, like medical terminology, we can also use a Custom Translator model for the translation step.
+
+Andrew: Yes. The trained model's Category ID can be supplied through the speech translation configuration, so the translation is routed through domain-adapted terminology. That changes the translation behavior; it doesn't replace or retrain the speech recognition part.
+
+Bree: What about using a language model for a natural, low-latency speech-to-speech conversation?
+
+Andrew: A dedicated GPT Realtime Translate model is available for that scenario over a persistent realtime session. It is distinct from standard Speech Translation and has its own deployment and pricing model. Confirm its supported languages and terms before committing the design.
+
+Bree: LLM Speech can also transcribe or translate with multilingual behavior, which is useful when specifying a locale on every request isn't practical.
+
+Andrew: Correct. Treat it as another specialized option, and test the actual languages, accents, and audio conditions in scope. A promising demo isn't enough to establish production accuracy.
+
+Bree: How should a team choose among these paths?
+
+Andrew: If they need ordinary speech-to-text plus translated text, the standard speech translation workflow may be a fit. If they need synthesized translated speech and dynamic source-language identification, assess Live Interpreter. If they need domain terminology or language-model-based realtime interaction, evaluate the corresponding custom or realtime model path. Then compare latency, language coverage, output style, and cost.
+
+Bree: And keep the user's experience central: make it clear when translation is automated, offer captions when useful, and provide a way to correct a translation that could affect a decision.
+
+Andrew: Exactly. Speech translation is a full interaction design—not just a model call. Pick the modality and model that fit the conversation, measure its quality, and make uncertainty visible when it matters.

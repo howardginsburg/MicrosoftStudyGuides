@@ -1,0 +1,57 @@
+Andrew: Welcome to the security desk. I'm Andrew, and today we're looking at database auditing: what it tells us, where the records go, and what it cannot do.
+
+Bree: I'm Bree. Is auditing mainly a way to stop suspicious queries?
+
+Andrew: No. Auditing records selected database activity so an organization can investigate, monitor, and demonstrate what happened. It doesn't block a query or replace authorization controls. Pair it with least privilege and threat detection rather than expecting the audit trail to prevent misuse.
+
+Bree: What kinds of events might we record?
+
+Andrew: Depending on the platform and configuration, you can capture authentication events, data access, schema changes, and permission changes. Choose action groups or specific actions based on the questions your security and compliance teams need to answer.
+
+Bree: Azure SQL Database offers more than one place to send records, correct?
+
+Andrew: Correct. Storage is useful for retaining audit files, Log Analytics makes querying and alerting with Kusto practical, and Event Hubs can stream events to another monitoring or security system. Select destinations based on retention, investigation, integration, and cost needs.
+
+Bree: Can I enable it once for a logical server?
+
+Andrew: Yes, server-level auditing can apply across databases on that server, including databases created later. Database-level auditing gives a narrower scope. If both are enabled, events may be collected at both levels, so check for duplicate volume and destinations rather than turning on both by habit.
+
+Bree: What changes when I'm working with SQL Server or Managed Instance instead?
+
+Andrew: The SQL Server Audit model uses a server audit to define a target and audit specifications to choose server-level or database-level actions. Azure SQL Database is commonly configured through its Azure auditing settings and destinations. Don't assume every target or setup step is identical across those offerings.
+
+Bree: What should I think about before choosing “record every batch”?
+
+Andrew: Audit volume can grow quickly, and statement text may contain literal or parameter values. Restrict access to the logs, set retention intentionally, and capture only what policy requires. Also consider the destination's access control and whether encryption and immutable retention are needed.
+
+Bree: What if a Microsoft Entra sign-in fails before SQL accepts the connection?
+
+Andrew: That failure might never reach the database engine, so it won't appear in the SQL audit log. Check Entra sign-in logs for failed authentication. This is a useful reminder that database audit data is one layer of evidence, not a complete record of every identity event.
+
+Bree: How do teams know the pipeline is still writing records?
+
+Andrew: Monitor the destination for expected events, review audit status, and test the configuration after changes. Retention and access settings matter just as much as enabling the feature. A configured destination that can't be reached or is no longer monitored gives you a false sense of coverage.
+
+Bree: Can I query the audit output in different ways?
+
+Andrew: Storage logs are commonly written as extended event files and can be read with SQL tooling. Log Analytics provides tables and categories you can query and alert on. The exact schema and folder layout can vary by destination and platform, so validate the current format before automating analysis.
+
+Bree: Is it fair to call an audit trail tamper-proof?
+
+Andrew: Be precise. Auditing generates records, but protecting them against alteration requires controls on the destination. Storage immutability and strict access separation can strengthen retention. Don't confuse an audit feature with an automatically immutable log.
+
+Bree: What about high-traffic systems? Is event capture guaranteed for every transaction?
+
+Andrew: No logging system is a reason to ignore performance and reliability conditions. Microsoft's Azure SQL documentation notes that under very high activity or network load, auditing may allow database transactions to proceed without recording all marked events. Review service guidance and design monitoring and controls with that caveat in mind.
+
+Bree: A developer wants to audit reads of a sensitive table and changes to the schema. How would we approach it?
+
+Andrew: Identify the right platform-specific audit mechanism, choose the table-read and schema-change actions, send the events to a protected destination, and test with both expected and unexpected access. Then verify that responders can retrieve the records but ordinary application identities cannot.
+
+Bree: So auditing supports accountability and investigation, while permissions decide who can act.
+
+Andrew: Exactly. Define meaningful events, protect and retain the output, watch that it keeps flowing, and use other security controls to prevent or detect activity.
+
+Bree: I'll remember the distinction: an audit record tells the story after or during an event; it isn't a lock on the door.
+
+Andrew: Well put. A useful audit strategy combines coverage, privacy, retention, and operational checks.

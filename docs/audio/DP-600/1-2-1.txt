@@ -1,0 +1,52 @@
+Andrew: Welcome. I'm Andrew, and today we're talking about connecting a Fabric workspace to Git so analytics changes can be reviewed and tracked over time.
+
+Bree: My team edits notebooks, reports, and semantic models in the service. How does Git integration fit into that workflow?
+
+Andrew: Fabric Git integration connects a workspace to a particular branch and folder in a supported cloud-hosted repository. Think of it as a bridge between the workspace state and source control. A workspace connects to one branch at a time; it isn't a live mirror of every branch in the repository.
+
+Bree: Which repository providers are supported?
+
+Andrew: Cloud-hosted Azure DevOps, GitHub, and GitHub Enterprise are supported. An on-premises Azure DevOps Server isn't the same thing as Azure DevOps cloud for this integration, so verify the provider and tenant configuration before planning the connection.
+
+Bree: Who can make that first connection?
+
+Andrew: A workspace Admin connects or disconnects the workspace from Git. The tenant must also allow workspace items to synchronize with repositories, and GitHub has an additional tenant setting. The person configuring the link needs the right access to both the workspace and the repository.
+
+Bree: Once the workspace is connected, how do I think about the two directions of change?
+
+Andrew: If your team has edited items in the workspace and wants to save that state to the branch, use Commit. If the branch contains reviewed changes that should update the workspace, use Update from Git. Before either operation, inspect the change list and resolve conflicts carefully; the goal is to keep the repository and workspace aligned intentionally.
+
+Bree: Can I just connect one workspace to three branches and let three teams work in parallel?
+
+Andrew: The mapping is one workspace to one branch and folder at a time. For parallel development, teams commonly use separate workspaces connected to separate branches, then use ordinary Git branching and pull-request practices to reconcile changes.
+
+Bree: So the branches remain important even though the workspace experience has Commit and Update actions.
+
+Andrew: Definitely. Git provides the version history, branch isolation, review, and merge process. Fabric's integration brings workspace items into that source-control lifecycle; it doesn't replace the team's branching policy.
+
+Bree: What does the model and report source look like in Git?
+
+Andrew: Supported Power BI content is represented in text-oriented source formats. Semantic models use TMDL, which describes model metadata such as tables, measures, and relationships. Reports use PBIR files that describe report content. Text formats make it possible to review many changes in diffs, although a reviewer still needs to understand the model or visual change rather than blindly approve generated file edits.
+
+Bree: What happens if my workspace also contains an item type that isn't supported for Git integration?
+
+Andrew: Unsupported items aren't synced into source control, but they aren't deleted from the workspace. Treat the Git connection as a supported-item lifecycle, not as a complete backup of every artifact in the workspace.
+
+Bree: And where do deployment pipelines come in? Are they another Git button?
+
+Andrew: They solve a related but different problem. Git tracks and reviews definitions across branches. Deployment pipelines promote content between environments, often from development to test to production. You can combine them in a lifecycle, but don't confuse updating from a branch with deploying an item to another stage.
+
+Bree: Before I push changes, should I confirm whether someone else updated the branch?
+
+Andrew: Yes. Compare the branch and workspace states, pull reviewed changes when appropriate, resolve conflicts, and then commit your own work. If the team has several authors, establish who owns integration and how pull requests are reviewed.
+
+Bree: I hear another important permission point: only an Admin can establish or remove the workspace connection, though some branch-switching actions can be delegated by an Admin-controlled setting.
+
+Andrew: Correct. A Contributor or Member should not assume they can connect a repository simply because they can edit items. Workspace permission and repository permission both matter.
+
+Bree: Let me try a scenario. I have a branch with a reviewed change to a report. I need that change represented in the workspace, so I use Update from Git. After I make a workspace change and want it saved into source control, I Commit.
+
+Andrew: Exactly. Keep the two directions straight, confirm the diff, and use separate workspaces when separate branches need independent development. That gives analytics teams a familiar, auditable collaboration flow.
+
+Bree: That's a clean way to bring Fabric content into the same peer-review habits that software teams already use.
+

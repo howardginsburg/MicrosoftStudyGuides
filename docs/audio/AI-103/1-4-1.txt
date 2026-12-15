@@ -1,0 +1,53 @@
+Andrew: Hi, I'm Andrew, and Bree is figuring out how to apply safety controls without treating them as a substitute for application design.
+
+Bree: Our assistant can answer users and call tools. What does a Foundry guardrail actually configure?
+
+Andrew: A guardrail groups controls. Each control identifies a risk to detect, a point where content is checked, and an action to take if the risk is detected.
+
+Bree: What are the points where a check can happen?
+
+Andrew: User input before the model or agent processes a request, the final output before it reaches the caller, and—where supported for agents—proposed tool calls and tool responses. Tool-call and tool-response checks have had preview status, so verify current support for your agent type.
+
+Bree: Why inspect a tool call? It hasn't executed yet.
+
+Andrew: Because the proposed action and its arguments can be risky. A check before execution can catch a disallowed operation or sensitive content heading to a tool. Inspecting the tool response can also help prevent unsafe or irrelevant retrieved material from being passed onward.
+
+Bree: If a control finds a risk, what can it do?
+
+Andrew: Depending on the supported configuration, it can annotate a result or block it. For supported content categories, a blocking level controls how much classified severity is stopped. A stricter setting catches more low-severity cases but can block benign content more often.
+
+Bree: So I shouldn't turn every category to the strictest setting without testing?
+
+Andrew: Right. Define the risk tolerance and test realistic examples, including harmless edge cases. Review false positives and false negatives. The most restrictive setting may be appropriate for some content, but not every workflow.
+
+Bree: Are there default protections on model deployments?
+
+Andrew: Many Azure-sold model deployments have a default guardrail assignment. Check the actual deployment and agent configuration, because defaults, inheritance, and overrides can vary by component and agent type.
+
+Bree: If the model has a guardrail, does that automatically inspect an agent's tools?
+
+Andrew: Don't assume so. Model-level filtering and agent-level controls can apply at different boundaries. Tool intervention points may require a separate supported configuration, and some controls may not apply to a particular agent type.
+
+Bree: What about prompt injection hidden in a retrieved document?
+
+Andrew: Safety filters can help detect supported risks, but they are not a complete prompt-injection defense. Treat retrieved content as untrusted input. Keep tool permissions narrow, separate instructions from data, validate tool arguments, and restrict the actions the agent can take.
+
+Bree: And if the assistant is generating code?
+
+Andrew: Consider code-specific risk checks where available, and review the code before execution. A filter cannot guarantee the code is secure or correct. Use sandboxing and application-level validation for any code-running path.
+
+Bree: What should the application do when a response is blocked?
+
+Andrew: Handle the blocked result intentionally. Provide a clear safe response, log an appropriate event without unnecessarily retaining sensitive content, and avoid retrying the same request in a way that bypasses the policy.
+
+Bree: How do I tell whether a guardrail is working as expected?
+
+Andrew: Build a test set that includes each risk, benign near-misses, and tool interactions. Record which intervention point acted and whether the result matched policy. Re-test after changing the model, agent, or filter configuration.
+
+Bree: So safety combines detection, placement, and action—not just the category name.
+
+Andrew: Exactly. A useful policy describes what to detect, where to inspect it, and what the app should do. Pair it with least privilege, evaluation, monitoring, and human oversight for sensitive actions.
+
+Bree: That makes the guardrail a layer in a broader safety system.
+
+Andrew: And that's the right way to use it: valuable protection, carefully configured, never a promise that risk has disappeared.

@@ -1,0 +1,37 @@
+Andrew: Welcome. I'm Andrew, and today Bree and I are working with JSON in T-SQL. We'll follow a shipping event from a text document into relational rows, then build a JSON response for another service.
+
+Bree: If JSON is stored in a text column, do I need to parse it character by character?
+
+Andrew: No. SQL Server has functions for validation, extracting values, turning objects into rows, and constructing JSON. Start with the shape of the result you need, because the functions don't all return the same kind of thing.
+
+Bree: Which function extracts one simple value, such as an order number?
+
+Andrew: JSON_VALUE extracts a scalar at a JSON path, such as the value at dollar-dot-orderId. It returns nvarchar up to 4,000 characters, so it's not the choice for a long string. JSON_QUERY extracts an object or array and returns it as JSON text.
+
+Bree: What if a shipping document has an array of packages that I need to join to rows?
+
+Andrew: OPENJSON turns an object or array into a rowset. Without a schema, it returns generic key, value, and type columns. With a WITH clause, you can name typed output columns and specify paths. Mark a nested JSON column AS JSON when you want it preserved as a JSON fragment.
+
+Bree: And if each order has its own JSON text, I can CROSS APPLY OPENJSON for each order?
+
+Andrew: Exactly. APPLY evaluates the rowset function for each input row, making it a natural way to shred a JSON column into relational data.
+
+Bree: What does lax versus strict path mode change?
+
+Andrew: In lax mode, which is the usual default, a missing property or a type mismatch generally yields NULL. Strict mode raises an error instead. Choose strict when an absent property means the document is invalid and should not quietly look like a real null.
+
+Bree: How do I create JSON rather than read it?
+
+Andrew: JSON_OBJECT builds one object from key-value pairs, and JSON_ARRAY builds one array. JSON_ARRAYAGG and JSON_OBJECTAGG aggregate values across rows, so you can group detail rows into one response per order. Use an ORDER BY option in JSON_ARRAYAGG if array element order matters.
+
+Bree: What about checking whether a document contains a value?
+
+Andrew: JSON_CONTAINS tests whether a SQL value is present at a path and returns a match result. ISJSON validates text. Those checks answer different questions: valid JSON doesn't guarantee that the document has the business fields your application expects.
+
+Bree: How do I choose among JSON_VALUE, JSON_QUERY, and OPENJSON at a glance?
+
+Andrew: One scalar: JSON_VALUE. An object or array fragment: JSON_QUERY. A table-shaped set of properties or array elements: OPENJSON. Be mindful that JSON_VALUE has the 4,000-character limit, and use OPENJSON with an appropriate max-length type when you need a longer scalar.
+
+Bree: And when values are missing, I should deliberately decide whether NULL is acceptable or whether strict mode and validation should reject them.
+
+Andrew: Right. That small design choice separates a tolerant extraction from a data-quality check. Once the output shape is clear, the JSON functions compose naturally with ordinary joins, filters, and aggregates.

@@ -1,0 +1,53 @@
+Andrew: Hi, I'm Andrew. Bree and I are comparing semantic model storage modes today. A good choice balances query speed, how fresh the data needs to be, the size of the model, and the available platform.
+
+Bree: And I'm Bree. Let's begin with Import, since that's the one most report authors encounter first.
+
+Andrew: In Import mode, Power BI loads data into the VertiPaq in-memory column store. Queries are typically fast, and you have broad DAX support, calculated columns, and calculated tables. The tradeoff is that imported data reflects the last successful refresh, not every new source write.
+
+Bree: So if a sales system changes at noon, my report won't show the change until the model refreshes?
+
+Andrew: Correct. You can schedule refreshes or run them on demand, but full refresh can take time and use memory. Compression can be substantial, but you still need to plan for model size and refresh headroom.
+
+Bree: What if I need users to see current source data when they interact with a report?
+
+Andrew: DirectQuery keeps model metadata but doesn't cache the table's data in VertiPaq. A visual interaction sends a native query to the source. That can provide fresh results, but it makes report performance depend on the source, network, concurrency, and how much work the generated query asks the source to do.
+
+Bree: Does DirectQuery let me write any DAX I want?
+
+Andrew: No. DAX operations need to translate to something the source can execute, so some functions and modeling features are limited. You also don't create DAX calculated tables in the usual way. DirectQuery is not simply Import with refresh turned off.
+
+Bree: Fabric has another option called Direct Lake. Is it a renamed DirectQuery?
+
+Andrew: No. Direct Lake reads columnar Delta data from OneLake on demand, using the VertiPaq engine to answer queries. Needed columns are loaded as the model uses them. A refresh is usually a quick metadata operation called framing, rather than copying all source rows into the model as Import does.
+
+Bree: So it aims for in-memory query performance while accessing lake data directly?
+
+Andrew: That's the idea, though actual results still depend on the model, source layout, capacity, and whether columns are already resident. Direct Lake is a Fabric capability and requires the appropriate Fabric capacity.
+
+Bree: Where does Dual fit? The name sounds like it does both.
+
+Andrew: A Dual table can serve as Import or DirectQuery depending on the query. It's especially useful for a dimension paired with DirectQuery facts. The dimension can respond from memory for a slicer, yet participate in an efficient source query when it filters those facts.
+
+Bree: If my model has some imported tables and some DirectQuery tables, is that a composite model?
+
+Andrew: Yes. Composite models mix storage modes, and they can also combine DirectQuery tables from different sources. The goal is to keep stable or frequently used data fast while still querying data that needs to be more current.
+
+Bree: Could you give me a practical decision? Our product list changes once a month, but transactions arrive all day.
+
+Andrew: You might import the product dimension and use DirectQuery for transactions. If that model needs a dimension to fold efficiently into the fact query, Dual is often the right storage mode for that dimension. If the transactions live in Fabric Delta tables and the use case fits, Direct Lake may also be worth evaluating.
+
+Bree: When would plain Import still be the best fit?
+
+Andrew: When refresh latency is acceptable and interactive speed, broad modeling flexibility, and predictable query behavior matter most. For example, a daily finance report over a manageable dataset often fits Import very well.
+
+Bree: And DirectQuery is strongest when freshness or volume makes Import impractical, but the source must be ready for the workload.
+
+Andrew: Exactly. Tune the source, minimize unnecessary visuals and columns, and verify that the generated queries perform well. Freshness alone isn't a reason to ignore source capacity.
+
+Bree: One more distinction: Direct Lake's refresh is not a full data reload.
+
+Andrew: Right. Framing updates the model's view of the latest Delta metadata; it doesn't behave like an Import refresh. Keep that difference clear, and remember that Direct Lake is specific to Fabric, Dual adapts table behavior per query, and composite describes a model with mixed sources or modes.
+
+Bree: Great. I'll choose by weighing freshness, query path, model size, feature needs, and licensing rather than treating one mode as universally best.
+
+Andrew: That's the right conclusion. Match the mode to the actual workload, then validate performance with realistic data and report interactions.

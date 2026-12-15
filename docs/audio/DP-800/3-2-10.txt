@@ -1,0 +1,37 @@
+Andrew: Hi, I'm Andrew. Search performance isn't just about returning quickly. We need to know whether the results are good, what the query costs, and how both change under real use.
+
+Bree: I'm Bree. Exact nearest-neighbor search gives me the true top results according to the chosen vector metric, but it compares every candidate.
+
+Andrew: Right. Its recall against itself is perfect, but cost grows with the number of vectors scanned. Approximate search uses a DiskANN index to inspect less of the search space, usually improving latency at the risk of missing some exact neighbors.
+
+Bree: How should I evaluate that tradeoff?
+
+Andrew: For a representative set of query vectors, run exact and approximate searches against the same data snapshot, metric, filters, and result count. Recall at k is the size of the intersection between the two top-k sets divided by k.
+
+Bree: And average that across realistic queries rather than selecting one easy example.
+
+Andrew: Exactly. Also remember that recall only measures fidelity to exact vector results. To judge whether users get useful answers, create labeled queries and assess relevance with measures such as precision at k or normalized discounted cumulative gain.
+
+Bree: Hybrid search adds another dimension to the comparison. I should compare keyword-only, vector-only, and fused results.
+
+Andrew: Yes. Use a labeled query set to see whether RRF improves actual relevance. A higher approximate recall doesn't necessarily mean a better business answer, and a better RRF ranking should be demonstrated rather than assumed.
+
+Bree: What should I inspect in SQL when the vector query seems slow?
+
+Andrew: Start with the actual execution plan and confirm the vector index is used. It must match both the queried column and metric. If not, the engine may be doing exact scan work instead.
+
+Bree: Could I use Query Store to compare after deployment?
+
+Andrew: Yes. Query Store tracks query behavior over time, including duration, CPU, and logical reads. For a single controlled run, SET STATISTICS TIME and IO can help. Measure p50 and p95 latency under realistic concurrency, not only a quiet development database.
+
+Bree: What other costs are easy to overlook?
+
+Andrew: Index build time and size, memory and CPU during builds, time before new rows become searchable, embedding latency and cost, plus the storage used by vectors and chunks. Often the query-embedding call costs more than the database's distance calculation.
+
+Bree: Which parameters should I tune?
+
+Andrew: Candidate depth, filter selectivity, chunk size, vector dimensions, and RRF behavior. Compare them on a representative workload while keeping accuracy and latency targets visible.
+
+Bree: So I should use exact search as a baseline, measure ANN recall and relevance, verify index use, and track cost under realistic load.
+
+Andrew: Exactly. Define success in both quality and operations. A fast answer is not useful if it misses the right document, and a perfect recall score is not a substitute for user-relevant results.

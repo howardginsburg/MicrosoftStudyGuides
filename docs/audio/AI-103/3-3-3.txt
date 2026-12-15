@@ -1,0 +1,29 @@
+Andrew: Welcome back. Today we're connecting visual policy checks with provenance. Bree, a company wants to review generated artwork for brand conflicts and tell customers which images came from its AI service. Are those the same requirement?
+
+Bree: No. Checking whether a logo or prohibited symbol appears is a content-classification problem. Proving where an image came from is a provenance problem. A visible watermark is yet another choice about how the image looks.
+
+Andrew: Exactly. Azure OpenAI generated images include Content Credentials, a signed metadata manifest based on the C2PA standard. The manifest can identify the image as AI-generated and record the software agent and creation time. It's provenance metadata, not a visible stamp across the pixels.
+
+Bree: So a person looking at the image may not see the credentials, but a compatible verifier can inspect them.
+
+Andrew: Right. The metadata is automatically attached to generated images in the supported image-generation flow; the application doesn't draw it onto the image. Because it's tamper-evident, stripping it undermines the provenance record. It also doesn't prove every claim about the depicted subject; it describes origin information.
+
+Bree: For brand review, how would we define the categories we care about?
+
+Andrew: A Content Understanding analyzer can use a classify field with an explicit set of labels. A brand team might define categories such as approved mark, competitor mark, or needs human review. The analyzer can label images or video segments against that schema, and the surrounding workflow can decide what to do next.
+
+Bree: We should be careful not to treat an automated label as a final legal conclusion, especially if a similar-looking mark might be ambiguous.
+
+Andrew: Precisely. Set confidence and review thresholds thoughtfully, maintain examples of allowed and disallowed use, and route uncertain cases to people who understand the policy. Classification gives a repeatable first pass; it doesn't replace rights review or brand governance.
+
+Bree: What if the concern is inappropriate imagery rather than a logo?
+
+Andrew: Use Content Safety categories and configured guardrail thresholds to block or escalate content based on the product's policy. For image generation, the built-in filter also checks prompts and outputs. In other visual workflows, an application can use moderation results to decide whether to display, annotate, or review the image.
+
+Bree: That means one pipeline could combine several independent checks: classify for brand categories, moderate for harm, and preserve the Content Credentials for later provenance verification.
+
+Andrew: Yes, and keep their outputs distinct. C2PA answers a provenance question. A classify field answers a category question. Content Safety answers a harm-severity question. A visible watermark is a design decision and doesn't substitute for any of those.
+
+Bree: I like that separation. If an image is flagged, the team can explain whether it was because of a safety threshold or a brand category, without pretending provenance alone judged its content.
+
+Andrew: That's the goal: transparent, traceable decisions. Build the policy as explicit steps, retain the evidence needed for review, and give generated content clear provenance without relying on a pixel overlay.

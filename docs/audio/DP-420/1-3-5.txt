@@ -1,0 +1,29 @@
+Andrew: Bree, one large customer now has far more records than any other tenant. The team wants tenant-scoped queries but also needs that tenant's data to scale beyond one ordinary logical partition.
+
+Bree: A hierarchical partition key may help. Instead of one path, it defines a hierarchy such as tenant ID, user ID, then session ID.
+
+Andrew: Exactly. Azure Cosmos DB supports up to three levels for a hierarchical key. In the NoSQL SDK configuration, the definition uses a MultiHash key with version 2. The complete combination—for example, one tenant, one user, and one session—defines the logical partition.
+
+Bree: So the ordinary logical-partition storage limit applies to that full combination, not to the tenant ID by itself. A tenant can span many combinations and gain more room to grow.
+
+Andrew: Correct. The hierarchy can also help route queries. A query that supplies all levels targets a complete logical partition. A leading prefix, such as tenant alone or tenant plus user, can target the matching portion of the hierarchy.
+
+Bree: What if my query filters only on the last level, like session ID, and doesn't include the tenant or user?
+
+Andrew: Then the prefix advantage is lost; the service may need to fan out more broadly to find matching values. Put the leading key levels in common tenant-scoped filters when possible.
+
+Bree: That means I should choose the levels based on the actual access patterns, not just put every available identifier into the hierarchy.
+
+Andrew: Exactly. Also consider the first level's cardinality and request distribution. If nearly all ingestion initially goes under a small number of tenants, those leading values can still concentrate early traffic.
+
+Bree: And hierarchical keys don't provide automatic throughput isolation. A busy tenant can still consume resources needed by others unless the wider architecture accounts for that.
+
+Andrew: Right. Another useful distinction: a concatenated string like “tenant-user-session” is a synthetic single key. It doesn't give the database the structured prefixes that a hierarchical key provides.
+
+Bree: If the container already uses a different key, I can't add hierarchy in place. I'd create a new container with the new definition and migrate the items.
+
+Andrew: Correct. Hierarchical keys are a good option when both scale across lower-level values and targeted prefix access matter. They aren't a substitute for checking tenant fairness, query shape, or key distribution.
+
+Bree: So the design question is: which leading prefixes do the application query, and are the lower-level combinations numerous enough to distribute storage and writes?
+
+Andrew: Exactly. That answer tells you whether a hierarchy offers a real advantage over one composite synthetic key.

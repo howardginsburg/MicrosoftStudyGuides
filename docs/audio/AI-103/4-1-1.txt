@@ -1,0 +1,29 @@
+Andrew: Hi, Bree. Suppose an operations team wants a concise recap of incident reports, the people and systems involved, and a response their software can parse reliably. There are several Azure capabilities that sound like “extract information.” How do we choose?
+
+Bree: Start by separating recognition, summarization, and output format. Azure AI Language can recognize entities using a prebuilt taxonomy, and it can summarize text, conversations, or supported native documents. A generative model can also produce a custom set of fields when the task needs a tailored schema.
+
+Andrew: Good. Prebuilt named entity recognition is useful when common categories—people, places, organizations, quantities—are enough. If the business needs unusual labels such as a proprietary equipment class or a contract-specific clause type, Custom NER can be trained on labeled examples to cover that vocabulary.
+
+Bree: And summaries have two different personalities. Extractive summarization selects sentences already in the source; abstractive summarization writes a new concise account.
+
+Andrew: Exactly. Extractive output can preserve the original wording and includes rank and position information for selected sentences. Abstractive output is more fluid, but because it creates new text, it needs appropriate validation for the use case. Language summarization also distinguishes prose, multi-turn conversations, and native documents so you can choose a mode that fits the input.
+
+Bree: Once we have the content, how do we make the model response dependable for an application?
+
+Andrew: Use Structured Outputs with a JSON Schema when the next component depends on particular fields and types. The model is constrained to the schema you provide. JSON mode is a weaker promise: it ensures valid JSON syntax, but doesn't guarantee the exact keys or shape your application expects.
+
+Bree: So I should define the contract first—perhaps a status, a short summary, and an array of entities—then validate the response against that schema rather than hoping the prompt alone will produce it.
+
+Andrew: Right. A typed model in a client library can make that contract easier to express and parse. Still, schema compliance doesn't prove a field is factually correct. You may need citations, confidence checks, or human review for consequential decisions.
+
+Bree: And which requests should not use the audio-preview model for this structured output?
+
+Andrew: Structured Outputs aren't supported with the audio-preview models called out in the current documentation. If audio is part of the task and you need schema-enforced JSON, transcribe it first, then send the resulting text to a model that supports Structured Outputs.
+
+Bree: One more operational detail: if the team uses Azure Language summarization, it shouldn't assume results are kept indefinitely.
+
+Andrew: Correct. The service documentation notes summarization results are purged after 24 hours, so retrieve and persist what you need within that period. Also check current model support and API version when building a production integration.
+
+Bree: Let me summarize the design: choose prebuilt or custom recognition based on the entity vocabulary; choose extractive or abstractive summarization based on whether new wording is appropriate; and use Structured Outputs when the response shape is part of the software contract.
+
+Andrew: That's a strong design. Each capability solves a different part of the problem, and combining them deliberately is much more reliable than asking one vague prompt to do everything.

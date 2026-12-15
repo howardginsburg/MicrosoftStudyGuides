@@ -1,0 +1,29 @@
+Andrew: Bree, a blog post has comments, author details, and a few topic tags. Should all of those live in one item?
+
+Bree: It depends on how they're accessed and how they change. If a reader usually wants the post with a small, bounded set of details, embedding those details can make one read efficient.
+
+Andrew: Right. Embedded fields come back with the parent item, and changes to that item are atomic. That often makes sense for a few addresses inside a customer profile or a small set of stable settings.
+
+Bree: But comments can grow without a clear limit and may be updated independently. Embedding every comment into the post would make the parent item grow and make each update more expensive.
+
+Andrew: Exactly. Store unbounded or independently managed data as separate items and reference the parent. The full view then needs another query or read, but the child can grow and change on its own.
+
+Bree: References sound like foreign keys, but Cosmos DB doesn't enforce that the referenced item exists.
+
+Andrew: That's an important distinction. Your application must maintain the relationship—for example, create the child after the parent succeeds, handle parent deletion, and decide what to do if a reference is missing.
+
+Bree: If I partition comments by post ID, then loading all comments for one post can stay targeted to that post's logical partition.
+
+Andrew: It can, assuming the rest of the workload fits that key. The partition choice still has to support distribution and growth.
+
+Bree: How do I decide when to duplicate a small field, such as the author's display name, onto every post?
+
+Andrew: If reads need that value constantly and it changes rarely, duplicating it can avoid extra lookups. If it changes frequently or is shared by many records, references may be easier to keep correct.
+
+Bree: Could the change feed help keep duplicated values synchronized?
+
+Andrew: Yes. A consumer can react to changes and update denormalized copies, though that synchronization is asynchronous and needs retry and error handling.
+
+Bree: So embed bounded data that's read and changed with its parent; reference unbounded, shared, or independently changing data; duplicate carefully when the read benefit justifies the maintenance.
+
+Andrew: Exactly. Consider access frequency, update rate, relationship size, item limits, and atomicity. The best choice follows those patterns rather than a blanket rule to normalize or denormalize.

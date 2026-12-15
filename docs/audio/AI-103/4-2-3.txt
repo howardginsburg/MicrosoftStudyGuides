@@ -1,0 +1,29 @@
+Andrew: Welcome to the audio reasoning session. Bree, if a model needs to answer a question about a recording, do we always have to transcribe the audio before asking the model?
+
+Bree: Not necessarily. Audio-capable models can accept audio as part of a multimodal message, along with a text instruction. That lets the model reason over speech directly without a separate speech-to-text call in front.
+
+Andrew: Right. That can simplify a task like identifying action items or explaining a spoken announcement. But the choice depends on the application's latency, language, and output requirements—not just how few steps we can draw.
+
+Bree: For a fast back-and-forth voice assistant, I'd consider the GPT Realtime API. It keeps a session open over a real-time transport instead of making every piece of audio a separate stateless request.
+
+Andrew: Exactly. The Realtime API supports low-latency speech-in and speech-out interactions over WebSocket, WebRTC, or SIP. A persistent session can manage conversational audio events and responses. A language hint may improve transcription when the input language is known, but don't assume it replaces testing.
+
+Bree: What if a downstream system requires a response that has exactly defined fields?
+
+Andrew: There is an important limitation: Structured Outputs aren't supported with the audio-preview models referenced for direct audio input. If schema-enforced JSON is required, transcribe the audio first, then make a text-model request that supports the schema constraint.
+
+Bree: That adds a step, but it makes the interface reliable for the receiving system. We shouldn't promise the same response-format guarantee from a model path that doesn't support it.
+
+Andrew: Precisely. Another option for specialized transcription and multilingual audio is LLM Speech through the Speech Transcription SDK. It offers an enhanced transcription path; choose it based on the workload and supported behavior, not as a blanket replacement for every recognizer.
+
+Bree: And if the interaction is speech-to-speech translation, a dedicated realtime translation model is another separate path from general audio understanding.
+
+Andrew: Correct. Distinguish understanding an audio clip, transcribing it, translating it, and conducting a live spoken conversation. Those overlap, but each has different service capabilities and trade-offs.
+
+Bree: We should also keep the audio untrusted, just as we do with text or images. A speaker might say something that sounds like a system instruction, but it's still user content.
+
+Andrew: Absolutely. Apply the same trust boundaries and safety controls to transcribed speech. Use logging and consent practices appropriate to recordings, and don't store voice data longer than the application needs.
+
+Bree: So direct audio reasoning can reduce preprocessing, while a transcription-first workflow can be the right choice for explicit text review or structured output. Realtime sessions add a stateful low-latency option for conversations.
+
+Andrew: Nicely put. Select the route that satisfies the real interaction and output contract, and test it with representative audio before you build the rest of the agent around it.

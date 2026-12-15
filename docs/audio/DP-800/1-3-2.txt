@@ -1,0 +1,37 @@
+Andrew: Hi, I'm Andrew, and Bree and I are exploring window functions. They're a powerful way to calculate rankings, running totals, and comparisons between nearby rows without collapsing the detail rows.
+
+Bree: How is a window function different from GROUP BY?
+
+Andrew: GROUP BY normally returns one row per group. A window function computes a value over related rows but keeps each original row in the result. That lets you show an order and its customer's total side by side, for example.
+
+Bree: The OVER clause defines which rows are related?
+
+Andrew: Right. PARTITION BY creates independent groups, ORDER BY defines logical order within a group, and an optional frame narrows the rows considered for the current row. If you omit PARTITION BY, the entire result is one partition.
+
+Bree: Can you compare the ranking functions using tied sales?
+
+Andrew: ROW_NUMBER assigns a different sequence number to each row, although ties are arbitrary unless your ordering breaks them. RANK gives tied values the same rank and leaves gaps afterward, such as one, one, then three. DENSE_RANK also ties values, but continues without a gap: one, one, then two.
+
+Bree: And NTILE?
+
+Andrew: It splits ordered rows into a requested number of roughly equal buckets. It's useful for things like assigning customers to quartiles, but bucket sizes can differ by one row when the count doesn't divide evenly.
+
+Bree: What about SUM with OVER and ORDER BY?
+
+Andrew: That can produce a running or moving total. The frame matters. With ORDER BY and no explicit frame, an aggregate typically uses a RANGE frame through the current row. RANGE includes all peers with equal ordering values, so duplicate dates can get the same cumulative total.
+
+Bree: If I want one row at a time in the running sum, I should state ROWS?
+
+Andrew: Exactly. A frame such as ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW makes the row-by-row intent explicit. Add a tie-breaker to ORDER BY when you need a deterministic sequence.
+
+Bree: LAG and LEAD let me compare one row with the previous or next row?
+
+Andrew: Yes. They read values at an offset within the ordered partition, and can take a default for a missing preceding or following row. FIRST_VALUE and LAST_VALUE return values from the frame, so check that your frame actually includes the row you intend.
+
+Bree: Where can I filter on a ranking result? I can't just put it in WHERE, can I?
+
+Andrew: Window functions are evaluated after WHERE, GROUP BY, and HAVING. Put the window calculation in a CTE or derived table, then filter the result in an outer query. That's the standard pattern for the top few products per category.
+
+Bree: So the recipe is partition, order, and—when aggregating—choose the frame consciously.
+
+Andrew: Exactly. Keep every detail row with a window, use the right ranking behavior for ties, and make ROWS versus RANGE explicit when duplicate sort values matter.

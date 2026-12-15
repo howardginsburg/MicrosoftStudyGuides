@@ -1,0 +1,45 @@
+Andrew: I’m Andrew. We’ve talked about creating and editing images and video. Now let’s choose the controls that shape the output without assuming that every API uses the same vocabulary.
+
+Bree: I’m Bree. A design team asks for “the best quality” and “as many versions as possible,” but the project has a fixed budget and deadline. How should I turn that into settings?
+
+Andrew: Begin with the delivery requirement: where will the media appear, how large must it be, how long can it be, and how much review time is available? Then choose supported dimensions, duration, output count, and quality level for the selected model.
+
+Bree: What is the tradeoff with quality?
+
+Andrew: Higher-quality settings can improve detail or fidelity, but may take longer or cost more. For a large batch of rough concepts, a lower-cost setting may be a sensible first pass; a selected concept can then receive a more expensive final render. Verify the behavior for the deployed model rather than treating that pattern as universal.
+
+Bree: How do image controls differ from video controls?
+
+Andrew: Image requests commonly specify a combined size value and use an output count parameter. Video requests may specify width and height separately, use a different parameter for variants, and include duration. Parameter names, allowed values, and defaults are API-specific. Never copy a configuration from one media endpoint to another without checking it.
+
+Bree: What about file format?
+
+Andrew: Use a supported format that fits the consumer. A transparent image, a web thumbnail, and a video editor may need different output handling. Confirm whether the selected model returns encoded bytes or another representation, and make sure your application can decode and store it.
+
+Bree: How many variants should we request?
+
+Andrew: Enough to explore useful alternatives, not so many that review becomes expensive. A few distinct candidates can reveal different compositions. If the prompt is weak, generating dozens of versions simply multiplies the same uncertainty.
+
+Bree: What should an experiment change first?
+
+Andrew: Hold the prompt and model constant while you test a parameter, or hold the settings constant while you compare prompt wording. Record the results against quality, latency, cost, and constraint compliance. One-factor-at-a-time testing is easier to interpret than changing every knob simultaneously.
+
+Bree: Could output count affect our API quota?
+
+Andrew: It can affect the amount of work and cost. Check the current service quotas, model limits, and rate limits. Build queueing and error handling so bursts of generation requests do not overload your application or surprise the budget owner.
+
+Bree: What if the model doesn’t support one of the parameters we pass?
+
+Andrew: The request may fail, or a routing layer may omit unsupported optional parameters. Do not assume silent handling means the requested behavior occurred. Validate the response and inspect the actual model and settings used when the service exposes that information.
+
+Bree: Should we optimize cost before we know the image meets the brief?
+
+Andrew: First establish a quality baseline, then seek the least expensive settings that still meet it. For a safety- or brand-critical asset, human review and a higher-fidelity final step may be worth the added cost.
+
+Bree: So choosing controls is a product decision as much as an API decision.
+
+Andrew: Exactly. Match size, quality, count, duration, and format to the job; understand model-specific syntax; and measure the effect rather than trusting a setting name to tell the whole story.
+
+Bree: I’ll write down the outcome we need before choosing the knobs.
+
+Andrew: That’s the right order. Requirements first, settings second, measured results always.

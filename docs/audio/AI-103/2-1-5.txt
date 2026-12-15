@@ -1,0 +1,53 @@
+Andrew: Hi, I'm Andrew. Bree has a generative workflow and wants to connect it to application code without creating a tangle of credentials and endpoints.
+
+Bree: What role does the Foundry SDK play?
+
+Andrew: A project-oriented SDK gives code a convenient way to access supported Foundry operations through the project's endpoint. Depending on the language and package, it can expose project clients and higher-level operations for agents, evaluation, connections, or inference.
+
+Bree: Does one SDK handle every model call?
+
+Andrew: Not necessarily. Direct inference may use an OpenAI-compatible client, an Azure-specific client, or another supported inference package. Choose based on the endpoint and feature you need. Don't assume every client supports every model or Foundry feature.
+
+Bree: Our agent needs access to Azure AI Search and a third-party service. Where do connections come in?
+
+Andrew: A connection records how the project or workload reaches an external resource, including its endpoint and, when needed, authentication details. Connections can be configured through supported portal, CLI, SDK, or API workflows.
+
+Bree: If I create a connection, does the agent automatically understand how to use it?
+
+Andrew: No. The workflow still needs a tool or connector that defines what operations are available and how results are represented. A connection establishes access; a tool contract defines the action.
+
+Bree: What about using OpenAPI to connect to a custom endpoint?
+
+Andrew: Where supported, an OpenAPI definition can describe operations for a tool or connection. Keep the schema narrow, document inputs and outputs, and enforce authentication and authorization on the service itself.
+
+Bree: We want to stream tokens to the user. Is that a different model?
+
+Andrew: Streaming is a response-delivery mode supported by some APIs and clients. The application receives incremental events rather than waiting for the entire answer. It can improve perceived responsiveness, but you still need to handle completion, errors, cancellations, and partial output safely.
+
+Bree: Can the app stream a tool call as if it were already complete?
+
+Andrew: Tool-call events may arrive incrementally in some APIs. Assemble and validate the complete structured call before executing it. Never run a partially received argument as though it were a finished instruction.
+
+Bree: How do we protect credentials used by a connection?
+
+Andrew: Prefer managed identity or federated authentication when supported. If a connection requires a secret, store it in an approved secret manager, limit who can administer it, rotate it, and keep it out of source, prompts, and logs.
+
+Bree: Could an agent access a service just because the developer can?
+
+Andrew: Not necessarily. The workload identity needs the correct role, and the service may enforce separate permissions. Test from the deployed identity, not only from a developer's local session.
+
+Bree: What should an integration test verify?
+
+Andrew: Authentication, network reachability, request and response schemas, permission failures, rate limits, timeouts, and streaming behavior. Confirm that the application maps service errors into safe user-facing responses.
+
+Bree: How should we choose between direct SDK use and an agent framework?
+
+Andrew: Use the simplest surface that meets the need. A direct SDK call can be ideal for a controlled sequence. A framework can help when you need agent orchestration, state, or tools. Keep business authorization in trusted application code either way.
+
+Bree: So the SDK is the client, the connection is access configuration, and the tool defines what the agent can do.
+
+Andrew: Exactly. Keeping those roles separate makes integrations easier to test, secure, and change.
+
+Bree: And streaming improves the experience only when the app handles the full event lifecycle correctly.
+
+Andrew: Well said. That's how you connect a generative workflow without confusing convenience with control.

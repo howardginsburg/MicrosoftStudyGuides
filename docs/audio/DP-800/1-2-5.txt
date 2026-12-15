@@ -1,0 +1,37 @@
+Andrew: Hi, I'm Andrew, and this is our conversation about SQL triggers. Bree and I will separate trigger types, look at the inserted and deleted row sets, and discuss when a constraint is the better solution.
+
+Bree: What makes a trigger different from a stored procedure?
+
+Andrew: A trigger runs automatically when a configured event occurs. DML triggers respond to INSERT, UPDATE, or DELETE on a table or view. DDL triggers respond to schema events such as CREATE or ALTER, and can be scoped to a database or server. There are also logon triggers.
+
+Bree: What's the difference between AFTER and INSTEAD OF for DML?
+
+Andrew: An AFTER trigger runs after the modification and constraint checks succeed. An INSTEAD OF trigger replaces the original action; the trigger has to perform the intended write itself if a write should happen. INSTEAD OF triggers can also make a complex view updatable.
+
+Bree: Inside the trigger, I see references to inserted and deleted. Are they variables for one row?
+
+Andrew: Think of them as row sets. For an insert, inserted has the new rows. For a delete, deleted has the old rows. For an update, deleted has the before-images and inserted the after-images. A trigger fires once per statement, even if the statement affects many rows—or zero.
+
+Bree: Then code like SELECT @id = Id FROM inserted can quietly ignore rows in a multi-row update.
+
+Andrew: Exactly. Write set-based logic that joins inserted or deleted to the affected tables. For an update, join the two row sets by the key if you need to compare old and new values. Never assume a trigger runs once for every row.
+
+Bree: When is a trigger the right tool for enforcing a business rule?
+
+Andrew: First ask whether a CHECK, FOREIGN KEY, UNIQUE, or DEFAULT constraint can express it. Declarative constraints are clearer and usually more efficient. A trigger is useful for rules involving other rows or tables, auditing synchronous changes, or logic that constraints can't express.
+
+Bree: Does a trigger run in its own transaction?
+
+Andrew: No. It runs as part of the transaction that caused it. A rollback or an unhandled error in the trigger can undo the original statement, and expensive trigger work stretches the duration of every write.
+
+Bree: What if I need downstream systems to learn about changes without slowing every write?
+
+Andrew: Consider asynchronous change technologies. Change Tracking records which rows changed with relatively little detail, while Change Data Capture can capture changed column values from the log. They avoid putting all downstream processing in a trigger's synchronous write path.
+
+Bree: Can I have several AFTER triggers for the same table and action?
+
+Andrew: Yes. You can have multiple AFTER triggers, and SQL Server lets you designate first and last execution order. Only one INSTEAD OF trigger per action is allowed on an object. Recursive and nested triggers have configuration and depth limits, so avoid trigger chains that are hard to reason about.
+
+Bree: The simple rule is constraints first, triggers for the cases they can uniquely handle, and always assume a whole statement's worth of rows.
+
+Andrew: Well summarized. Treat inserted and deleted as sets, understand the transaction boundary, and keep trigger work lean. Those habits prevent both correctness bugs and the hard-to-diagnose slowdown that triggers can create.

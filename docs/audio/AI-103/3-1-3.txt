@@ -1,0 +1,45 @@
+Andrew: Hi, I’m Andrew. Let’s look at editing an image with a model. Sometimes we want a local change, like replacing a damaged label; other times we want a broad restyle.
+
+Bree: I’m Bree. How does an inpainting workflow tell the model which part of the picture to change?
+
+Andrew: It uses the original image plus a mask, when the selected API supports masked editing. The mask marks the region available for repainting. In the documented image-editing workflow, transparent pixels identify the area to regenerate, while opaque pixels indicate areas to preserve.
+
+Bree: So if I want a new mug on a table, I make the mask over the existing mug?
+
+Andrew: Right. Keep the mask aligned with the original dimensions, and cover the object plus enough surrounding area for a natural blend. If the selection is too tight, edges may look pasted on; if it is too broad, the model may change background details you wanted to keep.
+
+Bree: What does the text prompt add if the mask already picks the region?
+
+Andrew: It explains what should appear there and how it should fit the scene. For example, request a ceramic blue mug with soft window reflections, matching the table’s perspective and lighting. The mask says where the edit belongs; the prompt says what the edit should accomplish.
+
+Bree: What if I omit a mask?
+
+Andrew: In a prompt-driven edit, the model can apply changes across the image rather than targeting a specific patch. That may be useful for an overall style or content change, but it gives you less spatial control than a carefully designed mask.
+
+Bree: How is the image sent to the edits endpoint?
+
+Andrew: The documented editing request uses multipart form data for the image and optional mask, rather than sending all of it as ordinary JSON. Follow the current API contract for file names, format, dimensions, and supported model options.
+
+Bree: Why is this different from a normal generation request?
+
+Andrew: A generation request starts with a text brief and creates an image; an editing request includes source media that the model must interpret and modify. That affects how you manage the input file, mask alignment, and the expectation that some original content should remain recognizable.
+
+Bree: What’s a good way to refine a poor result?
+
+Andrew: First inspect the mask: does it include all the pixels that need to change, and exclude what must remain? Then make the prompt more specific about the desired object and surrounding context. Change one variable at a time and preserve the original source so you can compare outputs.
+
+Bree: Could the model accidentally alter something outside the mask?
+
+Andrew: It can; a mask is a control, not a perfect guarantee. Review the full image for boundary changes and unintended edits. If the requirement is exact preservation—such as a serial number or legal text—use a deterministic image-editing tool or human compositor for that region.
+
+Bree: What should we log for repeatability?
+
+Andrew: Keep the source asset reference, prompt version, mask version, model, settings, and output review status. Store these securely and only as long as needed. This makes it possible to reproduce or investigate an edit without collecting unrelated user data.
+
+Bree: How do you handle intellectual property and people in reference photos?
+
+Andrew: Confirm you have the right to use the source image, follow consent and privacy rules, and apply the service’s content restrictions. Editing does not remove responsibility for the original material or the resulting image.
+
+Bree: So inpainting is a location-aware edit: the mask defines a region and the prompt describes the intended replacement.
+
+Andrew: Exactly. Mask carefully, prompt with context, and review the entire result because local editing can have effects beyond the pixels you meant to change.

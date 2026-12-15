@@ -1,0 +1,29 @@
+Andrew: A team is reviewing its Cosmos DB account and asks, “Which settings belong to the account, and which belong to the container?” Bree, let's sort it out.
+
+Bree: The account is the broad boundary. I'd expect it to control regions, account-wide consistency defaults, write-region configuration, networking, authentication options, and backup policy.
+
+Andrew: Good. Those choices affect where the account is available and how applications reach it. They aren't settings you normally tune independently for each container.
+
+Bree: A container is closer to the data model: it owns its partition-key definition, indexing policy, default time to live, and container-specific policies such as unique keys.
+
+Andrew: Exactly. A useful way to remember it is: account settings describe the service's regional and access posture; container settings describe how a collection of items is routed, indexed, and governed.
+
+Bree: Consistency is slightly subtle. The default level is on the account, but a client can relax reads for itself. It can't strengthen them above that default.
+
+Andrew: Right. Don't confuse that client-level override with changing the account's default. And don't confuse throughput with consistency: throughput can be configured at the database or container scope, while the consistency default is account-level.
+
+Bree: What about a container that needs a unique value, like one membership number per customer partition?
+
+Andrew: Unique-key policy is defined when the container is created, and uniqueness is scoped to the logical partition. Plan for it up front; you can't add or redefine that policy on an existing container as if it were an ordinary mutable setting.
+
+Bree: The partition-key path is also a creation-time commitment. If the access pattern changes later, I need a new container and a data migration rather than editing the path in place.
+
+Andrew: Correct. Some policies, such as an indexing policy or default TTL, can be changed later. But changes may have processing implications, and a unique key or partition-key design needs more planning.
+
+Bree: If the account uses vector or full-text indexing, there may also be an account capability that must be enabled before the container policy can use it.
+
+Andrew: Yes. That's another useful scope distinction: a container's feature policy may depend on an account-level capability. Check both layers when a feature isn't available.
+
+Bree: So when a requirement says “private endpoint,” “backup mode,” or “which regions,” think account. When it says “partition key,” “index,” “TTL,” or “unique value within this partition,” think container.
+
+Andrew: Nicely put. Identify the scope first, then check whether the setting is mutable. That avoids trying to solve a design-time decision with a runtime configuration change.

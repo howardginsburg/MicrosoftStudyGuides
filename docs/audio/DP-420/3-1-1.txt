@@ -1,0 +1,37 @@
+Andrew: Welcome in. I’m Andrew, and today Bree and I are searching text inside Azure Cosmos DB for NoSQL. We’ll distinguish lexical search from semantic search and walk through what makes full-text search different from simply asking whether a field contains a string.
+
+Bree: I’m Bree. If a shopper types a model number, product name, or exact error phrase, I want the matching words to matter. A vector search might find something conceptually similar, but it could miss the precise phrase.
+
+Andrew: That’s where full-text search is useful. It is lexical retrieval: the database analyzes text into terms, applies language-aware processing such as tokenization and stemming, and can remove English stop words. It uses BM25 scoring to rank documents by relevance.
+
+Bree: BM25 considers more than whether a word appears once, right? Repeated query terms can matter, but common terms should carry less weight, and a long document shouldn’t win just because it has more words.
+
+Andrew: Exactly. BM25 balances term frequency, inverse document frequency, and document length. It’s a strong fit for matching words and phrases, while vector search is designed to find semantic closeness even when the wording differs.
+
+Bree: What does the container need before I expect a full-text query to be efficient?
+
+Andrew: Configure both a full-text policy and a full-text index. The policy lists the text paths and the language used to analyze them, plus a default language. The indexing policy lists those paths under fullTextIndexes. You can technically issue full-text functions without those configurations, but the query won’t use the specialized index and can cost more RUs and take longer.
+
+Bree: So I should decide which fields are searchable rather than assuming every string in every item is automatically full-text indexed.
+
+Andrew: Right. For a support-ticket container, perhaps `/subject` and `/description` are searchable, each with a language setting. If tags are stored in an array, the policy can use array-path notation to include the text values. The chosen policy should mirror what users are actually allowed to search.
+
+Bree: Which functions do I use for matching? I’ve seen several names.
+
+Andrew: FullTextContains checks whether a text property contains the specified term or phrase. FullTextContainsAll requires every supplied term, though they don’t need to appear together. FullTextContainsAny matches one or more of the supplied terms. FullTextScore gives a relevance score that you can use to rank results.
+
+Bree: And I can use FullTextScore with ORDER BY RANK, so the more relevant documents appear earlier. That ranking is not the same as sorting alphabetically by title.
+
+Andrew: Exactly. A useful scenario is a help desk searching for a precise error code and a related phrase. Full-text search can prioritize documents containing those words, while ordinary WHERE filters can still narrow by product, tenant, or date.
+
+Bree: What about spelling mistakes? If someone types “bycycle” instead of “bicycle,” can the lexical query recover?
+
+Andrew: Full-text search supports a fuzzy matching option with a small edit distance. That can help with typos, but treat it as a bounded feature rather than an unrestricted “understand everything” switch. Test the behavior with the vocabulary your users actually type.
+
+Bree: And faceted results, like counting matching products by category?
+
+Andrew: There isn’t a separate dedicated faceting operator in the described pattern. You can combine a full-text predicate with standard grouping and aggregation, such as grouping matching results by category and counting them.
+
+Bree: Then the boundary is clear. Use full-text when the words themselves are important; use vector search when meaning and paraphrase matter; combine both when neither signal alone is enough.
+
+Andrew: Well said. Define the searchable text paths, index them, choose the right full-text function, and rank with relevance when order matters. That gives the application a useful search experience without making every text lookup an expensive scan.

@@ -1,0 +1,65 @@
+Andrew: Welcome to the DP-800 audio classroom. I'm Andrew. Today we're storing and indexing JSON in SQL databases, and we'll follow a product catalog as its attributes evolve.
+
+Bree: I'm Bree. If a relational database already has columns, why store JSON at all?
+
+Andrew: Some attributes vary substantially between products or change more often than the common schema. You might keep product identifiers and frequently joined fields in ordinary typed columns, while a JSON document holds the flexible details. That doesn't remove the need for validation, access controls, or a good relational design.
+
+Bree: Let's say a product has a color and a size inside its document. Can I filter on the color without reading the whole JSON string in my application?
+
+Andrew: Yes. SQL provides functions such as JSON_VALUE to extract a scalar from a path in a document. You can use the expression in a predicate. For objects and arrays, other JSON functions serve different purposes, so choose the one that matches the shape of the result you need.
+
+Bree: Where does the document live? Is JSON always stored in a text column?
+
+Andrew: On older SQL Server versions, JSON is commonly stored as text, such as nvarchar. Newer supported platforms also offer a native JSON type that stores a parsed binary representation. Availability varies by product and version, so check the target platform and managed instance update policy.
+
+Bree: What does the native type buy us?
+
+Andrew: The document is validated on input and is already parsed for later operations. It can provide more efficient reads and storage, and its modify method can update an individual value more efficiently in supported cases. Don't assume every change can be made in place; the details depend on the value being changed.
+
+Bree: Does the native type accept any valid JSON value?
+
+Andrew: The top-level document must be an object or an array. A top-level JSON string, number, boolean, or JSON null isn't accepted as a document. That's separate from SQL NULL: a nullable JSON column can contain SQL NULL, so use NOT NULL if a document is mandatory.
+
+Bree: With text storage, how do I reject malformed documents?
+
+Andrew: A CHECK constraint using ISJSON can validate the text. Be careful with nullability: a check alone doesn't make a column required. Add NOT NULL if missing documents aren't allowed, and choose the appropriate ISJSON type constraint for your requirement and platform.
+
+Bree: Now for performance. Our older SQL Server stores product details as text. Nearly every search filters by the same color property. How can we avoid scanning all the documents?
+
+Andrew: Expose that property through a computed column using JSON_VALUE, then create a regular index on the computed column. Use a sensible bounded type or another appropriate typed conversion when possible, and ensure the expression used by the query matches the indexed expression.
+
+Bree: Why pay attention to the return type?
+
+Andrew: Without an appropriate conversion, JSON_VALUE can return a long nvarchar value. Standard index keys have size limits; oversized values can cause write failures. Select a type that fits the real data, and make sure the conversion doesn't silently change the meaning of your values.
+
+Bree: Does creating that index guarantee every search will use it?
+
+Andrew: No. The optimizer considers the query, expression, data distribution, and cost. Verify the actual plan on representative data. If a query needs other columns too, included columns may help cover it, but a wider index adds storage and write overhead.
+
+Bree: What if we have the native JSON type and users search many different properties?
+
+Andrew: On a supported platform, consider a JSON index. It indexes paths in a native JSON column and can optimize supported predicates involving functions such as JSON_VALUE, JSON_PATH_EXISTS, and JSON_CONTAINS. One index can help multiple property searches without defining a separate computed column for each one.
+
+Bree: Are there prerequisites?
+
+Andrew: Yes. The table must have a clustered primary key, and the index is created on a native JSON column. You can target particular paths, or use the default path to index the document. Check the current syntax and limitations for your platform, including index-build behavior.
+
+Bree: Could I create that JSON index on SQL Server 2019?
+
+Andrew: No. SQL Server 2022 and earlier don't support the native JSON index. For a known property stored as text, the computed-column and regular-index approach is the relevant pattern.
+
+Bree: What about multiple indexed paths? Could I list both a parent path and one of its child paths?
+
+Andrew: Not in the same JSON index path list when they overlap. A parent path recursively covers its descendants, so the overlapping child path is rejected. Plan the paths around the queries you actually need to support.
+
+Bree: One more operational question. If I use a SQL database in Fabric, does storing a native JSON column affect OneLake mirroring?
+
+Andrew: It can. Feature and mirroring limitations can differ from the database engine's query capabilities, so verify the current Fabric limitations before making that a dependency of your analytics architecture.
+
+Bree: Let's finish with a quick test. Text storage and a frequently searched property on an older server?
+
+Andrew: Validate the text, expose the property with an appropriately typed computed column, and consider a standard index on it.
+
+Bree: Native JSON on a supported platform with searches over many paths?
+
+Andrew: Consider a JSON index, check the clustered primary key prerequisite and path coverage, and verify the plans. Whatever you choose, remember that validation, nullability, indexing, and platform availability are separate decisions.

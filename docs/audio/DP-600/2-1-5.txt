@@ -1,0 +1,49 @@
+Andrew: Welcome back to the Fabric analytics audio classroom. I'm Andrew. Today we're connecting two ideas that sound similar but solve different problems: exposing data through OneLake and choosing Direct Lake for a semantic model.
+
+Bree: And I'm Bree. Let's begin in an Eventhouse. We have telemetry arriving in a KQL database, and a reporting team wants to analyze it with Spark and Power BI. Do they need to build a second ingestion pipeline?
+
+Andrew: Not necessarily. Enable OneLake availability for the KQL database or a particular table. Fabric makes its data available in OneLake in Delta Lake format, so other Fabric engines can read it. Think of it as a synchronized, logical representation alongside the Eventhouse's native storage, not a way to turn the KQL database into a writable Spark table.
+
+Bree: So the KQL database remains the place where the events are managed, and OneLake makes those events accessible to other engines?
+
+Andrew: Exactly. You can use the Delta representation from a notebook, a Warehouse, a Lakehouse, or Power BI with Direct Lake. It can also be exposed through the SQL analytics endpoint when both OneLake availability and schema synchronization are enabled.
+
+Bree: Can I enable it for one sensitive table without changing every table in the database?
+
+Andrew: Yes. You can enable availability at the database level or at an individual table. Database-level availability applies to new tables, and you can choose whether to include existing tables as historical backfill. Table-level availability limits it to the selected table.
+
+Bree: What happens when new events arrive? Do I need to schedule a copy job to keep the Delta files current?
+
+Andrew: No separate copy pipeline is required. Eventhouse keeps the OneLake representation synchronized, and current documentation describes newly ingested data as available near real time. The database's retention policy also applies to the OneLake data, so it isn't an independent archive with unlimited retention.
+
+Bree: And if a notebook reads those Delta tables, can it write changes back into the original KQL table?
+
+Andrew: No. Availability is a one-way exposure from KQL data to OneLake. It doesn't make the Eventhouse table writable through Spark, and it doesn't change the Eventhouse into a general-purpose relational database.
+
+Bree: I also hear about OneLake integration for semantic models. Is that the same thing?
+
+Andrew: It uses the same shared storage foundation, but it does a different job. Semantic model OneLake integration exports eligible imported model tables as Delta tables. Other workloads can then read the exported data that powers the model's reports, or create shortcuts to it.
+
+Bree: What needs to be true before I turn that on?
+
+Andrew: The model must be an import semantic model in a workspace on a supported Power BI Premium P or Fabric F capacity. Pro, Premium Per User, and Embedded A or EM capacities aren't supported. You enable the setting in the model's settings, and at least one successful manual or scheduled model refresh is needed to write the imported data to OneLake.
+
+Bree: Does this export include every object in a model, like measures?
+
+Andrew: No. It's imported table data that is exported. Measures are calculations, not stored table rows; DirectQuery and some other table types also aren't exported. Access is governed separately, so check the model's permissions and any row-level or object-level security before offering downstream access.
+
+Bree: Then where does Direct Lake fit? Is it simply another name for exporting imported tables?
+
+Andrew: No. Direct Lake is a semantic-model storage mode that reads Delta tables in OneLake without maintaining a separate imported copy of those source tables. Its data is loaded into the in-memory columnar engine to serve interactive queries. That is different from exporting an import model's data for other consumers.
+
+Bree: And a Direct Lake refresh isn't a full import refresh?
+
+Andrew: Right. A Direct Lake refresh, often called framing, advances the model's metadata reference to newer Delta table versions. It isn't the same as re-importing every source row. Depending on the model, capacity, and storage conditions, Direct Lake can fall back to DirectQuery, so don't assume every query always follows the same execution path.
+
+Bree: Let me check that distinction. Eventhouse availability exposes KQL data as Delta for other engines. Semantic model integration exports imported model tables to Delta. Direct Lake reads Delta as a semantic model mode.
+
+Andrew: Perfect. When a team asks for notebook access to the data behind an import model, look at OneLake integration and its capacity, refresh, and permission requirements. When a team wants a semantic model to query lake data without a separate imported copy, consider Direct Lake. For Eventhouse data, first make sure OneLake availability is enabled.
+
+Bree: And none of those steps lets Spark write back into the original KQL table. That's the detail I'll remember.
+
+Andrew: Exactly. Shared access is the theme; the direction of data flow and the semantic model's storage mode are the important distinctions.

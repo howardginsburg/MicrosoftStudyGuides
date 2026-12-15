@@ -1,0 +1,33 @@
+Andrew: Welcome back to the Cosmos DB workshop. Today, Bree and I are untangling consistency: what a read is allowed to see, and what you give up to make that guarantee stronger.
+
+Bree: I keep picturing replicas disagreeing. If I update a shopping cart and immediately read it, I want my change back. But a dashboard showing an older count for a moment might be fine.
+
+Andrew: That distinction is exactly why there are five consistency levels. Strong is the strictest: a read returns the latest committed write, in a linearizable order. At the other end, Eventual makes no ordering promise; once writes stop, replicas converge.
+
+Bree: And the three in the middle are not just different names for “mostly current,” right?
+
+Andrew: Right. Bounded staleness puts a ceiling on lag, measured by a version count or elapsed time. Consistent prefix preserves write order, so readers won't see later writes without earlier ones, but they might see an older prefix. Session gives useful guarantees within a session, including read-your-writes and monotonic reads.
+
+Bree: So for my cart, Session is a natural fit. If I change a profile and load it again, my own update should be visible without forcing every reader around the world to wait for the newest write.
+
+Andrew: Exactly. Session is also the default for new accounts. The default is configured at the account, and a client or request can relax it to a weaker level. It cannot ask for stronger consistency than the account allows.
+
+Bree: What if my web app has several instances behind a load balancer? The write might reach one instance, then the next read lands on another.
+
+Andrew: Session consistency uses a session token to carry that read-your-writes guarantee. A single client instance manages tokens for you. Across independent app instances, pass the token from the write response to the later read when you need the guarantee to follow the user.
+
+Bree: That sounds more targeted than switching the whole account to Strong just because one user occasionally sees a stale profile.
+
+Andrew: It is. Strong and Bounded staleness reads consult two replicas, so their read RU charge is roughly twice that of Session, Consistent prefix, or Eventual. Write RU charges don't double just because you choose a stronger level, though Strong can increase write latency because writes must be committed across regions.
+
+Bree: And if the account has multiple write regions, Strong isn't an option?
+
+Andrew: Correct. Multi-region writes and Strong consistency can't be combined. If a scenario asks for both, recognize the incompatibility rather than trying to override the level on one client.
+
+Bree: Let me try the quick choices. A global ledger that needs the latest committed value points toward Strong, if its write-region design supports it. A feed that needs order but tolerates lag points toward Consistent prefix.
+
+Andrew: Nicely put. For bounded, predictable lag, consider Bounded staleness. For normal user interactions that need read-your-writes, Session is often the practical balance. For data that can arrive in any order and converge later, Eventual may reduce read cost and latency.
+
+Bree: The key is to name the guarantee first, then consider latency and RU cost. And if only one workflow needs weaker reads, relax that workflow rather than weakening the whole account.
+
+Andrew: Exactly. Consistency is a workload choice, not a contest to pick the strongest setting. Match the promise to what the application actually needs.

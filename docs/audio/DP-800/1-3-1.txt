@@ -1,0 +1,33 @@
+Andrew: Welcome. I'm Andrew, and today Bree and I are making common table expressions less mysterious. We'll compare them with temporary tables and use a recursive CTE to walk a hierarchy.
+
+Bree: A CTE looks like a temporary table declared with WITH. Does SQL Server store its rows somewhere?
+
+Andrew: Usually not. A common table expression is a named query expression with the scope of one following statement. The optimizer expands it into that statement; its name is a readability tool, not a promise of stored intermediate results.
+
+Bree: So if I reference the same CTE twice, do I get one calculation reused?
+
+Andrew: Not necessarily. The underlying definition can be re-executed for each reference. If an expensive intermediate result must be reused several times, or across multiple statements, a temporary table may be a better fit because it materializes rows and can have indexes and statistics.
+
+Bree: Can I define several CTEs in the same WITH clause?
+
+Andrew: Yes. Separate them with commas. A later CTE can refer to an earlier one, and the final statement can refer to the named results. The CTE must be followed by one SELECT, INSERT, UPDATE, DELETE, or MERGE statement that uses it.
+
+Bree: I sometimes get a syntax error when a CTE begins a batch.
+
+Andrew: The statement before WITH must end with a semicolon. Developers often write semicolon-WITH defensively when they don't control what came before it.
+
+Bree: How does recursion fit this structure?
+
+Andrew: A recursive CTE has an anchor member that supplies the starting rows, then a recursive member that refers to the CTE and produces the next level. SQL Server repeats that member over the previous level until it returns no more rows.
+
+Bree: Could I use that for an employee reporting tree?
+
+Andrew: Sure. Start with the top-level manager, then join each current manager to employees who report to them. Each iteration adds the next layer. Similar patterns can walk folders or bills of materials.
+
+Bree: What prevents a bad relationship cycle from running forever?
+
+Andrew: SQL Server defaults to a maximum recursion depth of 100. You can place OPTION (MAXRECURSION n) on the outer statement to choose a different limit up to 32,767. A value of zero removes the limit, so use that only when you have another reliable termination condition.
+
+Bree: And a nonrecursive CTE is similar to a derived table, but it has a name I can use more than once in the same statement.
+
+Andrew: That's the useful comparison. Use CTEs to make a one-statement query clearer, recursive CTEs to traverse a hierarchy with a deliberate stopping condition, and temporary tables when you need materialization or reuse. The syntax can look table-like without carrying table storage semantics.

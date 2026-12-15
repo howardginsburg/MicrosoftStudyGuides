@@ -1,0 +1,37 @@
+Andrew: I'm Andrew. Imagine embedding a whole operations manual as one vector. A question about battery warranty would have to compete with every other topic in that manual. Chunking gives each focused passage its own searchable representation.
+
+Bree: I'm Bree. So a passage about warranty terms can be retrieved without sending the entire manual to the model?
+
+Andrew: Exactly. Smaller context can improve relevance, reduce prompt tokens, and lower generation cost. But make chunks too small and you strip away context the answer needs.
+
+Bree: And overlap is the little repeated section between neighboring chunks?
+
+Andrew: Yes. Suppose a sentence begins near the end of one chunk and continues in the next. Overlap can keep enough of that boundary in both chunks for a search to find the complete idea. The tradeoff is more repeated text, more embeddings, and more storage.
+
+Bree: How do I choose a size? Is there one ideal number?
+
+Andrew: There isn't. Fixed-size chunks are predictable. Structural chunking follows headings, paragraphs, or pages. Semantic chunking tries to split where the topic changes. Measure retrieval on the questions people actually ask, adjusting chunk size and overlap until the retrieved passages have enough meaning without wasting context.
+
+Bree: Does the SQL engine have a function for this?
+
+Andrew: On supported SQL Database Engine platforms, AI_GENERATE_CHUNKS returns a rowset of chunks. It currently offers fixed chunking. Use CROSS APPLY to invoke it for each source row.
+
+Bree: What does “fixed size” mean here? The embedding model works in tokens, right?
+
+Andrew: The SQL chunk size is a character count, not a token count. Overlap is a whole-number percentage of that chunk size and can be set from zero through fifty percent. Choose a size that also respects the model's token limit after you account for language and formatting.
+
+Bree: What comes back with each chunk besides the text?
+
+Andrew: You get the chunk text, its order, its offset in the original source, and its length. You can optionally request a chunk-set identifier to group chunks produced from the same source row.
+
+Bree: Where should those results live?
+
+Andrew: A child table is a practical design. Store the parent document key, chunk order and offset, chunk text, and eventually its vector. The parent key lets you retrieve the original title and metadata, apply security filters, cite provenance, and delete or rebuild all chunks when the source document changes.
+
+Bree: If I change the chunking rules later, I shouldn't mix old chunks with new ones unnoticed.
+
+Andrew: Right. Keep a version or pipeline marker so you can rebuild in a controlled way. Evaluate the new boundaries against real retrieval questions before making them the only searchable representation.
+
+Bree: So chunking is not just chopping text at arbitrary lengths. It is balancing context, search precision, token budget, and maintenance.
+
+Andrew: Well said. Tune chunking as part of retrieval quality, preserve the link back to the source, and remember that a character-based chunk size is not a guarantee of any particular token count.

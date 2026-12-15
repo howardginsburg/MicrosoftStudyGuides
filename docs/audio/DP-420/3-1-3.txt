@@ -1,0 +1,33 @@
+Andrew: Welcome back. I’m Andrew, and Bree and I are untangling two things that both get called partitioning in vector-search conversations. One distributes Cosmos DB data and throughput; the other can divide a DiskANN vector index into focused shards.
+
+Bree: I’m Bree. The container partition key distributes items and request load across physical partitions. That influences storage scale and RU distribution, and a query that includes the partition key can be routed more narrowly.
+
+Andrew: Exactly. Without a partition-key filter, a vector query may have to search across multiple physical partitions and merge candidate results. The container’s partition key is part of the overall data model, and it affects more than vector search.
+
+Bree: Sharded DiskANN is a separate choice. I can set the optional vectorIndexShardKey in the vector index policy to point at a document property, such as tenantId or category.
+
+Andrew: Right. The engine can build a separate DiskANN graph for each distinct value of that property within the relevant physical partition. This is not a replacement for the container partition key, and it doesn’t move documents between physical partitions. It gives the vector index another way to focus its search.
+
+Bree: So if a SaaS application stores vectors for several tenants, I might shard the index by tenantId. Then my query should include a filter on that same property.
+
+Andrew: Yes. A shard key by itself doesn’t magically tell every query which tenant it wants. The WHERE filter, such as tenantId equals the authenticated tenant, lets the search focus on the corresponding shard. That can mean less graph traversal, lower latency and RU cost, and better recall within the intended subset.
+
+Bree: Better recall sounds surprising. Wouldn’t an approximate index over all tenants still find the nearest neighbors?
+
+Andrew: It may, but neighbors from unrelated tenants can crowd the global candidate set. A focused shard makes the approximate search operate on a smaller, relevant population. That can improve the quality of the top results for that scope, as well as efficiency.
+
+Bree: It also sounds like a useful isolation aid. But I shouldn’t treat the index shard as my authorization boundary.
+
+Andrew: Exactly. Enforce tenant access in the application and with your security design. A vector shard helps target data and manage search; it doesn’t replace trusted identity, authorization checks, or a carefully written tenant filter.
+
+Bree: Could I use the partition key itself as the vector shard key?
+
+Andrew: The shard-key property can be any document property, including the partition-key property. Consider the query shape and cardinality before choosing. A property with an enormous number of distinct values might create a different operational profile from a manageable set of tenant or category values.
+
+Bree: This distinction helps in an exam question. If the task is distributing storage and RUs, think container partition key. If the task is making DiskANN search focus on a tenant or category within a partition, think vectorIndexShardKey.
+
+Andrew: Exactly. And when the query already knows a tenant ID, include the matching filter so the engine can take advantage of the shard. If the query needs global results across every tenant, sharding doesn’t remove the need to examine the relevant shards.
+
+Bree: Before adopting it, I’d test recall, latency, and RU cost using realistic tenant sizes and query filters, not only a toy dataset.
+
+Andrew: That’s the right engineering approach. The two mechanisms work at different levels: a logical data-distribution and routing decision for the container, and an optional subdivision of each DiskANN graph for vector-search focus. Keep both meanings separate and design them around the actual query.

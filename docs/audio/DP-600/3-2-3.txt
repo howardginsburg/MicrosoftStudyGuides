@@ -1,0 +1,53 @@
+Andrew: Welcome. I'm Andrew, and Bree and I are exploring how Direct Lake refresh, column loading, and DirectQuery fallback work.
+
+Bree: I'm Bree. Direct Lake uses Delta tables in OneLake. Does the semantic model import every row before a user can query it?
+
+Andrew: No. When a query needs a column that isn't already resident, the engine can load that column's data from OneLake. That on-demand process is called transcoding. It loads the columns needed by the query rather than demanding that every model column be loaded at once.
+
+Bree: Then what happens when I refresh a Direct Lake semantic model?
+
+Andrew: The operation is called framing. The model reads the Delta metadata and updates its references to the latest Parquet files. It's usually much faster than reloading all the data in Import mode because it primarily updates metadata.
+
+Bree: Does that mean a query always sees the most recent file written to OneLake?
+
+Andrew: It sees data as of the most recent successful framing point. If an ETL process is still writing, a model that hasn't been reframed won't necessarily see those later changes. That point-in-time boundary can actually help provide consistent results during a long data-preparation process.
+
+Bree: What happens to columns already in memory after framing?
+
+Andrew: If their underlying data changed, affected column segments may be evicted so they can be loaded again. Direct Lake can preserve dictionaries in many cases, which reduces how much needs to be rebuilt. Columns can also be evicted due to memory pressure or inactivity.
+
+Bree: Is framing always manual?
+
+Andrew: No. The semantic model has a setting to keep Direct Lake data up to date, enabled by default. It can automatically frame when underlying Delta tables change. Disable automatic updates when you need to control exactly when new data becomes visible, such as during a multi-step ETL load.
+
+Bree: I heard that Direct Lake can fall back to DirectQuery. Does that happen to every Direct Lake model?
+
+Andrew: No. Fallback applies to Direct Lake on the SQL analytics endpoint. Direct Lake on OneLake does not support DirectQuery fallback and operates in DirectLakeOnly mode.
+
+Bree: What conditions can cause the SQL endpoint version to fall back?
+
+Andrew: Endpoint-level SQL security such as RLS, OLS, or dynamic data masking can trigger it. A table based on an unmaterialized SQL view, a table exceeding capacity guardrails, or a model that hasn't been framed after a source change can also prevent Direct Lake mode.
+
+Bree: What is the default behavior when one of those conditions exists?
+
+Andrew: The DirectLakeBehavior property defaults to Automatic, which silently falls back to DirectQuery so reports continue to work, though performance may be slower. That's useful for production continuity but can hide a configuration issue during development.
+
+Bree: Can I make the issue visible instead?
+
+Andrew: Set DirectLakeBehavior to DirectLakeOnly while developing. Queries fail when Direct Lake can't be used, which exposes the problem. DirectQueryOnly is another option when you want to measure an always-DirectQuery baseline.
+
+Bree: How can I find the reason a table fell back?
+
+Andrew: Run the DAX query EVALUATE TABLETRAITS. Look at the DirectLakeFallbackInfo column. A value of None indicates that the table is currently using Direct Lake mode.
+
+Bree: What's the general approach to fixing a fallback?
+
+Andrew: Refresh to frame tables that haven't been framed. Materialize a SQL view as a Delta table if that fits the design. Move SQL endpoint security into semantic-model security where appropriate, or accept the fallback if endpoint security is required. If a Delta table exceeds guardrails, optimize its layout or evaluate a larger capacity.
+
+Bree: Guardrails can also affect framing itself, right?
+
+Andrew: Yes. If a Delta table exceeds capacity limits, framing can fail. The exact constraints depend on the Fabric capacity and table characteristics, so monitor those limits rather than assuming any table size will work.
+
+Bree: So framing updates the point-in-time view, transcoding loads needed columns, and fallback is specifically part of the SQL endpoint path.
+
+Andrew: Exactly. Keep automatic update behavior aligned with your data pipeline, then monitor whether queries are staying in Direct Lake as intended.

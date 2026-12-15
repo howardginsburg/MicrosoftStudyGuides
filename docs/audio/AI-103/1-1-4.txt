@@ -1,0 +1,47 @@
+Andrew: I'm Andrew. Today Bree and I are looking at memory, tools, and knowledge in agent solutions—three ideas that can sound alike until something goes wrong.
+
+Bree: A user asks an assistant to remember a preference. Is that the same thing as keeping the conversation history?
+
+Andrew: No. Conversation history is short-term context for the current thread. It lets the agent respond coherently to earlier turns, subject to the model's context limits and the service's thread behavior.
+
+Bree: And a durable memory?
+
+Andrew: That's information intentionally retained across conversations, such as a user's preferred units, if the product and privacy policy allow it. Some managed memory capabilities may be preview or may have specific setup requirements. Decide what should be remembered, how long it should persist, and how a user can correct or delete it.
+
+Bree: If I just keep appending every conversation to the prompt, that's a bad memory system?
+
+Andrew: Usually. It grows without bound, may include irrelevant or sensitive details, and can exceed context limits. Summarize or retrieve selected facts with explicit retention and access rules instead of treating all history as equally useful.
+
+Bree: Now tools. What makes a tool different from knowledge?
+
+Andrew: Knowledge tools retrieve information. A search tool might return relevant passages; a file search tool might locate material in an approved collection. Action tools do something—create a ticket, send a message, or update a record. Actions have consequences, so validate their inputs and permissions more carefully.
+
+Bree: Could an agent use both in one turn?
+
+Andrew: Yes. It might retrieve a policy, check a record through an authorized function, and then draft a response. The application or agent framework controls which tools are available and how results return. Tool access should be limited to what the task requires.
+
+Bree: Does connecting an agent to a search index automatically make that index safe?
+
+Andrew: No. The search service needs its own identity, role assignments, and content access model. A connection is configuration, not proof that every user should see every document. Confirm whether retrieval respects end-user permissions or uses a service identity with carefully scoped access.
+
+Bree: I also see agent conversations, runs, and individual steps mentioned in the service. How should I picture those?
+
+Andrew: A conversation is the ongoing thread. A run is an execution in response to a request. Within that run, steps can record messages and tool activity. Those concepts help separate persistent context from a particular attempt to answer.
+
+Bree: Suppose an agent must remember that a customer prefers email, but only use it for that customer's account. What should the design protect?
+
+Andrew: Tie the memory to the right identity and tenant, avoid mixing users' facts, disclose the memory behavior, and provide deletion or correction where required. Don't store secrets or sensitive data merely because memory is convenient.
+
+Bree: How do connected agents fit in?
+
+Andrew: A specialized agent can handle a bounded subtask and return its result to a coordinating agent. That can organize complex workflows, but every agent-to-agent boundary needs clear responsibilities, permissions, and traceability. More agents mean more places to inspect.
+
+Bree: So memory supplies selected context, knowledge tools find information, and action tools change the world.
+
+Andrew: Exactly. Keep those roles distinct. Use the least powerful tool that meets the need, and require explicit confirmation or approval for high-impact actions.
+
+Bree: A good design question is not just “Can the agent remember or call this?” It's “Should it, for whom, and under what controls?”
+
+Andrew: That's the right question. With scope, retention, authorization, and auditability in place, these capabilities can make agents useful without making them careless.
+
+Bree: Thanks, Andrew. Next we'll zoom out from one agent to the Azure resources around it.

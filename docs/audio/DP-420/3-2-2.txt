@@ -1,0 +1,37 @@
+Andrew: I’m Andrew, and Bree and I are implementing conversation state for an assistant that needs to resume after a browser closes or an application instance is replaced. We’ll focus on the short-term transcript: who said what, in which thread, and in what order.
+
+Bree: I’m Bree. My first instinct was to store the entire conversation as one JSON item. It’s simple at the beginning, but a long-running conversation can become a very large document with frequent rewrites.
+
+Andrew: That’s why a common pattern is one item per turn, or per exchange. Each record can carry a threadId, a monotonically increasing turnIndex, role, content, timestamp, and trusted tenant or user identifiers.
+
+Bree: Then an agent can ask for the latest N turns in a thread without rewriting the full transcript. It also avoids letting one conversation document grow without bound toward the item-size limit.
+
+Andrew: Exactly. Keep the ordering explicit. Timestamps help with chronology, but a turn index gives the application a direct way to order messages consistently, even when timestamps have the same resolution or arrive unexpectedly.
+
+Bree: What should be the partition key? If all turns for a thread are together, reading that thread’s history can be a targeted query.
+
+Andrew: A thread identifier is a natural key for a single-tenant app. In a multitenant design, consider a hierarchical key such as tenant, user, and thread. It can support tenant-scoped operations while keeping a thread’s turns colocated. Choose based on both read patterns and expected growth.
+
+Bree: A hierarchical partition key can have up to three levels, and the full key path matters for logical partition storage limits. I shouldn’t blindly put every conversation for a huge tenant into one single-level logical partition.
+
+Andrew: Right. Estimate conversation volume and retention. Use queries that include the relevant partition key values where possible, and avoid broad cross-partition reads when the application only needs one user’s current thread.
+
+Bree: Concurrent requests could try to update or append the same conversation state at once. How do I avoid losing an update?
+
+Andrew: Use an appropriate concurrency strategy. Cosmos DB exposes item versions through ETags, so conditional writes can detect that another process changed the item. For multiple operations that must succeed together, a transactional batch can help when they share the same logical partition.
+
+Bree: And TTL can expire old conversational turns after a retention period, while durable preferences or summaries live in a different store or use a different retention policy.
+
+Andrew: Exactly. Expiration should reflect the product’s privacy, compliance, and user-experience requirements. Don’t automatically retain every raw turn forever simply because it might be useful to a future model call.
+
+Bree: If we use an Agent Framework history provider, it can persist and reload history for a session, but we still need to securely persist the session identifier so the user can reconnect to the right thread.
+
+Andrew: Correct. The provider handles persistence mechanics; the application remains responsible for authorization and trusted session routing. The same account, database, container, session ID, and source configuration can determine which persisted history is loaded, so protect those identifiers accordingly.
+
+Bree: What about tool calls? Are they part of the state?
+
+Andrew: If the agent needs to resume or reconstruct what happened, record tool-call messages and relevant results with the conversation context. Keep sensitive outputs and credentials out of transcript storage unless there is a specific, protected requirement for them.
+
+Bree: The design pattern is now clear: small ordered turn items, partitioned around the conversation access pattern, bounded retention, and concurrency controls for updates.
+
+Andrew: Exactly. That gives the assistant a durable transcript it can resume and replay without an ever-growing document, while keeping access, expiry, and multi-instance behavior explicit.

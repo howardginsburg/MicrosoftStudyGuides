@@ -1,0 +1,49 @@
+Andrew: I'm Andrew. Bree is watching an Azure AI Search index that sometimes misses fresh documents, so let's follow the evidence from ingestion to relevance.
+
+Bree: The indexer says it ran, but some files don't appear. Is a successful run the same as a complete index?
+
+Andrew: Not necessarily. Inspect the run history, document counts, per-document errors, and partial-success details. An indexer can finish while individual documents fail or are skipped.
+
+Bree: What kinds of service health metrics matter?
+
+Andrew: Query latency and volume, throttled requests, storage, and document counts give you a service-level view. For ingestion, monitor indexer duration, success and failure counts, and the details of failed documents.
+
+Bree: We use integrated vectorization. Could that fail even if the source file is readable?
+
+Andrew: Yes. Chunking or an embedding call can fail. If the embedding deployment is throttled or its quota is exhausted, indexing may not complete for affected content. Retries help with transient failures, but sustained throttling needs capacity, quota, scheduling, or workload adjustments.
+
+Bree: Should we schedule another indexer run?
+
+Andrew: A schedule can pick up updates and retry work that didn't complete, but first understand the error. Re-running a bad configuration just repeats the failure. Confirm the source connection, schema mapping, skillset, model, and permissions.
+
+Bree: Now search results. The first result has a high BM25 score, so is it definitely the best answer?
+
+Andrew: Not necessarily. BM25 reflects lexical matching. Vector similarity reflects semantic proximity. Semantic ranking can reorder candidates based on meaning. Their scores come from different methods, so don't compare raw values as though they share a scale.
+
+Bree: What changes when I use hybrid search?
+
+Andrew: It runs text and vector retrieval together and merges the ranked results, commonly using Reciprocal Rank Fusion. This can improve recall when exact terms and paraphrases both matter. It still needs good chunking, fields, and query design.
+
+Bree: How can I tell whether semantic ranking helped?
+
+Andrew: Create a representative query set with expected relevant documents. Compare the returned passages and rankings before and after the change. Measure whether useful evidence appears near the top, rather than assuming a feature name guarantees relevance.
+
+Bree: Is the reranker score a confidence score for the generated answer?
+
+Andrew: No. It's a ranking signal for search results, not a probability that the final answer is true. Keep retrieval quality separate from response quality when you evaluate the full RAG flow.
+
+Bree: Our index contains customer-specific content. How do we monitor it without exposing it to the wrong analyst?
+
+Andrew: Apply role-based access to diagnostic destinations and trace data. Keep sensitive content out of general logs where possible. Monitoring access is part of the security model, not an afterthought.
+
+Bree: What if query latency rises while indexer latency stays flat?
+
+Andrew: Investigate the query path: request volume, query complexity, vector settings, semantic ranking, service capacity, and throttling. If ingestion is slow but queries remain normal, focus on source throughput and enrichment.
+
+Bree: So index health covers both whether information arrived and whether users can find the right information.
+
+Andrew: Exactly. Watch ingestion completeness and freshness, then validate relevance with real queries. Good observability helps distinguish an indexing defect from a search-quality problem.
+
+Bree: And retries are useful only when we understand what they're retrying.
+
+Andrew: That's right. Diagnose first, correct the cause, and use scheduled runs as a safety net—not a substitute for fixing persistent errors.

@@ -1,0 +1,53 @@
+Andrew: Welcome back to the SQL workshop. I'm Andrew, and today we're asking a practical security question: how can an application read exactly what it needs without giving it a key to the whole database?
+
+Bree: And I'm Bree. I usually start by granting a broad database role just to get the app running. Is that a terrible habit?
+
+Andrew: It is a useful shortcut only for a throwaway experiment. In a real system, broad roles such as db_owner or db_datareader give an application much more reach than one feature needs. Prefer a database role that describes the application's job, and grant that role only the required permissions.
+
+Bree: What does SQL mean by a permission's scope?
+
+Andrew: Think of a hierarchy. Permissions can apply at the database, schema, object, or even column level. An object might be a table, view, procedure, or function. A grant on a schema can cover its existing objects and objects added there later, which is convenient for a stable API schema.
+
+Bree: So I could give an order service access to the Api schema rather than to every table?
+
+Andrew: Better yet, expose a stored procedure or view designed for that service. Grant EXECUTE on the procedure, or SELECT on the view, and avoid direct access to underlying tables when the service doesn't need it.
+
+Bree: How can a procedure read a table if the caller has no SELECT permission on that table?
+
+Andrew: With ownership chaining. If the procedure and referenced table have the same owner, SQL Server can validate permission on the procedure and follow the chain without requiring the caller to have permission on each table. That lets you expose approved operations without exposing every data object.
+
+Bree: Does the same thing happen when the procedure builds a query as text and runs it dynamically?
+
+Andrew: Usually not. Dynamic SQL runs as a separate batch, so it can break the ownership chain. If dynamic SQL is necessary, consider a carefully scoped EXECUTE AS context or sign the module with a certificate, then grant only what that execution context needs.
+
+Bree: I see GRANT, DENY, and REVOKE in permission scripts. How do I tell them apart?
+
+Andrew: GRANT adds permission. DENY explicitly refuses it and normally takes precedence over a grant inherited from another role. REVOKE removes an explicit grant or denial; it doesn't mean “block this user.” Permissions from roles add together, so test the effective result rather than examining just one role.
+
+Bree: You said “normally.” Is there an exception worth remembering?
+
+Andrew: Yes. A column-level GRANT can override a table-level DENY for that column. That legacy exception is easy to miss when you reason only from the object-wide rule, so inspect column grants when a user can see more than expected.
+
+Bree: What if the application needs a few fields from a customer row, but not the sensitive ones?
+
+Andrew: Grant SELECT on just the permitted columns. A query that asks for an unauthorized column will fail, and SELECT star isn't a safe way to work around that. For many applications, a view that returns only approved fields is even clearer.
+
+Bree: How do I check what an identity can actually do?
+
+Andrew: Test as that database user with EXECUTE AS USER and then REVERT, or ask sys.fn_my_permissions or HAS_PERMS_BY_NAME about an object. Remember that database permissions govern data access; Azure RBAC roles govern the Azure resource. SQL DB Contributor doesn't automatically grant SELECT on your tables.
+
+Bree: Let's test the design. An API should retrieve order summaries, but never read payment records. What's the shape?
+
+Andrew: Create an application role, grant it SELECT on the summary view or EXECUTE on a narrow API procedure, and add the application principal to that role. Keep payment access out of the role, then test the effective permissions as the application identity.
+
+Bree: And if we add a new procedure to the Api schema later?
+
+Andrew: A schema-level EXECUTE grant can cover it automatically. That is efficient, but it means every future procedure in that schema inherits the exposure. Keep schemas aligned to security boundaries and review new objects as part of deployment.
+
+Bree: So object permissions are not just a list of grants. Ownership, scope, role membership, and dynamic SQL all change the result.
+
+Andrew: Exactly. Start with the narrowest useful securable, grant to a role rather than individuals, and verify effective access. Then combine those database permissions with authentication, network controls, and encryption for defense in depth.
+
+Bree: That gives me a better rule than “make it work with db_owner.” Build an access path for the task, then prove it behaves as intended.
+
+Andrew: That's the goal. Least privilege should make the permitted path obvious and the unintended paths fail closed.

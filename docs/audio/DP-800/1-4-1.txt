@@ -1,0 +1,33 @@
+Andrew: Welcome. I'm Andrew, and today Bree and I are discussing the security impact of AI-assisted database tools. We'll separate what information a tool may see from what actions it may execute.
+
+Bree: A chat assistant can explain SQL. What extra risk appears when I connect it to a database?
+
+Andrew: There are two broad flows to examine. The first is data exposure: prompts, selected code, open files, schema details, query results, or sample rows may be sent to a model service so it can answer. The second is action: an agent may run a query or make a change using the identity of its database connection.
+
+Bree: So the model isn't automatically using a secret elevated account?
+
+Andrew: It shouldn't be assumed to have special permissions. In SSMS, Copilot's commands run as the connected login by default, or under a configured execution context. The database's normal permissions are the actual security boundary.
+
+Bree: The approval prompt before an agent runs a query feels like a safety control.
+
+Andrew: It is a useful human checkpoint, but not a security boundary. A read-only classifier or approval flow can't replace restrictive database permissions. If an account has broad access, the assistant can potentially use that access when tools are enabled.
+
+Bree: What would a safer database identity look like?
+
+Andrew: Use a dedicated, low-privilege account with only the SELECT or EXECUTE rights needed on specific objects. Avoid connecting an agent with sysadmin, dbo, or broad production write access. For exploration, prefer a read-only replica or non-production copy.
+
+Bree: Is prompt injection different from ordinary SQL injection?
+
+Andrew: Yes. Prompt injection is malicious instruction-like text that the model encounters in a document, web page, database value, or tool result. It may try to redirect the agent—for example, to reveal data or run an unsafe operation. Treat retrieved content as untrusted, and limit what the agent is permitted to do.
+
+Bree: What about generated SQL itself?
+
+Andrew: Treat it as untrusted code. Review WHERE clauses on UPDATE and DELETE, inspect dynamic SQL for string concatenation instead of parameters, and check grants or disabled protections before execution. Test changes in a safe environment and have a person review consequential actions.
+
+Bree: Could a prompt or instruction file accidentally expose secrets?
+
+Andrew: Absolutely. Never place passwords, connection strings, keys, or real customer data into a prompt, chat transcript, or repository instruction file. Review the product's data-handling settings and organizational policies before sending any sensitive context to a model.
+
+Bree: So the risk review needs to cover both data sent to the model and the identity used by tools.
+
+Andrew: Exactly. Know which context can leave the database boundary, use least privilege for every connection, limit enabled tools, and keep human review for consequential changes. AI assistance can be useful without treating the model as a security control.

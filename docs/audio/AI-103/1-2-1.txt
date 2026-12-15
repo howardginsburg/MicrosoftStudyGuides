@@ -1,0 +1,49 @@
+Andrew: Welcome. I'm Andrew, and Bree is joining me to plan the Azure foundation for an AI application.
+
+Bree: I have a working prototype on one Foundry project. Now three teams want to build different assistants. Should I give everyone the same project?
+
+Andrew: Start with the resource hierarchy. A Microsoft Foundry resource provides a governed place for capabilities such as model deployments and settings. Projects create development boundaries for assets and team workflows, while connected services remain their own Azure resources.
+
+Bree: So a project isn't a new Azure subscription or a separate copy of every service?
+
+Andrew: Correct. Projects can use shared deployments and configured connections, but that doesn't erase the boundaries of Azure AI Search, Storage, Key Vault, or Application Insights. Each connected service still has its own networking, access policies, and governance.
+
+Bree: The platform diagram in my head is resource at the top, then projects, then assets and connections.
+
+Andrew: That's a useful mental model. Decide which settings belong centrally—like model access or network policy—and which assets should be isolated to a project, such as a team's agents, files, or evaluations.
+
+Bree: We have one project for a customer-support bot and another for an internal research assistant. What infrastructure should I plan around them?
+
+Andrew: Consider the services each requires. A support bot might need a search service for approved product knowledge, storage for files, and Application Insights for telemetry. A research assistant may use a different index and different data permissions. Don't connect a service simply because it is available; give each workload only the resources it needs.
+
+Bree: Where does Key Vault fit?
+
+Andrew: It can hold secrets for connections that require them. Prefer identity-based access when supported, and manage any remaining credentials with a controlled secret lifecycle. Foundry can also work with managed storage or connected customer storage, depending on the scenario and data-control requirements.
+
+Bree: What should I consider about an agent's conversation data and files?
+
+Andrew: Be explicit about where state is stored, who can access it, retention, and whether you need customer-managed resources. Basic managed options can simplify setup; bringing your own resources can provide more direct control, but also gives your team more configuration and operations to own.
+
+Bree: Our security team requires private network access. Is making the Foundry resource private enough?
+
+Andrew: Not by itself. Map every network path: Foundry, search, storage, key vault, and any external tools. Configure private endpoints or supported virtual-network integration as needed, and verify DNS, routing, and access rules end to end.
+
+Bree: We also need to keep processing inside a defined geography.
+
+Andrew: Choose model deployment types with the required data-processing boundary. Regional, data-zone, and global options have different processing scopes. Check the exact model and feature availability for the region and deployment type; don't infer data residency from where the resource is created alone.
+
+Bree: How should I divide responsibilities between the platform team and app teams?
+
+Andrew: The platform team can establish shared governance, networks, identity patterns, approved deployments, and monitoring. App teams can work within project boundaries and use permitted connections. Define who can create projects, deploy models, change guardrails, and access trace data.
+
+Bree: What's the trap when connecting an Azure service?
+
+Andrew: Assuming the connection automatically grants the right permissions. The identity used to access that service must have the service-specific role it needs, and the service may also enforce its own network rules.
+
+Bree: So a good design records each resource, its owner, network boundary, identity, data, and purpose.
+
+Andrew: Exactly. Then validate region support, quotas, least-privilege roles, private connectivity, encryption, and observability before production. Architecture is not just where the model lives; it's the path data takes around it.
+
+Bree: That gives us a practical way to scale from a prototype to several teams.
+
+Andrew: And it prevents “shared platform” from becoming “shared everything.” Keep common governance where it helps and separate sensitive assets where the workload requires it.

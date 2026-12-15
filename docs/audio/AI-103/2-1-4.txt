@@ -1,0 +1,53 @@
+Andrew: Welcome. I'm Andrew, and Bree has several model candidates but wants evidence before picking a winner.
+
+Bree: We asked a few teammates to try each one. Is that a proper evaluation?
+
+Andrew: It's useful feedback, but it may not be consistent or repeatable. Build an evaluation dataset that reflects real tasks, expected answers or criteria, and important edge cases. Keep a fixed baseline so you can compare changes.
+
+Bree: What can Foundry evaluate?
+
+Andrew: Depending on the workflow, evaluation can target model responses, agent turns or conversations, datasets, and traces. You can run evaluations through the portal or SDK, and some scenarios support scheduled or continuous evaluation.
+
+Bree: Which quality measurements should I choose?
+
+Andrew: For answer quality, consider coherence, fluency, relevance, groundedness, or completeness. For a RAG system, also measure retrieval. For an agent, examine task completion and tool behavior. Use only metrics tied to the product outcome.
+
+Bree: What is the difference between a reference-based score and a judge-model score?
+
+Andrew: A reference-based measure compares a result with known text or labels. A judge model assesses broader qualities that are hard to capture with exact matching. The judge itself can be wrong, so calibrate scores against human judgments and inspect disagreements.
+
+Bree: Can a safety evaluator tell me an app is safe?
+
+Andrew: It can detect specific risks in the evaluated data, but no evaluator certifies the entire application. Safety tests need relevant categories, adversarial cases, tool boundaries, and human review for high-impact scenarios.
+
+Bree: Can one evaluation assess an entire multi-turn task?
+
+Andrew: Some evaluators can score a conversation, while others work at the turn level. Choose the evaluation level based on whether the outcome depends on earlier exchanges. Check compatibility when selecting several evaluators for one run.
+
+Bree: Suppose an agent used the wrong tool but still gave the right final answer. Should we call it a pass?
+
+Andrew: Not necessarily. The wrong tool may have exposed data or created risk even if the answer looks fine. Evaluate tool selection, input accuracy, success, and use of returned results separately from final answer quality.
+
+Bree: How do we compare a new prompt or model version?
+
+Andrew: Run both the baseline and candidate on the same dataset. Compare score distributions, cost, latency, and failure examples. Watch for trade-offs: a model might improve relevance while reducing completeness or increasing unsafe responses.
+
+Bree: What does evaluation cost?
+
+Andrew: Judge-based evaluations can call a model and consume resources; data processing and storage may also have costs. Estimate volume, choose an appropriate sample, and avoid scoring every repetitive event unless the value justifies it.
+
+Bree: What should we do with a low score?
+
+Andrew: Inspect the example and trace. If retrieval failed, improve the index or query. If the source was correct but the response was poor, examine prompt, model, or output constraints. If a tool was wrong, fix the workflow contract.
+
+Bree: Can an evaluation score be an alert?
+
+Andrew: Yes, where monitoring supports it. Establish a baseline, avoid noisy thresholds, and route alerts to someone who can investigate. A falling score is a signal, not an explanation.
+
+Bree: So evaluation is a measurement loop: dataset, metrics, comparison, human review, and improvement.
+
+Andrew: Exactly. A single high score doesn't prove readiness, but repeatable evaluations help you detect regressions and make informed decisions.
+
+Bree: That's a stronger basis for choosing models than whichever demo sounded most polished.
+
+Andrew: And it keeps quality and safety visible as the application changes.

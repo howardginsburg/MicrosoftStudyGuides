@@ -1,0 +1,42 @@
+Andrew: Welcome to our conversation on sensitivity labels in Microsoft Fabric. I'm Andrew, and Bree is helping us separate classification from the other kinds of access control.
+
+Bree: Let's use a finance report. The data steward wants to mark it Confidential, make sure that classification follows the content where supported, and ensure the right people can use the label. Where do we start?
+
+Andrew: Sensitivity labels come from Microsoft Purview Information Protection. An administrator creates the label and publishes it to the relevant users or groups through a label policy. Creating a label alone doesn't make it available in Fabric; the publishing policy is part of the setup.
+
+Bree: And the label describes how sensitive the information is, but it doesn't replace every permission on the workspace or the model.
+
+Andrew: Correct. Think of a label as a classification and protection mechanism, not a shortcut for granting workspace access, Build permission, or a OneLake role. You can still need permissions at those other layers. For Power BI items, the person applying labels also needs the applicable Purview licensing and a Power BI Pro or Premium Per User license.
+
+Bree: What are the ways labels can get onto Fabric items?
+
+Andrew: A user can apply one manually. An organization can configure default labeling so new or edited items receive a label when supported. Mandatory labeling can require a label before saving, but that is fully supported for Power BI items; support on other Fabric items has limitations. Admin APIs can set labels programmatically, and inheritance can propagate labels to dependent items.
+
+Bree: Inheritance sounds convenient, but does it go in every direction through Fabric?
+
+Andrew: No. The supported downstream direction includes Fabric item to Fabric item, Power BI item to Power BI item, and Fabric item to Power BI item. Power BI item to Fabric item isn't supported for downstream inheritance. And inheritance from a source data set is currently supported for Power BI semantic models, so don't assume every connector or item type participates in exactly the same way.
+
+Bree: Suppose a Lakehouse is labeled and a team creates a notebook from it. Can the notebook pick up the parent's label?
+
+Andrew: Creation-time inheritance is supported in several scenarios, including a notebook created from a Lakehouse. A KQL queryset created from a KQL database is another example. The exact support depends on the item relationship, so validate the scenario rather than assuming every new artifact inherits automatically.
+
+Bree: What happens when someone exports the finance report?
+
+Andrew: For supported Power BI export paths, the label can travel with the content. Examples include Excel, PDF, PowerPoint, Analyze in Excel, a live Excel PivotTable with the required Microsoft 365 licensing, and a downloaded PBIX. CSV and TXT exports do not carry the label and its protection in the same way.
+
+Bree: So an analyst who exports rows to CSV shouldn't assume the file remains protected just because the original report was labeled.
+
+Andrew: Exactly. Export format matters. A label's protection follows only the supported paths and policies. If users move information through an unsupported path, they need other controls and governance practices to protect it.
+
+Bree: We also use Power BI projects for source control. Can the label be embedded in the PBIP project files?
+
+Andrew: No. Sensitivity labels aren't supported with Power BI project files. Apply or manage the label in the Fabric service after publishing the project. That's a useful example of why an authoring format and a governance feature don't always have identical capabilities.
+
+Bree: One more distinction: endorsement badges and labels can both appear on the same item, but they answer different questions.
+
+Andrew: Yes. The label answers, “How sensitive is this content and what protection applies?” Endorsement answers, “How trusted or authoritative is this asset?” A Certified item can still be Confidential, and a Publicly labeled item may still need a clear endorsement status.
+
+Bree: Then my rollout checklist is: define and publish the label policy, verify licensing and tenant settings, understand inheritance by item type and direction, and test the actual export paths.
+
+Andrew: Well said. Also monitor label coverage so unlabeled items don't quietly become a gap. Classification is most useful when people can apply it consistently and understand where its protection does—and doesn't—travel.
+

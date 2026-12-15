@@ -1,0 +1,54 @@
+Andrew: Welcome back. I'm Andrew, and today Bree and I are promoting analytics content from development toward production with Fabric deployment pipelines.
+
+Bree: Our team has separate development, test, and production workspaces. What does a deployment pipeline add beyond copying files ourselves?
+
+Andrew: It gives you a structured way to move supported Fabric items between stages while keeping the workspaces distinct. A pipeline can have from two to ten stages. Three stages—Development, Test, and Production—are a common starting point, but the names and count can reflect the team's process.
+
+Bree: When I deploy from Development to Test, does Fabric move the original item?
+
+Andrew: No. Deployment copies content from the source stage into the target stage. When an item is already paired with its counterpart, the deployed content updates that target item. The development version remains where it is.
+
+Bree: You said “paired.” What does that mean?
+
+Andrew: Pairing is how the pipeline knows which item in one stage corresponds to an item in the next. Pairing is established when workspaces are assigned or when new, unpaired content is explicitly deployed. Once paired, the items can remain linked even if someone changes their names.
+
+Bree: Then matching names alone don't always guarantee that a later deployment will update the expected target?
+
+Andrew: Correct. If an item is added after its workspace was assigned to the pipeline, it isn't necessarily paired automatically. Include it in an explicit deployment to establish the relationship. Otherwise, an item that looks like a match can be treated as unpaired and create a duplicate instead of updating the intended target.
+
+Bree: What happens to unrelated content already in the target workspace?
+
+Andrew: A deployment updates the selected, paired items. Items that aren't part of that deployment remain as they are. Still, examine the comparison and confirmation details before deploying, especially when you expect an existing production item to be overwritten.
+
+Bree: Production also needs a different data connection from test. Should I edit the development item every time I promote it?
+
+Andrew: Deployment rules are designed for stage-specific settings. Configure the rule on the target stage, such as Test or Production, so the deployed item uses the intended connection or parameter value. Rules are applied during a subsequent deployment; creating the rule doesn't retroactively change the target item already deployed.
+
+Bree: What kinds of rules should I know?
+
+Andrew: Data source rules can substitute a connection for a compatible source of the same type. Parameter rules can set stage-specific Power Query parameter values. Notebooks can use a default Lakehouse rule to target the appropriate Lakehouse in the receiving stage.
+
+Bree: Can I create a Production rule while I'm still on the Development stage?
+
+Andrew: No. Rules are configured on eligible target stages, not Development. That keeps environment-specific values associated with the environment they belong to. For settings that need to exist in Development itself, use the appropriate source configuration or parameters.
+
+Bree: What if my data source rule expects one connector type but I change the development model to a different source type?
+
+Andrew: The rule may become invalid, and deployment can fail because the source no longer matches the rule's assumptions. Treat rules as part of the deployment contract: check that source changes still fit the target configuration before promoting.
+
+Bree: Can deployments be automated?
+
+Andrew: Yes. Teams can use the deployment pipeline experience interactively or automate supported operations through the deployment pipelines APIs. Automation is useful for repeatable release steps, but it doesn't remove the need to test, inspect the target settings, and control who can deploy.
+
+Bree: Is this the same as Git integration?
+
+Andrew: No. Git integration keeps workspace content synchronized with a repository branch for version history and code review. A deployment pipeline promotes content between workspaces that represent lifecycle stages. A mature process can use both: review and merge source changes, update the development workspace, then promote tested content.
+
+Bree: Let me walk through a scenario. I add a notebook to Development after connecting the workspace to the pipeline. I shouldn't assume it will automatically appear as a paired item in Test. I explicitly deploy it to create the pairing.
+
+Andrew: Exactly. Then a default Lakehouse rule on Test can target its test Lakehouse on a later deployment. When you're ready for Production, compare the stage, confirm which paired items will be overwritten, and deploy the reviewed selection.
+
+Bree: So the key ideas are stages, paired items, copying rather than moving, and rules on target stages.
+
+Andrew: Right. Keep those ideas together, and a deployment pipeline becomes more than a button: it's a controlled path for moving analytics content while adapting it to each environment.
+

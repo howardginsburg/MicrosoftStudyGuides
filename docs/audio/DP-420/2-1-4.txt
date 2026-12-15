@@ -1,0 +1,41 @@
+Andrew: I'm Andrew, and today Bree and I are looking at dynamic data masking, or DDM, for Cosmos DB for NoSQL.
+
+Bree: I'm Bree. Our support analysts need to query customer records, but they shouldn't see full email addresses. Can masking help?
+
+Andrew: Yes. DDM applies a policy to read and query responses for callers who don't have permission to unmask. It redacts values at query time; it does not rewrite the stored document.
+
+Bree: So a privileged investigator can still see the original value?
+
+Andrew: If that identity has the unmask data action. The built-in Data Reader doesn't include unmask, while Data Contributor does. A custom role can grant read and query actions with unmask to the small group that needs clear values.
+
+Bree: Does DDM support account-key authentication?
+
+Andrew: No. It requires Microsoft Entra ID authentication. Also, enabling the account feature is a significant decision: enablement can take time and can't simply be turned off later.
+
+Bree: How do I choose which properties are masked?
+
+Andrew: The container policy lists included paths and can specify a strategy. Default masking replaces strings with a fixed mask, numbers with zero, and booleans with false. An email strategy preserves limited identifying shape, and a substring strategy can mask a selected portion of a value.
+
+Bree: Can I target properties inside an array?
+
+Andrew: Paths can traverse arrays with the supported array notation, but you can't target a specific array index or end the path at the array itself. Test the policy against representative nested documents.
+
+Bree: Does masking affect writes too?
+
+Andrew: DDM is for read and query projections. Writes operate on the underlying data and can return unmasked values, so don't assume a masked response means a write was sanitized.
+
+Bree: Could we mask the item ID or partition key to hide those fields?
+
+Andrew: Be cautious. Masking key fields can interfere with tools such as the Data Explorer document view, and applications still need the values required to address their items.
+
+Bree: Is it a complete security boundary against someone determined to infer a value?
+
+Andrew: No. Masking reduces casual exposure, but it doesn't replace least-privilege authorization or careful query design. A user may infer sensitive information from query behavior or results, so only expose the access they need.
+
+Bree: What about downstream copies and backups?
+
+Andrew: Masking doesn't alter the source data. Backups and other processes can still work with original values, and supported downstream capabilities should be checked before enabling DDM for an account.
+
+Bree: So the design is a container policy plus Entra identities and carefully scoped unmask rights, followed by tests of both masked and privileged views.
+
+Andrew: Exactly. Treat the policy as a response-protection layer, keep authorization central, and test the actual access patterns your applications use.

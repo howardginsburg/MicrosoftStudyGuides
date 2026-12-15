@@ -1,0 +1,53 @@
+Andrew: Welcome. I'm Andrew, and Bree wants to know whether a model's answers are useful, grounded, and safe.
+
+Bree: The team says “we'll evaluate the AI.” That sounds broad. How do we make it measurable?
+
+Andrew: Turn the goal into dimensions. For a RAG assistant, you might measure retrieval quality, groundedness, relevance, and completeness. For an agent, you might examine task adherence, task completion, intent resolution, or tool use. For language quality, coherence and fluency may matter.
+
+Bree: Are all evaluators measuring the same kind of thing?
+
+Andrew: No. Some compare text against reference answers using overlap or similarity. Others use a judge model to assess qualities such as groundedness. Safety evaluators look for particular harmful categories or behaviors. A metric is meaningful only when you understand what it measures and what it misses.
+
+Bree: Why would a judge model be needed?
+
+Andrew: Some qualities need contextual assessment rather than exact string matching. A judge can score whether an answer is relevant or supported by evidence. But it can make mistakes, have bias, and incur inference cost. Calibrate it against human-reviewed examples.
+
+Bree: Can I evaluate an entire conversation rather than each response?
+
+Andrew: Many evaluation flows support turn-level and conversation-level assessment, depending on the evaluator and input format. A single answer can be correct while the overall task fails, so choose the level that matches the user outcome. Check evaluator compatibility before combining metrics.
+
+Bree: What about safety testing before launch?
+
+Andrew: Run adversarial tests and red-team scenarios before deployment, then keep evaluating in operation. Test both direct harmful requests and indirect attacks embedded in retrieved content. Your tests should verify the application and tools, not just the model's final sentence.
+
+Bree: When someone says “explanation tooling,” does that mean we can ask a model to reveal its private reasoning?
+
+Andrew: No. For responsible instrumentation, think about evidence that helps you understand behavior: evaluation results, retrieved sources, tool choices, configuration, and traces. Don't depend on hidden chain-of-thought as an explanation or audit record.
+
+Bree: What would a practical test dataset contain?
+
+Andrew: Representative user questions, expected source material, acceptable outcomes, edge cases, and requests that should be refused or escalated. Include examples where the right answer is “I don't know” because evidence is missing.
+
+Bree: How can we tell whether an application change improved quality?
+
+Andrew: Run the same evaluation set against a baseline and the changed version. Compare results across the dimensions you care about, and inspect examples where scores moved. Don't optimize a single metric if it causes regressions in safety, completeness, or latency.
+
+Bree: Can automated evaluation replace human review?
+
+Andrew: It can scale checks, but it doesn't replace human judgment for high-impact decisions, ambiguous criteria, or novel failure modes. Use human review to validate the evaluators and investigate surprising results.
+
+Bree: What is the difference between evaluators and guardrails?
+
+Andrew: A guardrail can inspect content inline and take an immediate action, such as blocking a supported risk. An evaluator scores behavior for testing or monitoring. Evaluation results help you improve controls, but an offline score doesn't block a live unsafe action.
+
+Bree: How do teams use evaluation after release?
+
+Andrew: Use scheduled or sampled evaluation to look for changing patterns, set meaningful alert thresholds, and review failures. Store evaluation data with privacy and access controls appropriate to its contents.
+
+Bree: So choose a metric, build examples, validate the judge, compare versions, and keep human review where it matters.
+
+Andrew: Exactly. Responsible AI instrumentation creates evidence for decisions; it isn't a badge that proves every answer is good.
+
+Bree: That's a much more honest definition of “evaluated.”
+
+Andrew: And it gives your team a way to make quality measurable and improve it over time.

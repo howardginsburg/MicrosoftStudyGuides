@@ -1,0 +1,39 @@
+Andrew: Welcome to the SQL workshop. I'm Andrew, and today Bree and I are looking at sequence objects: when they're a better fit than identity columns, how they behave, and why generated numbers aren't automatically unique or gapless.
+
+Bree: Let's start with the big distinction. An identity value seems to belong to a row as it is inserted. What makes a sequence different?
+
+Andrew: A sequence is a separate schema object. You define its numeric type, starting value, increment, bounds, and whether it can cycle. Any table or application that has permission can request its next value, so one sequence can supply numbers to several tables.
+
+Bree: So if a retailer stores web orders and phone orders in separate tables, both could draw from one order-number series?
+
+Andrew: Right. That can give the application a shared number space, and it can also request a number before inserting the row. For example, it might display a proposed confirmation number while the customer reviews an order.
+
+Bree: How does the application request one?
+
+Andrew: It calls NEXT VALUE FOR. You can call that function directly in a statement, or use it in a column's DEFAULT constraint so an insert that omits the column receives the next value. If a batch process needs a block, sys.sp_sequence_get_range can reserve several values in one call.
+
+Bree: If I create a sequence and insert its values into a primary-key column, does the sequence itself guarantee uniqueness?
+
+Andrew: No. It generates values according to its rules; it doesn't track how applications use them. A cycle, a manual restart, or explicit inserts can lead to reuse. If a table must reject duplicates, enforce that with a PRIMARY KEY or UNIQUE constraint.
+
+Bree: And what about gaps? People sometimes expect numbered invoices to be consecutive.
+
+Andrew: A sequence is not a gapless-numbering mechanism. A value is consumed when requested, not when a transaction commits. A rolled-back insert still uses its number, and an application can request a number and never insert it. With caching, an unexpected shutdown can also skip unused cached values.
+
+Bree: Would NO CACHE make the series gapless?
+
+Andrew: No. It reduces the chance of losing unused cached values, but requests that are abandoned or rolled back still create gaps. NO CACHE can also add disk work, so choose it for a specific operational reason, not as a promise of consecutive business numbers.
+
+Bree: I noticed that an ascending sequence can have a surprising starting value if I leave out START WITH.
+
+Andrew: Exactly. Set START WITH explicitly. The sequence's data type defaults to bigint, and if you omit the start value, the default is the type's minimum, not necessarily one. You can alter some sequence settings later, but you can't change the data type in place.
+
+Bree: When is IDENTITY still the simpler choice?
+
+Andrew: When a value is just a generated key for one table and needs no life before insertion, IDENTITY is straightforward. Reach for a sequence when you need values shared across tables, values requested ahead of time, or a batch of values reserved together.
+
+Bree: So the mental checklist is: where is the value shared, when is it allocated, and what actually enforces uniqueness?
+
+Andrew: That's it. The sequence controls generation; a constraint controls uniqueness; neither sequence nor identity promises gapless business numbering. Keep those responsibilities separate and sequence behavior becomes much easier to reason about.
+
+Bree: Thanks, Andrew. I'll use a sequence for the shared identifier and keep the table's unique constraint as the final safeguard.

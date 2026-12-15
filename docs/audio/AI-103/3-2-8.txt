@@ -1,0 +1,33 @@
+Andrew: Hi, Bree. Imagine an application that needs to know not just that a bicycle is in a photo, but where it is and what is around it. Which Azure Vision result should we look for?
+
+Bree: A simple tag might confirm that a bicycle appears, but it won't tell us its position. For location, we need a feature that returns coordinates, such as object detection. If we also need a sentence describing each region, dense captions might be more useful.
+
+Andrew: That's the key distinction. Tags are labels with confidence information; they answer “what visual concepts are present?” Objects add pixel-coordinate bounding boxes for detected instances. Dense captions pair a region's box with a natural-language description, which helps when several parts of a busy scene matter.
+
+Bree: And People detection is its own option, isn't it? It gives the location of people without trying to identify who they are.
+
+Andrew: Correct. It returns a bounding box and confidence score for each detected person, not identity. Face identification is a different, restricted capability. Don't infer someone's identity from the presence of a person box.
+
+Bree: Could an application request more than one visual feature at once?
+
+Andrew: In Image Analysis 4.0, multiple supported visual features can be combined in one Analyze Image call. That can reduce needless round trips. For example, a warehouse inventory tool might ask for tags to summarize contents and object boxes to help locate equipment in the frame.
+
+Bree: That also tells us what not to use. If a downstream layout needs object positions, tags alone won't do, even if the labels are accurate.
+
+Andrew: Exactly. Choose the output from the task. Use tags for broad presence, Objects for localized labeled detections, People for people boxes without identity, and Dense Captions when a region needs both a location and a readable description.
+
+Bree: Are there practical input boundaries teams should account for?
+
+Andrew: For Image Analysis 4.0, supported image formats include JPEG, PNG, GIF, BMP, WEBP, ICO, TIFF, and MPO. Images must be under 20 megabytes and between just over 50 pixels and just under 16,000 pixels in each dimension. Also check region availability for particular features instead of assuming every capability is deployed everywhere.
+
+Bree: What changes when the input is video rather than a single image?
+
+Andrew: The Image Analysis endpoint analyzes an image per call. For video workflows, Azure AI Content Understanding can analyze segments and use a generative field prompt to describe or enumerate objects across them. That is a different pipeline from asking Image Analysis to process one frame.
+
+Bree: So a frame-by-frame image detector is useful when I already have still frames, while Content Understanding helps make sense of the video as segmented content.
+
+Andrew: Nicely put. And keep service lifecycle in mind: Image Analysis versions are deprecated and scheduled to shut down in 2028, so new designs should consider the current migration guidance. For an existing solution, verify which version and features it relies on before planning a move.
+
+Bree: The practical rule is to request spatial output when location matters, descriptive output when context matters, and never confuse detection with recognition of identity.
+
+Andrew: Exactly. Define what the application must do with the result first; then choose the feature that actually returns the information it needs.

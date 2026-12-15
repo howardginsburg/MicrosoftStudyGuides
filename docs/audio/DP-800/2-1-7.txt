@@ -1,0 +1,53 @@
+Andrew: I'm Andrew. Today we're following a database request out to an AI model and making sure the database doesn't need a hard-coded API key to do it.
+
+Bree: I'm Bree. SQL can call an external model directly?
+
+Andrew: On supported platforms, SQL can define an external model and use AI-related functions, or call a REST endpoint with a system procedure. Either way, the database needs an endpoint, a credential, permission to use that credential, and authorization at the remote model resource.
+
+Bree: What's the safer choice for the credential?
+
+Andrew: When supported by your target, use the logical server's or Managed Instance's managed identity rather than a long-lived API key. The database-scoped credential identifies the managed identity and can include a resource audience, such as the Cognitive Services endpoint audience, so SQL requests a token for the right service.
+
+Bree: Is that identity the same one as the web app calling SQL?
+
+Andrew: Not necessarily. Here the SQL service itself calls the model. The identity belongs to the Azure SQL logical server or Managed Instance, or to the Azure Arc-connected server in the applicable SQL Server scenario. Grant that identity access to the model resource, not just the application identity.
+
+Bree: What does the role assignment accomplish?
+
+Andrew: It authorizes inference at the Azure model resource. Choose the narrow role documented for your exact platform and operation. Azure SQL and Arc-connected SQL Server scenarios can have different documented role requirements, so don't blindly reuse a role from another deployment.
+
+Bree: Is a credential name just a friendly label?
+
+Andrew: For this feature, it must correspond to the endpoint URL prefix that SQL is calling. Be careful when changing hosts or paths; a mismatched credential won't be selected as you expect. Also create a database master key before a database-scoped credential when the platform requires it.
+
+Bree: What about the SQL permissions for a developer who creates the model or invokes an endpoint?
+
+Andrew: Separate those capabilities. Creating or altering an external model requires the relevant model-management permission. Calling the REST endpoint needs the endpoint execution permission, and using a credential also requires REFERENCES on that credential. Grant those to a narrow database role rather than to every user.
+
+Bree: If we need a key-based credential for a service that doesn't support managed identity, where should the key go?
+
+Andrew: Put it in a secure secret store and inject it during deployment; never check it into SQL scripts or a project file. Limit who can retrieve it, rotate it, and keep the deployment pipeline's output from echoing it. Use a managed identity when the target supports it.
+
+Bree: I imagine the network matters as much as the key.
+
+Andrew: It does. Use HTTPS for the model endpoint, and consider private networking and disabling public access on the model resource. The database must also have permitted outbound connectivity to that endpoint.
+
+Bree: Suppose the model call fails with an authorization response. Where do I start?
+
+Andrew: Check that the database service identity is enabled, that the correct principal received the model-resource role, that the credential's audience is right, and that the credential name matches the endpoint. Then verify the database caller has permission to use the model or endpoint and credential.
+
+Bree: And if it times out before getting an authorization response?
+
+Andrew: Investigate DNS, firewall, private endpoint routing, and outbound network rules. That is a connectivity problem rather than proof that the token or SQL permission is wrong.
+
+Bree: Should I say the exact same setup works in every SQL product?
+
+Andrew: No. External-model support and the required configuration vary among SQL Server 2025, Azure SQL Database, Managed Instance, and SQL database in Fabric. SQL Server 2025 connected through Azure Arc has its own server-scoped credential configuration. Verify target support and current platform-specific requirements before deployment.
+
+Bree: Let's put the whole trust chain into words: the SQL service gets a token as its managed identity, the model resource recognizes that identity, and a database principal is allowed to make the call.
+
+Andrew: Exactly. Each hop has a separate authorization boundary. Protect the model credential, constrain the SQL caller, and avoid granting broad access to either the database or the model resource.
+
+Bree: That makes the model endpoint feel less like a magic function and more like any other protected dependency.
+
+Andrew: That's the right mental model. Treat it as a service-to-service call and secure identity, permission, endpoint, and network together.

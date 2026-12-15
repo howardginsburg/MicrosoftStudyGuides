@@ -1,0 +1,41 @@
+Andrew: Welcome back. I'm Andrew, and Bree and I are planning a container copy when the destination needs different settings from the source.
+
+Bree: I'm Bree. We want to change the partition key on a busy orders container. Can we update that property in place?
+
+Andrew: A container's partition key is fixed after creation. One option is to create a new container with the desired key and move the data. A container copy job uses service-managed compute for that transfer, so you don't need to write and host a custom copier.
+
+Bree: What else might justify creating a destination container?
+
+Andrew: Changing a unique-key policy, adjusting throughput granularity, or effectively renaming a container are other examples. The copy job moves data between containers of the same API type; it doesn't translate a NoSQL container into MongoDB or another API.
+
+Bree: The destination has to be created before I start the job?
+
+Andrew: Yes. Configure its partition key, throughput, indexing policy, and other settings first. A copy isn't a clone of every operational choice, so review things like container-level TTL and stored procedures before cutover.
+
+Bree: We have a maintenance window, so could we do an offline copy?
+
+Andrew: You can, but stop writes to the source before the job begins and keep them stopped until the copy is complete. Offline copy uses latest-version change-feed behavior internally, so concurrent updates or deletes can lead to missing or inconsistent destination data.
+
+Bree: Our business can't pause writes. What's the online option?
+
+Andrew: For NoSQL, online copy keeps the application running while it copies existing items and follows changes, including deletes. It depends on continuous backup, all versions and deletes change feed, and enabling the online-copy capability on the source account.
+
+Bree: So I shouldn't start the job the moment I add that capability?
+
+Andrew: Correct. Allow the capability time to take effect. Also budget for extra request units on source replaces and deletes while online copy is enabled. Creates don't have that same increase.
+
+Bree: How do I know when to switch applications to the new container?
+
+Andrew: Monitor the job until it has caught up. Then stop writes briefly and explicitly complete the online copy so the last changes are captured. Validate the destination and repoint clients only after that finalization.
+
+Bree: Can I make it faster by giving the destination more throughput?
+
+Andrew: Throughput matters. A common starting point is to provision the destination at least around twice the source throughput, then monitor and adjust. But job completion is best-effort; don't promise a specific duration or run multiple jobs expecting them to execute in parallel.
+
+Bree: And TTL deserves a close look during validation?
+
+Andrew: Yes. Item-level TTL values can be copied, but container-level TTL isn't automatically carried across as a setting. Check which items expire, confirm indexes and other behavior, and test the application's partition-key assumptions.
+
+Bree: Then the safe sequence is: create and configure the destination, choose online or offline, control writes as required, monitor, finalize, validate, and cut over.
+
+Andrew: Exactly. Copy jobs make a difficult migration more manageable, but the readiness checks and cutover plan are still yours.

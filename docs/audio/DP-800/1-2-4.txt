@@ -1,0 +1,37 @@
+Andrew: Welcome. I'm Andrew, and today Bree and I are discussing stored procedures as the database's callable workflow: how they differ from functions, how callers receive values, and how to keep a write procedure predictable.
+
+Bree: If a function is for a calculation, a procedure is for an operation that needs to change data?
+
+Andrew: That's a good starting point. A procedure can insert, update, or delete data; manage transactions; call other procedures; use dynamic SQL; and return multiple result sets. Callers invoke it with EXEC rather than placing it inside an expression.
+
+Bree: What are the ways a procedure can send information back?
+
+Andrew: It can return result sets, assign values through OUTPUT parameters, and use RETURN for an integer status code. OUTPUT has to be declared in the procedure and specified in the EXEC call, or the caller's variable won't receive the value. RETURN is just an integer status, not a way to return a whole data record.
+
+Bree: Why do teams often grant permission to execute a procedure instead of granting direct table permissions?
+
+Andrew: The procedure can provide a narrow, controlled operation. With ownership chaining, a caller may need only EXECUTE permission on the procedure, not direct rights on every underlying table. Parameterized procedures also make a safer application interface than building SQL text from user input.
+
+Bree: What's the first line you often see in a production procedure?
+
+Andrew: SET NOCOUNT ON. It suppresses extra row-count messages that create network chatter and can confuse clients. For transactional writes, SET XACT_ABORT ON is also a useful safeguard: many run-time errors cause the transaction to roll back rather than leaving only part of the work committed.
+
+Bree: And where do TRY and CATCH fit?
+
+Andrew: Put related work in a transaction inside TRY, commit when the work succeeds, and in CATCH inspect the transaction state. Roll back when needed, then THROW so the caller receives the original error. We'll look more closely at error-handling details in a separate conversation.
+
+Bree: A procedure sometimes runs well for one customer and poorly for another. Could plan reuse be involved?
+
+Andrew: Yes. SQL Server usually compiles a statement using its first parameter values and reuses that plan. If the data is skewed, a plan ideal for a rare customer may be poor for a large one. Options include recompiling the affected statement, optimizing for a known value or for unknown values, and parameter-sensitive plan optimization at compatibility level 160.
+
+Bree: My client needs to send a hundred rows for one batch. Should it call the procedure a hundred times?
+
+Andrew: A table-valued parameter is often a cleaner choice. Define a user table type, accept a parameter of that type marked READONLY, and send the set of rows in one call. That's generally better than row-by-row calls or a comma-separated string that has to be parsed.
+
+Bree: What about natively compiled procedures?
+
+Andrew: They can suit very hot OLTP paths, but they're specialized. They require In-Memory OLTP, are schema-bound, and operate with memory-optimized tables and an atomic block. The performance benefit doesn't justify adopting them without checking the feature and syntax constraints for the target platform.
+
+Bree: So procedures are the right home for a controlled data operation, but I still need to choose the right parameter and transaction patterns.
+
+Andrew: Exactly. Encapsulate the work, grant the narrow execute permission, use TVPs for sets of input rows, and design parameter-sensitive plans deliberately. A stored procedure is a useful boundary, not a reason to stop thinking about correctness or performance.

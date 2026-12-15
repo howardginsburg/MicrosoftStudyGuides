@@ -1,0 +1,33 @@
+Andrew: Welcome. I'm Andrew. Let's compare AI models for a database application, starting with a distinction that saves a lot of confusion: embeddings and chat models do different jobs.
+
+Bree: I'm Bree. An embedding model turns input into a fixed-length vector, so I can compare the meaning of product descriptions or document chunks. A chat model takes instructions and context and generates a response, such as a summary or JSON object.
+
+Andrew: Exactly. A SQL external model object is for embedding endpoints used by embedding functions. A chat-completions call is commonly sent through the external REST procedure. Don't choose a model just because its name sounds familiar; evaluate the endpoint that performs the task.
+
+Bree: What should I measure for embeddings?
+
+Andrew: Start with the maximum input size and the output dimensions. For example, text-embedding-3-small defaults to 1,536 dimensions and text-embedding-3-large to 3,072, and both can accept a requested dimension count. Your vector column must match the actual output size.
+
+Bree: If I change to a different embedding model but keep the same number of dimensions, can I reuse the old vectors?
+
+Andrew: No. Models define different vector spaces. Even if two vectors have identical lengths, distances between vectors produced by different models aren't meaningful. If you switch models, re-embed the stored content and create query embeddings with that same new model.
+
+Bree: Our customers ask questions in English, French, and Japanese. What should I test?
+
+Andrew: Test multilingual quality with representative queries and labeled relevant documents in every language you serve. A multilingual embedding model can place translations near one another, enabling cross-language retrieval without translating every query, but you should measure that rather than assume it.
+
+Bree: And multimodal support is a separate check?
+
+Andrew: Yes. A chat endpoint accepting images or audio doesn't mean its embedding endpoint accepts those inputs. Confirm the supported input types for the precise model and API you're calling. The word “multimodal” can describe one endpoint without describing every model capability from that provider.
+
+Bree: How do I compare small and large models without overpaying?
+
+Andrew: Build a test set that reflects your workload. Measure retrieval quality, latency, throughput, and cost. Smaller models generally cost less and respond faster, while larger models may help with difficult retrieval or nuanced reasoning. Choose the smallest model that clears your quality bar, especially when embedding millions of records.
+
+Bree: Where does structured output fit in?
+
+Andrew: That's generally a chat-model capability. If SQL or an application must parse the answer, request output that follows a defined JSON schema and validate it before using it. Structured output constrains format; it doesn't turn a chat model into an embedding model.
+
+Bree: So I should match the task to the model: vectors for similarity, generated text for responses, and then test languages, input types, dimensions, and quality.
+
+Andrew: Right. Record the model and its dimensions with the data pipeline. Consistency between stored vectors and query vectors is not a tuning detail; it's a prerequisite for meaningful search.

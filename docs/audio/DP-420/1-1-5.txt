@@ -1,0 +1,29 @@
+Andrew: Bree, imagine a new service needs a database and a container for customer records. Before writing code, what choices should the team make?
+
+Bree: Start with the resource hierarchy: account, then database, then container, then items. The container needs an ID and a partition-key path, plus any policies and throughput arrangement required by the workload.
+
+Andrew: Exactly. The partition-key path is a design choice made at container creation. The team should also decide whether throughput is dedicated to that container or shared at the database level.
+
+Bree: Dedicated throughput gives the container its own reserved capacity. Shared database throughput is divided among its containers, without a guaranteed share for each one.
+
+Andrew: Right. Now let's separate resource management from data access. Creating an account or deploying a container through Azure Resource Manager is a control-plane operation. Reading and writing items with the Cosmos DB SDK is data-plane access.
+
+Bree: An Azure resource contributor role doesn't automatically let my application read and write items with an Entra token. I need a Cosmos DB data-plane role for that.
+
+Andrew: Correct. And an application authenticated through data-plane RBAC may not be allowed to create databases or containers. A deployment pipeline can provision those resources through the control plane, then the app can use its data-plane permissions for item operations.
+
+Bree: That sounds safer than giving every service broad resource-management rights just because it needs to store a document.
+
+Andrew: It also makes permissions easier to reason about. Scope the data-plane role to the account, database, or container that the application actually needs.
+
+Bree: For repeatable setup, I could define the database and container in Bicep or another deployment tool. If the app creates a resource at runtime, `CreateIfNotExists` is convenient—but it won't change the key path of one that already exists.
+
+Andrew: Exactly. “Create if not exists” means ensure the named resource exists; it doesn't mean reconcile every creation-time property to your new desired value.
+
+Bree: And policies such as unique keys must be part of the original container design. Mutable settings like indexing or default TTL can be updated later through the container operations.
+
+Andrew: Well said. One last distinction: if throughput is specified on the database, that pool is shared; if it is specified on the container, it's dedicated to that container. Serverless accounts don't accept provisioned throughput values.
+
+Bree: So the recipe is: pick the partition key and policies carefully, choose the throughput scope deliberately, provision with control-plane permissions, and give the application only the data access it needs.
+
+Andrew: That's a sound foundation for both reliable deployments and least-privilege access.

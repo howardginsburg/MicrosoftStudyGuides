@@ -1,0 +1,29 @@
+Andrew: Hi, Bree. A finance team receives invoices, contracts, and forms as scanned PDFs. They need both the printed words and the structure that tells them which amount belongs in which table. What should the extraction pipeline capture?
+
+Bree: It needs OCR and layout analysis, not just a flat string of recognized words. Azure AI Document Intelligence's layout model combines those tasks and can identify text, tables, figures, selection marks, headings, and other structural roles.
+
+Andrew: Exactly. Geometric structure describes where content appears, such as a table or text block. Logical roles describe its purpose, such as a title, heading, or footer. That distinction helps downstream applications preserve relationships when they turn a page into searchable text.
+
+Bree: The Markdown output sounds useful here because a table can remain a table rather than becoming unrelated words.
+
+Andrew: Right. Markdown can preserve headings, paragraphs, and table structure in a form that a language model can consume. It's often a helpful bridge from document analysis into RAG or summarization, but still validate how complex layouts appear in the output.
+
+Bree: What if we know exactly which fields we need, but don't have labeled examples to train a custom model?
+
+Andrew: Query field extraction lets you specify fields at inference time. The service tries to locate and extract them without requiring custom model training. For common document types, also check whether a suitable prebuilt model already provides the fields you need.
+
+Bree: And when a form has a known business structure, a specialized prebuilt model can be more direct than asking a general layout analyzer to find every field.
+
+Andrew: Exactly. Document Intelligence includes prebuilt models for many common document categories. Select a model based on the input type and desired output, and don't assume every document requires a custom-trained model.
+
+Bree: Which input formats are supported?
+
+Andrew: The layout model supports formats that include PDF, JPEG, PNG, BMP, TIFF, HEIF, and Office files such as DOCX, XLSX, PPTX, and HTML. Limits depend on the service tier; paid tiers support larger files and more pages, so confirm current quotas before ingesting a bulk collection.
+
+Bree: If we need a few values from a form for an automated decision, should we trust those values immediately?
+
+Andrew: No. Use confidence and evidence to guide the next step. For high-impact fields, compare extracted values with their source regions or route uncertain cases to a person. OCR and extraction reduce manual work, but they don't make a document immune to poor scans or ambiguous handwriting.
+
+Bree: So layout extraction is the structural foundation, query fields are useful for ad-hoc schemas, and prebuilt models can simplify common document types.
+
+Andrew: That's the pattern. Preserve structure for downstream reasoning, verify limits and file support, and make the confidence and review policy part of the extraction workflow.

@@ -1,0 +1,45 @@
+Andrew: Welcome to the AI-103 audio classroom. I’m Andrew. Today’s topic is multi-agent orchestration: dividing a broad task among focused agents without creating an unmanageable maze.
+
+Bree: I’m Bree. Our company wants an assistant that reviews a supplier contract. One specialist can summarize clauses, another can compare them with policy, and a third can identify missing information. Why not just give one agent every tool?
+
+Andrew: Sometimes one agent is enough, but specialized agents can make responsibilities clearer. A coordinator interprets the request, routes bounded subtasks, and combines results. The specialists each have focused instructions, relevant tools, and a well-defined output.
+
+Bree: How should I choose the orchestration pattern?
+
+Andrew: Use a sequential workflow when one step depends on the last: extract the contract, check required clauses, then prepare a review. Use parallel work when independent checks can run at the same time, such as looking for payment terms and confidentiality clauses. Use an agent handoff when the next step depends on interpretation or a specialist’s judgment.
+
+Bree: Does a multi-agent design mean each agent needs a separate model?
+
+Andrew: Not necessarily. The roles can share a model deployment, or use different models when their requirements differ. The important design choice is the responsibilities and interfaces between them. Avoid adding agents just to make the architecture look sophisticated.
+
+Bree: What does the coordinator need to know about a specialist?
+
+Andrew: A precise description of the specialist’s purpose, the requests it handles, and the kind of result it returns. If the coordinator cannot tell whether “policy reviewer” checks legal clauses or checks formatting, routing will be unreliable.
+
+Bree: There’s a classic connected-agent feature in some documentation. Is that always the pattern to choose?
+
+Andrew: Check the current service status before committing to a particular API. Some connected-agent documentation describes a classic experience that is scheduled for retirement, while the newer workflow capabilities are the strategic path for building orchestrated sequences. Workflows are currently marked preview in the documentation, so evaluate the preview terms and production requirements before depending on them. The broader design principles—clear steps, explicit inputs and outputs, and bounded delegation—apply either way.
+
+Bree: How do we keep the workflow from looping or making a mess of the source contract?
+
+Andrew: Put limits on depth, number of steps, retries, and execution time. Make the workflow read-only during analysis. Ask it to return findings with supporting excerpts and confidence, then have a separate, controlled process apply any approved change.
+
+Bree: Could the coordinator just trust every specialist’s answer?
+
+Andrew: It should validate the result shape and check that required evidence is present. If two specialists disagree, the coordinator can surface the conflict rather than silently choose one. For high-stakes decisions, route the disagreement to a human reviewer.
+
+Bree: What do we gain by splitting the work, besides neat role names?
+
+Andrew: Easier evaluation and maintenance. You can measure whether the clause extractor identifies the right passages separately from whether the policy reviewer applies the rule correctly. You can also change one specialist without rewriting the whole application.
+
+Bree: And what do we pay for?
+
+Andrew: More model calls, more latency, more failure points, and more coordination. Each agent can misinterpret a handoff or omit context. Keep the payload between steps concise, and pass the source evidence needed for the next task rather than an entire conversation by default.
+
+Bree: How would you test the orchestration?
+
+Andrew: Test representative documents, missing clauses, irrelevant requests, conflicting evidence, a failed specialist, and a tool timeout. Record which steps ran, what they returned, and why the coordinator chose a route. Evaluate the final result and the internal handoffs.
+
+Bree: So orchestration is a controlled process, not merely a group chat among bots.
+
+Andrew: Exactly. Define the work graph, give every specialist a bounded responsibility, and make the transitions observable. Then the system can be modular without becoming mysterious.

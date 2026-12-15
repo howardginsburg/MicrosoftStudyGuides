@@ -1,0 +1,53 @@
+Andrew: Hi, I'm Andrew, and Bree is taking a model from the catalog to a working application.
+
+Bree: I found a model that looks promising. What has to happen before my code can call it?
+
+Andrew: First confirm which deployment options that model supports. Depending on the model and resource, you might use a standard deployment, a serverless API endpoint, or managed compute. These options aren't universal, so check the model's availability, region, and requirements.
+
+Bree: How should I think about serverless API?
+
+Andrew: It abstracts the hosting compute for supported models, with usage-based pricing in many cases. It can suit variable workloads where you don't want to manage dedicated model instances.
+
+Bree: And managed compute?
+
+Andrew: That gives a model a dedicated endpoint backed by compute you configure and operate. Some custom or open model scenarios require it. You need to plan instance capacity, scaling, endpoint health, and compute charges.
+
+Bree: For a Microsoft model deployed in a Foundry resource, is there another path?
+
+Andrew: Standard deployments in Foundry resources can provide a broader set of options, including pay-per-token and provisioned throughput for supported models. Processing scope and available deployment types vary. Match the choice to demand, data processing requirements, and quota.
+
+Bree: The catalog has general chat models, small models, code models, and multimodal choices. How do I call one?
+
+Andrew: Your application needs the correct endpoint or project client, a supported authentication method, and the deployment identifier expected by that API. The request usually includes user input and any conversation context; the response may be streamed or returned as a complete result depending on the client and endpoint.
+
+Bree: Which SDK do I choose?
+
+Andrew: Foundry has project-oriented SDKs and model inference options, and compatible OpenAI clients can be appropriate for supported routes. The choice depends on whether you need Foundry project operations, agent APIs, or direct model inference. Confirm the current language SDK's capabilities rather than choosing by package name alone.
+
+Bree: If I want to switch between several models, should I rewrite the whole application each time?
+
+Andrew: Avoid coupling business logic to one model's special behavior. Define a small application interface, keep model and deployment configuration separate, and test each candidate's supported input format, output structure, context limits, and tool behavior.
+
+Bree: How do I choose between a small model and a capable general model once both are deployed?
+
+Andrew: Measure them against the real task. A smaller model may be fast and cost-efficient for classification or extraction; a larger one may handle open-ended reasoning or multimodal complexity better. Compare quality and operational metrics, not just output fluency.
+
+Bree: What if we need image input?
+
+Andrew: Verify that the chosen model and API accept images and that the deployment supports the required format. Test low-quality images, multiple images, and cases where the image is ambiguous. If you only need a specialized visual capability, compare a Foundry Tool designed for that purpose.
+
+Bree: And audio?
+
+Andrew: Decide whether you need transcription, speech synthesis, or a real-time speech-to-speech conversation. Those are different tasks and may use different service patterns. Validate language, latency, streaming, and voice requirements.
+
+Bree: What should production code do when the endpoint returns a throttling error?
+
+Andrew: Handle rate limits with bounded retries, backoff, and clear timeouts. Record request IDs and sanitized error details for troubleshooting. Don't retry indefinitely or expose raw credentials and sensitive prompts in logs.
+
+Bree: Is deployment status enough to call the model production-ready?
+
+Andrew: No. Confirm authentication, network access, quotas, monitoring, safety behavior, and application-level tests. A successful deployment only tells you a target exists; it doesn't prove the end-to-end experience meets your needs.
+
+Bree: So model consumption starts with the deployment path, then endpoint, authentication, SDK, and measured behavior.
+
+Andrew: Exactly. Keep the model choice replaceable where practical, and validate every model against the work it will actually perform.

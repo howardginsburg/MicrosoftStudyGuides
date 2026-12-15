@@ -1,0 +1,53 @@
+Andrew: Welcome to the testing lab. I'm Andrew, and today we're designing tests for a database change before it reaches production.
+
+Bree: I'm Bree. If dotnet build succeeds for our SQL project, doesn't that prove the change works?
+
+Andrew: It proves something important, but not everything. A successful build validates the model against its target platform and catches issues such as syntax errors and unresolved references. It doesn't prove that a procedure returns the right rows or that the app can connect.
+
+Bree: What would a unit test prove?
+
+Andrew: A focused test checks one behavior of a database object: a procedure's result, a function's output, a view's rows, or an expected error for invalid input. Keep the setup controlled so the test explains what the object should do.
+
+Bree: How do teams write SQL unit tests?
+
+Andrew: One option is tSQLt, which provides test classes, assertions, and mechanisms such as fake tables to isolate dependencies. Visual Studio database unit tests are another approach. Pick a framework your team can run reliably in CI and keep the tests fast and deterministic.
+
+Bree: What should I include besides a happy-path example?
+
+Andrew: Boundary values, nulls where allowed, empty result sets, duplicate or invalid input, maximum lengths, and expected failures. For a procedure that updates data, assert both the returned outcome and the resulting database state.
+
+Bree: How is an integration test different?
+
+Andrew: It deploys the built database artifact to a real target—often a disposable database in a container or isolated service—and exercises the database in the context of its consumers. That can reveal deployment, permissions, connection, transaction, or dependency problems a unit test doesn't cover.
+
+Bree: Should that integration target contain production data?
+
+Andrew: No. Use synthetic or sanitized, deterministic data in an isolated environment. The test should be repeatable and safe to destroy. Never point an automated test at production unless it has an explicitly designed, controlled production-test strategy.
+
+Bree: What does “test as the application” mean?
+
+Andrew: Use the same kind of identity and permission boundaries the application uses. A procedure may work for a developer with elevated rights but fail for the service identity. Integration tests can catch missing grants, token configuration, and connection-string assumptions.
+
+Bree: How do schema migrations fit into the sequence?
+
+Andrew: Build the SQL project, deploy its dacpac to a fresh or known starting database, load the test fixtures, and run the test suite. You can also test upgrading from a representative prior schema so that changes to existing data and objects are exercised.
+
+Bree: What about reference data that a stored procedure expects?
+
+Andrew: Include it in a reproducible fixture or deployment step, then verify the tests don't depend on a hidden row that only exists in one developer's database. Tests should establish their preconditions explicitly and clean up their state.
+
+Bree: How do I avoid flaky tests when several run in parallel?
+
+Andrew: Give tests isolated databases or unique data, avoid relying on time or external services unless you control them, and be explicit about transaction cleanup. A test that sometimes passes because it depends on execution order isn't a dependable quality gate.
+
+Bree: Where should these checks run?
+
+Andrew: At minimum, build validation should run on the pull request. Fast unit tests can run at that stage too. Integration tests can run on a protected build agent against a temporary target, before the artifact is approved for deployment.
+
+Bree: And if building the model passes but an integration test fails?
+
+Andrew: Read the failure in context. It may show a deployment incompatibility, permission issue, wrong result, or dependency mismatch. Fix the cause and preserve the test that caught it so the same defect doesn't return.
+
+Bree: So the layers answer different questions: does the model compile, does an object behave correctly, and does the system work after deployment?
+
+Andrew: Exactly. Combine them with repeatable test data, least-privilege identities, and isolated environments. A strong strategy catches defects early without putting real customer data at risk.

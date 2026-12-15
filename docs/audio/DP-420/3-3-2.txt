@@ -1,0 +1,33 @@
+Andrew: Welcome back. I’m Andrew, and Bree and I are connecting an existing Azure Cosmos DB for NoSQL database to Microsoft Fabric through mirroring. The use case is analytics on current operational data without asking the application to write a separate ETL pipeline.
+
+Bree: I’m Bree. Mirroring continuously replicates inserts, updates, and deletes into OneLake, where the data is stored in open Delta tables. The Fabric SQL analytics endpoint and other analytics tools can read that copy.
+
+Andrew: Exactly. Mirroring is designed to isolate analytical queries from the transactional workload. Replication itself doesn’t consume the source account’s provisioned RUs, though analytics queries use Fabric capacity and accessing the source through a data explorer can still incur normal RU charges.
+
+Bree: What does the source account need before I can enable it?
+
+Andrew: The source must be an Azure Cosmos DB for NoSQL account, and continuous backup must be enabled. The supported seven-day or thirty-day mode can satisfy that prerequisite; seven-day is recommended when enabled specifically for mirroring because that backup tier is free.
+
+Bree: I should also check limitations before starting. Multi-region write accounts aren’t supported for this mirroring scenario, and continuous backup can’t simply be turned off afterward.
+
+Andrew: Right. Review the current account and network requirements before committing. You also need a Fabric workspace and capacity. For authentication, the source connection can use Microsoft Entra ID with the required data-plane permissions or an account key, and restricted network access needs a supported configuration.
+
+Bree: Does the mirror use Cosmos DB’s change feed or analytical store under the covers?
+
+Andrew: No. Mirroring has its own replication path. It performs an initial backfill from continuous backup, then follows ongoing changes from the live containers. You can continue to use change feed or analytical store independently.
+
+Bree: I can choose a database and which containers to mirror. Depending on the configuration, I can also include containers created later.
+
+Andrew: Yes. Once it’s created, use the mirroring status to monitor overall and per-container state, last refresh, replicated rows, and any errors. A known-item test is useful: insert, update, and delete an item in the source, then verify the changes arrive in the SQL analytics endpoint after some replication delay.
+
+Bree: So “near real time” doesn’t mean that every change is visible instantly. There’s an initial snapshot and a replication lag that I should account for in dashboards and reports.
+
+Andrew: Exactly. Don’t use a mirrored table as if it were the synchronous source of truth for a transaction that must be immediately consistent with the live account.
+
+Bree: And the SQL analytics endpoint is read-only for the mirrored data. If I need to write an application result back to Cosmos DB, I need a different route, such as the Spark connector or an application SDK.
+
+Andrew: Correct. Mirroring serves analytical reads; it doesn’t turn the endpoint into a write path. Also secure the OneLake copy with Fabric permissions, because source-account access controls don’t automatically govern every downstream analytic experience.
+
+Bree: The setup sequence is: verify backup and account limitations, establish Fabric connectivity, choose the database and containers, start mirroring, and monitor replication status and freshness.
+
+Andrew: That’s the operational picture. Use mirroring when you want an analytical copy with low impact on transactional throughput, but plan for the prerequisite, replication lag, data governance, and Fabric compute and storage costs.

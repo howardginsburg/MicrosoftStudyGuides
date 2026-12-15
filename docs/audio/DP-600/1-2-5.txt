@@ -1,0 +1,50 @@
+Andrew: Welcome. I'm Andrew, and today we're connecting management tools to a Power BI semantic model through the XMLA endpoint.
+
+Bree: I've used Power BI Desktop to edit models. Why would my team use XMLA instead?
+
+Andrew: XMLA is the Analysis Services communication protocol that lets compatible client applications connect to supported Power BI semantic models. It opens up a broader lifecycle for querying, inspecting metadata, scripting model changes, processing data, and automating administration.
+
+Bree: What workspaces support this endpoint?
+
+Andrew: XMLA connectivity is available for semantic models in Premium capacity, Premium Per User, and Power BI Embedded workspaces. The exact licensing requirements can depend on the identity and application connecting, so check the workspace and account setup as part of planning.
+
+Bree: Does connecting over XMLA automatically give a tool permission to change the model?
+
+Andrew: No. Read-only connectivity is the default for the semantic-model workload. With read-only access, tools can query data and inspect metadata, schema, and events. An administrator must enable read-write connectivity at the relevant capacity or PPU workload settings before clients can deploy metadata changes.
+
+Bree: That's a useful security boundary: being able to connect is not the same as being able to write.
+
+Andrew: Exactly. The client also needs appropriate user permissions on the semantic model. XMLA read-write doesn't grant everyone permission to edit every model; it enables the write path for authorized clients.
+
+Bree: Which tools might I use for different jobs?
+
+Andrew: Excel and DAX Studio are common query and analysis clients. SSMS can run queries and script model operations. Tabular Editor and ALM Toolkit support model management and comparison workflows. The operation depends on the client and the endpoint mode: a read-only client can't push a model change just because the user wishes it could.
+
+Bree: What does a connection string look like?
+
+Andrew: It uses a Power BI endpoint with the powerbi scheme, followed by the tenant and workspace identity. In client tools, that endpoint acts as the server, and the semantic model is selected as the database or initial catalog. Workspace names with special characters need the correct encoding.
+
+Bree: If I need to make repeatable changes to a model, where does TMSL fit?
+
+Andrew: TMSL is a JSON-based scripting language for tabular model management operations. You can use it with compatible tools and XMLA to express operations such as altering model metadata or processing a model. Other client libraries and model-management tools work with the same Analysis Services ecosystem.
+
+Bree: So XMLA isn't a separate copy of the model. It's the communication surface to the service's semantic-model engine.
+
+Andrew: That's right. The model remains in the Power BI service. XMLA gives compatible clients a standardized way to work with it. Communications over the endpoint are encrypted.
+
+Bree: Let's diagnose a deployment that suddenly fails. The developer can connect and run queries but can't save their model changes.
+
+Andrew: First check whether the endpoint is configured Read Write, because read-only is the default. Then verify that the user or app identity has the necessary model permissions and that the client supports the intended write operation. Also confirm the workspace is on a supported capacity or PPU configuration.
+
+Bree: Is the XMLA endpoint the same thing as calling a REST API to refresh a semantic model?
+
+Andrew: They're different interfaces with different capabilities. XMLA provides protocol-based access to the Analysis Services model engine and is especially useful for metadata and advanced model management. REST APIs provide service operations through HTTP endpoints. Choose the interface that matches the automation task.
+
+Bree: What if the admin switches the capacity to Read Write but my team still can't edit?
+
+Andrew: Check the identity, model-level permissions, client version and operation, and whether the model is in the expected workspace. Capacity enablement opens the capability, but it doesn't erase the other authorization checks.
+
+Bree: Let me recap: supported capacity or PPU, read-only by default, admin enables Read Write, and tools still need their own model permissions.
+
+Andrew: Exactly. XMLA is powerful because it supports enterprise modeling tools and automation. Keep its mode deliberate, scope write permissions carefully, and test changes before relying on them in production.
+

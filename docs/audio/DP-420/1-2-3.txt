@@ -1,0 +1,29 @@
+Andrew: Bree's team is updating documents, but some code uses “upsert” for every change. Before we reach for one operation everywhere, let's distinguish the write choices.
+
+Bree: Create is for insert-only behavior. If an item with that id already exists in the same logical partition, the create fails with a conflict instead of quietly replacing it.
+
+Andrew: Right. Replace sends the full new document. Any property omitted from that replacement is gone, so it's best when the application intentionally owns the full item state.
+
+Bree: Upsert is convenient when I want “create if missing, otherwise replace.” But it can hide whether a duplicate was present, and it's still a whole-document replacement.
+
+Andrew: Exactly. That last point surprises people. For changing a few properties, consider Patch instead of reading the item, changing it locally, then writing the whole document back.
+
+Bree: Patch sends operations against specific paths. I might set a display name, add a new property, or increment a counter without transferring the full item.
+
+Andrew: Yes, and Patch can also use a filter predicate. If the predicate isn't true for the current item, the patch doesn't apply and the response indicates a precondition failure.
+
+Bree: Increment deserves care with retries, though. If the client repeats an increment after an uncertain response, it might count twice unless the operation is protected by a condition or ETag.
+
+Andrew: Good catch. And Patch operations are not unlimited: a single patch request has a bounded number of operations, so combine only the changes that belong in that atomic item update.
+
+Bree: Delete targets the same item identity—id plus partition key—and returns not found if there isn't an item to remove.
+
+Andrew: Correct. Now picture an inventory service. It must reject a second item with the same id rather than overwrite it. That's Create, not Upsert.
+
+Bree: Another service only changes a status property and wants to avoid a whole read-modify-replace cycle. Patch is a better fit, especially if it can guard the update with the expected current state.
+
+Andrew: Exactly. Choose by intent: Create protects insert-only semantics, Replace writes the complete document, Upsert combines insert-or-replace, Patch changes selected paths, and Delete removes the addressed item.
+
+Bree: And for a stale-read protection requirement, combine an appropriate write with an ETag condition. Operation choice alone doesn't prevent another writer from changing the item first.
+
+Andrew: Well said. Match the operation to the state transition, then add concurrency controls when the update depends on what you read earlier.

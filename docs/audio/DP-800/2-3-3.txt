@@ -1,0 +1,49 @@
+Andrew: Welcome to the database project studio. I'm Andrew, and today we're turning a database schema into a buildable, reviewable model.
+
+Bree: I'm Bree. What makes a SQL Database Project different from a folder full of migration scripts?
+
+Andrew: The project describes the desired database state. A table file contains its CREATE definition, a procedure file its CREATE definition, and so on. When a column changes, edit the desired table definition rather than writing an ALTER statement into the model.
+
+Bree: Then how does that change reach an existing database?
+
+Andrew: Build the model into a dacpac. At deployment, a tool compares that model to the target database and creates an incremental change plan. The project expresses the destination state; the deployment tool determines the necessary operations to get there.
+
+Bree: What does the build validate?
+
+Andrew: It checks that the SQL objects compile for the chosen target platform and that references between objects and dependencies resolve. Code analysis can catch additional design concerns. A successful build doesn't execute the application or prove that every query returns the intended business result.
+
+Bree: What should I set as the target platform?
+
+Andrew: Match the database engine you plan to deploy to, such as SQL Server, Azure SQL Database, Managed Instance, or SQL database in Fabric. The target influences which syntax and features are valid. A script that builds for one engine might not be supported on another.
+
+Bree: I've seen both classic SSDT projects and SDK-style projects. Why choose SDK-style?
+
+Andrew: SDK-style projects use Microsoft.Build.Sql and work with modern .NET build tooling across platforms. The project file is simpler because SQL files under the project are included by default, and NuGet package references can provide database references and analysis rules.
+
+Bree: Can I build one in an automated pipeline?
+
+Andrew: Yes. Install the required .NET tooling and build the project, commonly with dotnet build. That produces a dacpac that can be used in a separate deployment stage. Keep the build artifact fixed so the reviewed model is the one promoted.
+
+Bree: What if the schema references another database?
+
+Andrew: Add an appropriate database reference so the compiler can resolve external objects and validate calls against them. A missing reference can make a correct object appear unresolved, while an incorrect target reference can make the model validate against the wrong assumptions.
+
+Bree: Do pre- and post-deployment scripts become part of the desired-state model?
+
+Andrew: They're deployment scripts associated with the project, but they aren't ordinary schema-object definitions. They run around the deployment plan and need separate handling. Keep reference data and data migration logic out of object source files.
+
+Bree: Is a dacpac the same thing as a database backup?
+
+Andrew: No. It packages the schema model and related deployment information; it isn't a backup of all production data. Protect backups and data separately.
+
+Bree: What should developers expect from a clean build?
+
+Andrew: A reproducible artifact, a clear target platform, no unexplained warnings or unresolved references, and a build log that can be reviewed. If the project depends on a local database state or a developer-only path, the build isn't truly portable.
+
+Bree: Could a build pass while production deployment still fails?
+
+Andrew: Certainly. The target might have drifted, deployment permissions might be insufficient, or the change could require data handling. That's why build checks, deployment previews, integration tests, and approvals each serve different purposes.
+
+Bree: So project files describe what the database should look like, the build validates that model, and the dacpac carries it toward deployment.
+
+Andrew: Exactly. Keep that distinction clear and your schema changes become easier to review, test, and reproduce across environments.

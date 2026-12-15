@@ -1,0 +1,50 @@
+Andrew: Welcome to the data connection conversation. I'm Andrew, and Bree is planning how a Fabric workload will authenticate to a source without scattering passwords across individual items.
+
+Bree: The source is Azure SQL for one pipeline and an on-premises SQL Server for another. Should I set them up the same way?
+
+Andrew: Start with a managed connection that identifies the source endpoint and the authentication method. Fabric has a central experience for managing connections and gateways. A cloud connection can reach a cloud source that's available to the service; a private or on-premises source needs an approved network path, often through a gateway.
+
+Bree: So a connection stores or references the configuration and credentials, while the pipeline or dataflow uses it to reach the source.
+
+Andrew: That's the idea. It gives administrators a place to manage connection details and lets items reuse a connection where the relevant item type supports it. Keep the connection's access list and the source account's privileges as narrow as the workload permits.
+
+Bree: What are the gateway choices?
+
+Andrew: The on-premises data gateway in standard mode is designed for shared, multi-user use and supports scenarios such as scheduled refresh and DirectQuery. It runs on a customer-managed machine that can reach the source. Personal mode is tied to one user and is intended for narrower refresh scenarios; it isn't a substitute for a shared production gateway.
+
+Bree: And the virtual network gateway?
+
+Andrew: That's a Microsoft-managed option for reaching sources within a virtual network, so you don't install the same gateway software on a customer server. It has service and capacity prerequisites, so confirm those before choosing it. The key decision is the network boundary: where is the source, and what managed route can securely reach it?
+
+Bree: If the Azure SQL database is publicly reachable, I can create a cloud connection rather than install a gateway just because the database is in Azure.
+
+Andrew: Exactly. Cloud versus on-premises is not simply “Azure versus not Azure.” It's about the network path and the connector's requirements.
+
+Bree: Which authentication methods might I encounter?
+
+Andrew: Depending on the connector, options can include Basic credentials, OAuth 2.0, or a Microsoft Entra service principal. Choose the identity that fits the workload and source. An interactive person's credentials might be convenient for development, while a managed automation identity with limited source permissions is better for unattended jobs.
+
+Bree: What are common OAuth surprises?
+
+Andrew: Tokens expire. A long-running operation can fail if it outlives the token's validity, and cross-tenant account scenarios may have limitations. For scheduled or long-running integrations, verify the connector's authentication behavior instead of assuming an interactive sign-in lasts forever.
+
+Bree: Our data team wants several approved analysts to use one connection without revealing the stored password. Is sharing a connection safe?
+
+Andrew: A shareable connection can let other authorized users use it without exposing its stored credentials. But that doesn't make every connection safe to share automatically. The source identity might have substantial privileges, so share only with trusted users and keep its source permissions constrained.
+
+Bree: If the connection works for the owner but not a colleague, what should I check?
+
+Andrew: Check that the colleague has permission to use the connection, the item is bound to the intended connection, the gateway is online if one is needed, and the gateway machine can reach the source. Then test the credential and confirm the source account itself is authorized. A saved connection can't overcome a firewall block or a missing database permission.
+
+Bree: And if a pipeline copy succeeds but a Dataflow fails, I shouldn't assume every Fabric item uses connection definitions identically.
+
+Andrew: Right. Connector support and connection behavior can vary by workload. Check the specific item's setup and whether it uses a cloud connection, a gateway data source, or an embedded connection configuration.
+
+Bree: Let me phrase the design sequence: identify the source and network path, select the supported connection or gateway type, choose an appropriate authentication identity, grant only the needed connection access, and test with the actual workload.
+
+Andrew: That's a strong sequence. Connections make source access manageable, but the identity, gateway, connector, network, and source permissions all have to agree.
+
+Bree: Once those pieces are clear, teams can reuse connections without turning passwords into shared documents.
+
+Andrew: Exactly. Keep credentials protected, validate the route end to end, and treat a connection as a governed dependency that needs an owner and a maintenance plan.
+

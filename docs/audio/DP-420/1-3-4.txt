@@ -1,0 +1,29 @@
+Andrew: The sales container has 30,000 RU/s, but orders for one popular customer receive 429 responses while most of the capacity appears idle. Bree, what would you investigate?
+
+Bree: Whether that customer's logical partition is concentrated on one physical partition. Total container throughput can look healthy even when one partition has used its own share.
+
+Andrew: Exactly. A logical partition maps to one physical partition at a time. Throughput is distributed across physical partitions, so a busy key value can become hot before the container-wide total is exhausted.
+
+Bree: Then adding more RU/s to the whole container may not solve the real problem. It can spread more capacity broadly, but the same key value is still routed to that one logical partition.
+
+Andrew: Right. Inspect normalized RU consumption by partition-key range and look for the range that is saturated. Correlate that with 429s and the request volume for the key values hosted there.
+
+Bree: Some partition metric reaching 100 percent briefly isn't automatically a crisis. Sustained saturation together with throttling is a much stronger signal.
+
+Andrew: Well said. Key selection also changes query behavior. A query with an equality filter on its full partition key can be routed to one logical partition; a query without it may fan out across physical partitions.
+
+Bree: So a query can be inefficient even if there's no obvious hot key. If the common search doesn't include the partition key, it may contact every partition and accumulate more RU charges.
+
+Andrew: Exactly. Physical partitions can split automatically as storage or throughput grows. A logical partition doesn't split, though, so one logical key can't simply expand without limit.
+
+Bree: If I see concentrated writes, I can consider a higher-cardinality key, a synthetic key, or a hierarchical key—depending on whether I need better distribution, prefix queries, or both.
+
+Andrew: Right. But don't change the key blindly. First learn whether the bottleneck is a hot value, a broad query, or just an overall shortage of capacity.
+
+Bree: And transactions still stay within one logical partition. Spreading work more widely may improve scale, but it can change which records I can update atomically together.
+
+Andrew: Precisely. Partition design balances distribution, routing, and transaction scope. Use partition-level metrics to find which of those constraints is actually hurting the workload.
+
+Bree: So the 429 is a clue, not the diagnosis. I need the partition-level picture before deciding whether to increase throughput or redesign the key.
+
+Andrew: That's the right troubleshooting habit.

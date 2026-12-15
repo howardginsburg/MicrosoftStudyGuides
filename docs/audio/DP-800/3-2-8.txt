@@ -1,0 +1,37 @@
+Andrew: Hi, I'm Andrew. Hybrid search combines keyword retrieval and semantic retrieval, then merges their candidate lists. It is especially useful when a question contains both exact terms and descriptive language.
+
+Bree: I'm Bree. Like a support request that includes an error code plus a sentence describing the symptom?
+
+Andrew: Exactly. Full-text search can preserve the exact code, product name, or phrase. Vector search can find passages that express the same idea in different words.
+
+Bree: Is there one SQL command that runs both and merges them for me?
+
+Andrew: In the SQL Database Engine, you build the two branches in T-SQL. For a ranked lexical branch, use CONTAINSTABLE or FREETEXTTABLE. They return a key and a relevance rank. CONTAINS and FREETEXT predicates only filter rows and don't return that rank.
+
+Bree: Then I create a vector branch with a query embedding and nearest neighbors.
+
+Andrew: Right. Use VECTOR_DISTANCE for exact candidates or VECTOR_SEARCH with a matching DiskANN index for approximate candidates. Make sure both branches refer to the same underlying document or chunk key.
+
+Bree: Can I just add the full-text rank and vector distance into one score?
+
+Andrew: Not directly. Full-text rank is higher-is-better, while vector distance is lower-is-better, and the scales mean different things. You could normalize and weight scores, but that can be fragile.
+
+Bree: What's the safer common approach?
+
+Andrew: Reciprocal Rank Fusion uses each result's position rather than its raw score. Rank the full-text list by rank descending and the vector list by distance ascending, then fuse those positions. It rewards results that appear near the top of both lists without comparing incompatible raw scores.
+
+Bree: Should the two lists be joined with an inner join?
+
+Andrew: A full outer join is usually safer because a useful result may appear in only one branch. An inner join would discard every item that the other retrieval method didn't find.
+
+Bree: What about business filters, like limiting results to the current tenant?
+
+Andrew: Apply structured predicates and security filters as part of the retrieval design. Similarity doesn't provide access control. Also make both branches operate over the same permitted corpus so their rankings can be compared fairly.
+
+Bree: Can I decide how many candidates each branch returns?
+
+Andrew: Yes. Choose candidate depth deliberately. Too few candidates can omit a relevant result before fusion; too many can add cost and noise. Evaluate candidate depth with representative queries.
+
+Bree: And if a query is only an exact product number, perhaps full-text or a normal equality predicate is more appropriate than forcing both branches.
+
+Andrew: Exactly. Hybrid search is powerful when signals complement each other, not a requirement for every query. Pick the retrieval path based on the information the user supplied and how relevance should be judged.

@@ -1,0 +1,53 @@
+Andrew: Hi, I'm Andrew. Today Bree and I are looking at semantic model relationships: how their cardinality and filter direction affect the answers a report returns.
+
+Bree: I'm Bree. Start with the one-to-many relationship between Product and Sales. Which way does a filter travel?
+
+Andrew: By default, a filter on the one side, such as Product Category, propagates to the many side, Sales. That lets a category slicer filter transactions without you writing special DAX.
+
+Bree: What exactly does cardinality describe?
+
+Andrew: It describes how many rows on each side can match. One-to-many is the common dimension-to-fact relationship. One-to-one requires uniqueness on both sides. Many-to-many allows repeated keys on both sides, but it needs extra care because the path and totals can become less intuitive.
+
+Bree: When should I turn on Both for cross-filter direction?
+
+Andrew: Only when the model requires filters to move in both directions. It can unlock a needed path, but widespread bidirectional filtering can slow queries and create ambiguous routes when several relationships connect the same tables.
+
+Bree: Suppose an Account can have many Customers, and each Customer can be linked to many Accounts. Would native many-to-many be enough?
+
+Andrew: It can work in some designs, but a bridge often makes the associations explicit. Create Account, Customer, and an AccountCustomer table with one row per pair. Connect each entity to the bridge with a one-to-many relationship.
+
+Bree: How does a filter get from Account through that bridge to Sales?
+
+Andrew: The path must allow it. In a common bridge design, one of the relationships is set to bidirectional so the filter can cross the bridge. Use the narrowest necessary bidirectional path and test totals from both entity tables, because the exact relationship layout matters.
+
+Bree: Is it safer to enable Both everywhere so I don't have to think about paths?
+
+Andrew: That's the trap. More paths aren't always better. Multiple bidirectional routes can make filter propagation ambiguous. Prefer one-direction relationships by default, then use a targeted measure-level change when a specific calculation needs another direction.
+
+Bree: Which DAX functions can help with that?
+
+Andrew: USERELATIONSHIP activates an existing relationship for a calculation, commonly an inactive date relationship. For example, CALCULATE Sales with USERELATIONSHIP between Sales Ship Date and Date Date returns sales by ship date.
+
+Bree: And CROSSFILTER?
+
+Andrew: CROSSFILTER changes the direction of an existing relationship for the duration of a calculation. Put it inside CALCULATE when you need a measure to count distinct customers through Sales, for instance, without changing the model's global relationship settings.
+
+Bree: What does Assume Referential Integrity do in DirectQuery?
+
+Andrew: It lets Power BI use an inner join instead of a left outer join for the relationship, which can improve source query performance. Only enable it when every foreign key really has a matching primary key. Missing matches can make rows disappear from results.
+
+Bree: Are there any Direct Lake-specific checks on relationships?
+
+Andrew: Yes. The column on the one side must contain unique values. If it has duplicates, queries can fail rather than giving you a trustworthy relationship result.
+
+Bree: What about tables from separate sources?
+
+Andrew: Cross-source relationships can have extra performance costs compared with relationships within one source, and their behavior can be more constrained. Treat them as an architectural choice, not just another line to draw.
+
+Bree: So the first questions are: are the keys unique, what's the cardinality, and which way should filters move?
+
+Andrew: Exactly. Then use a bridge when it clarifies a many-to-many association, activate inactive relationships only for calculations that need them, and avoid broad bidirectional filtering unless there's a clear reason.
+
+Bree: I'll test representative slicers and totals from both sides of any bridge so I catch unexpected filter paths early.
+
+Andrew: That's a strong modeling habit. Relationships are part of the calculation logic, so a correct DAX expression still depends on a correct and unambiguous relationship design.

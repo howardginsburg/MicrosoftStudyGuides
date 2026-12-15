@@ -1,0 +1,37 @@
+Andrew: I'm Andrew. Today Bree and I are talking about using the Azure Cosmos DB Agent Kit to bring Cosmos-specific best practices into AI coding assistants.
+
+Bree: I'm Bree. Is this a database service, or something I install alongside my account?
+
+Andrew: Neither. The Agent Kit is a collection of task-focused Agent Skills for compatible coding assistants. One key skill is named cosmosdb-best-practices. It offers guidance on decisions such as partitioning, data modeling, query and index design, SDK usage, security, and monitoring.
+
+Bree: Does the assistant load every rule into every conversation?
+
+Andrew: The skills are designed to be discovered and loaded when relevant. The exact behavior depends on the assistant and how the skill is installed, so check that the host actually sees it rather than assuming an installation command worked.
+
+Bree: How do teams install it?
+
+Andrew: A cross-host option is the skills command-line tool, which can add the Agent Kit for a compatible assistant and let you choose a project or user scope. Some hosts also offer native plugin or extension workflows. Pick the appropriate route for your host and avoid installing the same skill twice through overlapping methods.
+
+Bree: After installation, what's a good way to check that it is active?
+
+Andrew: Reload or start a fresh session, then look for the skill in the host's available skills or plugin view, or check its skill-loading trace. Give it a focused review task with sanitized code or a representative data shape. A generic answer that happens to say "Cosmos DB" isn't proof the skill was used.
+
+Bree: What kind of information makes its recommendations more useful?
+
+Andrew: The workload, not just the product name. Share the document shape, candidate partition keys, query filters, read and write patterns, traffic rates, expected growth, SDK language and version, and any relevant diagnostics. Ask it to call out missing context and assumptions.
+
+Bree: Could I paste a production connection string to let the skill be more precise?
+
+Andrew: No. Don't put credentials, access tokens, connection strings, or sensitive document values in a prompt. The Agent Kit doesn't need them to review a sanitized model or code sample.
+
+Bree: If it recommends a point read instead of a query, should I accept that immediately?
+
+Andrew: Treat the recommendation as a hypothesis to verify. Build and test the code, compare results, and measure request charge and latency with representative data. A skill can explain a known pattern, but it doesn't prove that a change improved your workload.
+
+Bree: Does installing a skill let the assistant inspect my live container?
+
+Andrew: No. Skills provide guidance. Live database access requires separately configured tools, credentials, and permissions. Documentation-search tools and database-query tools are different things.
+
+Bree: So the value is specialized help in the development workflow, while engineers remain responsible for testing and security.
+
+Andrew: Exactly. Install it in the right scope, confirm it's being loaded, provide useful sanitized context, and validate the advice before putting it into production.

@@ -1,0 +1,49 @@
+Andrew: Hi, I’m Andrew. Today we’re building a video-analysis workflow. Rather than treating a whole recording as one vague blob, we can extract useful evidence and organize it into meaningful segments.
+
+Bree: I’m Bree. A training team has hours of recorded sessions and wants employees to find the moment where a safety procedure is demonstrated. What can video analysis produce?
+
+Andrew: A prebuilt video analyzer can create a retrieval-ready package with speech transcripts, key-frame images, descriptions of visual content, and scene or shot information. That gives a search system or agent material it can retrieve from when someone asks about a particular moment.
+
+Bree: How does the processing happen?
+
+Andrew: Think of two broad stages. First, content extraction gathers foundational signals such as speech transcription, speaker diarization, shot boundaries, and key frames. Then field extraction can use a generative model to populate custom fields or create segments according to a defined schema and task.
+
+Bree: What does diarization add?
+
+Andrew: It distinguishes speakers in the transcript, so an application can associate utterances with speaker labels. It does not necessarily tell you the person’s real-world identity. Keep speaker labeling separate from identity claims.
+
+Bree: And shot boundaries?
+
+Andrew: They identify changes in the visual shot and can provide timestamps, which helps locate a scene or align metadata with the timeline. The output format and details available depend on the API configuration.
+
+Bree: How can we add our own vocabulary?
+
+Andrew: Define custom fields with clear names, types, and descriptions. You might classify each segment as “demonstration,” “discussion,” or “break,” or generate a short summary of what the instructor shows. If you ask for custom segmentation, describe what constitutes a segment and how boundaries should be determined.
+
+Bree: Could the result go straight into vector search?
+
+Andrew: The analyzer can produce structured outputs and Markdown-style content that support indexing and retrieval. Before indexing, validate the result, preserve timestamps and source references, and decide how to handle duplicated or low-quality transcript text.
+
+Bree: What are the limits of frame analysis?
+
+Andrew: Video analysis samples frames rather than inspecting every instant. The documented workflow samples around one frame per second and resizes frames, so tiny text or a very brief event may be missed. Fast movement, a flash on screen, or a small distant object should not be assumed detectable.
+
+Bree: Does it capture every sound?
+
+Andrew: The video workflow transcribes spoken words, but music, sound effects, and ambient noise may not be represented as speech. If those audio cues matter, design a separate analysis step and verify its supported capabilities.
+
+Bree: How should we evaluate a result before making it searchable?
+
+Andrew: Compare timestamps and transcripts with the source, review key frames and summaries, and test queries for actual retrieval quality. Check whether a requested moment is found with enough context and whether the answer points back to the right time.
+
+Bree: What if an employee needs to verify a critical procedure?
+
+Andrew: Show the source clip and timestamp so the person can inspect it. The system can help locate evidence, but an automatically generated description should not replace authoritative training material or safety review.
+
+Bree: And we need to think about privacy for recordings too.
+
+Andrew: Absolutely. Obtain the right to process the video, protect transcripts and speaker data, restrict access, and set retention limits. Logs and indexes can reveal sensitive conversation content.
+
+Bree: So video analysis extracts speech and visual landmarks, then organizes them into fields or segments that can be searched and reviewed.
+
+Andrew: Exactly. Keep the timestamps, respect the sampling limits, and make the original recording available for verification when the answer matters.

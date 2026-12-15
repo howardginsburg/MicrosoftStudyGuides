@@ -1,0 +1,37 @@
+Andrew: Welcome. I'm Andrew, and this conversation is about fuzzy string matching in SQL Server. Bree and I will compare distance with similarity and look at when these functions help with messy names.
+
+Bree: If two imported customer names differ by a typo, could fuzzy matching find a likely match?
+
+Andrew: Yes. Approximate matching can help identify spelling mistakes, transposed or missing characters, and some variants that equality or a simple LIKE pattern won't catch. It produces a score; your application decides whether the score is close enough for a candidate match.
+
+Bree: The word distance makes me think a higher number means a closer match.
+
+Andrew: That's the common trap. A distance measures how far apart the strings are, so lower is closer. EDIT_DISTANCE returns an integer count of edits needed to transform one string into the other, with zero meaning identical.
+
+Bree: And similarity goes in the opposite direction?
+
+Andrew: Right. EDIT_DISTANCE_SIMILARITY returns a score from zero to one hundred, where one hundred is an exact match and higher means more alike. Similarity normalizes the difference, which helps when comparing strings of different lengths.
+
+Bree: Where does Jaro-Winkler fit?
+
+Andrew: JARO_WINKLER_DISTANCE is also a distance, so lower is closer. It gives extra weight to matching prefixes, which can be useful with names that share their beginning. JARO_WINKLER_SIMILARITY returns the similarity form on the zero-to-one-hundred scale.
+
+Bree: If I have a rule that allows no more than two edits, which function expresses it most directly?
+
+Andrew: EDIT_DISTANCE at or below two. If the business rule is a common percentage-like threshold across names of different lengths, a similarity score may be more intuitive; filter it at or above your chosen threshold.
+
+Bree: Should I automatically merge every pair above that threshold?
+
+Andrew: No. Fuzzy matches are candidates, not proof of identity. A short name can match many unrelated records. Add other evidence—such as postal code or account context—and consider human review before merging data.
+
+Bree: Does collation affect the comparison?
+
+Andrew: Yes. Case, accents, and linguistic rules follow the input collation. These functions support Windows collations and binary collations, but not non-binary SQL underscore collations. If you can't change the column collation, you can apply a supported collation to the function arguments.
+
+Bree: Are these available on older SQL Server versions?
+
+Andrew: They are part of SQL Server 2025 and are also available in Azure SQL Database and SQL database in Fabric. Managed Instance availability depends on its update policy. On SQL Server 2025, they became generally available starting with cumulative update eleven; earlier builds treated them as preview features.
+
+Bree: So when I read a fuzzy-match result, lower distance and higher similarity mean better matches—but neither score should decide identity alone.
+
+Andrew: Exactly. Choose the scoring scale that matches the business rule, account for collation and platform support, and use the result to rank possible matches rather than silently rewriting customer records.

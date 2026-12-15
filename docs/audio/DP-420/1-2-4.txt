@@ -1,0 +1,29 @@
+Andrew: A data team has millions of independent records to load. Another team needs to move several related items together, or not at all. Bree, are those the same kind of bulk work?
+
+Bree: No. For high-volume independent operations, I'd look at bulk execution. It can efficiently schedule many individual item requests, but each operation succeeds or fails on its own.
+
+Andrew: Exactly. In the .NET SDK, you can enable bulk execution and issue many concurrent point operations. The SDK optimizes dispatch, but there is no all-or-nothing transaction across those requests.
+
+Bree: So I need to inspect individual results and retry failures sensibly. Bulk execution is about throughput, not a promise that every request finishes faster.
+
+Andrew: Right. A large ingestion can consume provisioned RUs quickly and encounter 429s. Respect retry behavior and don't treat “bulk” as unlimited capacity.
+
+Bree: For the related group that must be atomic, I'd choose a transactional batch—but all operations must target the same container and the same logical partition key value.
+
+Andrew: That's the key boundary. A batch either commits all of its operations or none of them. It has service limits too, including a maximum operation count and payload size, so oversized work must be split.
+
+Bree: Splitting makes each smaller batch atomic on its own, but it doesn't create one transaction spanning all the batches.
+
+Andrew: Exactly. If you need a single atomic change across different partition keys, transactional batch isn't able to provide it. Reconsider the partition design or use an application-level compensating workflow.
+
+Bree: How do I detect a failed batch? Do I just catch an exception?
+
+Andrew: Don't rely on exceptions alone. Inspect the batch response status. The failed operation has its own status, and other operations may be marked as failed because the transaction was rolled back.
+
+Bree: Stored procedures also have transactional scope limited to one logical partition, so they don't solve the cross-partition transaction problem either.
+
+Andrew: Correct. Try this contrast: loading a large catalog where each product is independent calls for bulk execution; decrementing inventory and creating an order together in one partition may call for a transactional batch.
+
+Bree: And if those order records are partitioned by different customers, the batch can't cross that boundary just because the business operation would be convenient.
+
+Andrew: Well summarized. Use bulk for many independent operations, transactional batch for bounded all-or-nothing work within one logical partition, and redesign when atomicity must cross that boundary.

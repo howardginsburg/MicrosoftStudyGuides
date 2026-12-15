@@ -1,0 +1,37 @@
+Andrew: Welcome. I'm Andrew, and today we're deciding what text belongs in an embedding. The guiding question is simple: what information expresses the meaning a person is searching for?
+
+Bree: I'm Bree. For a product catalog, I'd include the title, description, category name, and maybe customer review text. Those are the words people might use to describe what they want.
+
+Andrew: Exactly. But I would not embed the SKU, tenant ID, price, quantity, stock flag, or order date. Those fields are important, but they are exact structured values, not semantic descriptions.
+
+Bree: If someone searches for a product under fifty dollars, I should filter by price in SQL rather than expect an embedding to understand the numeric threshold?
+
+Andrew: Right. Keep price and availability as ordinary columns and use them in a WHERE predicate alongside vector similarity. The same applies to tenant or access-control keys. Embeddings don't enforce security; row-level security or explicit tenant filtering still has to protect the rows.
+
+Bree: What if the category is stored as an integer foreign key?
+
+Andrew: Resolve the foreign key to readable text first. “Category: Hiking boots” gives the model useful context; “CategoryID: 7” usually doesn't. When combining fields, label them consistently: “Title: … Category: … Description: …” That helps distinguish the role of each piece of text.
+
+Bree: Does it matter how I build that combined string?
+
+Andrew: Yes. Use the same template for every row and for related query construction. Handle NULL values deliberately; CONCAT or CONCAT_WS treats them as empty, while plus-based concatenation can make the entire result NULL.
+
+Bree: Could I create separate vectors for a short title and a long description?
+
+Andrew: You could. Separate vectors can serve different search intents, but they add storage and retrieval complexity. Compare them on real queries and decide whether the improvement is worth the cost.
+
+Bree: What about embedding email addresses or customer health details if they're in the source text?
+
+Andrew: Exclude or mask sensitive information before sending text to an external model. Vectors aren't a security boundary, and some underlying information can be inferred from them. Also apply the same authorization filters when retrieving results.
+
+Bree: Long descriptions can exceed an embedding model's input limit. Should I just concatenate more columns and hope for the best?
+
+Andrew: No. Respect the model's token limit, which is not the same as a character count. Long documents should be split into focused chunks, and only meaningful text should enter each chunk's vector.
+
+Bree: Then if the price changes but the title and description don't, I can avoid recomputing the embedding.
+
+Andrew: Exactly. Tie re-embedding to changes in the columns that actually feed the embedding input. That saves model calls and prevents irrelevant updates from creating unnecessary work.
+
+Bree: So the recipe is descriptive, consistent, privacy-aware text in the vector, and exact values and security rules in relational columns.
+
+Andrew: That's the right separation. Semantic retrieval finds related meaning; ordinary SQL filters preserve exact business rules and authorization.

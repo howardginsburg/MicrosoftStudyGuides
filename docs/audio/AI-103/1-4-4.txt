@@ -1,0 +1,53 @@
+Andrew: Welcome. I'm Andrew, and Bree is setting boundaries around an agent that can call business tools.
+
+Bree: The agent can create and cancel orders. How do we keep “helpful” from turning into “uncontrolled”?
+
+Andrew: Start with least privilege. Give it only the tools and data needed for its assigned task. If the task is order lookup, it doesn't need a cancellation tool. If cancellation is necessary, limit which orders and conditions it can affect.
+
+Bree: Isn't the prompt enough? I could tell it never to cancel without permission.
+
+Andrew: Instructions are important, but not an authorization boundary. Enforce restrictions in the tool and service that performs the action. Validate the caller, arguments, state, and policy before making an irreversible change.
+
+Bree: What kind of oversight mode should I use?
+
+Andrew: Match oversight to impact. A read-only answer might proceed automatically. A draft can be reviewed before sending. A financial or irreversible action can require a human approval step, with a clear summary of the proposed action and its consequences.
+
+Bree: Can Foundry insert that approval automatically?
+
+Andrew: The implementation depends on the workflow and tools you use. You might pause in application logic, use an approval workflow service, or design a tool that returns a pending state. Confirm the approval belongs to an authenticated person and is bound to the exact action being approved.
+
+Bree: What does “agent identity” mean here?
+
+Andrew: An agent may act through an identity that is distinct from a project or application managed identity. Understand which identity accesses which downstream service. Creating an agent should not silently grant broad permissions; an administrator should assign the necessary access under the target service's rules.
+
+Bree: What if the app makes calls on behalf of the user?
+
+Andrew: Then both the application's authorization flow and the user's delegated permissions matter. Be explicit whether the operation runs as the application, as the agent, or as the individual user. Don't treat one identity's access as proof that another identity is allowed.
+
+Bree: How do guardrails fit into this?
+
+Andrew: Guardrails can inspect supported input, output, tool-call, or tool-response points, but tool-call controls may have preview limitations. Use them as one layer. The tool itself still needs authorization, schema validation, and safe handling.
+
+Bree: Could an agent get stuck in a loop and issue the same action repeatedly?
+
+Andrew: It could. Set step and time limits, use idempotency controls where appropriate, and make the tool detect duplicate or stale requests. Log the state transition and stop safely when the workflow exceeds its bounds.
+
+Bree: What should we test before production?
+
+Andrew: Try unauthorized users, missing approvals, malformed arguments, conflicting records, prompt injection, tool failures, retries, and repeated calls. Confirm the agent refuses or escalates when it lacks the evidence or authority to act.
+
+Bree: I remember the three responsible AI themes: Discover, Protect, and Govern.
+
+Andrew: That's a helpful lifecycle. Discover risks through testing and red teaming. Protect with guardrails, identity, constrained tools, and human checks. Govern through monitoring, evaluations, policies, and audit records.
+
+Bree: What if we add a new tool after launch?
+
+Andrew: Reassess the agent's permissions and tests. A new tool changes the possible behavior, even if the instructions stay the same. Review its scope, owner, data access, failure modes, and approval requirements.
+
+Bree: So oversight is designed around the action and enforced below the language model.
+
+Andrew: Exactly. The model can help decide what to propose; trusted application services decide what is authorized to happen.
+
+Bree: That separation is the key to a useful but bounded agent.
+
+Andrew: And it's how we turn governance from a paragraph in a prompt into controls we can test and audit.

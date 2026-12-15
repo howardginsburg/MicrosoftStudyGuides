@@ -1,0 +1,53 @@
+Andrew: Welcome. I'm Andrew, and Bree is configuring an application to connect to a Microsoft Foundry project.
+
+Bree: I have a project in the portal. What information does my application need?
+
+Andrew: It needs the correct project endpoint or model endpoint for the operation, the project or deployment identifier where required, and an authentication method that the application can use. Keep those values in environment-specific configuration rather than hard-coding them throughout the code.
+
+Bree: Are there different endpoints for Foundry operations and OpenAI-compatible inference?
+
+Andrew: Yes, APIs can expose different routes for project operations and inference. Use the documented endpoint and client for the task—such as agent operations versus direct model inference. A project endpoint doesn't mean every API uses the same path or request format.
+
+Bree: How should local development authenticate?
+
+Andrew: A developer can often use an Entra credential available through the signed-in development environment. In Azure, use a managed identity where supported. In CI/CD, prefer workload identity federation. Configure the credential chain intentionally for each environment.
+
+Bree: Could we just use an API key everywhere?
+
+Andrew: API keys may be supported for some routes, but identity-based authentication is usually preferable when available. Keys are bearer secrets: protect them, rotate them, restrict exposure, and never commit them or print them in logs.
+
+Bree: What role should the application identity receive?
+
+Andrew: Grant only the role required for its operations at the narrowest suitable scope. A runtime that invokes a model or agent shouldn't automatically receive administrative rights to create deployments or change project settings.
+
+Bree: What if inference works locally but not from the deployed app?
+
+Andrew: Compare identities first. Locally, you may be using your own permissions; in Azure, the managed identity needs its own role assignment. Then check network access, endpoint configuration, and whether the target deployment is available.
+
+Bree: How do I avoid mixing test and production projects?
+
+Andrew: Use separate environment configuration and, when appropriate, separate projects or resources. Protect production variables, require approvals for promotion, and verify the endpoint and deployment identifier at startup.
+
+Bree: Should I log the endpoint and token to troubleshoot a connection?
+
+Andrew: Endpoint identifiers can be useful, but don't log tokens, keys, or sensitive request content. Log a correlation ID, sanitized error details, and the environment or deployment name needed to diagnose the issue.
+
+Bree: The application calls an agent, which then calls Search. Does the app's role cover that downstream access?
+
+Andrew: Not necessarily. Identify the identity used for each hop. The application authenticates to Foundry; the agent or connected-service path may use a separate identity to access Search. Grant and test permissions at both boundaries.
+
+Bree: What role does DefaultAzureCredential play?
+
+Andrew: It can chain credential providers so the same application pattern works across supported local and hosted environments. It doesn't grant permissions by itself. Azure RBAC and each service's authorization policy still determine what the identity may do.
+
+Bree: What should a connection smoke test cover?
+
+Andrew: Authenticate, make a low-risk request to the intended deployment, verify the expected response, and confirm the identity cannot perform unrelated administrative actions. Repeat the check from the actual deployment environment.
+
+Bree: So a project connection depends on endpoint, client, identity, authorization, network, and environment configuration.
+
+Andrew: Exactly. Treat those as separate checks. A successful sign-in proves who you are; it doesn't prove you can reach or use the resource.
+
+Bree: That's a clear checklist to diagnose the classic “works on my machine” problem.
+
+Andrew: And a strong foundation for moving the same application safely from development to production.

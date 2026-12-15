@@ -1,0 +1,41 @@
+Andrew: Welcome back. I'm Andrew, and Bree and I are designing reads and writes across regions for a globally distributed application.
+
+Bree: I'm Bree. We added a second Azure region. Does the SDK automatically send each write to whichever region is closest?
+
+Andrew: Not in the default configuration. A single-write-region account sends writes to one designated region. Other regions serve reads, and the SDK can use preferred regions to direct reads to a nearby replica.
+
+Bree: What happens if that write region becomes unavailable?
+
+Andrew: With service-managed failover enabled, Cosmos DB can promote a healthy read region based on failover priorities. You can also initiate a manual failover for a planned move or a recovery exercise.
+
+Bree: If low write latency from several continents is the top requirement, would I use multi-region writes?
+
+Andrew: That's the active-active option. Each configured region can accept writes, and clients can write locally. It improves write availability and latency across geography, but introduces the possibility of concurrent writes to the same item.
+
+Bree: How does the service resolve those conflicts?
+
+Andrew: Each container has a conflict-resolution policy. The default is Last Writer Wins, using the system timestamp. For NoSQL, you can select a numeric property as the conflict path, so the greatest value wins.
+
+Bree: Could we provide custom business logic to merge changes instead?
+
+Andrew: A custom conflict policy can use a stored procedure to combine conflicting versions. If no resolver handles a conflict, the application can inspect unresolved conflicts through the conflict feed and decide what to do.
+
+Bree: Can I change the conflict policy after the container is created?
+
+Andrew: No. Treat that policy as part of the container design. Changing it later generally means creating a new container and migrating the data.
+
+Bree: What if two users edit separate fields in the same item at nearly the same time?
+
+Andrew: Partial updates with Patch can merge changes to different paths, reducing the chance that one whole-document replacement overwrites the other's unrelated field. It doesn't remove every possible conflict, but it can help for independent changes.
+
+Bree: Is there a consistency trade-off with multi-region writes?
+
+Andrew: Yes. Strong consistency is not supported with multi-region writes. If the application requires strong consistency, keep a single write region and design for that topology.
+
+Bree: Does adding regions make throughput free because the same data is replicated?
+
+Andrew: No. Provisioned throughput and storage are billed in each region. Include those regional costs when balancing availability, local latency, and budget.
+
+Bree: So I should choose single-write when strong consistency or centralized writes matter, and multi-write when local writes and availability justify conflict handling.
+
+Andrew: Exactly. Then set preferred regions for client behavior, define conflict handling before production, and test failover rather than relying on an assumed topology.

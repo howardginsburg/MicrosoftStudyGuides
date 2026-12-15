@@ -1,0 +1,37 @@
+Andrew: Welcome back. I'm Andrew, and Bree and I are deciding how to restrict network paths into a Cosmos DB account.
+
+Bree: I'm Bree. If a request has a valid credential, does that mean it can reach the account from anywhere?
+
+Andrew: By default, the account can be reachable over its public endpoint. Network rules narrow where a request can come from, but they don't replace authentication or authorization. You still need valid credentials and the proper permissions.
+
+Bree: Our office has stable public IP ranges. Is an IP firewall suitable?
+
+Andrew: Yes. You can allow specific IP addresses or CIDR ranges. Requests from other addresses are blocked, often with a generic 403. If you use Data Explorer in the portal, remember that portal access and your client IP may need to be allowed too.
+
+Bree: What if an Azure-hosted service doesn't have a fixed outgoing address?
+
+Andrew: One option is the broad Azure-datacenter exception, which can allow connections from Azure datacenters generally. Understand its scope before enabling it. For tighter network control, use a private endpoint with the service's network integration.
+
+Bree: How does a virtual-network service endpoint differ from a private endpoint?
+
+Andrew: A service endpoint lets a selected subnet reach the account through its public service endpoint, while the account recognizes the subnet in a network rule. It is useful for Azure subnet access, but doesn't give an on-premises client a private IP path.
+
+Bree: And a private endpoint?
+
+Andrew: It places private IP addresses in your virtual network for the Cosmos DB account. Clients can connect from that network, peered networks, or on-premises through VPN or ExpressRoute, assuming routing and name resolution are set up.
+
+Bree: So DNS is part of the private endpoint design, not an afterthought?
+
+Andrew: Exactly. The account's global and regional names must resolve to the right private addresses for the clients. When you add a region, make sure the required DNS records are available. A private endpoint without correct DNS can still send a client toward the public endpoint.
+
+Bree: Does creating the private endpoint automatically block all public traffic?
+
+Andrew: No. If the requirement is private-only access, set public network access to disabled. That setting overrides permissive IP or virtual-network rules and leaves private endpoint access as the intended route.
+
+Bree: Which choice fits on-premises systems that must not use a public path?
+
+Andrew: A private endpoint, with private DNS resolution and routing from the on-premises network, plus public network access disabled if the policy requires no public exposure.
+
+Bree: And an Azure subnet-only application might use a service endpoint, while a known office address could use the IP firewall.
+
+Andrew: Right. Choose the simplest option that meets the boundary you need, verify DNS and routing, and remember that network reachability is only one layer of the security design.

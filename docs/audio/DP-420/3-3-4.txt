@@ -1,0 +1,33 @@
+Andrew: Welcome back. I’m Andrew, and Bree and I are using a Fabric Spark notebook to connect directly to an Azure Cosmos DB for NoSQL container with the Cosmos DB Spark connector. The important distinction today is live OLTP access versus reading an analytical mirror.
+
+Bree: I’m Bree. If my notebook reads a mirrored Delta table in OneLake, it reads the analytical copy and uses Fabric compute. If it uses the `cosmos.oltp` connector, it talks to the live transactional container.
+
+Andrew: Exactly. Direct connector reads and writes can consume the source account’s RUs. That’s useful when a Spark workload needs current operational data or must write an aggregated result back, but it’s not free analytical access.
+
+Bree: Fabric may not have the connector installed in the notebook environment already. I need to add the Spark connector JAR that matches the Spark and Scala versions of the runtime.
+
+Andrew: Correct. For example, a Spark 3.5 runtime with Scala 2.12 needs a compatible artifact. Attach the configured environment to the notebook and provide the account endpoint, database, container, and authentication settings.
+
+Bree: For authentication, Microsoft Entra ID with a service principal and an appropriate Cosmos DB data-plane role is preferable to copying a long-lived key into a notebook.
+
+Andrew: Exactly. If a key is required, retrieve it securely at runtime, such as from Key Vault, and never hard-code it in shared notebook content. Keep credentials out of notebook output and logs as well.
+
+Bree: On reads, I can use Spark DataFrame filters and projections. If I filter on the partition key, the connector can push work down more effectively and avoid a broad cross-partition scan.
+
+Andrew: Right. You can also supply a custom NoSQL query for a specific read. Check the query shape and request cost, because Spark parallelism can create many concurrent operations against the source.
+
+Bree: What about writes? Does Spark’s append mode necessarily mean that every item with the same id is blindly duplicated?
+
+Andrew: Not by itself. The write strategy controls item-level behavior, and every row needs the item id and the partition-key property. Understand the selected strategy before running a job that may retry or replay the same data.
+
+Bree: Bulk mode can increase throughput, but an unconstrained job could consume a container’s available RUs and throttle the application that depends on it.
+
+Andrew: Exactly. Use throughput control when a Spark job needs to coexist with normal application traffic. Depending on the supported configuration, control can use server-side throughput buckets or client-side global throughput settings to cap the job’s share.
+
+Bree: The common pattern is reverse ETL: read or transform data in a lakehouse, then write a score or aggregate to the live container so a low-latency application can serve it.
+
+Andrew: Yes, and use the connector only for that intentional live interaction. If your task is broad historical analysis, prefer the mirrored Delta copy when its freshness is sufficient; that keeps the analytical workload away from the operational RU budget.
+
+Bree: So before a notebook run, I should check connector-runtime compatibility, identity and permissions, partition-key filtering, write strategy, and throughput control.
+
+Andrew: That’s a strong checklist. Direct OLTP access is powerful, but it shares the source system’s capacity and security boundary. Plan concurrency and RU impact, test with representative volume, and protect the application from a batch job that accidentally overwhelms its database.

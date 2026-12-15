@@ -1,0 +1,42 @@
+Andrew: Hi, I'm Andrew. Today Bree and I are sorting out four kinds of data security that are easy to blur together: row-level, column-level, object-level, and file-level controls.
+
+Bree: I hear all four mentioned in design reviews. Could we anchor them to one example? Say a sales model contains customer rows, a confidential margin column, and files for different regions.
+
+Andrew: Great example. Row-level security, or RLS, limits which rows a user sees. A semantic-model role can apply a DAX filter to a table, such as restricting a person to the regions mapped to their signed-in identity. The columns and tables still exist in the model; the user's visible rows are what change.
+
+Bree: So RLS is a view through the data, not a way to hide the fact that a column exists.
+
+Andrew: Exactly. A static rule hard-codes a value, such as a single region. A dynamic rule evaluates the current user, commonly with USERPRINCIPALNAME, and looks up the corresponding region in a mapping table. One dynamic role can serve many users instead of creating a separate role for every person.
+
+Bree: Where do I define and test it?
+
+Andrew: Define the model roles and filters in the semantic-model authoring workflow, publish the model, then assign people or groups to the roles in the service. Test with the role-testing tools or with a Viewer identity. A developer who is Admin, Member, or Contributor in the workspace can bypass RLS, so seeing all rows while editing isn't a valid end-user test.
+
+Bree: Now the margin column. The requirement isn't to show the row with a blank margin; it's to make that field invisible to a role.
+
+Andrew: That's an object-level or column-level requirement. Object-level security, OLS, can hide an entire table or individual columns from a role, including the metadata name. Column-level security in the tabular model is implemented through the same kind of object permission. Unlike RLS, a secured field shouldn't appear as an available field to that role.
+
+Bree: Is it another checkbox in the regular Manage Roles dialog?
+
+Andrew: Don't assume that. RLS has the familiar role-and-filter workflow, but OLS is commonly configured through model metadata tools such as TMDL, Tabular Editor, TMSL, or TOM. It needs careful testing because hiding objects can affect relationships and dependent calculations. Workspace editing roles can also bypass OLS, which again makes role assignment part of the security design.
+
+Bree: And the regional files in OneLake are a different layer altogether?
+
+Andrew: Yes. OneLake data-access roles control access at the storage level, with scopes such as tables, folders, or schemas. A role identifies the permission, the scope, and the users or groups. It's useful when a user needs some files or tables but not every object in the Lakehouse, independently of a semantic model.
+
+Bree: I recall OneLake security is deny-by-default for that layer. Does that mean a Contributor is automatically blocked from everything unless I add a role?
+
+Andrew: Not quite. Workspace permissions still matter. Admins, Members, and Contributors have broad access that OneLake roles can't reduce below their workspace rights. Viewers don't automatically get the same OneLake file access, so you explicitly grant storage access when they need it. Always consider the layers together rather than treating one role system as a replacement for another.
+
+Bree: Let's compare three requests. “Hide rows for other regions” is RLS. “Don't expose the salary field at all” is OLS or column-level security. “Give an engineering group access to one folder in the Lakehouse” is an OneLake data-access role.
+
+Andrew: Right. Those choices reflect different boundaries: rows inside a semantic model, model objects and their metadata, and files or tables in storage. There can also be SQL endpoint permissions, which affect queries through that SQL engine.
+
+Bree: Is it safe to combine every role a person needs across RLS and OLS?
+
+Andrew: Be cautious. Conflicting assignments across RLS and OLS roles can create errors or unexpected outcomes; design role membership deliberately and test combinations. Also verify the actual principal users sign in as, especially for dynamic RLS mappings.
+
+Bree: OneLake security is useful for engine-independent data access, while semantic-model RLS and OLS protect what consumers query through the model. None of these should be confused with the user's ability to open the item in the first place.
+
+Andrew: Exactly. Start with the data granularity, choose the control designed for it, then test as the least-privileged user who will consume the data. A tidy role design is part of the protection, not an afterthought.
+

@@ -1,0 +1,41 @@
+Andrew: I'm Andrew. Today we're filtering data: choosing which rows should continue through a transformation or query.
+
+Bree: I'm Bree. A table has millions of transactions, but the report only needs the current year and completed orders. Should I filter as early as I can?
+
+Andrew: In general, apply selective filters early when they preserve the intended result. That can reduce rows moved and processed. But the engine and connector matter: a filter is most efficient when it can be pushed to the source rather than applied after all the data has already been loaded.
+
+Bree: In T-SQL, I'd put those conditions in WHERE?
+
+Andrew: Yes. WHERE filters input rows before grouping. If you group by region and then want only regions with a total over a threshold, use HAVING because that condition applies to the aggregate result.
+
+Bree: What about nulls? If I write Status not equal to "Cancelled," does that include rows where Status is null?
+
+Andrew: No. A comparison with null is UNKNOWN, so that row doesn't pass the WHERE condition. If you want to retain null statuses, add an explicit IS NULL condition and confirm that this matches the business rule.
+
+Bree: In Dataflow Gen2, I can filter from a column menu. How do I know if that runs at the source?
+
+Andrew: Look for query folding. Power Query tries to translate supported steps into a native query for the source, such as a SQL WHERE clause. The step indicators or View native query can help you see whether a step folds. If a step breaks folding, later steps may have to run in the mashup engine.
+
+Bree: Is folding just another name for changing the data source?
+
+Andrew: No. It is the translation and pushdown of Power Query transformations to the source. You still work with the same source, but it executes compatible work closer to the data. A custom function that the source cannot express may stop that translation.
+
+Bree: How does filtering work in Spark against Delta tables?
+
+Andrew: DataFrame filter and where express row predicates and are lazy transformations. Spark can push filters toward the scan and use file statistics. If the predicate references a partition column, partition pruning can skip whole partitions. If it doesn't, you may still benefit from other data-skipping techniques, but partition pruning specifically needs the partition column.
+
+Bree: So for a table partitioned by year, a year filter is more likely to skip entire folders than a product-name filter.
+
+Andrew: Exactly. Still, partitioning isn't a reason to create a huge number of tiny partitions. Good data layout and a selective predicate work together.
+
+Bree: Can I filter after aggregation in Spark or Power Query?
+
+Andrew: Certainly, but first make sure you mean to filter groups rather than source rows. In SQL, WHERE comes before grouping and HAVING after; in Power Query, step order makes that distinction visible; in Spark, a filter before groupBy affects detail rows, while a filter after aggregation affects the resulting groups.
+
+Bree: How can I check that an optimization didn't change the answer?
+
+Andrew: Compare counts and totals for a known date range, inspect boundary dates, and test null and unusual status values. Also compare the pushed-down query or execution plan when performance matters.
+
+Bree: My takeaway is to express the right predicate at the right stage, then verify whether it can be pushed down without changing semantics.
+
+Andrew: That's it. Efficient filtering saves work; careful filtering preserves meaning.

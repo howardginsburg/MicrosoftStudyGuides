@@ -1,0 +1,41 @@
+Andrew: Welcome. I'm Andrew. Reciprocal Rank Fusion, or RRF, is a way to combine ranked search lists without pretending their raw scores share a scale.
+
+Bree: I'm Bree. Why is that helpful for a hybrid search?
+
+Andrew: A full-text engine may produce a rank from zero to one thousand, with higher values better. Vector search produces a distance, where lower is better. Their ranges and directions differ, so adding raw values is misleading.
+
+Bree: RRF uses positions instead?
+
+Andrew: Yes. For each list that contains a document, add one divided by a smoothing constant plus that document's one-based rank. Then sort by the sum descending. A document near the top of several lists earns contributions from each.
+
+Bree: What's a common value for the constant?
+
+Andrew: Sixty is common. It softens the difference between the very top positions. With a constant of sixty, rank one contributes one over sixty-one, while rank ten contributes one over seventy.
+
+Bree: Is that “sixty” the number of results to retrieve?
+
+Andrew: No. It's a smoothing constant, not the top-k limit. Candidate depth is a separate choice.
+
+Bree: How do I get a reliable rank number for each branch in SQL?
+
+Andrew: Use ROW_NUMBER. Order full-text results by rank descending and vector results by distance ascending. Include a deterministic key as a tie-breaker so repeated runs assign stable positions when scores tie.
+
+Bree: Then I can combine the two lists with a UNION ALL and group by document key.
+
+Andrew: Exactly. Sum one point-zero divided by the constant plus position for every appearance. Using a decimal numerator matters in T-SQL; integer division could turn the terms into zero.
+
+Bree: Could I use a full outer join and add the two contributions instead?
+
+Andrew: Yes. Replace a missing branch's contribution with zero. That preserves items found in only one list, just as a union-and-group approach does.
+
+Bree: What if each document has several chunks and the vector branch returns three chunks from the same document?
+
+Andrew: Decide how to aggregate at the document level before fusion, such as retaining the best-ranked chunk. Otherwise one document could collect multiple contributions from a single list and unfairly dominate.
+
+Bree: Can I favor the lexical branch?
+
+Andrew: You can apply weights to a branch's reciprocal-rank contribution, but tune that against labeled queries rather than choosing a weight by intuition alone.
+
+Bree: So RRF rewards agreement across methods, ignores incomparable score scales, and still needs careful candidate and grouping choices.
+
+Andrew: Precisely. Rank each list in its natural direction, fuse by position, and validate the final ranking against the information people actually want to find.

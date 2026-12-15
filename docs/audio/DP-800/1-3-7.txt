@@ -1,0 +1,37 @@
+Andrew: Welcome. I'm Andrew, and today Bree and I are discussing correlated queries: how a subquery can use the current outer row, when EXISTS is cleaner than a join, and why NULL makes NOT IN surprising.
+
+Bree: What makes a subquery correlated?
+
+Andrew: It references a value from the outer query. For each customer, for instance, a subquery might look for that customer's most recent order. Logically the result depends on the current customer, although the optimizer can transform the query into a join or another plan shape.
+
+Bree: Can I use a correlated query to keep only customers who have an order?
+
+Andrew: Yes. EXISTS tests whether the subquery returns any row. Its SELECT list doesn't matter, and it doesn't multiply the outer customer rows when there are several matching orders. NOT EXISTS is the corresponding pattern for customers with no match.
+
+Bree: Why not write a LEFT JOIN and look for NULL instead?
+
+Andrew: A join is perfectly valid in many cases, but it can create multiple result rows per customer when several orders match. EXISTS expresses the question as existence and avoids duplicate outer rows unless you deliberately aggregate or de-duplicate.
+
+Bree: I've seen NOT IN used for the same anti-join. Why is that risky?
+
+Andrew: If the subquery result contains even one NULL, a comparison such as a customer key NOT IN that set can become UNKNOWN for every candidate. The query may return no rows. NOT EXISTS doesn't have that NULL trap, so it's usually safer when the inner column could be nullable.
+
+Bree: What if I need the latest three orders for every customer?
+
+Andrew: OUTER APPLY is a natural option. The right-side query can refer to the current customer, order by date, and take TOP three. CROSS APPLY drops customers with no orders; OUTER APPLY keeps them and returns NULLs for the order columns.
+
+Bree: Is APPLY just an unusual spelling for JOIN?
+
+Andrew: It has a related role, but the right-side table expression can reference values from the left-side row. That's why it works well for a parameterized TVF, OPENJSON applied to each document, or a top-N query per group.
+
+Bree: What is a scalar subquery in a SELECT list allowed to return?
+
+Andrew: At most one row. If it returns no rows, the scalar result is NULL; if it returns more than one, SQL Server raises an error. Add an aggregate or a deterministic TOP with ORDER BY when that is the intended shape.
+
+Bree: Is there a subtle way to create a correlation by accident?
+
+Andrew: Yes. An unqualified column in the inner query can bind to the outer query if the inner table doesn't have a column with that name. Always qualify columns with table aliases so a typo doesn't quietly change the meaning.
+
+Bree: Then use EXISTS for existence, NOT EXISTS for absence, and APPLY when the right side depends on each left row.
+
+Andrew: Exactly. Correlation describes the logic, not necessarily a literal row-by-row execution plan. Write the intended relationship clearly, account for NULL, and let the optimizer choose the physical plan.

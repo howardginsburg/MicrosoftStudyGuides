@@ -1,0 +1,49 @@
+Andrew: I'm Andrew. Let's look at schema drift: the difference between the database we think we deployed and the schema that's actually running.
+
+Bree: I'm Bree. Is drift always an accidental change made in production?
+
+Andrew: It's often an out-of-band hotfix, such as a DBA editing a procedure or creating an index directly. It can also come from an incomplete deployment or an environment that wasn't updated as expected. The key problem is that the live target no longer matches the model under source control.
+
+Bree: Why is that risky if the hotfix fixed an urgent problem?
+
+Andrew: The next publish compares a dacpac with the live database. If the change isn't represented in the project, deployment might overwrite it, produce a different plan than the team reviewed, or remove a target-only object if destructive drop options were enabled.
+
+Bree: What's the first way to discover a difference?
+
+Andrew: Use schema comparison between the project or a dacpac and the target. Review the differences and decide whether the live change should be adopted into the project or reverted so the target matches the reviewed model.
+
+Bree: What does SqlPackage DeployReport show?
+
+Andrew: It reports the operations a deployment would perform without applying them. To detect drift since the last release, compare the dacpac from that release with the current database. To preview a new release, compare the new dacpac with the target that will receive it.
+
+Bree: How is DriftReport different?
+
+Andrew: DriftReport checks a registered database for changes since its previous registered deployment. The database must have been registered during a prior publish, for example by enabling data-tier application registration. It doesn't simply compare any arbitrary dacpac to any arbitrary database.
+
+Bree: Can a publish stop when drift is found?
+
+Andrew: Yes. BlockWhenDriftDetected can prevent publishing to a registered database whose schema has changed since registration; its default is true in relevant SqlPackage publish scenarios. Check the target's registration state and deployment options rather than assuming drift detection is active everywhere.
+
+Bree: What does DropObjectsNotInSource do?
+
+Andrew: It can remove objects on the target that aren't in the source model, and it is false by default. Turning it on can be destructive. Review the deployment script and protect data before enabling any option that drops target-only objects.
+
+Bree: Our emergency fix is correct and needs to stay. What's the right follow-up?
+
+Andrew: Compare the live database with the project, update the source definition to include the intended fix, build and test that model, then deploy the reviewed artifact through the normal process. Don't leave production as the only copy of a schema change.
+
+Bree: And if the hotfix should be undone?
+
+Andrew: Reconcile the project and target intentionally, then deploy the project state. The goal is to make the desired source of truth explicit, not to let an automated comparison silently choose which side is right.
+
+Bree: Could a DeployReport distinguish drift from a planned new feature?
+
+Andrew: Only if you choose the correct comparison source. Comparing the last deployed artifact to the current target reveals changes since that release; comparing the upcoming artifact to the target shows the whole planned deployment. Label and retain those artifacts so the report is meaningful.
+
+Bree: What should the deployment pipeline do with a report?
+
+Andrew: Save it with the release, review destructive operations, and stop for investigation when unexplained differences appear. A report is an aid to review, not an automatic guarantee that every operation is safe.
+
+Bree: So drift detection works best when deployments record a baseline and direct edits are minimized.
+
+Andrew: Exactly. Treat the project and approved dacpac as the managed schema, detect unexpected changes early, and reconcile hotfixes back into source control.

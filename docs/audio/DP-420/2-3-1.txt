@@ -1,0 +1,37 @@
+Andrew: Hi, I'm Andrew. Bree and I are improving a Cosmos DB query that has become slower and more expensive as the container grows.
+
+Bree: I'm Bree. The application knows the item's ID and partition key, but it runs a SQL query to find that item. Is that a good starting point?
+
+Andrew: Use a point read when you know both values. It addresses one item directly and avoids the work of planning and running a query. For a known item, that is generally cheaper and simpler than querying by ID.
+
+Bree: Our other query searches orders for a particular customer. How can we keep it from fanning out across the whole container?
+
+Andrew: Include an equality filter on the partition key when the request is scoped to one customer. That lets the SDK route it to the relevant logical partition instead of asking every physical partition and merging the results.
+
+Bree: The query also filters status and sorts by order date. Do indexes matter here?
+
+Andrew: Yes. The default range index handles many single-property filters, but a multi-property sort may require a matching composite index. The property order and sort directions need to match the query's shape.
+
+Bree: Should we index every property just in case?
+
+Andrew: Not automatically. Every indexed path can add index storage and write cost. Exclude paths you never filter or sort on, but check important queries before narrowing the policy. A path that's irrelevant to one query might be important to another.
+
+Bree: The query currently selects every field, although the screen displays only an ID and total.
+
+Andrew: Project only the fields the screen needs. That reduces the response payload and can reduce unnecessary data transfer.
+
+Bree: We also use OFFSET and LIMIT to get page 100. Why does that page cost more than page one?
+
+Andrew: OFFSET still makes the query read and skip earlier results. For deep paging, use continuation tokens instead. The next request resumes from the previous page, and you can control page size with the SDK.
+
+Bree: The SDK can also run partitions in parallel, right?
+
+Andrew: It can for a cross-partition query. Tuning concurrency may reduce elapsed time, but the query still touches multiple partitions and can consume more resources. First ask whether the partition key can narrow the work.
+
+Bree: Our catalog repeats the same lookups and can tolerate a little staleness. Is there a cache option?
+
+Andrew: The integrated cache can help repeated reads when used with a dedicated gateway and supported consistency settings. It's a different optimization from indexes: it serves eligible repeated requests, rather than making every query more efficient.
+
+Bree: So order matters: point read if possible, partition filter, matching index, minimal projection, and continuation tokens for deep pages.
+
+Andrew: Exactly. Then measure request charge and latency, because an optimization should preserve the required results while improving the workload you actually run.

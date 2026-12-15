@@ -1,0 +1,45 @@
+Andrew: Welcome to the AI-103 audio classroom. I’m Andrew. Today we’re turning an agent’s activity into telemetry we can investigate: traces, token analytics, safety signals, and latency breakdowns.
+
+Bree: I’m Bree. I can see the final response and a total duration. Why isn’t that enough?
+
+Andrew: Because the total hides the path. An agent run might include a model call, retrieval, a function call, and another model call. A distributed trace represents those steps as related spans. That lets you see which operation was slow, which tool failed, and how the response was assembled.
+
+Bree: What useful details belong in a span?
+
+Andrew: Depending on the framework and privacy policy, record operation name, start and end time, status, model or tool identity, and relevant token counts. A parent trace identifier links the steps. Avoid putting secrets or unnecessary personal content in telemetry; observability must be designed with data protection in mind.
+
+Bree: How do traces differ from logs and metrics?
+
+Andrew: Metrics summarize behavior over time, such as request latency or failure rate. Logs capture discrete events and context. Traces follow a single request through related operations. Together they help answer “how often?”, “what happened?”, and “where did this particular run spend its time?”
+
+Bree: What about token analytics?
+
+Andrew: Track input and output tokens by model and operation where available. If input tokens jump, inspect prompt growth, conversation history, and retrieved passages. If output tokens rise, check response length and retries. Relate usage to task success; a smaller answer is not better if it omits what users need.
+
+Bree: And safety signals?
+
+Andrew: Capture relevant refusal or content-filter events, policy outcomes, and evaluation results. A spike could mean a change in user requests, a prompt regression, or a service configuration change. Investigate samples rather than treating one safety counter as an explanation.
+
+Bree: What if we use a third-party framework to run the agent?
+
+Andrew: OpenTelemetry provides a common instrumentation approach, and Foundry’s observability experience can work with telemetry sent to a connected Application Insights resource. Confirm that the framework exports compatible traces and that the required project and monitoring permissions are in place.
+
+Bree: Suppose users report that one request takes ten seconds. How would you break it down?
+
+Andrew: Follow its trace. If retrieval takes eight seconds, investigate the query and search service. If a function call dominates, inspect that API’s latency and timeout behavior. If model time dominates, examine service latency, token volume, and throttling indicators. The total is a symptom; the spans help locate the cause.
+
+Bree: How should we treat missing traces?
+
+Andrew: First check whether telemetry is configured, whether traffic happened in the selected time range, and whether ingestion is delayed. Then verify access to the Application Insights and Log Analytics data. Don’t confuse an authorization or configuration problem with proof that the agent ran successfully.
+
+Bree: Can traces capture the prompt and complete tool outputs?
+
+Andrew: They might, depending on instrumentation settings. Decide what to collect, who can read it, how long to retain it, and how to redact or mask sensitive fields. A trace can be powerful and sensitive at the same time.
+
+Bree: What should be on a practical operations dashboard?
+
+Andrew: Run volume, success rate, latency percentiles, token use, tool failures, relevant safety events, and evaluation scores. Segment by agent version or operation so a new release can be compared with the previous one.
+
+Bree: Then when something changes, we can tell whether it was model behavior, a tool, retrieval, or infrastructure.
+
+Andrew: That’s the goal. Instrument each meaningful step, keep trace context connected, and protect the data. A useful trace turns “the agent is acting strangely” into a specific question you can answer.

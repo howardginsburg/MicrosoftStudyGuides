@@ -1,0 +1,45 @@
+Andrew: Welcome to the AI-103 audio classroom. I’m Andrew. Today we’re tuning generation behavior. The first principle is simple: clarify what a good answer looks like before reaching for a numeric setting.
+
+Bree: I’m Bree. My team’s model gives answers that are sometimes too chatty and sometimes miss the requested format. Should I start by lowering temperature?
+
+Andrew: Start with the instructions and the prompt. State the task, audience, boundaries, and expected format clearly. If you need a compact support response, say what information it should include and set a reasonable length target. A vague prompt leaves the model to guess; a clear one often improves behavior more than a parameter change.
+
+Bree: What are some prompt techniques worth trying?
+
+Andrew: Assign a role when it helps establish perspective, provide a few examples when the desired pattern is hard to describe, and use explicit output constraints. If you want structured data, define the fields and their meanings. For supported APIs, a structured-output feature or JSON mode can help maintain valid formatting, but you still need to validate the result against your application’s schema.
+
+Bree: Does adding many examples always make the prompt better?
+
+Andrew: No. Use examples that represent the task and demonstrate important edge cases. Keep them consistent and avoid unnecessary detail. Long examples consume context and can accidentally teach a pattern you did not intend.
+
+Bree: Now let’s return to temperature. What does it change?
+
+Andrew: Temperature influences how much variation the model uses when selecting likely next tokens. Lower values often make answers more consistent; higher values can produce more varied language. It is not a direct “accuracy” dial, and supported ranges and behavior can differ by model and API.
+
+Bree: What about top-p? I’ve seen advice to adjust both at once.
+
+Andrew: Top-p limits choices to a set of tokens whose cumulative probability reaches a threshold. Temperature and top-p both affect sampling. Tune one at a time when you are testing, rather than changing both together and losing track of what caused the result.
+
+Bree: If I need a classification result that should be stable, would a low temperature make it deterministic?
+
+Andrew: It may reduce variation, but do not promise identical outcomes in every model or serving configuration. For truly fixed rules—such as checking whether a field is present—use deterministic application logic. Use the model for ambiguity it can handle, and keep a validation step for important outputs.
+
+Bree: What controls answer length?
+
+Andrew: Output-token limits can cap how much the model generates, while the prompt can ask for concise or detailed responses. A low token cap may cut off a useful answer, so choose it based on the task and monitor truncation. Exact parameter names and support vary across endpoints and models.
+
+Bree: Can a prompt guarantee valid JSON?
+
+Andrew: A request alone cannot guarantee it. Use structured output or JSON mode when available, clearly define the schema, and parse and validate the response. If validation fails, handle it explicitly instead of passing malformed data onward.
+
+Bree: How should a team compare prompt changes?
+
+Andrew: Build a representative set of inputs, including the confusing ones. Keep the model and parameters fixed while you compare prompt versions, then change one factor at a time. Score correctness, completeness, formatting, latency, and cost—not just whether the output sounds polished.
+
+Bree: So the order is: define success, improve instructions, then carefully tune model-specific parameters.
+
+Andrew: Exactly. Prompts guide the model toward the task; sampling settings shape variation; output limits constrain length; and structured formats plus application validation protect downstream systems.
+
+Bree: That’s a better experiment than moving sliders until one answer looks good.
+
+Andrew: It is. Tune with evidence, and remember that a parameter can influence behavior but cannot replace clear requirements or sound validation.

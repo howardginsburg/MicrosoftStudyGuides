@@ -1,0 +1,45 @@
+Andrew: Hi, I'm Andrew. Today Bree and I are comparing the two change-feed modes, especially what happens when an item is updated repeatedly or deleted.
+
+Bree: I'm Bree. The default mode is called latest version. Does that mean it records every version but only returns the newest one?
+
+Andrew: Not quite. Latest version mode exposes creates and updates as the newest state available for an item. If an item changed multiple times between reads, you might only see its latest version. Hard deletes aren't included.
+
+Bree: That sounds useful for keeping a search index current, as long as I don't need a full audit trail.
+
+Andrew: Exactly. It can also be read from the beginning of a container for a rebuild, because latest version mode doesn't have a fixed retention window for its changes. It's a good fit for projections and migrations when delete history and every intermediate update aren't required.
+
+Bree: What if an audit system must record each update and each delete, including an item that expires because of TTL?
+
+Andrew: That's where all versions and deletes mode comes in. It provides records for creates, updates, and deletes, with metadata that identifies the operation. TTL deletions are represented too, though they appear when the service purges the item.
+
+Bree: Does the delete record contain the last full document?
+
+Andrew: No. It includes metadata such as the item ID and partition key, but it doesn't provide the previous item image. Design the consumer so it can act using the identifying information that is available.
+
+Bree: What does the all-versions mode require?
+
+Andrew: It's for the NoSQL API and requires continuous backup. You also need to enable the change-feed feature on the account. Its retention is tied to the backup window, so it isn't a permanent history archive.
+
+Bree: Can a new consumer start from the beginning with that mode?
+
+Andrew: No. It can start from now or resume from a lease or continuation checkpoint within the retained window. If you need a historical rebuild from the container's beginning, latest version mode is the better choice.
+
+Bree: Can two services use different modes on the same container?
+
+Andrew: Yes. Each application uses one mode for itself, but separate applications can consume the same container in different modes. That lets an indexer use latest state while an audit consumer captures all versions and deletes.
+
+Bree: And support varies by SDK and trigger?
+
+Andrew: It does. Pull model has broad SDK support; the processor supports .NET and Java. All versions and deletes mode has narrower trigger support, so verify your exact language and extension before choosing it.
+
+Bree: If we don't need the full audit feature but still need to notice a removal, could we use a soft delete?
+
+Andrew: Yes. Mark the item as deleted, let the latest-version feed observe that update, and only purge it later with TTL. The consumer must process the marker before expiration.
+
+Bree: So the choice comes down to current state with flexible replay, or every change and deletes within a backup retention window.
+
+Andrew: Precisely. Match the mode to the business requirement, then design around its retention, SDK support, and payload shape.
+
+Bree: I won't call latest version an audit log, and I won't assume all versions gives me the old document body.
+
+Andrew: Those are two important distinctions. With that clear, it's much easier to choose the right feed behavior.

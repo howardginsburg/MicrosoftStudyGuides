@@ -1,0 +1,45 @@
+Andrew: I’m Andrew. Today we’ll look at reflection and self-critique: ways to have a model review work it has already produced, and ways to evaluate whether that review improves the result.
+
+Bree: I’m Bree. Could you give me an example where a second pass is worthwhile?
+
+Andrew: Imagine an assistant summarizing a long vendor proposal against several requirements. One pass can draft the summary. A review pass can check whether each requirement is addressed, flag unsupported claims, and identify missing evidence before the response is finalized.
+
+Bree: Is that the same thing as asking the model to “think step by step”?
+
+Andrew: They are related but not identical. A chain-of-thought prompt asks for intermediate reasoning to help solve a multi-step problem. A reflection loop asks the model to inspect an earlier result against criteria and then revise or report issues. You can get useful verification without exposing a long private reasoning trace to the end user.
+
+Bree: What would a practical self-critique instruction ask for?
+
+Andrew: Ask it to check specific things: whether the answer follows the requested format, whether each factual statement is supported by supplied evidence, and whether required conditions were missed. Have it return concise findings such as “supported,” “missing,” or “needs review,” ideally tied to source passages.
+
+Bree: Could the same model reliably grade itself?
+
+Andrew: Not automatically. It can repeat the same mistaken assumption in both passes. A second pass may catch omissions, but it can also introduce new errors or simply sound more confident. For important tasks, compare against known examples, deterministic checks, or an independent evaluator.
+
+Bree: Where do reasoning models fit?
+
+Andrew: Some reasoning-oriented models are designed to handle complex multi-step tasks internally. They may not need the same explicit reasoning prompt as a general-purpose model, and they may support a different set of generation parameters. Check the model’s current guidance rather than assuming every parameter behaves identically.
+
+Bree: Should we ask the model to print all of its hidden reasoning so we can audit it?
+
+Andrew: No. For a useful audit trail, ask for a brief rationale, the evidence it relied on, key assumptions, and any uncertainty. That is more actionable than a raw chain of thoughts, and it helps avoid confusing a persuasive narrative with proof.
+
+Bree: How do we keep reflection from becoming an endless loop?
+
+Andrew: Set a fixed number of passes or a clear stopping condition. For instance, permit one draft and one review; if required evidence is still missing, return “needs human review.” Also cap execution time and cost.
+
+Bree: Could an evaluator score the result automatically?
+
+Andrew: Yes, if the criteria are well defined. A groundedness evaluator can examine whether claims follow from sources; a format validator can check required fields; a task-completion evaluator can assess whether the requested outcome was delivered. Calibrate automated scores against human judgments and inspect failures.
+
+Bree: What’s the danger in making the model its own final authority?
+
+Andrew: It can self-approve a false answer. Treat reflection as a quality-assurance layer, not a permission grant. If a financial, legal, or safety decision depends on the result, add domain review or deterministic policy checks.
+
+Bree: So the useful output of self-critique is a focused check against explicit criteria, not a claim that the model proved itself correct.
+
+Andrew: Precisely. Keep the review measurable, limit its scope, preserve evidence, and test whether the extra pass actually improves outcomes enough to justify its latency and cost.
+
+Bree: That makes reflection an engineering technique instead of a ritual.
+
+Andrew: Well said. Ask what the reviewer checks, how you know it works, and what happens when it finds a problem.

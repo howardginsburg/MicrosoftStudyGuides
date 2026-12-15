@@ -1,0 +1,50 @@
+Andrew: Hi, I'm Andrew. Bree and I are exploring the Power BI Desktop project format, or PBIP, and why a team might choose it instead of working only with a single PBIX file.
+
+Bree: Our report team wants source control and code review. What changes when I save as a project?
+
+Andrew: A PBIP saves the report and semantic-model definitions as separate folders containing human-readable text files. A typical project has a report folder, a semantic-model folder, a Git ignore file for local cache and settings, and often a small PBIP pointer file that opens the report in Desktop.
+
+Bree: What kinds of definitions live in those folders?
+
+Andrew: The report definition is represented in PBIR files, and the semantic model can be represented in TMDL. That separation makes it easier to inspect a report change independently from a model change, compare revisions, or reuse pieces of a project.
+
+Bree: So the project is not just a PBIX unpacked into a prettier folder?
+
+Andrew: Right. Think of it as an authoring and lifecycle format. The files describe the model and report; they aren't a substitute for source data or a portable copy of the model's imported data cache. That's one reason the project is generally more suitable for development and source control than for distributing a ready-to-open report with data.
+
+Bree: How do I open one? Is the pointer file mandatory?
+
+Andrew: The pointer file is convenient but optional. You can open the PBIP file, or open the report's definition file in its folder. A project can also contain multiple report folders that refer to one shared semantic-model folder, which is handy when teams maintain several related reports over one governed model.
+
+Bree: Suppose I edit a measure in a TMDL file using an external editor while Desktop is open. Do I need to restart Desktop?
+
+Andrew: The current Desktop workflow can detect external project-file changes and prompt you to apply them. Review the change and use that prompt rather than assuming every external edit is picked up immediately or editing files without checking compatibility.
+
+Bree: Why does the format help with Git?
+
+Andrew: The definitions are text, so Git can record revisions and reviewers can examine differences. A pull request might show that a measure definition changed, a relationship was adjusted, or a report visual's configuration changed. That is more useful than comparing two opaque binaries, but generated file diffs can still be noisy and need context.
+
+Bree: Is every edit to every project file equally safe?
+
+Andrew: No. Some project schemas or file properties aren't intended for direct modification, and an invalid definition can stop Desktop from opening the project. Use documented formats and compatible tools, keep changes small, and validate by opening the project and checking the model and report.
+
+Bree: What if I want to publish the project to Fabric?
+
+Andrew: You can use Fabric Git integration, supported Fabric APIs, or Desktop's publish workflow. The process you choose affects what is deployed: Git or API workflows can deploy definitions, while publishing from Desktop can include the local model data cache as part of the temporary PBIX publish process.
+
+Bree: Can I convert back and forth between PBIX and PBIP with a script?
+
+Andrew: Conversion between those project formats is performed through Power BI Desktop's Save As workflow. Don't plan on a separate programmatic conversion tool. After conversion, verify the project and source-control behavior.
+
+Bree: We use sensitivity labels. Can I store and edit a label inside the PBIP files?
+
+Andrew: Sensitivity labels aren't supported with Power BI project files. Apply the label in the Fabric service after publishing. That's a good example of an operational setting that doesn't necessarily belong in the source files.
+
+Bree: I also see long folder paths cause trouble on Windows, and cloud-synced OneDrive folders can have save conflicts.
+
+Andrew: Yes. Keep project paths short, save to a local working folder, and be careful with sync clients if multiple processes can edit the same files. Configure Git's line-ending behavior consistently across the team so harmless line-ending differences don't overwhelm the meaningful changes.
+
+Bree: So PBIP is strongest when authors want editable, reviewable definitions and a shared development workflow—not when they simply want to send somebody a ready-made report file.
+
+Andrew: Exactly. Choose the project structure for development, source control, and collaboration. Then make the deployment, data access, labeling, and validation choices that complete the lifecycle.
+

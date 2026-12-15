@@ -1,0 +1,37 @@
+Andrew: Welcome back. I'm Andrew, and Bree and I are using the Cosmos DB Agent Kit to accelerate work on an AI application.
+
+Bree: I'm Bree. If my team is building a retrieval-augmented generation app, what can the assistant help us scaffold?
+
+Andrew: It can guide the Cosmos DB pieces: storing document chunks and embeddings, configuring vector search, writing retrieval queries, and combining full-text and vector search for hybrid retrieval. It can also help model agent memory, such as conversation history or session state.
+
+Bree: What should I tell it before asking for a design?
+
+Andrew: Give it the shape and size of your documents, expected item count and write rate, query patterns, tenant boundaries, SDK and package version, and authentication approach. For vector search, include the embedding model's dimensions and the distance function it produces.
+
+Bree: Why do those vector details matter?
+
+Andrew: The container's vector embedding policy and vector index have to match the embeddings your application writes. If the policy declares the wrong dimensions or distance function, inserts or retrieval can fail or produce poor results. Some of these settings are chosen when the container is created, so check them before provisioning.
+
+Bree: What about tenant isolation? Could I simply trust the assistant to put the right filter in?
+
+Andrew: No. Verify every retrieval query is parameterized and constrained to the authenticated tenant or user. Where appropriate, route it with the partition key too. Then test that a user cannot retrieve another tenant's items. The generated scaffold doesn't enforce your authorization automatically.
+
+Bree: Should it return every field from each matching document?
+
+Andrew: Usually not. Ask for the minimal fields the application needs, use parameterized values, and constrain the vector query to a sensible top-k. Those choices can improve efficiency and reduce unnecessary exposure.
+
+Bree: Is it enough to see the code compile?
+
+Andrew: Compilation is only one check. Test relevance with representative questions, test tenant isolation, and measure request units and latency. Also review index configuration and the vector-search path against the actual data.
+
+Bree: What if the assistant can't tell whether a query will be efficient?
+
+Andrew: Provide diagnostics and request charges if you have them, and ask it to separate conclusions supported by that evidence from hypotheses. Then compare the original and revised behavior on the same dataset.
+
+Bree: Can the Agent Kit create the account, deploy the app, or run the query for us?
+
+Andrew: Not by itself. It provides development guidance; deployment and live database operations require other tools and permissions. Its output is a starting point, not evidence that the system is ready.
+
+Bree: So it can speed up the first draft of vector, RAG, hybrid-search, and memory patterns—but we still own correctness and isolation.
+
+Andrew: Exactly. Give it meaningful context, inspect the configuration and query, and prove the result with tests and measurements.

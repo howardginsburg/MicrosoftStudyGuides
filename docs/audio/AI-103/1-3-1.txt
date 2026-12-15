@@ -1,0 +1,49 @@
+Andrew: Hi, I'm Andrew, and today Bree is sizing and operating a model workload without confusing quota, capacity, and cost.
+
+Bree: Our test deployment started returning too many requests errors during a busy hour. Is that a quota problem?
+
+Andrew: It could be a rate limit, a quota allocation, or a temporary capacity issue. Start by identifying the deployment type, model, region, and response code. In Azure OpenAI scenarios, TPM—tokens per minute—is a key quota and rate-limit concept, and RPM—requests per minute—can also constrain traffic.
+
+Bree: If I increase the number of requests but keep prompts tiny, does that avoid a TPM limit?
+
+Andrew: It may reduce token consumption, but it doesn't avoid an independent RPM limit. Track both request volume and token volume. Also account for input and output tokens; long prompts and verbose completions can consume capacity quickly.
+
+Bree: Is quota shared across all deployments?
+
+Andrew: It depends on the model, subscription, region, and deployment type. The allocation isn't one universal pool for every model everywhere. Check the current quota view and the model's specific rules before planning capacity.
+
+Bree: We've been told to use PTUs for a production workload. What does PTU quota tell me?
+
+Andrew: It tells you a limit on the PTUs you can request, not that physical capacity is available at the moment you want to deploy. Quota and regional capacity are distinct. Verify both, and estimate demand before reserving throughput.
+
+Bree: Would standard pay-per-token be better for traffic that changes a lot?
+
+Andrew: It can fit variable usage because billing follows consumption, but you still need to plan for limits and throttling. Provisioned throughput has an hourly reservation cost and can suit a steadier, high-volume baseline. Compare total cost across realistic load patterns.
+
+Bree: What can I do in the application when I get throttled?
+
+Andrew: Use bounded retries with exponential backoff and jitter for transient throttling, respect retry guidance, and avoid sending many identical retries at once. If a request is too large, reduce context or output limits. If demand is consistently above the deployment's limits, revisit quota or deployment capacity.
+
+Bree: What about scaling agent workloads? The model isn't the only thing that costs money, is it?
+
+Andrew: Correct. Agent runs can call models repeatedly and invoke tools, search, storage, and other services. Monitor end-to-end usage, not just one model response. Put sensible limits on agent steps, tool loops, and maximum output.
+
+Bree: Any application techniques to control spend without hurting quality?
+
+Andrew: Retrieve fewer, more relevant passages; keep prompts concise; use a smaller suitable model for bounded steps; cache safe repeatable results; batch offline work; and route only the hard cases to a more capable model. Measure the quality impact of each change.
+
+Bree: Can spillover protect us if provisioned capacity is saturated?
+
+Andrew: A configured spillover path may route excess requests to a linked standard deployment in supported scenarios. It is not magic capacity: test limits, latency, and cost, and make sure the application handles the fallback. Without that configuration, don't assume overflow will occur.
+
+Bree: What dashboard would you watch during a load test?
+
+Andrew: Tokens, requests, latency, error and throttling rates, successful completions, and spend. Exercise both average traffic and bursts. Averages can hide short overloads that real users notice.
+
+Bree: So I should separate allocated quota, available physical capacity, request rate, and actual cost.
+
+Andrew: Exactly. Those are related but distinct. A sound capacity plan combines traffic measurements, model-specific limits, a deployment choice, retry behavior, and budgets with alerting.
+
+Bree: That gives us a diagnosis instead of just asking for “more quota.”
+
+Andrew: And it helps you request the right change—whether that is a quota adjustment, a different deployment, less token use, or a better traffic pattern.

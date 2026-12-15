@@ -1,0 +1,37 @@
+Andrew: I’m Andrew, and Bree and I are querying Cosmos DB data after it has been mirrored into Fabric. We’ll focus on a common surprise: the source items may contain nested objects and arrays, but the mirrored SQL table doesn’t always expose every nested property as its own column.
+
+Bree: I’m Bree. Top-level scalar fields such as an identifier, name, or country can become regular typed columns. A nested object or array is represented as JSON text in a column.
+
+Andrew: Exactly. The mirror preserves the data shape, but analysis often needs us to parse that JSON. On the SQL analytics endpoint, JSON_VALUE is useful when you want a single scalar from a nested object.
+
+Bree: And OPENJSON turns JSON content into rows or columns, which is especially useful for an array. I can use its WITH clause to name fields and assign sensible SQL types.
+
+Andrew: Right. Suppose an order row has an items array. OPENJSON can expand each item into a separate row with fields such as the product description and purchase date. Then CROSS APPLY attaches those rows to the parent order.
+
+Bree: CROSS APPLY keeps only parent rows that produce at least one array element. If I need to retain orders that have no items, OUTER APPLY keeps the parent and returns nulls for the expanded columns.
+
+Andrew: Exactly. That’s the same practical distinction as an inner-style versus left-style expansion. For nested arrays inside array elements, apply OPENJSON again to the nested JSON value.
+
+Bree: When I’m exploring an unknown shape, I can omit a fixed schema and inspect the key, value, and type rows. Then I can define a more useful typed shape once I know the data.
+
+Andrew: Good. For production queries, avoid overly broad string types if a narrower type is appropriate; defining sensible lengths and types can help query efficiency. You can also create views over the read-only mirrored tables to publish a cleaner flattened schema for reports.
+
+Bree: How does Spark fit into this? I don’t want to confuse reading a mirror with opening a direct connection to the live Cosmos DB account.
+
+Andrew: In a Fabric notebook, you can read the mirrored Delta tables through OneLake, often by attaching a Lakehouse or creating a shortcut. Then parse nested JSON strings with Spark functions such as from_json and a schema, and use explode to turn array elements into rows.
+
+Bree: If I use explode, parent rows with an empty array disappear. For the equivalent of retaining them, I’d use explode_outer.
+
+Andrew: Exactly. Spark reads from the mirrored analytical copy and consumes Fabric capacity, not source Cosmos DB request units. It also reflects replication delay, so it isn’t necessarily current to the latest source write.
+
+Bree: Both SQL and Spark are read paths here. Neither should be used to update the live transactional item through the mirror.
+
+Andrew: Correct. That read-only boundary protects the analytics model from being mistaken for the application’s write interface. Use the Cosmos DB SDK or the OLTP connector for an intentional write path.
+
+Bree: And if I need to join the flattened data with a lakehouse or warehouse, the SQL analytics endpoint can support cross-item queries in the same Fabric workspace.
+
+Andrew: Right. The workflow is: understand the JSON representation, parse only the nested fields you need, choose CROSS or OUTER behavior intentionally, and remember that the mirror is analytical and asynchronous.
+
+Bree: That turns a nested JSON document into a useful typed analytics view without pretending the source itself was a relational table.
+
+Andrew: Exactly. Cosmos DB stays flexible for the application; Fabric lets analysts shape the mirrored copy for SQL, Spark, and reporting.

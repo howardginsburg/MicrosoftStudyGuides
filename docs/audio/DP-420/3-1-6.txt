@@ -1,0 +1,37 @@
+Andrew: I’m Andrew, and Bree and I are tuning vector and full-text search for a catalog that’s growing quickly. There’s no universal “fastest” setting. We’ll balance recall, latency, and request-unit cost against the actual data and query shape.
+
+Bree: I’m Bree. I know I should measure all three. But which decision should I make first: index type, partitioning, or embedding model?
+
+Andrew: Start with the embedding model, dimension count, and numeric precision. A high-dimensional vector can represent more nuance, but it takes more storage and may increase write and search costs. Lower dimensions or lower precision can improve efficiency, sometimes at the expense of retrieval quality.
+
+Bree: So if my search quality is already good and RU cost is too high, I can test fewer dimensions or float16. But I need a benchmark set to make sure I haven’t lost important distinctions.
+
+Andrew: Exactly. After embedding shape, choose the index based on how many vectors a query actually searches. Flat is exact brute-force search, with full recall, but it is limited to 505 dimensions and is generally suited to small or tightly filtered sets.
+
+Bree: QuantizedFlat is also brute-force, but over compressed vectors. It can be a useful choice for a smaller search scope, perhaps up to roughly fifty thousand vectors, with some potential loss from quantization.
+
+Andrew: Right. DiskANN is an approximate-nearest-neighbor index that is often a stronger fit for larger scopes. It trades a small possibility of missing an exact nearest neighbor for lower query work and strong performance. It supports up to 4,096 dimensions, as does quantizedFlat.
+
+Bree: And quantizedFlat and DiskANN need enough data for their index behavior. With fewer than about a thousand vectors, the service may use a full scan instead.
+
+Andrew: Correct. That can surprise teams who test a large-scale index on a tiny sample and assume production behavior will be identical.
+
+Bree: Next comes partitioning. I need a partition key that spreads writes and throughput, but it should also let common searches target one or a few partitions.
+
+Andrew: That’s the balancing act. A query scoped by its partition key can avoid unnecessary fan-out, but a partition key chosen only for search may create a hot distribution or poor write scaling. For tenant-focused vector workloads, consider whether an appropriate tenant shard key can focus DiskANN without confusing that choice with the container partition key.
+
+Bree: What about ingestion? If I load millions of embeddings too quickly, index work can lag behind.
+
+Andrew: Plan for both ingestion throughput and index build behavior. Use suitable SDK bulk or concurrency patterns, and avoid assuming that the cheapest steady-state query configuration is also ideal for a large one-time backfill.
+
+Bree: At query time, there are controls such as searchListSizeMultiplier and quantizedVectorListMultiplier. Increasing them can improve recall, but it raises latency and RU cost.
+
+Andrew: Exactly. Some filtered DiskANN queries can also benefit from tuning filterPriority, which changes the balance between applying the filter and searching candidates. Treat these as targeted controls, not magic performance switches.
+
+Bree: So I should change one variable at a time, replay representative queries, and compare relevance, latency, RUs, and throttling under realistic load.
+
+Andrew: That’s the disciplined approach. If a result is weak, first decide whether the problem is embedding quality, index approximation, filtering, or partition fan-out. Then tune the variable connected to that cause.
+
+Bree: My order is: embedding shape and precision; index type; partitioning and query scope; throughput and ingestion; then query-time controls.
+
+Andrew: And always validate the trade-offs with your own workload. Performance guidance narrows the experiments, but only measured relevance and cost tell you whether the chosen point on the recall-latency-RU curve is right for your application.

@@ -1,0 +1,25 @@
+Andrew: Welcome back, Bree. A compliance team wants to process agreements consistently: identify specialized clauses, summarize a call, translate selected passages using preferred terminology, and pass clean data to another application. How can we shape the output for that domain?
+
+Bree: I would use a combination of capabilities instead of expecting a single general model to know every internal label. Custom NER can learn domain entities from labeled examples, while structured output can enforce the fields that the downstream system expects.
+
+Andrew: Exactly. Prebuilt NER recognizes common categories. Custom NER is for labels outside that standard taxonomy, and training requires examples annotated with the domain-specific types. Quality depends on representative examples, so include variations from the real documents rather than only ideal cases.
+
+Bree: Translation customization is another, different kind of training. Custom Translator uses parallel material in two languages, and then the application routes a request through the trained model using its Category ID.
+
+Andrew: Right. Without that category selection, the application may use the base translation path instead. The current Translator API also describes adaptive custom translation for selected language pairs, which can tune terminology without full model training. Check pair support and current API behavior before depending on it.
+
+Bree: For a call summary, conversation summarization can be configured around different aspects: a recap, issue and resolution, chapter title, or narrative. The aspect should reflect what the compliance workflow needs to retain.
+
+Andrew: Yes. If the output goes into a case system, a schema might include the domain entity, a risk level, an action flag, and a concise summary. Structured Outputs can constrain that JSON shape. The schema improves machine-readability, while review and provenance controls address whether the values are appropriate and supported.
+
+Bree: And for efficiency, Azure Language lets an application combine multiple actions in an asynchronous batch, such as entity recognition, key phrase extraction, summarization, and PII detection.
+
+Andrew: Correct. A batch pattern can reduce extra orchestration overhead, but each result still needs to be interpreted in the context of its task. PII redaction, entity recognition, and summarization do not mean the same thing simply because they run together.
+
+Bree: Native document support also helps here. Some Language workflows can process PDF or DOCX inputs directly, rather than forcing a team to convert every file to plain text first.
+
+Andrew: Yes, although verify support for the exact feature and file type. A reliable flow often preserves the original, stores extracted output with its source reference, and limits who can see sensitive material.
+
+Bree: So customization can happen at several layers: train an entity model for a specialized vocabulary, select a translation model or category for domain terminology, choose the right summary aspect, and specify a strict output schema.
+
+Andrew: That's the core idea. Customize only where domain requirements justify it, test with representative data, and maintain a fallback for uncertain results. A carefully designed pipeline is easier to audit than an opaque prompt that tries to solve every problem at once.

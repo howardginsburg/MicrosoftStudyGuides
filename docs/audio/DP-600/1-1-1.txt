@@ -1,0 +1,48 @@
+Andrew: Welcome to the DP-600 audio classroom. I'm Andrew, and today Bree and I are working through a practical question: how do you give people the right level of access to a Microsoft Fabric workspace without handing out more privilege than they need?
+
+Bree: Hi, I'm Bree. Let's begin with a new sales workspace. The team has an administrator, developers, report consumers, and a service principal that runs an automated job. What access model should I picture?
+
+Andrew: Start with the workspace roles. Fabric has four, ordered from broadest to narrowest: Admin, Member, Contributor, and Viewer. A role is assigned for one workspace. It doesn't automatically give access to a second workspace, change who administers the capacity, or grant access to the whole tenant.
+
+Bree: So a person could be a Member in the sales workspace and have no access at all to the finance workspace?
+
+Andrew: Exactly. Treat each workspace as its own boundary. If the person needs access elsewhere, that workspace needs its own assignment or the relevant item needs to be shared with them.
+
+Bree: How do I decide between the four roles? I don't want to choose based only on job titles.
+
+Andrew: Match the role to the work. Admins manage the workspace itself, including its settings and membership, and they can connect the workspace to Git. Members can manage content and add people at lower privilege levels. Contributors can create and change items, run notebooks and pipelines, and work with data. Viewers are consumers: they can see content and query data through supported SQL analytics endpoints, but they can't create or edit workspace items.
+
+Bree: There's a distinction in the data permissions too, isn't there? A Viewer can query a Lakehouse SQL analytics endpoint, but that doesn't mean they can use Spark to read the files.
+
+Andrew: Right. Workspace roles can include different kinds of data access. Viewer access supports reading through the SQL analytics endpoint using T-SQL. Reading data through OneLake APIs or Spark is a separate, broader ReadAll path, generally associated with Contributor or higher. And OneLake data-access roles can add more specific restrictions at the storage layer.
+
+Bree: Let's test the minimum-role idea. An analyst needs to run a notebook and a pipeline, and read Lakehouse data through Spark. They shouldn't manage workspace users or delete the workspace. Which role fits?
+
+Andrew: Contributor is the least-privileged workspace role that supports creating and executing those items and reading through Spark. Admin or Member would add management rights the analyst doesn't need. Viewer would be too limited for running the notebook or pipeline.
+
+Bree: What if they only need to read a warehouse through its SQL endpoint and open a report?
+
+Andrew: Viewer may be enough, assuming the relevant item and data permissions line up. Don't promote a person to Contributor just because they need to query. Check the precise access path first.
+
+Bree: I assigned someone Viewer, but they're also in a security group that has Contributor. Does Fabric take the safer, more restrictive assignment?
+
+Andrew: No. Fabric applies the highest permission granted through the user's applicable group memberships. It doesn't intersect the roles to produce the lowest common privilege. So that user's effective access can be Contributor. Check every group assignment when access seems unexpectedly broad.
+
+Bree: And I can assign roles to groups instead of maintaining a list of individual people?
+
+Andrew: Yes. You can assign individuals and supported groups, such as security groups and Microsoft 365 groups. Service principals can also receive workspace roles for API-based operations. Group-based assignments make it easier to manage teams, but they also make effective-access reviews important.
+
+Bree: One more subtle point: do all workspace roles enforce row-level security in the same way?
+
+Andrew: No. Semantic-model row-level security is intended to constrain consumers. Workspace Admins, Members, and Contributors bypass RLS; they can see the full model data. RLS applies to Viewer-level access, including appropriate item-sharing scenarios. That is why authoring and administrative roles should be limited to people who genuinely need them.
+
+Bree: So when a developer says, "I tested my report and saw every region," that doesn't prove RLS is broken. Their workspace role may bypass the filter.
+
+Andrew: Precisely. Test the end-user experience with a Viewer identity or the model's role-testing feature. Also remember that workspace roles don't replace OneLake or semantic-model security. Different access layers answer different questions.
+
+Bree: Let me summarize the role ladder. Admin manages the workspace; Member has broad content and membership powers below Admin; Contributor creates and runs items; Viewer consumes content. Workspace assignments stay scoped to their workspace.
+
+Andrew: And keep the two data paths in mind: SQL read access isn't the same as Spark or OneLake ReadAll access. Check group memberships for the highest effective role, and use the smallest role that allows the actual task.
+
+Bree: Great. When we start with the task and the boundary, rather than a person's title, access decisions become much clearer.
+

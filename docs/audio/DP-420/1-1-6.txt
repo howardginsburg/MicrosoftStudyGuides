@@ -1,0 +1,29 @@
+Andrew: A Cosmos DB application has grown, and now the team creates a client object every time a web request arrives. Bree, what symptoms might you expect?
+
+Bree: Extra metadata calls, slower requests, too many sockets, and possibly port exhaustion. A client manages connections and caches metadata, so rebuilding it for every request throws away useful work.
+
+Andrew: Exactly. Create one `CosmosClient` per account for the lifetime of the application process, and reuse it across requests. It's thread-safe. Reuse database and container handles too.
+
+Bree: What if I have two Cosmos DB accounts? One client per account in that process, rather than one client for each user or operation.
+
+Andrew: That's the right rule. Next, consider connectivity mode. Gateway mode sends requests over HTTPS to a service gateway. It's supported by all the SDK platforms and is often easier to use behind strict firewalls.
+
+Bree: Direct mode opens encrypted TCP connections from the client to backend replicas. That avoids a gateway hop and can improve latency, but it means configuring more than just HTTPS access.
+
+Andrew: Right. Direct mode is supported by the .NET and Java SDKs. Python and JavaScript use Gateway mode. For public endpoints, Direct mode requires the appropriate TCP port range to be reachable; if a firewall blocks it, Gateway mode may be the practical choice.
+
+Bree: So I shouldn't switch to Direct just because it sounds faster without checking the SDK and network path.
+
+Andrew: Exactly. Also think about regions. If the account has several regions, configure the client's preferred regions to steer reads toward locations appropriate for the application. The account's region list alone doesn't tell every client which location to prefer.
+
+Bree: And authentication is separate from connectivity. I can use a key or Entra credentials, but an Entra credential still needs the proper Cosmos DB data-plane role for item access.
+
+Andrew: Correct. The SDK can also be tuned for serialization and retries, but begin with sound defaults. Rate-limited requests are retried automatically; avoid layering careless infinite retry loops on top.
+
+Bree: If first-request latency is a concern, pre-initializing the client for the containers we know we'll use can warm some of that metadata and connection setup.
+
+Andrew: Yes. The bigger reliability win is still client reuse. Keep the client alive, select Gateway or Direct based on SDK support and network constraints, and configure regional preferences intentionally.
+
+Bree: That gives me a checklist for the app review: lifetime, account count, network mode, firewall, preferred regions, identity role, and measured retry behavior.
+
+Andrew: Nicely summarized. SDK initialization is part of the application's performance architecture, not a throwaway line at the top of a method.

@@ -1,0 +1,29 @@
+Andrew: Bree, let's talk about an instruction that arrives inside an image rather than in a user's typed message. A multimodal assistant reads a poster, and the poster contains text that tries to redirect the assistant. What kind of risk is that?
+
+Bree: It's an indirect prompt-injection attempt. The text is part of untrusted content, not a trusted instruction from the application. The same issue can arise in a scanned document, a web page, or a retrieved file.
+
+Andrew: Exactly. First make sure the application can actually inspect the relevant text. For an image, that may mean extracting text with an OCR or vision step. Then treat the extracted material as untrusted document content and run the appropriate Prompt Shields document-attack detection before handing it to the model.
+
+Bree: So Prompt Shields isn't a magical image scrubber. It detects attack patterns in content supplied to it, and our application must decide which content to submit and what to do with the result.
+
+Andrew: That's the important nuance. Prompt Shields handles two broad inputs: user prompt attacks, where a user tries to alter the model's rules, and document attacks, where embedded instructions come from external content. The service reports detection. In an API integration, the application owns the decision to block, review, or continue.
+
+Bree: Where in the flow should that check happen?
+
+Andrew: Before the model can act on the untrusted instruction. If a check flags an attack, block that generation or tool action, or route it for review according to policy. Filtering only the final answer is too late to prevent the model from acting on the injected direction.
+
+Bree: Could we just tell the model in its system message to ignore any instructions found in documents?
+
+Andrew: That is one useful layer, but it should not be the only layer. Make the trust boundary explicit in the system instructions, keep external material clearly separated from trusted instructions, and monitor model and tool behavior. No single detector eliminates every attack or false positive.
+
+Bree: I also see that document scanning may be configured at different intervention points for model calls and agent tools. That sounds important for agentic applications.
+
+Andrew: It is. In Foundry guardrails, user prompts are checked at user input, while supported agents can also scan document attacks at tool-response time in preview. Choose an intervention point that covers where the untrusted content enters. Don't assume a prompt check covers every tool result.
+
+Bree: And a detection result does not tell us that a document is factually false or harmful in every other sense.
+
+Andrew: Correct. Prompt Shields is about attempts to manipulate model behavior. It doesn't establish source trust, factual accuracy, policy compliance, or grounding quality. Use separate controls for those concerns, and evaluate performance on benign and adversarial content in every language you support.
+
+Bree: The sequence I want the team to remember is: extract or receive the content, mark it as untrusted, detect document attacks, apply our block-or-review policy, and only then allow the model to reason over it.
+
+Andrew: Well said. Put the detector at the actual trust boundary, and keep application logic responsible for the decision.

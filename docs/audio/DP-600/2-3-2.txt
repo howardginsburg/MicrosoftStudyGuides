@@ -1,0 +1,45 @@
+Andrew: Hi, I'm Andrew. This lesson is about using T-SQL to select, filter, join, and aggregate data in Fabric.
+
+Bree: And I'm Bree. I have a Warehouse table of sales and a Product table with categories. I want sales totals by category for one year. What should the query do?
+
+Andrew: Start with the source tables in FROM and join them on the product key. Use WHERE for the order-date range, then GROUP BY product category and calculate the aggregate, such as SUM of sales. If you only want categories above a total threshold, add HAVING. Finally, use ORDER BY to sort the returned groups.
+
+Bree: That is the order I write it in. But you often say SQL has a different logical processing order.
+
+Andrew: That's right. The logical sequence is roughly FROM and JOIN, then WHERE, GROUP BY, HAVING, SELECT, and ORDER BY. It explains why WHERE cannot test an aggregate that does not exist until after grouping.
+
+Bree: And why every selected non-aggregate column has to appear in GROUP BY?
+
+Andrew: Exactly. If you group by category but also select a product name without aggregating it, SQL has no single product name to return for a category containing many products.
+
+Bree: What should I use to count customers?
+
+Andrew: COUNT DISTINCT on the customer key counts unique non-null customer keys in each group. COUNT star counts rows. COUNT of a particular column excludes null values in that column, so choose based on what you actually mean to measure.
+
+Bree: I want all sales even if a product lookup is missing. Should I use an inner join?
+
+Andrew: An inner join would discard sales with no matching product. Use a left join with Sales on the left if those fact rows must remain. Then inspect the unmatched rows; retaining them may be correct for reconciliation, but the missing dimension key should still be tracked.
+
+Bree: What if I need to rank products within each category and keep the original sales rows?
+
+Andrew: Use a window function. ROW_NUMBER assigns a unique sequence within each partition, while RANK gives ties the same rank and leaves gaps afterward; DENSE_RANK gives ties the same rank without gaps. A window aggregate like SUM OVER can add a running total while preserving detail rows.
+
+Bree: If I try to filter ROW_NUMBER in the WHERE clause at the same query level, what happens?
+
+Andrew: Window functions are computed later than WHERE, so that reference isn't available there. Use an outer query or common table expression to filter the calculated rank. Some Fabric SQL workflows also support QUALIFY, but when writing portable logic, the outer query pattern is easy to recognize.
+
+Bree: Can I run these same queries in the Lakehouse SQL analytics endpoint?
+
+Andrew: You can query its Delta tables with T-SQL and create supported SQL objects, but the endpoint is read-only for the persisted table data. If your task needs table writes such as INSERT, UPDATE, DELETE, MERGE, or table creation, use a Warehouse or an appropriate Spark workflow.
+
+Bree: So the query language may look similar, but the endpoint's write permissions and capabilities still matter.
+
+Andrew: Right. Choose the store first, then confirm the T-SQL feature you need is supported there. Don't infer write capability just because the SQL syntax parses in a different environment.
+
+Bree: I can use SELECT TOP for a quick preview, but I need an explicit ordering if I want the highest sales rather than just some rows.
+
+Andrew: Exactly. TOP limits results; ORDER BY defines which rows come first. For repeatable analysis, specify the sort and select only the columns you need.
+
+Bree: My checklist is: validate joins, put row filters in WHERE, group on every detail column I select, use HAVING for totals, and order results deliberately.
+
+Andrew: That's a strong foundation. Read the result grain, verify counts and totals, and remember that a correct-looking aggregate can still hide a faulty join.

@@ -1,0 +1,33 @@
+Andrew: Hi, I'm Andrew, and today Bree and I are talking about regular expressions in T-SQL. We'll distinguish pattern matching from a simple wildcard search and choose the function that returns the result we actually need.
+
+Bree: When is a regular expression more useful than LIKE?
+
+Andrew: LIKE is good for straightforward patterns such as a prefix or substring. Regular expressions can describe richer rules: anchors for the start and end, character classes, repetition counts, alternation, and capture groups. They're useful for validating an SKU, extracting a reference number, or normalizing imported text.
+
+Bree: SQL Server has several REGEXP functions. How do I avoid mixing them up?
+
+Andrew: Think about the output. REGEXP_LIKE returns a Boolean match result, so it's handy in a WHERE clause or a CHECK constraint. REGEXP_REPLACE returns a string with matching text replaced. REGEXP_SUBSTR returns the selected matching substring, while REGEXP_INSTR returns a position and REGEXP_COUNT returns how many matches occur.
+
+Bree: And the table-valued ones?
+
+Andrew: REGEXP_MATCHES returns rows describing matches and captured substrings. REGEXP_SPLIT_TO_TABLE returns pieces of a string split at the pattern, along with an ordinal. Because they return tables, use them in FROM or with APPLY rather than treating them like a scalar expression.
+
+Bree: Could I use REGEXP_LIKE to check a product code format?
+
+Andrew: Yes. Imagine a code that must begin with two uppercase letters, a hyphen, and then four digits. A regex can express that shape. But a match only checks the format; it doesn't prove the code exists in the product catalog or meets every business rule.
+
+Bree: What controls case sensitivity and matching across lines?
+
+Andrew: The optional flags string. The i flag requests case-insensitive matching, c requests case-sensitive matching, m changes how start and end anchors behave with line breaks, and s lets a dot match a newline. If flags conflict, the later flag wins, so keep the selected behavior explicit.
+
+Bree: Are these expressions using every feature from PCRE or Perl?
+
+Andrew: No. SQL Server's implementation is based on RE2, so use the supported syntax rather than assuming lookarounds or backreferences from another regex engine will work. Test patterns against representative inputs, especially when data includes newlines or non-ASCII text.
+
+Bree: Which platforms can run these functions?
+
+Andrew: They are available in SQL Server 2025, Azure SQL Database, and SQL database in Fabric. Managed Instance support depends on its update policy, such as SQL Server 2025 or Always-up-to-date. Check the target engine before deploying, because older SQL Server versions don't have these functions.
+
+Bree: So I should select the function by whether I need a yes-or-no check, a changed string, a location, or a rowset of matches.
+
+Andrew: Exactly. Use REGEXP_LIKE to filter, REGEXP_REPLACE to transform, REGEXP_SUBSTR or INSTR to extract or locate, COUNT to quantify, and the table-valued functions to return matches or split pieces. Matching the return shape to the task keeps the query clear.

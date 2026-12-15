@@ -1,0 +1,45 @@
+Andrew: Welcome to the AI-103 audio classroom. I’m Andrew. Today we’re using Azure Content Understanding in Foundry Tools to turn visual input into consistent, structured information.
+
+Bree: I’m Bree. Imagine a maintenance team receives photos of equipment labels. They want the manufacturer, visible serial number, and an overall condition category. How would an analyzer help?
+
+Andrew: An analyzer is a reusable configuration for processing content. It defines what should be extracted, classified, or generated, along with the relevant schema and model configuration. Once the analyzer is configured, the same rules can be applied to many images.
+
+Bree: Those three verbs sound similar. Can we separate them?
+
+Andrew: Extract means pull a value that is present in the input, such as a printed serial number. Classify means choose from predefined categories, such as “intact,” “damaged,” or “unclear.” Generate means create a description from the content, such as a short summary of visible wear.
+
+Bree: So a classification needs a known set of labels.
+
+Andrew: Exactly. Define the allowed categories and what they mean. Otherwise the system may return inconsistent wording that is hard to use in downstream automation.
+
+Bree: What goes into the schema?
+
+Andrew: Field names, types, descriptions, and the chosen extraction method. Be specific: “serialNumber” should mean the characters printed on the equipment label, not a value inferred from a nearby asset tag. Add constraints that help the result fit your application.
+
+Bree: What should we do with an uncertain serial number?
+
+Andrew: Use confidence and source information where available, and route low-confidence results to human review. Content Understanding can provide structured fields and grounding information so a reviewer can check where a value came from. Don’t assume a confidence score makes a value correct.
+
+Bree: Could we return a written description as well as fields?
+
+Andrew: Yes. Depending on the analyzer and output configuration, results can support structured JSON for applications or Markdown for search and retrieval scenarios. Choose the output form that matches what consumes it.
+
+Bree: Is every new feature ready for production?
+
+Andrew: No. The current documentation identifies a generally available API version for production and a newer preview version for evaluating additional capabilities. Preview features can change and may not have a production service-level agreement. Pin the version you use and check feature support before committing.
+
+Bree: What would an end-to-end application look like?
+
+Andrew: The app validates the uploaded file and its size, submits it to the analyzer, polls or receives the result according to the API workflow, validates the output schema, and stores the result with a reference to the source. It then routes uncertain or high-impact fields to a reviewer.
+
+Bree: Could we just let the agent make a decision from the generated fields?
+
+Andrew: Not without controls. Validate required fields, check authorization and business rules in trusted code, and consider human approval before actions such as ordering parts or closing an incident. A model-generated field is evidence to assess, not an instruction to execute.
+
+Bree: How would we test our analyzer?
+
+Andrew: Gather representative images: clear labels, glare, damaged labels, multiple objects, and missing fields. Compare extracted values with human-verified results, measure misclassification and uncertainty, then refine field descriptions or the workflow.
+
+Bree: That means the analyzer standardizes the task, while confidence, grounding, and review help manage errors.
+
+Andrew: Exactly. Define a useful schema, choose extraction methods deliberately, validate every response, and treat preview status and uncertainty as part of the design.

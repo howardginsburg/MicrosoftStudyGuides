@@ -1,0 +1,37 @@
+Andrew: Hi, I'm Andrew. An embedding is a list of numeric coordinates. SQL's vector data type stores those coordinates in a compact format while presenting them in a JSON-like form when you inspect them.
+
+Bree: I'm Bree. If my embedding has 1,536 values, I'd declare a vector with 1,536 dimensions.
+
+Andrew: Correct. The default base type is float32, with four bytes per element and a maximum of 1,998 dimensions. Half-precision float16 uses two bytes per element and supports up to 3,996 dimensions.
+
+Bree: So float16 can store a 3,072-dimensional model output that doesn't fit under the float32 limit?
+
+Andrew: Yes, where that feature is supported. But lower precision may affect retrieval quality, so measure recall before adopting it. A 1,536-element float32 vector uses about 6,144 bytes of vector payload; at ten million rows, that alone is roughly 61 gigabytes before indexes and row overhead.
+
+Bree: That's a useful capacity estimate. What if I assign a JSON array with the wrong number of elements?
+
+Andrew: The conversion fails. The element count must match the declared dimension, and converting between vectors also requires compatible dimensions and base types. Keep model-output configuration synchronized with the column schema.
+
+Bree: Can I use a vector column as a primary key or sort it alphabetically?
+
+Andrew: No. Vector columns are designed for similarity functions, not ordinary equality, joins, or sorting. They allow NULL or NOT NULL constraints, but not the usual default, key, or uniqueness constraints. Put document keys, tenant filters, and timestamps in normal relational columns.
+
+Bree: And I shouldn't expect a normal B-tree index on the vector values.
+
+Andrew: Right. The vector column isn't a B-tree or columnstore key, though it can be included in an index. A dedicated vector index is a separate access path for approximate similarity search.
+
+Bree: What index type does the SQL Database Engine use?
+
+Andrew: DiskANN is the supported vector index type. Choose its metric to match the embedding model and query. The available metrics include cosine, Euclidean, and dot product, and the index metric must match the search request for the index to be used.
+
+Bree: Is cosine always the right metric for text embeddings?
+
+Andrew: It's a common choice, but follow the model's guidance and validate results. Dot product is equivalent to cosine when vectors are unit-normalized; otherwise, magnitude affects it. Euclidean distance can be appropriate for models designed around that geometry.
+
+Bree: Can I inspect the dimensions and base type in SQL?
+
+Andrew: Yes, VECTORPROPERTY can report those properties. It's useful for validating loaded data and catching a mismatch before search results look mysteriously poor.
+
+Bree: So vector storage needs capacity planning, consistent dimensions, and ordinary columns for everything that isn't similarity.
+
+Andrew: Exactly. Treat the vector schema and the model as one design decision, then choose the vector index and metric for the search behavior you actually need.

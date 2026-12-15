@@ -1,0 +1,33 @@
+Andrew: Bree, a support-chat product stores temporary sessions and transcripts. The team would like old data to disappear automatically instead of scheduling a separate delete job for every item.
+
+Bree: Time to live, or TTL, is designed for that. It's measured in seconds and uses the item's system timestamp, `_ts`, which represents its last modification.
+
+Andrew: Exactly. That last detail affects retention. If an item is updated, the timestamp changes and the countdown starts again. So TTL is not automatically “delete exactly thirty days after creation.”
+
+Bree: How do I turn it on without making every item expire?
+
+Andrew: Set the container's default TTL to negative one. That enables TTL, but items stay unless they carry their own positive `ttl` value.
+
+Bree: And if the container has a positive default, say thirty days, items without an item-level override use that lifetime?
+
+Andrew: Correct. An item can override the default with its own TTL. A negative-one item value means that item doesn't expire; a positive value sets its own countdown.
+
+Bree: What if I set `ttl` on an item but the container TTL is missing?
+
+Andrew: TTL is off when the container setting is absent or null, so the item's value won't activate expiration by itself. That combination is a common configuration mistake.
+
+Bree: Once an item expires, is it instantly physically removed at that exact second?
+
+Andrew: Expiration is processed in the background. The item stops appearing in normal reads after it expires, even if background cleanup hasn't physically removed it yet.
+
+Bree: That means I shouldn't use TTL as a precise timer for a business action, like charging a card at a deadline.
+
+Andrew: Exactly. Use it for retention and cleanup—session state, cache entries, or old telemetry—not as a real-time workflow scheduler.
+
+Bree: And if a retention rule means “keep it for thirty days since the most recent update,” TTL matches that naturally. If the rule means thirty days since creation, I may need to calculate or manage that explicitly.
+
+Andrew: Right. A final operational point: deletion still consumes work. In provisioned throughput, cleanup uses available capacity, so account for expiration patterns when many records age out together.
+
+Bree: So I should decide whether expiration is off, default-on, or item-specific; then check whether the countdown should reset on each update.
+
+Andrew: That's the whole design in a nutshell. TTL makes retention automatic, but the container setting and the meaning of the timestamp must match the policy.

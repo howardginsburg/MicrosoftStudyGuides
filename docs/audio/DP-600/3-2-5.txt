@@ -1,0 +1,57 @@
+Andrew: Welcome. I'm Andrew, and Bree and I are setting up incremental refresh so a large semantic model doesn't reload every historical row on every refresh.
+
+Bree: I'm Bree. What's the first prerequisite?
+
+Andrew: Create two Power Query parameters with the exact, case-sensitive names RangeStart and RangeEnd. Both must have the DateTime type. They're the boundaries Power BI uses to divide the table into date ranges.
+
+Bree: How do I apply them to the source?
+
+Andrew: Filter the date column so it is greater than or equal to RangeStart and strictly less than RangeEnd. That half-open interval prevents adjacent partitions from overlapping at the boundary.
+
+Bree: Why is it important that the filter folds?
+
+Andrew: Query folding means Power Query translates the filter into a native predicate at the source. If the range filter doesn't fold, Power BI may have to read far more data than intended, undermining the performance benefit. Check the folding indicator or use diagnostics for your source.
+
+Bree: After the parameters and filter are ready, where do I set the refresh policy?
+
+Andrew: In Desktop, open the table's Incremental refresh and real-time data settings. Choose how much history to keep in the archive window and how much recent history to refresh each cycle.
+
+Bree: Does the service make a separate partition for every day?
+
+Andrew: It manages partitions according to the policy and the table's date range. After you publish and refresh, the service creates and maintains those partitions. Data outside the archive period eventually falls outside the retained window.
+
+Bree: What happens on the very first refresh?
+
+Andrew: It loads the historical range defined by your archive policy, so the first refresh can take a long time. Later refreshes generally process only the more recent refresh window, which is where the savings come from.
+
+Bree: Could I skip reloading a historical partition if none of its rows changed?
+
+Andrew: Enable Detect data changes and provide a suitable modification timestamp column. Power BI can check whether newer changes exist and skip reloading partitions that haven't changed.
+
+Bree: And if the latest few minutes must be visible before the next import refresh?
+
+Andrew: On an eligible Premium, PPU, or Embedded capacity, you can enable the real-time DirectQuery partition option. That creates a hybrid table: historical partitions are Import, and the newest portion is queried through DirectQuery.
+
+Bree: Does incremental refresh itself require Premium?
+
+Andrew: Not necessarily. Incremental refresh for Import partitions is available on supported plans that include Pro. The additional real-time DirectQuery partition requires an eligible Premium-family capacity and isn't available in a standard Pro workspace.
+
+Bree: Would the dimension tables need special treatment for that hybrid design?
+
+Andrew: Dual storage mode is often useful for dimensions paired with the DirectQuery partition. It can help Power BI generate efficient source queries that join the dimension and the real-time facts.
+
+Bree: What if I add a transformation after the filter and folding breaks?
+
+Andrew: If the range predicate no longer reaches the source, incremental refresh may need to scan excessive data. Reorder or redesign transformations so the required date filter folds, and confirm the behavior with a representative refresh rather than trusting the policy settings alone.
+
+Bree: If RangeStart and RangeEnd have the wrong case or type, will Power BI still understand my intention?
+
+Andrew: Don't count on it. Use those exact names and DateTime types. Also make sure the chosen source date column and parameter boundaries use compatible values.
+
+Bree: So I should validate parameter names, the half-open date condition, and folding before publishing.
+
+Andrew: Exactly. Then choose the archive and refresh windows to match the business retention and update patterns, allow for the first historical load, and monitor subsequent refreshes.
+
+Bree: That gives us faster recurring updates while preserving the history people still need.
+
+Andrew: Right. Incremental refresh is a partition-management strategy, not just a checkbox. Correct boundaries and query folding are what make the policy work efficiently.

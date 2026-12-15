@@ -1,0 +1,37 @@
+Andrew: I'm Andrew. Let's talk about registering an AI endpoint with a SQL database. An external model object is configuration: it tells the database how to reach an already-existing inference endpoint and what kind of model it exposes.
+
+Bree: So creating the object doesn't deploy or train a model?
+
+Andrew: Exactly. The model service must already exist. The database object stores settings such as the endpoint location, API format, model type and name, optional credential, and request parameters. T-SQL can then refer to that configuration by a stable name instead of embedding endpoint details in every query.
+
+Bree: What model type does CREATE EXTERNAL MODEL support for embedding operations?
+
+Andrew: The model type is EMBEDDINGS. The API format identifies the provider's request format, with supported options including Azure OpenAI, OpenAI, Ollama, and ONNX Runtime. ONNX Runtime is for a local runtime on supported SQL Server configurations, not a way to invoke a cloud model.
+
+Bree: Where should authentication go?
+
+Andrew: In a database-scoped credential, referenced by the external model. Managed identity is often preferable because you don't store a long-lived API key in the database. The identity still needs the appropriate role on the model resource, and the exact identity depends on the platform.
+
+Bree: What if managed identity isn't available for a third-party endpoint?
+
+Andrew: An API key can be held in a credential configured for endpoint headers. Protect that credential, grant access narrowly, and make sure its URL-based name follows the endpoint rules. Credentials need a database master key.
+
+Bree: I see LOCATION, MODEL, and PARAMETERS. What belongs in each?
+
+Andrew: LOCATION is the HTTPS endpoint. MODEL names the model served there. PARAMETERS is valid JSON appended to model requests, such as a dimensions setting. You can also use request options such as a retry count for temporary REST failures.
+
+Bree: If the provider changes the deployment URL next month, do I have to rewrite all the stored procedures that use it?
+
+Andrew: No. Alter the external model object's settings, provided the new endpoint is compatible. You can inspect registered models in the system catalog views and remove an obsolete object with DROP EXTERNAL MODEL. A schema-bound view that depends on the model can prevent dropping it.
+
+Bree: Who is allowed to create and use these objects?
+
+Andrew: Creation and alteration require the corresponding external-model permissions. Users also need permission to execute a particular external model when they call an AI function. Keep that separate from the endpoint's cloud authorization: database permission and Azure resource access are both part of the call path.
+
+Bree: Can I use the same name for two model objects in different databases?
+
+Andrew: Yes. The object is database-scoped, so names are unique within that database. Keep the name meaningful to callers, and remember that a name is a reference to configuration, not evidence that the remote deployment is healthy.
+
+Bree: Then the useful mental model is a database-side connection profile for embeddings, with secrets and endpoint details managed centrally.
+
+Andrew: Well put. Create the endpoint first, configure credentials and permissions, register the external model, and then test an embedding call. If anything changes, update the central object rather than scattering service settings through application SQL.

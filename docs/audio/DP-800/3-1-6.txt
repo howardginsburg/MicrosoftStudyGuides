@@ -1,0 +1,37 @@
+Andrew: Hi, I'm Andrew. When an application needs to turn text into vectors, SQL's AI_GENERATE_EMBEDDINGS function lets supported database engines call an embedding endpoint from T-SQL.
+
+Bree: I'm Bree. What has to be in place before I run it?
+
+Andrew: First, confirm that your platform and update policy support the function. Then configure outbound REST access where it's required, create a database-scoped credential for the model endpoint, register an external model with model type EMBEDDINGS, and grant the database principal permission to use that model.
+
+Bree: Is outbound REST access always enabled?
+
+Andrew: No. Azure SQL Database and SQL database in Fabric have it enabled by default. On SQL Server, enable the external REST endpoint setting and reconfigure it. Managed Instance support depends on its update policy, so check the platform requirements before designing around the function.
+
+Bree: Once configured, what does the call look like conceptually?
+
+Andrew: Pass the source text and name the external model to use. The function returns an embedding as a JSON array, which can be stored in a vector column. The vector column's dimension count must match the model output.
+
+Bree: For example, if the model returns 1,536 values, I need a vector column with 1,536 dimensions.
+
+Andrew: Correct. If you request a different output dimension through model parameters, store that actual dimension instead. Don't assume the default if your endpoint configuration overrides it.
+
+Bree: Should I run the function on every row in a ten-million-row table in one UPDATE?
+
+Andrew: Avoid one enormous backfill. Each embedding is a network round trip, so a large operation can hit throttling or timeouts. Process batches, commit progress, and make unprocessed NULL vectors easy to retry.
+
+Bree: And for changes after the initial backfill?
+
+Andrew: Use a queue, Change Tracking, CDC, or another maintenance pipeline to re-embed when relevant text changes. Don't make every search query regenerate every stored embedding; generate one vector for the incoming query, then compare it against stored vectors.
+
+Bree: What should I inspect when the endpoint call fails?
+
+Andrew: Check credential and model permissions, endpoint reachability, and the error status from the model. The ai_generate_embeddings_summary Extended Event can help surface endpoint statuses and failures. Also make retries bounded; retrying a permanent authentication or malformed-request error won't fix it.
+
+Bree: If we move to another model later, can we just overwrite the old values in place?
+
+Andrew: You can, but plan the transition carefully. Vectors from different models cannot be compared, even if they have the same dimensions. Often it's safer to populate a new vector column or table in the background, validate retrieval, and then switch over.
+
+Bree: And query embeddings must use the same model and dimension configuration as the stored chunks.
+
+Andrew: Exactly. Treat model identity and dimension settings as part of the stored data's contract. A successful function call is only useful if the vectors remain compatible with the query path.

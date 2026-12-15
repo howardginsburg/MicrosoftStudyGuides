@@ -1,0 +1,37 @@
+Andrew: Welcome back. I’m Andrew, and Bree and I are following a Cosmos DB symptom down into its request details. Today’s focus is diagnostic resource logs in Log Analytics: what to enable, how the table choices affect analysis, and how to ask useful questions with KQL.
+
+Bree: I’m Bree. Suppose a dashboard shows RU consumption jumped and latency got worse. Metrics tell me that something changed, but they don’t necessarily tell me which query or client caused it.
+
+Andrew: Exactly. Platform metrics are compact, pre-aggregated signals. Resource logs record data-plane operations such as reads, writes, and deletes. They can provide request-level information such as status code, request charge, duration, activity ID, client address, and operation type.
+
+Bree: The key difference is that those resource logs don’t start flowing just because the account exists. I need a diagnostic setting on the Cosmos DB account.
+
+Andrew: Right. A diagnostic setting chooses log categories and one or more destinations. For investigation with KQL, send logs to a Log Analytics workspace. A storage account can be useful for archival, and an event hub can stream data to another analytics or security system. An Azure resource can have up to five diagnostic settings.
+
+Bree: There are two Log Analytics table modes. Which should I choose for a new setup?
+
+Andrew: Prefer resource-specific tables. Each category gets a strongly typed table with recognizable column names, which makes the data easier to query and can improve ingestion efficiency. The older Azure diagnostics mode places several categories into the shared AzureDiagnostics table, where fields often have type suffixes and you have to filter on resource provider and category.
+
+Bree: So with resource-specific mode, data-plane requests land in CDBDataPlaneRequests, while query runtime details are in CDBQueryRuntimeStatistics?
+
+Andrew: Yes. Those tables answer different questions. CDBDataPlaneRequests is a good starting point for request status, charge, duration, and activity ID. CDBQueryRuntimeStatistics can help analyze query execution and query text. Other useful categories include partition-key statistics for storage skew and partition-key RU consumption for understanding which keys drive throughput.
+
+Bree: Let’s say I want to find recent throttling. I can filter CDBDataPlaneRequests to the account and a recent time range, then summarize requests by StatusCode and perhaps container or operation.
+
+Andrew: That’s a sensible first query. Keep the time filter narrow, summarize rather than returning every row, and inspect request charge and duration along with status. If the symptom is concentrated in one container or operation type, those dimensions help you avoid treating a localized pattern like an account-wide failure.
+
+Bree: If I find a slow query, I can correlate its activity ID with the corresponding data-plane request and compare the query runtime evidence with the client-visible latency.
+
+Andrew: Exactly. Correlation is more powerful than reading one record in isolation. Query text may be obfuscated by default, too, so be aware of what the logs actually expose.
+
+Bree: I noticed a setting that enables full-text query logging. Is that something to turn on permanently?
+
+Andrew: Treat it as a deliberate troubleshooting choice. It can expose de-obfuscated query text and potentially sensitive values, and it may add logging cost. Enable it when the extra detail is justified, limit access to the destination workspace, and consider disabling it after the investigation.
+
+Bree: I should also remember that logs have ingestion and retention implications. Sending every category forever to a high-cost workspace may solve one problem and create another.
+
+Andrew: That’s right. Start with the categories and destinations that support your diagnostic goals. Use metrics for quick trends and alerts, resource logs for deeper root-cause analysis, and choose retention based on operational and compliance needs.
+
+Bree: Here’s the mental model I’ll keep: metrics tell me the shape of the problem; diagnostic logs help me identify the request, query, partition, or client behind it.
+
+Andrew: Well put. Configure resource-specific logging, select the categories you need, and make KQL focused: a time range, a relevant table, a targeted filter, then a summary. That’s how raw request records become an explanation the team can act on.

@@ -1,0 +1,49 @@
+Andrew: Welcome. I'm Andrew, and Bree is turning a Foundry prototype into something a team can deploy repeatedly.
+
+Bree: We want a change to an agent to go through Git review and then reach a test environment. What belongs in the pipeline?
+
+Andrew: Separate infrastructure provisioning from application deployment. Infrastructure as code can create or update the Azure resources. A deployment stage can build the application or hosted agent, publish the artifact, and configure the service to use it.
+
+Bree: Is Azure Developer CLI the only way to do that?
+
+Andrew: No. It can help scaffold and automate a workflow for supported projects, and Azure CLI, REST APIs, or other deployment systems can fit other needs. The important part is a repeatable, reviewable path that matches the resources you're deploying.
+
+Bree: We use GitHub Actions. Should we save a long-lived Azure password in repository secrets?
+
+Andrew: Prefer workload identity federation with OpenID Connect when your setup supports it. The pipeline can exchange a short-lived identity token for Azure access without storing a long-lived client secret. Scope the federated identity and Azure role assignments narrowly.
+
+Bree: What if the organization uses Azure DevOps?
+
+Andrew: Use the corresponding supported federated service-connection pattern and least-privilege identity. The principle is the same: avoid durable credentials when a federated workload identity can do the job.
+
+Bree: What steps would a safe pipeline run?
+
+Andrew: Validate configuration and tests, provision or verify infrastructure, build the deployable artifact, publish it, deploy to a nonproduction target, run smoke and evaluation tests, then require an authorized promotion to production.
+
+Bree: Should model deployments be created by the same pipeline as my agent code?
+
+Andrew: They can be, but consider ownership and risk. Model capacity, regional settings, and production quotas may need platform approval. Keep deployment parameters in reviewed configuration and don't silently change a costly reservation when deploying application code.
+
+Bree: How do we keep environment-specific details from leaking into source?
+
+Andrew: Use parameter files or protected environment variables for nonsecret configuration, and a managed secret store or federated identity for sensitive access. Never put API keys, tokens, or customer data in the repository or build logs.
+
+Bree: What does “infrastructure as code” buy us beyond convenience?
+
+Andrew: Repeatability, change review, drift visibility, and a clearer record of how resources were established. But templates still need policy review, secure defaults, and testing. An unsafe template is repeatable in the wrong direction.
+
+Bree: Suppose an agent change deploys successfully but its tool calls fail. What should the pipeline test?
+
+Andrew: Include integration checks for the project's identity, connected resources, network path, and tool contract. A build passing doesn't prove that a service identity can reach Search or that the agent's tool response has the expected shape.
+
+Bree: How should we handle a bad release?
+
+Andrew: Keep prior artifacts and configuration available, define how to roll back, and understand whether data or resource changes are reversible. For model versions, compare evaluation results before promotion and be explicit about what endpoint or deployment name the app uses.
+
+Bree: So CI/CD is not just “run azd deploy.”
+
+Andrew: Exactly. It includes identity, review, infrastructure, build, testing, promotion, and recovery. Automate the boring steps, but keep meaningful approval gates for sensitive or costly changes.
+
+Bree: That sounds like a production process rather than a shell command.
+
+Andrew: That's the goal. A good pipeline makes the safe path the repeatable path—and leaves a clear audit trail of what changed and who approved it.

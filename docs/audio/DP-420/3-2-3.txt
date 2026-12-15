@@ -1,0 +1,37 @@
+Andrew: Welcome back. I’m Andrew, and Bree and I are moving from the verbatim transcript to semantic memory: the compact facts, preferences, and summaries an agent can use in a later conversation.
+
+Bree: I’m Bree. A transcript tells me exactly what was said in one thread. A semantic memory might capture that the user prefers metric units, or that a team chose a particular deployment approach, so the agent doesn’t have to replay every earlier message.
+
+Andrew: Exactly. A background process can review new conversation turns, extract candidate facts or summaries, and store them as individual memory records. A change-feed-driven function is one way to trigger that work; another is an extraction step in the conversation workflow.
+
+Bree: Each record should be a small, addressable fact rather than a giant summary that’s hard to update. I’d include its tenant and user scope, type, source thread, confidence, and timestamps.
+
+Andrew: Good. Keep provenance so the application can explain where a memory came from and decide whether it’s still current. If a preference changes, update or retire the old record rather than allowing contradictory facts to accumulate silently.
+
+Bree: Semantic retrieval needs an embedding for each memory. I can store that embedding alongside the fact and configure the container vector policy and index to match its model.
+
+Andrew: Correct. Then a user’s new question can be embedded and compared with stored memories. Filter by the appropriate tenant and user before ranking, and retrieve only a small set of relevant records.
+
+Bree: If I also need exact phrase matching, a full-text index can complement vector search. And a change feed can keep an embedding process in step with inserted or updated memory items.
+
+Andrew: Right. But be careful about loops: if the memory processor writes derived records into the same feed it consumes, design its filtering or checkpoint logic so that it doesn’t repeatedly process its own output.
+
+Bree: This sounds like the distinction between conversation history and a long-term memory provider. One persists the complete sequence; the other extracts and recalls selected knowledge.
+
+Andrew: Exactly. Framework integrations can help with both. For example, Agent Framework has Cosmos DB conversation-history patterns, and there are Python memory-provider patterns for extracting and retrieving longer-term information. Check support and maturity for the language and package you’re using.
+
+Bree: I should treat extracted facts as derived data with the same security and deletion rules as the original conversation. An embedding doesn’t make private information harmless.
+
+Andrew: Absolutely. Apply tenant and user authorization filters before retrieval, protect the data at rest and in transit, and support correction and deletion. Don’t rely on a prompt telling the model not to reveal another user’s memory.
+
+Bree: What about confidence? The model might infer a preference from a single ambiguous sentence.
+
+Andrew: Store confidence and source context, and decide whether low-confidence memories should be ignored, confirmed with the user, or given less influence. A memory system should distinguish what the user explicitly stated from an uncertain inference.
+
+Bree: And summaries need freshness. A decision from a year ago may be superseded, so timestamps and versions help the application prefer current knowledge.
+
+Andrew: Exactly. Semantic memory is a curated retrieval layer, not a perfect replica of truth. Evaluate what the extractor stores, what the retriever returns, and whether the agent uses it appropriately.
+
+Bree: So we extract small facts, preserve provenance and scope, embed them for recall, and keep them editable, expirable, and protected.
+
+Andrew: That’s the design. Separate long-term knowledge from raw conversation state, and the agent can remember what matters without treating every sentence it has ever seen as permanent truth.

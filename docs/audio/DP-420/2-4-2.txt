@@ -1,0 +1,33 @@
+Andrew: I’m Andrew, and this time Bree and I are zooming out from one Cosmos DB account to a whole fleet. We’re discussing fleet analytics: the kind of reporting that helps a platform team understand usage and cost trends across many tenant accounts.
+
+Bree: I’m Bree. If I already have Azure Monitor metrics and diagnostic logs, what gap is fleet analytics meant to fill?
+
+Andrew: Think of the three tools at different time scales and levels of detail. Azure Monitor metrics are near real time and useful for quick operational signals. Resource logs give request-level evidence for troubleshooting. Fleet analytics consolidates fleet-wide usage, performance, cost, and configuration data at an hourly grain, which is better for broader trend analysis.
+
+Bree: So I wouldn’t use an hourly fleet report to catch a sudden incident in the next minute. I’d use it to answer questions like which accounts are growing, which tenants are consistently busy, or how provisioning changed over several weeks.
+
+Andrew: Exactly. Fleet analytics aggregates information across accounts and subscriptions in the fleet. Its output is stored as open Delta Lake data, represented in Parquet, and organized with a star-schema approach. Fact tables hold measurements; dimensions add useful context such as time, resource, subscription, resource group, and region.
+
+Bree: That structure is helpful because an analyst can group and compare without inventing a new data format. What destinations can I choose?
+
+Andrew: The documented destinations include a Microsoft Fabric workspace using OneLake and an Azure Data Lake Storage Gen2 account. In either case, the dataset is written into storage that your organization controls, so analytics and storage consumption have their own cost considerations.
+
+Bree: And there are setup requirements. The Fabric destination needs a workspace and capacity, while the storage destination needs an existing hierarchical-namespace-enabled storage account.
+
+Andrew: Right. Confirm the destination prerequisites first. Then enable the fleet analytics destination, choose the workspace and lakehouse or storage account as appropriate, and verify that data is arriving before building reports on top of it.
+
+Bree: The preview label matters too. If a capability is in preview, I shouldn’t quietly make it a critical production dependency without reviewing the support status and limitations.
+
+Andrew: Precisely. Treat preview features as subject to change and check the current terms and service guidance. That’s different from saying the information is unusable; it means your operational plan should account for preview constraints.
+
+Bree: What kinds of questions suit this dataset especially well?
+
+Andrew: Fleet-wide cost and capacity patterns: compare resource usage across tenant accounts, examine provisioning over time, identify outliers, and build Power BI or Spark analysis over the exported tables. It can also help a platform team discuss whether fleetspace groupings and shared throughput pools still fit real traffic.
+
+Bree: But it isn’t the source for every kind of troubleshooting. If one user reports a timeout right now, I’d still start with live metrics and request-level logs.
+
+Andrew: Exactly. Fleet analytics is a strategic lens, not a replacement for operational monitoring. Use it to find trends, then drill into the relevant account with metrics and logs when a trend raises a question.
+
+Bree: Let me summarize: fleet analytics is fleet-wide, hourly, and designed for trends. Metrics are faster and aggregated; resource logs are more detailed and request oriented.
+
+Andrew: That’s the distinction. Choose a destination your analytics team can govern, confirm storage and compute costs, and treat preview status honestly. With those decisions in place, the fleet’s many separate accounts become easier to understand as one multitenant service.

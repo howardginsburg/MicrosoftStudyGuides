@@ -1,0 +1,49 @@
+Andrew: Welcome. I'm Andrew, and Bree is reviewing access and network security for a Foundry application.
+
+Bree: Our prototype uses an API key in a configuration file. What's a safer default?
+
+Andrew: Use Microsoft Entra authentication where the service supports it. In application code, DefaultAzureCredential can select an appropriate credential provider for the environment: a developer identity locally and a managed identity when the app runs in Azure, for example.
+
+Bree: Does that mean I should leave every credential source enabled in production?
+
+Andrew: Configure the production identity deliberately and grant it only required permissions. Credential chains are convenient across environments, but production shouldn't unexpectedly fall back to a developer login or a broad credential.
+
+Bree: What if a connected Azure AI Search service needs access?
+
+Andrew: Use the identity that the application or Foundry integration actually uses, then assign the narrowest appropriate role on Search. Storage, Key Vault, and other connected services have their own authorization boundaries. A role on the Foundry resource doesn't automatically grant data access everywhere.
+
+Bree: I keep mixing up control-plane and data-plane permissions.
+
+Andrew: Control-plane access manages Azure resources—creating or configuring them. Data-plane access performs operations such as querying an index or invoking a model. Assign roles at the right scope for the right activity; a developer who can run inference may not need permission to administer the resource.
+
+Bree: Can I use a user-assigned managed identity for a workload?
+
+Andrew: Where the service and scenario support it, yes. A system-assigned identity is tied to one resource lifecycle; a user-assigned identity can be reused across selected resources. Choose based on lifecycle and isolation needs, not just convenience.
+
+Bree: The network team wants public access disabled. What's the checklist?
+
+Andrew: Identify each service endpoint and caller. Configure private endpoints or supported virtual-network integration for Foundry and connected services, then verify private DNS, routing, firewall rules, and identity authorization. One private endpoint doesn't automatically secure the rest of the workflow.
+
+Bree: How should we manage an API-key-based connection that we can't avoid?
+
+Andrew: Store the secret in an approved secret store, restrict who can read it, rotate it, and avoid copying it into code, logs, or prompts. Prefer managed identity or federated credentials whenever the integration supports them.
+
+Bree: What about customer-managed encryption keys?
+
+Andrew: Treat that as a separate architecture decision. Verify the service's support and prerequisites, configure Key Vault and identity permissions carefully, and plan for key rotation and recovery. Don't assume every connected resource uses the same key configuration.
+
+Bree: Suppose an agent can query an index but shouldn't see every customer's documents.
+
+Andrew: Enforce document-level or user-level access at retrieval time. A broad service identity may be able to read everything, so the app must securely apply the user's authorization or use a supported permission-aware path. Filtering results afterward is too late.
+
+Bree: How do we keep development convenient without weakening production?
+
+Andrew: Use developer credentials locally and managed identity or workload federation in hosted environments. Keep environment configuration separate, require code review, and test that production has no dependence on a human's cached login.
+
+Bree: So identity, role scope, network path, and data permissions are different controls that need to work together.
+
+Andrew: Exactly. Keyless authentication reduces secret exposure, but least privilege and private connectivity still matter. Verify the entire request path and review access as the application evolves.
+
+Bree: That's a security design we can explain—and audit.
+
+Andrew: And a safer baseline than sprinkling keys through configuration files.

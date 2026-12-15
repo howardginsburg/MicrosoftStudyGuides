@@ -1,0 +1,37 @@
+Andrew: Welcome. I'm Andrew. After a language model responds, the next task is to extract the answer reliably. The first surprise is that the SQL procedure's response is an envelope around the service's own response body.
+
+Bree: I'm Bree. So I should check whether the HTTP call succeeded before trying to read the model's message.
+
+Andrew: Exactly. Check the procedure return value and the HTTP status in the envelope. A successful call can still contain an incomplete generation, so inspect the finish reason too.
+
+Bree: What path holds a chat-completions answer?
+
+Andrew: In a successful response, the service body is under the result property, and the first choice's message content is under result, choices, zero, message, content. The finish reason and usage information are in related paths.
+
+Bree: Which JSON function should I use for the answer text?
+
+Andrew: JSON_VALUE extracts a scalar, but by default it returns at most four thousand characters as nvarchar. For longer answers, OPENJSON with an nvarchar(max) column is safer. JSON_QUERY is for an object or array rather than a scalar string.
+
+Bree: Could OPENJSON also parse the choices array?
+
+Andrew: Yes. OPENJSON can turn the choices array into rows, and a WITH clause maps its properties into typed columns. Use AS JSON when a column should preserve a nested object or array for a later parse.
+
+Bree: And a 204 response doesn't have a result body to parse.
+
+Andrew: Correct. Check for no-content responses and failures before extracting the success path. On an error, the service body may hold an error code and message rather than choices.
+
+Bree: What do the finish reasons tell me?
+
+Andrew: “Stop” indicates normal completion. “Length” means the output hit the token limit and may be incomplete. “Content filter” means the generated output was filtered; a blocked prompt can also appear as an HTTP error.
+
+Bree: What if I asked for JSON output from the model? Is the message content already a JSON object?
+
+Andrew: Often it's a string containing JSON. Extract that scalar content, validate it with ISJSON, and parse it again with JSON functions. Structured output can reduce formatting errors, but you should still validate and handle incomplete or invalid responses.
+
+Bree: A prompt with unusually long content could exceed JSON_VALUE's limit and quietly come back NULL.
+
+Andrew: Exactly. Don't mistake that NULL for an empty answer. Use OPENJSON with nvarchar(max), or a supported RETURNING option, and test with responses longer than four thousand characters.
+
+Bree: So the extraction sequence is: verify status, inspect finish reason, then parse the right level and type of JSON.
+
+Andrew: That's the reliable path. Check for service errors and missing results, handle long strings safely, validate model-generated JSON, and never treat a fluent response as successful merely because the HTTP call completed.

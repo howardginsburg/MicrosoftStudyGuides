@@ -1,0 +1,49 @@
+Andrew: I'm Andrew. Today we're taking Data API builder from a local configuration to a hosted service that can safely reach a SQL database.
+
+Bree: I'm Bree. What does DAB need from its host?
+
+Andrew: It's a stateless .NET service that can run as a process or in a container. Microsoft publishes a container image; you supply the configuration and environment-specific settings, then expose the chosen REST, GraphQL, or MCP endpoints through the host.
+
+Bree: Which Azure host should I consider first?
+
+Andrew: Azure Container Apps is a strong fit for a containerized API when you want managed ingress, revisions, scaling, and secrets integration without operating a Kubernetes cluster. App Service for Containers can fit organizations standardized on App Service plans and deployment slots.
+
+Bree: And if I need something simpler?
+
+Andrew: Azure Container Instances can run a container group with fewer orchestration features. AKS is appropriate when the organization already operates Kubernetes and needs that control. Static Web Apps has a database-connection integration that can host DAB behavior for a frontend, but that feature has its own configuration and availability considerations.
+
+Bree: Where should the configuration file live inside the container?
+
+Andrew: Follow the image's documented application path and mount or copy the configuration there. Keep a versioned, nonsecret configuration with the application, and inject connection values from host environment variables or a managed secret store.
+
+Bree: How should the service connect to Azure SQL?
+
+Andrew: Prefer a managed identity when supported. Enable a system- or user-assigned identity on the host, create a contained database user for that identity, and grant only the database permissions required by the configured entities.
+
+Bree: Is the host identity the same thing as the API caller's identity?
+
+Andrew: No. DAB generally connects to SQL using its own service identity. That identity represents the API service to the database. If you need database row-level security based on the end user, configure DAB to pass trusted user context through session context and verify the database policy enforces it correctly.
+
+Bree: What if we're using an API key or password in the connection string?
+
+Andrew: Store it in the host's secret mechanism, not in the container image or committed JSON. Reference it as an environment variable, restrict who can read or change it, and rotate it. A managed identity avoids storing a long-lived database password.
+
+Bree: What network checks should we make?
+
+Andrew: Ensure the host can resolve and reach the database endpoint, and restrict the database network to the intended host or private network. Configure HTTPS ingress for clients, avoid exposing internal management paths, and apply authentication and entity permissions in DAB.
+
+Bree: How can a new release avoid interrupting active callers?
+
+Andrew: Container Apps revisions or App Service deployment slots can support staged rollout patterns. Validate the new configuration and database compatibility before shifting traffic, then monitor errors and latency and keep a rollback option.
+
+Bree: What should we test after deployment?
+
+Andrew: Check that the health endpoint or service starts correctly, the database identity can connect, and each required API protocol responds. Test one allowed operation and one denied operation, confirm the expected identity is used, and inspect logs for configuration or connectivity failures.
+
+Bree: Can the database be made public so the container can reach it more easily?
+
+Andrew: Avoid opening it broadly. Use private networking where practical and narrowly scoped firewall rules otherwise. The service should have only the network path and SQL permissions its workload requires.
+
+Bree: So deployment is not just copying JSON into a container. It includes host choice, identity, network, secrets, route exposure, and release validation.
+
+Andrew: Exactly. Treat DAB as a production API service: version its configuration, isolate environment values, give its host a least-privilege identity, and verify the live endpoints after every release.

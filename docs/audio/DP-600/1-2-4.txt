@@ -1,0 +1,50 @@
+Andrew: Hi, I'm Andrew. Today Bree and I are preparing to change a shared semantic model without surprising the people who depend on it.
+
+Bree: The model is used by reports in several workspaces. Before I rename a column, how can I understand what might be affected?
+
+Andrew: Start with lineage view. It shows relationships among Fabric items: upstream sources feeding a Lakehouse, Warehouse, or semantic model, and downstream items such as reports and dashboards. It gives you a way to follow data and dependencies rather than guessing from item names.
+
+Bree: Can I see items outside the workspace where I opened lineage?
+
+Andrew: Lineage can reveal cross-workspace dependencies when you have the relevant visibility. That matters for shared models: the most important report might be maintained by another team in a different workspace.
+
+Bree: And impact analysis is the more focused view for a semantic model?
+
+Andrew: Yes. Open impact analysis from the semantic model's lineage card. It summarizes how many workspaces, reports, and dashboards may be affected, then gives you navigation to investigate those consumers.
+
+Bree: Does it also tell me which downstream reports are used most?
+
+Andrew: It can show usage metrics for the last thirty days, excluding the current day. For each report or dashboard, you can review distinct viewers and view counts. Those measures help distinguish a heavily used business-critical report from an artifact that has few consumers.
+
+Bree: So if a change affects two hundred reports, I shouldn't treat every one as equally urgent.
+
+Andrew: Exactly. Combine dependency counts with usage and business context. A report with many viewers may need extra validation and an earlier communication plan. A low-usage report may still matter, but the metrics help you prioritize investigation.
+
+Bree: What if I don't have permission to inspect one of the downstream workspaces?
+
+Andrew: The panel can show an item as Limited access. Its presence can still contribute to the summary, but the details are withheld from you. That is a privacy feature, not evidence that the dependency is missing.
+
+Bree: Can I send a notification to the other workspace owners?
+
+Andrew: Yes. The Notify contacts action can send a message to contact lists for affected workspaces. Write a useful note about the planned or completed change, the timing, and what consumers should validate. The email is sent under your name, so recipients can respond to you.
+
+Bree: Are there limits on which semantic model I can analyze?
+
+Andrew: You need write permission on the semantic model for impact analysis, and you can't run the analysis on an external model merely because it appears in your lineage view. Navigate to the model's source workspace and analyze it there. Usage metrics also aren't available for personal workspaces.
+
+Bree: Suppose I publish from Power BI Desktop after changing the model. Is there another warning?
+
+Andrew: Desktop can show a pre-publish message summarizing potential downstream impact and link you to the fuller service experience. The warning indicates potential impact; it doesn't mean every connected report is already broken.
+
+Bree: Could lineage answer every question about data quality and runtime?
+
+Andrew: No. Lineage shows dependencies and some item metadata, but it doesn't replace tests, refresh monitoring, or a conversation with the owning team. Use it to identify who and what to investigate, then validate the change against real reports and data.
+
+Bree: Let me describe a safe workflow. I inspect upstream sources and downstream consumers, open impact analysis for the model, use the thirty-day usage data to prioritize testing, then notify affected contacts before a breaking change.
+
+Andrew: That's a strong workflow. Also confirm your permissions and remember that Limited access items still count even though you can't see their details. If the model belongs to another workspace, do the analysis in that source workspace.
+
+Bree: That turns a risky rename into a planned change with named dependencies, evidence about usage, and a communication path.
+
+Andrew: Exactly. Lineage helps you see the graph; impact analysis helps you estimate the reach of a model change and coordinate what happens next.
+

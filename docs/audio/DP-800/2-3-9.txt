@@ -1,0 +1,61 @@
+Andrew: Hi, I'm Andrew. Today we're designing guardrails so an unreviewed database change can't slip through a deployment pipeline.
+
+Bree: I'm Bree. Is a successful build enough to protect production?
+
+Andrew: It's one important check, but not enough by itself. A safe release layers branch protection, code review, automated validation, controlled triggers, environment approvals, and a deployment identity with limited permissions.
+
+Bree: Start with the branch. What should the policy require?
+
+Andrew: Protect the main or release branch. Require a minimum number of reviewers, resolved discussion, and a successful build validation that compiles the SQL project. Teams may also require linked work items or additional status checks.
+
+Bree: How do code owners fit in?
+
+Andrew: A CODEOWNERS file in GitHub or path-based reviewer policies in Azure Repos can route changes to the people responsible for a particular schema area. Require their review for sensitive objects, security configuration, or shared database components.
+
+Bree: Does that include data scripts that seed user-to-role mappings or API key records?
+
+Andrew: Absolutely. Authentication and authorization tables, their seed data, and scripts that change them are security-sensitive code. Put those paths behind required security-owner review and deploy them through the same gated process. Don't make the deployment identity the owner of the permissions it is meant to manage.
+
+Bree: What do pipeline triggers control?
+
+Andrew: Triggers decide when a pipeline or stage starts—for example, on a pull request, a merge to a protected branch, or a release event. Separate validation from deployment: a pull request can build and test without receiving production credentials.
+
+Bree: Does a YAML condition count as a production approval?
+
+Andrew: Not by itself. In Azure Pipelines, approvals and checks are attached to protected resources such as environments, service connections, variable groups, or secure files. A resource owner configures the checks so a YAML edit alone can't remove the approval gate.
+
+Bree: What kinds of checks might protect a production environment?
+
+Andrew: A manual approval, allowed-branch control, business-hours restriction, required template, or an external check can gate a stage. Choose checks that address the organization's real release risks, and make sure the person who can change the protected resource is appropriately restricted.
+
+Bree: What if we're using GitHub Actions?
+
+Andrew: Use protected environments and required reviewers where appropriate, along with branch protection or rulesets and required status checks. The mechanics differ from Azure Pipelines, but the principles are the same: verify the change, limit who can authorize it, and keep production credentials out of untrusted jobs.
+
+Bree: Could a pipeline triggered from a feature branch still be started manually?
+
+Andrew: Yes. A trigger decides when to start a run; it doesn't approve a deployment. Add a branch-control check to the protected production resource so only the permitted, protected branch can reach that stage, including when someone queues a run manually.
+
+Bree: You mentioned authentication. How should the deployment pipeline authenticate?
+
+Andrew: Prefer workload identity federation or managed identity over a stored password. Scope the federated trust to the expected repository, branch, environment, or pipeline, then grant the resulting identity only the database deployment permissions it needs.
+
+Bree: Should that be the same principal the application uses at runtime?
+
+Andrew: Usually not. The runtime principal may need only execute or read permissions, while a release principal changes schema. Separate identities reduce the impact if an application credential or pipeline job is compromised.
+
+Bree: What does a good production stage look like?
+
+Andrew: It consumes the exact dacpac that passed validation, targets a protected environment, obtains approval before accessing the deployment identity, and creates a reviewed deployment plan. After publishing, verify health and record the result.
+
+Bree: Can a pipeline be secure if anyone can edit its YAML?
+
+Andrew: Not reliably. Protect the repository, templates, service connections, and environment settings. Ensure a pull request cannot grant itself access to protected secrets or alter the checks that are meant to evaluate it.
+
+Bree: Suppose an urgent fix needs to go out quickly. Do we bypass every control?
+
+Andrew: Have a defined emergency path with accountable approval, focused validation, limited access, and a follow-up review. An emergency should shorten the process thoughtfully, not erase the audit trail or leave the database outside source control.
+
+Bree: So the checks protect different boundaries: reviews judge intent, builds validate the model, approvals control release, and identity permissions limit what the release can do.
+
+Andrew: Exactly. Security comes from the combination, including who can change the pipeline itself. A green check is useful only when the check and its results are protected.

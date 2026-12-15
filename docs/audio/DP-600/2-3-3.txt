@@ -1,0 +1,53 @@
+Andrew: Welcome in. I'm Andrew, and today we're querying event data with Kusto Query Language, or KQL.
+
+Bree: I'm Bree. I mostly write SQL, so what is the first mental shift?
+
+Andrew: A KQL query usually begins with a table name. Each operator is connected with a pipe, and the result of one step becomes the input to the next. Read it from top to bottom as a data pipeline.
+
+Bree: Let's use a table called StoreEvents with a timestamp, region, amount, and customer ID. How do I keep only recent events?
+
+Andrew: Use where with a time condition, for example a timestamp greater than ago of seven days. Then add another where condition for region or a positive amount. Filtering time early is a common way to narrow a large event scan.
+
+Bree: And project is the same as SELECT?
+
+Andrew: It selects the columns you want and drops the rest. You can rename or calculate projected columns too. Extend adds a computed column while keeping the existing columns. That distinction matters: project narrows the shape; extend adds to it.
+
+Bree: How do I get revenue by store and hour?
+
+Andrew: Use summarize with sum of Amount and group by StoreId and bin of Timestamp to one hour. The bin function rounds each timestamp down to a fixed interval, so events from the same hour land in the same group.
+
+Bree: Why can't I just summarize by the raw timestamp?
+
+Andrew: If every event has a distinct timestamp, you can get nearly one group per event and little aggregation. Binning makes meaningful time buckets. Then you can order the groups or render a time chart.
+
+Bree: Does summarize keep the other columns from the original table?
+
+Andrew: No. After summarize, the result contains the group-by columns and the aggregate columns. If you need region in the result, include it in the grouping or calculate an appropriate aggregate. Trying to reference a dropped column afterward causes an error.
+
+Bree: Is there a KQL HAVING keyword for filtering groups above a revenue threshold?
+
+Andrew: No. Add another where after summarize. Before summarize, where filters input events; after summarize, where filters the aggregate rows. The placement gives it the same before-versus-after distinction you learned with SQL WHERE and HAVING.
+
+Bree: What about case sensitivity in comparisons?
+
+Andrew: The equality operator double equals is case-sensitive for strings. The equals-tilde operator is case-insensitive equality. KQL also has operators like has and contains; choose them based on whether you want term matching or substring matching.
+
+Bree: I see both count and dcount in examples. What's the difference?
+
+Andrew: Count counts rows. Dcount estimates the number of distinct values, which can be useful for large-scale exploration when an approximate distinct count is acceptable. If an exact count is required, don't silently substitute an estimate.
+
+Bree: And what does take do?
+
+Andrew: It returns a number of rows, but without an explicit ordering, those aren't necessarily the highest or newest rows. Use top with a sort expression when the selection itself matters. Sort or order by can order the final results.
+
+Bree: Does render change the data?
+
+Andrew: No. Render is a visualization instruction for the query experience. It tells the client how to display the result, but it doesn't change the underlying rows.
+
+Bree: Let's put that together: filter recent events, project needed columns, summarize revenue by store and hourly bin, then filter large groups and order them.
+
+Andrew: Exactly. Then verify that your bins and time zone assumptions match the report, and remember that KQL is native to Eventhouse-style event analysis rather than a replacement for every SQL workload.
+
+Bree: Pipes, grouping, and the columns that survive each step are my three anchors.
+
+Andrew: Well said. Once you follow the table as it changes through each operator, KQL becomes much easier to read and debug.

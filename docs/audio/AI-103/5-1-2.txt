@@ -1,0 +1,29 @@
+Andrew: Welcome, Bree. A search application sometimes needs to find an exact product code and sometimes needs to understand a question such as “Which option works for a quiet room?” Would plain keyword search solve both equally well?
+
+Bree: No. Full-text search is strong for exact terms and matches, while vector search can find semantically similar content even if the wording differs. They complement each other.
+
+Andrew: Exactly. Vector search represents content and queries as embeddings and ranks them by distance in that vector space. HNSW is an approximate nearest-neighbor method that is fast at scale; exhaustive KNN searches for exact neighbors and can be useful when the dataset is small or precision is especially important.
+
+Bree: To combine exact and semantic matching, we can run hybrid search. It sends a full-text query and one or more vector queries in the same request, in parallel.
+
+Andrew: Right. Azure AI Search combines their ranked lists with Reciprocal Rank Fusion, or RRF. It's a rank-fusion method, not simply a weighted average of text and vector scores. The result is one relevance-ranked response.
+
+Bree: Then semantic ranking can improve the order of the candidates by considering their meaning, rather than just the initial keyword and vector scores.
+
+Andrew: Exactly. Semantic ranker reranks an existing candidate set; it doesn't retrieve a new universe of documents. A semantic configuration tells the service which index fields represent titles, content, and keywords. The result can include captions and, when configured, answers.
+
+Bree: So I should not mistake a semantic reranker score for a probability or a confidence score.
+
+Andrew: Correct. It's a relevance score, not a calibrated confidence that an answer is correct. Grounding still requires evaluating retrieved passages and ensuring the model's final answer is supported.
+
+Bree: For an assistant that needs both exact names and conceptually relevant passages, a hybrid query with semantic ranking sounds like a strong starting point.
+
+Andrew: It often is, but benchmark against your own queries. Search quality depends on the embedding model, chunking, field configuration, and the kinds of terms people actually use.
+
+Bree: The index can store regular text and vectors side by side, which lets the query use both retrieval methods without maintaining separate systems.
+
+Andrew: Yes. Keep readable text alongside vectors so the application can return useful passages to a person or a language model. Also consider filters for tenant or access boundaries and ensure they are applied in a way that matches the security design.
+
+Bree: So the quick distinctions are: vector search for semantic similarity, full-text for exact terms, hybrid to combine the two, and semantic ranking to reorder promising candidates.
+
+Andrew: Exactly. Then verify relevance with a representative evaluation set instead of assuming one search mode wins for every domain.

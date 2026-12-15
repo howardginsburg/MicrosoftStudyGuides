@@ -1,0 +1,45 @@
+Andrew: Welcome to the Fabric audio classroom. I'm Andrew. We're using the Visual query editor to select, filter, and aggregate data without writing the first draft of SQL by hand.
+
+Bree: I'm Bree. I need a summary of completed orders by product category. Where does the editor fit?
+
+Andrew: In the Fabric portal, open a Warehouse, a Lakehouse SQL analytics endpoint, or a supported mirrored database, and start a new visual query. Add tables from the Explorer by dragging them onto the canvas or inserting them. The editor uses familiar Power Query operations to build query steps visually.
+
+Bree: If the category lives in Product and the amount is in Sales, I need to join those tables first?
+
+Andrew: Yes. Choose the matching key columns and an appropriate join kind. Then expand the product attributes you need. Check the relationship's cardinality and validate row counts; a duplicate product key can multiply sales rows even when the visual steps look reasonable.
+
+Bree: For the first operation, I choose the columns I want in the result. Is that the SELECT list?
+
+Andrew: Exactly. Selecting or removing columns shapes the output projection. A filter step corresponds to a row predicate, like completed orders or a date range. Add it before grouping if you want to reduce the detail rows that contribute to the summary.
+
+Bree: Then Group by Product Category and sum sales amount?
+
+Andrew: Right. Choose the grouping column or columns, then add an aggregation such as sum, average, minimum, maximum, row count, or distinct count. If you add a filter on the aggregated total after Group by, that corresponds to filtering groups, similar to HAVING.
+
+Bree: So the order of steps matters. A filter before Group by narrows the sales; a filter afterward narrows the summary groups.
+
+Andrew: Precisely. Keep the grain of the output in mind and compare the totals against a known SQL query if the result drives an important report.
+
+Bree: Can I inspect the SQL the editor generated?
+
+Andrew: Yes. View SQL shows the T-SQL for the query with load enabled. That helps you understand the translation and, when needed, continue in the SQL query editor. The generated query can also help you debug a join or filter.
+
+Bree: When should I save the result as a view instead of a table?
+
+Andrew: Save as view when you want a reusable query definition without storing another copy of its result rows. Save as table when you want to materialize the result into a table in a Warehouse. A view doesn't automatically speed up a query; a table adds storage and refresh responsibilities.
+
+Bree: Is this the same editor as a general Power Query dataflow?
+
+Andrew: It uses familiar Power Query concepts, but the Fabric Visual query editor has its own execution contract. It supports only operations that can fold to SQL for its query. It is read-only for the query itself: use the SQL query editor or another write-capable workflow for INSERT, UPDATE, DELETE, or DDL.
+
+Bree: What if I add a step that can't translate to SQL?
+
+Andrew: The editor indicates that the query cannot be fully translated. That can prevent saving it as a view. Replace or remove the unsupported step, or use a different preparation tool if the transformation must stay.
+
+Bree: I should also remember that Visualize results doesn't support an ORDER BY query.
+
+Andrew: Correct. And a visual query is automatically saved, while sharing and moving queries can depend on your workspace permissions.
+
+Bree: Let me summarize: select columns, filter detail rows, join with the right keys, group and aggregate, then filter the groups if needed.
+
+Andrew: And inspect the SQL and output grain before publishing. The editor makes query construction visual, but the same reasoning about joins, filters, and aggregates still applies.

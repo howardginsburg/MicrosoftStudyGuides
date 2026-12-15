@@ -1,0 +1,37 @@
+Andrew: Hi, I'm Andrew, and today Bree and I are choosing encryption for a sensitive database column. The first question isn't which cipher to pick; it's who must be unable to see the plaintext.
+
+Bree: If I turn on transparent data encryption, are my administrators prevented from reading the data?
+
+Andrew: No. Transparent data encryption protects database and log files at rest. The database engine decrypts pages for normal queries, so an authorized database user still sees the values. TDE helps protect files and backups, but it doesn't hide query results from database administrators.
+
+Bree: What if I want the database engine itself not to see a customer's private identifier?
+
+Andrew: Always Encrypted is designed for that separation. Encryption and decryption happen in an Always Encrypted-enabled client driver. The database engine stores and processes ciphertext, and the keys aren't exposed to the engine in plaintext.
+
+Bree: How are its keys organized?
+
+Andrew: A column encryption key encrypts the column data. The database stores that key only in encrypted form. A column master key protects the column encryption key and lives in a trusted external key store, such as a certificate store or Azure Key Vault. The database contains metadata pointing to the master key and the encrypted column key.
+
+Bree: What does the application need to do?
+
+Andrew: It uses a driver configured for Always Encrypted, enables the column-encryption setting, and sends sensitive values as parameters. The driver encrypts parameters before sending them and decrypts results after retrieving them. Because the client handles the keys, ordinary server-side T-SQL can't simply encrypt or decrypt an Always Encrypted value.
+
+Bree: Why would I choose deterministic rather than randomized encryption?
+
+Andrew: Deterministic encryption produces the same ciphertext for the same plaintext under the same key. That supports equality lookups and some equality comparisons, but it leaks patterns—especially for a column with only a few possible values. Randomized encryption uses a different ciphertext pattern and provides stronger confidentiality, but without an enclave it doesn't support those searches.
+
+Bree: What does a secure enclave add?
+
+Andrew: It provides a protected memory area where eligible operations can be performed while the plaintext remains shielded from the rest of the database engine. Always Encrypted with secure enclaves supports richer operations such as range comparisons, pattern matching, sorting, and in-place encryption for supported configurations.
+
+Bree: What if the application needs a value for a WHERE clause but isn't using Always Encrypted?
+
+Andrew: Column-level, sometimes called cell-level, encryption can use T-SQL functions and a symmetric key stored in the database. The engine performs the cryptographic operations, so anyone with permission to open the key—or a sufficiently privileged administrator—may be able to access plaintext.
+
+Bree: How do I decide between these choices?
+
+Andrew: Use TDE for files at rest. Use column-level encryption when database-side cryptography meets the threat model and key permissions are tightly controlled. Use Always Encrypted when the database operators should not see plaintext, and evaluate deterministic versus randomized behavior and enclave support against the application's query needs.
+
+Bree: So encryption protects different boundaries, and the key location determines who can decrypt.
+
+Andrew: Exactly. Map the threat first, keep keys separate from the data they protect, understand what query operations remain possible, and test the client driver and application before choosing a column encryption design.

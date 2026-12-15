@@ -1,0 +1,37 @@
+Andrew: Welcome. I'm Andrew, and today Bree and I are connecting an AI client to MCP servers. We'll cover the protocol flow, a SQL Server option, and how a published Fabric data agent can provide a lakehouse-aware tool.
+
+Bree: What does MCP add beyond pasting a database address into chat?
+
+Andrew: MCP is a protocol for a client to discover and call tools exposed by a server. The client initializes a session, asks what tools are available, and invokes an approved tool with structured inputs. A plain HTTP request that skips that protocol exchange isn't an MCP conversation.
+
+Bree: How does the client know how to reach a server?
+
+Andrew: It reads a server definition. In Visual Studio Code, workspace MCP definitions can be stored in .vscode/mcp.json. Other clients have their own configuration locations. The definition specifies a transport and the command or endpoint details, with authentication handled according to the server's requirements.
+
+Bree: What are the two common transports?
+
+Andrew: With stdio, the client launches a local process and communicates through standard input and output. It's useful for local development and command-line workflows. With streamable HTTP, the client connects to a server that's already running locally or hosted remotely; that's the fit for cloud services and Fabric endpoints.
+
+Bree: What is the Microsoft SQL MCP Server?
+
+Andrew: It's included in Data API builder starting with version 1.7. You configure the database connection, entities such as tables or views, and role permissions. The server exposes those configured operations through MCP tools, so an agent interacts with a controlled data surface rather than receiving unrestricted arbitrary SQL execution.
+
+Bree: How do I avoid putting database credentials into the workspace file?
+
+Andrew: Reference an environment variable or approved secret store rather than writing a connection string with credentials into source control. Limit the exposed entities, fields, and operations, and assign a database identity with only the permissions the role needs.
+
+Bree: And what exactly is the Fabric endpoint in this scenario?
+
+Andrew: A published Fabric data agent can act as an MCP server. It exposes one tool representing that data agent, which answers questions grounded in an authorized data source such as a lakehouse. The agent must be published before the endpoint is usable, and the client needs to authenticate appropriately.
+
+Bree: Is a Fabric data agent the same as a raw SQL tool over the lakehouse?
+
+Andrew: No. The MCP client asks the published data agent a question, and the agent uses its configured source and instructions to return an answer. That is different from exposing a general-purpose SQL execution tool. The scope of the tool and the data access behind it are important security boundaries.
+
+Bree: Anything else to consider before connecting?
+
+Andrew: Yes. A Fabric data agent's responses may be processed or stored outside Fabric's geographic or compliance boundary according to the MCP client. Confirm that cross-region processing is permitted, understand authentication and permissions, and enable only tools required for the task.
+
+Bree: So define the transport, protect credentials, scope tools, and make sure the client actually speaks MCP.
+
+Andrew: Exactly. For SQL, expose a controlled entity surface with Data API builder roles. For Fabric, publish and secure the data agent and connect through its MCP flow. In either case, the agent's capabilities should match the user's least-privileged access.

@@ -1,0 +1,37 @@
+Andrew: I'm Andrew. Today Bree and I are matching Cosmos DB failover options to the scope of an outage.
+
+Bree: I'm Bree. We have a multi-region account. If one partition is impaired, do we have to move the entire account's write region?
+
+Andrew: Not necessarily. First distinguish account-level failover from per-partition automatic failover. Service-managed account failover promotes a healthy region for the whole account when its write region is unavailable.
+
+Bree: That seems right for a regional outage, but excessive if only one partition is affected.
+
+Andrew: Exactly. Per-partition automatic failover can move writes for affected partitions while healthy partitions continue in their current region. It is designed to reduce the blast radius and recover faster for localized failures.
+
+Bree: What must be true before we enable it?
+
+Andrew: The account needs the NoSQL API, one write region and at least one read region, and a supported consistency level. Bounded staleness isn't currently supported. The feature is part of the Business Critical service tier.
+
+Bree: Does the client SDK matter?
+
+Andrew: Very much. Every application instance needs an SDK version that understands the feature. Upgrade all clients before enabling it; an older client can fail writes during a partition failover.
+
+Bree: What's the difference between that service feature and the partition-level circuit breaker?
+
+Andrew: Per-partition automatic failover is service-side behavior. The circuit breaker is client-side logic in supported SDKs: after repeated failures for a partition, it can route requests toward another preferred region while checking whether the original path has recovered.
+
+Bree: Is the circuit breaker available for both reads and writes?
+
+Andrew: That depends on the account topology. In a single-write account, it applies to reads; in a multi-region-write account, it can route reads and writes. It is independent of service failover and is off by default unless enabled or activated through the relevant configuration.
+
+Bree: How should we choose between these layers?
+
+Andrew: For a full write-region outage, use the account-level failover design. For an isolated partition issue and a compatible single-write NoSQL account, consider per-partition automatic failover. For client-side routing based on repeated errors, look at the circuit breaker.
+
+Bree: Does any of this protect us if an application accidentally overwrites good data?
+
+Andrew: No. Failover protects availability, not data history. Replication can spread a bad write, so use backup and restore for recovery from accidental changes or deletions.
+
+Bree: And testing should include every application instance, not only our main API service.
+
+Andrew: Right. Inventory workers, scheduled jobs, and older deployments. Upgrade the whole fleet, test the failover behavior, and monitor the partition-level signals before depending on it during an outage.

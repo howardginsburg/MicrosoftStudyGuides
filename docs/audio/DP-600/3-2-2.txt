@@ -1,0 +1,49 @@
+Andrew: Hi, I'm Andrew, and today Bree and I are making DAX do less unnecessary work while preserving the calculation's meaning.
+
+Bree: I'm Bree. I hear about the storage engine and formula engine. What should I remember about them?
+
+Andrew: The storage engine is optimized for columnar scans and aggregations and can work across multiple threads. The formula engine coordinates more complex DAX logic and is more constrained. A good goal is to let the storage engine handle straightforward filters and summaries, while avoiding unnecessary formula-engine iteration.
+
+Bree: How can I tell where the work is happening?
+
+Andrew: Performance Analyzer can point to slow visuals and capture their DAX. For deeper engine detail, tools such as DAX Studio can help you inspect query plans and timings. Use measurements rather than guessing from the formula's appearance.
+
+Bree: Let's say a growth measure calculates the same prior-year sales twice. Is that an easy improvement?
+
+Andrew: Yes. Define prior-year sales once in a VAR, then use that value in both the numerator and denominator. The expression is easier to read, and the repeated calculation can be avoided.
+
+Bree: Does the variable also help me debug?
+
+Andrew: It does. Temporarily return the variable by itself and check that it produces the expected amount for a known date and product selection. Remember that a variable is evaluated where it is defined; placing it outside a changed filter context won't make it recalculate inside that context.
+
+Bree: I often see FILTER around a whole table to express one simple condition. Is that a problem?
+
+Andrew: It can be less efficient than necessary. When a simple condition applies to one column, a Boolean filter such as Product Color equals Red is often a better fit for an Import table. It lets the engine use an efficient column filter.
+
+Bree: Should I replace every FILTER expression with a Boolean argument?
+
+Andrew: No. First preserve the intended behavior. FILTER is appropriate when you need to iterate a table, such as when a condition depends on a measure or a more complex row expression. Rewrite only when the simpler filter has the same semantics, then measure the result.
+
+Bree: What does KEEPFILTERS change in that Red example?
+
+Andrew: CALCULATE's filter on a column can replace an existing filter on that column. KEEPFILTERS makes the new condition intersect with the current selection. That can be important when a slicer has already narrowed colors to Blue; the intersection with Red is empty.
+
+Bree: What about using DIVIDE instead of checking the denominator with IF?
+
+Andrew: DIVIDE handles a zero or blank denominator and returns blank by default, or an alternate result if you provide one. It avoids a manual guard around ordinary ratios. For a constant that you know cannot be zero, the slash operator is fine.
+
+Bree: Are there other small choices that make formulas clearer?
+
+Andrew: SELECTEDVALUE is a concise way to get a value when exactly one selection exists, with an optional fallback otherwise. COUNTROWS expresses a row count directly and counts rows regardless of whether a particular column contains blanks.
+
+Bree: How do calculated columns compare with measures?
+
+Andrew: In a standard Import model, a calculated column is computed during refresh and stored in the model. A measure is evaluated when queried, under the current report context. DirectQuery calculated columns have different restrictions and aren't materialized in the same way, so check the storage mode before relying on them.
+
+Bree: If the formula scans a large fact table row by row, I should consider a column filter or an aggregation structure.
+
+Andrew: Right. Avoid scanning more rows and columns than the question requires. A well-designed star schema, fewer visual fields, and an appropriate aggregation can matter as much as the DAX syntax.
+
+Bree: So the optimization routine is: understand the result, inspect where the time goes, make one change, and compare.
+
+Andrew: Exactly. DAX tuning is not a contest to use the shortest expression. Keep filter semantics intact, favor engine-friendly operations when they fit, and validate both correctness and performance.

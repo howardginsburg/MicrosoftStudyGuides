@@ -1,0 +1,41 @@
+Andrew: I'm Andrew, and this time we're looking at leases: the small records that keep a change-feed processor coordinated.
+
+Bree: I'm Bree. Why does a processor need a separate container? Can't it just remember its place in memory?
+
+Andrew: In-memory progress disappears when a host restarts. The processor uses a lease container as a durable checkpoint store. Lease documents track partition-key ranges, the instance currently handling each range, and how far processing has advanced.
+
+Bree: So several instances can coordinate through that shared state?
+
+Andrew: Yes. Instances using the same processor identity and lease container form one deployment unit. They divide the work, renew ownership, and can take over when another instance goes away.
+
+Bree: What should I set for the lease container's partition key?
+
+Andrew: Use `/id`. It's a common configuration requirement to get right. The lease container can be in the same database as the monitored container or separate from it, but the processor identity needs access to read and update those lease records.
+
+Bree: Does it need a lot of throughput?
+
+Andrew: Usually it stores a modest number of small documents, but it still needs enough capacity for checkpoint and lease updates. If it is throttled, the processor can slow down or struggle to renew ownership. Watch the processing lag as well as the lease-container health.
+
+Bree: Our search indexer and cache invalidator both need every change. Can they share one lease container?
+
+Andrew: They can, but give them different processor names or prefixes. Different identities create independent sets of leases, so each consumer gets its own copy of the changes.
+
+Bree: What if we run five instances of the search indexer?
+
+Andrew: Those five should use the same processor name and lease container so they share the work. Give each host a unique instance name. Then the processor can distribute the ranges across them instead of treating them as unrelated consumers.
+
+Bree: What if I accidentally give the cache invalidator the same processor name as the indexer?
+
+Andrew: Then both deployments can act as one consumer group and divide the leases. Each may see only some changes, rather than both receiving all changes. The fix is an independent processor name or a separate lease container.
+
+Bree: We also want an alert when the processor falls behind. Is there a way to estimate lag?
+
+Andrew: The change feed estimator uses the processor's lease state to estimate pending work. Configure it for the same processor identity and lease container you're monitoring. Treat the result as an estimate, not an exact item count.
+
+Bree: And if I change the initial start position after a processor is running?
+
+Andrew: It won't rewind the existing lease progress. Resetting leases or changing the processor identity changes where processing resumes, so do that intentionally and consider what replay means for the destination.
+
+Bree: Let me summarize: `/id` partition key; same identity and lease store for scale-out; unique host names; different identities for independent consumers.
+
+Andrew: That's a great checklist. The lease container is not just plumbing—its identity and permissions define how your consumers share work.

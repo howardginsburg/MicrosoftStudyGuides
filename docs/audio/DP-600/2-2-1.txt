@@ -1,0 +1,45 @@
+Andrew: Hi, I'm Andrew, and today we're talking about reusable T-SQL objects in Fabric: views, functions, and stored procedures.
+
+Bree: I'm Bree. I know they all package SQL logic, but when someone asks me to make a common query reusable, I sometimes reach for the wrong one. Can we sort them out with a sales example?
+
+Andrew: Absolutely. Imagine analysts repeatedly joining a sales fact table to product and date dimensions. A view can give them a stable, named query that presents product, month, and total sales. A view stores the query definition, not a separate copy of the result.
+
+Bree: So a view behaves like a table when I query it, but it doesn't itself materialize the rows?
+
+Andrew: Correct. It is evaluated when queried. You can use it to simplify joins, choose the columns consumers need, and establish a consistent interface. But creating a view doesn't automatically make the query faster. If you need a saved physical result, that is a different design.
+
+Bree: What if I want the same logic to return a different result for each region parameter?
+
+Andrew: A user-defined function may fit. A scalar function accepts inputs and returns one value, such as a normalized code or a date calculation. A table-valued function returns a rowset, so an inline table-valued function can act like a parameterized query source in a FROM clause.
+
+Bree: And a stored procedure is the one for a sequence of actions?
+
+Andrew: Yes. A procedure is a named T-SQL program you invoke with EXEC or EXECUTE. It can accept parameters, perform supported operations, and return result sets. In a Warehouse, it can participate in data-loading workflows. The procedure itself is not a DAX measure or an object a report visual simply evaluates as a table.
+
+Bree: Where do I create these? Only in a Warehouse?
+
+Andrew: Views, scalar functions, and stored procedures are also supported in a Lakehouse SQL analytics endpoint, with important differences. The endpoint is read-only for changes to persisted tables. A view there can read the underlying Delta tables, but it doesn't grant write access to them. Use a Warehouse when your T-SQL workflow needs table DML such as INSERT, UPDATE, DELETE, or MERGE.
+
+Bree: If both locations can define objects, does that mean a view created in the Lakehouse SQL analytics endpoint is visible to a Spark notebook?
+
+Andrew: No. That view belongs to the SQL analytics endpoint's catalog. Spark sees Lakehouse tables through its own catalog and storage access; it doesn't automatically see SQL endpoint views or procedures as Delta tables.
+
+Bree: Let's talk idempotent changes. I want a deployment script that can run whether a view already exists or not.
+
+Andrew: In a Warehouse, CREATE OR ALTER VIEW is useful for that. It creates a new view or updates its definition. Altering it preserves the object, while dropping and recreating it can remove permissions attached to the previous object. Use schema-qualified names, and select explicit columns instead of relying on SELECT star when you want a stable interface.
+
+Bree: Does a view support parameters?
+
+Andrew: No. A view definition is a query, not a parameterized program. For a parameterized rowset, consider an inline table-valued function. For a multi-step operation with input values, use a procedure.
+
+Bree: Can I call a scalar function all over a huge fact table and assume it's free?
+
+Andrew: Don't assume that. A scalar function evaluated row by row can affect performance. Keep the logic simple, examine the query plan and workload, and consider whether a set-based expression or a view is more appropriate.
+
+Bree: Here's my quick decision: fixed reusable SELECT means view; parameterized one-value or table result means function; an invoked program or load operation means stored procedure.
+
+Andrew: That's the core. Then choose the right SQL surface: the Warehouse for table writes, or the Lakehouse SQL analytics endpoint for read-oriented SQL over Delta tables and supported SQL objects.
+
+Bree: Great. I can make the interface reusable without confusing reusable logic with materialized data.
+
+Andrew: Exactly. Match the object to its return shape and behavior, and remember that object support doesn't erase the difference between a writable Warehouse and a read-only Lakehouse SQL analytics endpoint.

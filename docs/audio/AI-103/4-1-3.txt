@@ -1,0 +1,25 @@
+Andrew: Bree, imagine a travel company translates a very large catalog of short descriptions, plus a small set of customer messages where tone and context matter. Would you send every string through the same translation model?
+
+Bree: Probably not. Azure Translator's neural machine translation is a good baseline for high-volume, predictable translation. A large language model can be helpful when context, terminology, or tone needs more adaptation, but it has a different resource and cost profile.
+
+Andrew: Exactly. The 2026-06-06 Translator API lets a request select standard NMT or a supported LLM deployment. NMT continues to work with existing Translator or multi-service resources. LLM-powered translation requires a Foundry resource, so an existing standalone Translator resource is not enough.
+
+Bree: And the request limits differ, so routing should account for more than quality. The NMT path allows up to a thousand text entries and fifty thousand characters in each entry; the LLM path allows fifty entries and five thousand characters per entry.
+
+Andrew: Right. NMT billing is based on source characters. LLM translation uses input and output tokens under model pricing. If the volume is large, the best-sounding option may not be the best operational choice.
+
+Bree: I'd send routine catalog content to NMT, then route only context-sensitive cases to an LLM when the extra flexibility justifies the cost and latency.
+
+Andrew: That's a sensible pattern. Test both on representative examples, especially for product names, legal language, gender agreement, and tone. Keep the source and target languages explicit, and handle requests that exceed the chosen model's limits.
+
+Bree: What if the customer only wants Japanese kana written in Latin characters, rather than a translation into another language?
+
+Andrew: That's transliteration. It changes the writing system while retaining the language, unlike translation, which conveys the text in another language. Translator exposes both operations, and they solve different localization needs.
+
+Bree: A translator might compare outputs in the Foundry playground before building a request path, but production should still use the correct resource and API version.
+
+Andrew: Exactly. A side-by-side comparison can reveal quality differences, but it doesn't replace checking authentication, supported language pairs, limits, and cost. The API version matters when you want to select an LLM; older versions provide the NMT path only.
+
+Bree: Let's make the decision tree plain: high volume and standard quality points toward NMT; nuanced, context-aware rendering may justify an LLM; and changing scripts without changing language calls for transliteration.
+
+Andrew: Perfect. Match the method to the translation requirement, then validate the output with native speakers and domain reviewers where accuracy has real consequences.

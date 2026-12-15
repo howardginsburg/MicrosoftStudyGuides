@@ -1,0 +1,29 @@
+Andrew: Bree, a team has an excellent relational schema for its sales system, but its Cosmos DB queries are slow and expensive. What might have gone wrong?
+
+Bree: They may have copied the tables and expected the database to join them efficiently at read time. I should start with the application's actual access patterns, not just translate an entity-relationship diagram.
+
+Andrew: Exactly. List the operations the application performs: the important point reads, query filters, writes, update groups, latency needs, growth, retention, and tenant boundaries.
+
+Bree: Then shape items around the most frequent and latency-sensitive reads. A customer profile that is always loaded with its addresses might make sense as one document.
+
+Andrew: It might. Keeping data together can make a point read easy and allow an atomic update to that item. But don't embed an unbounded activity history inside a customer profile.
+
+Bree: Because it keeps growing, costs more to rewrite, and could eventually exceed the maximum item size.
+
+Andrew: Right. Cosmos DB items are schema-agnostic, so one container can hold multiple entity types when they share an appropriate partition key and are commonly accessed together.
+
+Bree: In that case, I'd include a type field so a query can distinguish, say, a profile item from an address item.
+
+Andrew: Good. Transactions, including transactional batches, operate within one logical partition. If two records must change atomically, the data model needs to put them under the same partition-key value.
+
+Bree: And since there are no joins across items, I should consider storing a small duplicated value if it makes the hot read simpler—provided I have a plan for keeping it current.
+
+Andrew: Exactly. Denormalization can trade extra write work and duplicated data for simpler reads. It's a deliberate operational choice, not a goal in itself.
+
+Bree: I'd also look at which properties are queried, how often data changes, whether items have independent lifecycles, and whether old records should expire.
+
+Andrew: That's a strong review checklist. Add realistic growth projections too; an item that is safe with a dozen embedded entries may not stay safe if it accumulates millions.
+
+Bree: So the question isn't “How do I reproduce these tables?” It's “What are the high-value reads and writes, and what item and partition shape makes those operations efficient?”
+
+Andrew: Exactly. Model for the workload, then validate with representative queries and RU measurements before committing to a long-lived partition design.

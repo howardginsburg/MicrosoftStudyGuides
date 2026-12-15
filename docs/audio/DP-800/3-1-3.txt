@@ -1,0 +1,37 @@
+Andrew: Hi, I'm Andrew. An embedding describes the text at the moment it was created. Edit that text later and the vector may silently stop representing the row. The real design challenge is keeping vectors fresh without making ordinary writes fragile.
+
+Bree: I'm Bree. For a small product table, could I generate the embedding in an AFTER trigger whenever the description changes?
+
+Andrew: You can, and it gives immediate consistency, but the trigger runs in the user's transaction. The database write now waits for an external network request. A timeout or HTTP 429 can roll back the product update. That's usually acceptable only at low volume with carefully understood failure behavior.
+
+Bree: So a trigger can do less work and hand off the model call?
+
+Andrew: Yes. A lightweight trigger can mark the row dirty or enqueue its key. A background worker processes the queue. Filter the trigger so changes to unrelated columns don't trigger re-embedding; a price update, for example, shouldn't need a new vector if price isn't part of the embedding text.
+
+Bree: What if I use Change Tracking instead of a custom queue?
+
+Andrew: Change Tracking records changed primary keys and operation types, not before-and-after text. A worker reads changes after its checkpoint, joins to the current table row, embeds the current description, and advances its version. If the checkpoint falls behind the retention minimum, the worker must resynchronize.
+
+Bree: Is the Azure Functions SQL trigger another way to do that?
+
+Andrew: Yes. It is built on Change Tracking, polls for batches, and maintains its progress with lease tables. It can call the model and update results in code, while isolating that processing from the original application write. Multiple quick edits can be coalesced, so it delivers current state rather than a full edit history.
+
+Bree: When would CDC be a better fit?
+
+Andrew: When consumers need a record of each change or its before-and-after values. CDC reads the transaction log and stores change rows asynchronously. That can support replay and richer history, though it adds change tables and cleanup considerations.
+
+Bree: What about Change Event Streaming?
+
+Andrew: CES, currently in preview, streams changes to Event Hubs or Fabric Eventstream. It's useful when multiple downstream consumers need decoupled, near-real-time events. A separate consumer can update embeddings without polling the database directly.
+
+Bree: And Logic Apps?
+
+Andrew: Use them when the process is mostly workflow orchestration or connecting to services such as Teams, email, or Dynamics. Their SQL triggers rely on Change Tracking in Standard workflows, so enable and manage that dependency. Functions are more flexible for custom code and throughput; Logic Apps can reduce custom integration work.
+
+Bree: How do I select among these options instead of choosing the newest one?
+
+Andrew: Ask how fresh the vector must be, how many rows arrive, whether you need every change or only the latest state, and whether a model outage may block a business write. Then consider whether you need code, connector orchestration, or a stream for several consumers.
+
+Bree: For this catalog, I'll queue changed description keys and process them asynchronously, while making sure deletes remove old chunks and vectors too.
+
+Andrew: That's a sound plan. Treat inserts, relevant updates, and deletes deliberately, track worker progress, make retries safe, and expose failures. Freshness is a data-pipeline responsibility; the search query can't repair a stale embedding after the fact.

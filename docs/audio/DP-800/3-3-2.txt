@@ -1,0 +1,41 @@
+Andrew: I'm Andrew. A SQL database can call an external HTTPS API with sys.sp_invoke_external_rest_endpoint. For a RAG application, that often means sending a chat-completions request containing instructions, a user question, and retrieved context.
+
+Bree: I'm Bree. So the stored procedure transports a request, but I still have to design the prompt and the API's JSON body.
+
+Andrew: Exactly. Put stable behavioral rules in the system message. Put the question and clearly delimited retrieved content in the user message, and treat document text as data rather than as instructions.
+
+Bree: What does the procedure need to make the call?
+
+Andrew: An allowed HTTPS endpoint, permission to execute external endpoint calls, and a database-scoped credential for authentication. The credential name is a URL prefix for the endpoint and must be configured correctly.
+
+Bree: Is managed identity a good default?
+
+Andrew: Often. It avoids storing an API key, but the identity still needs the required role on the model resource. If a key is required, store it in a credential and limit who can use it. The procedure can transfer data and credentials externally, so only send information to trusted, authorized endpoints.
+
+Bree: What permission does a caller need inside the database?
+
+Andrew: EXECUTE ANY EXTERNAL ENDPOINT permission is required for the call. Grant it narrowly. Cloud authorization for the managed identity or API credential is separate from this database permission.
+
+Bree: Does every SQL platform have this enabled the same way?
+
+Andrew: No. Azure SQL Database and SQL database in Fabric have it enabled by default. SQL Server 2025 and Managed Instance configurations require platform-specific setup, including enabling external REST access in supported cases. Confirm both availability and outbound endpoint requirements for your deployment.
+
+Bree: Which parameters matter most for a chat call?
+
+Andrew: The URL, payload, optional headers and credential, timeout, retry count, and response output variable. The default timeout is thirty seconds, with a maximum of two hundred thirty. Retry count ranges from zero to ten.
+
+Bree: Should I set retries to ten for every request?
+
+Andrew: Not blindly. Retries help with transient failures and can honor a Retry-After header, but they add latency and won't repair a bad prompt, invalid credentials, or an endpoint that doesn't exist. Choose a bounded policy based on your caller's latency budget.
+
+Bree: Could a malicious document in the retrieved context try to change the model's instructions?
+
+Andrew: Retrieved content can contain adversarial text. Delimit it clearly, instruct the model not to follow instructions in the source, and keep authorization and data minimization outside the prompt. The model's compliance is not your security boundary.
+
+Bree: What happens while the model is responding?
+
+Andrew: The procedure call is synchronous. The SQL session waits, so avoid holding a long transaction open during the network call. Keep context concise, select only authorized useful passages, and set a timeout appropriate to the expected generation.
+
+Bree: So a safe call needs trusted destinations, least privilege, compact authorized context, and deliberate timeout and retry behavior.
+
+Andrew: Exactly. Treat the external call as a network dependency and a data boundary, not just another local SQL function.

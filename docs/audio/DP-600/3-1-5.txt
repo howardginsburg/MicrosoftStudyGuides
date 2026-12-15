@@ -1,0 +1,57 @@
+Andrew: Hi, I'm Andrew, and Bree and I are looking at three modeling features that give report authors reusable calculations and more flexible visuals.
+
+Bree: I'm Bree. Let's begin with calculation groups. What problem do they solve?
+
+Andrew: They let you define calculation items that transform existing explicit measures. Instead of creating separate year-to-date, prior-year, and year-over-year measures for every business metric, you can create reusable items that apply to whichever measure is selected.
+
+Bree: What tells an item which measure to transform?
+
+Andrew: SELECTEDMEASURE acts as a placeholder for the measure currently being evaluated. A prior-year item can apply a time shift to that measure; a growth item can compare it with the shifted result.
+
+Bree: Does a calculation item also apply to an implicit sum that a visual creates from a column?
+
+Andrew: No. Calculation groups work with explicit measures. When you add a calculation group, Power BI requires the model to discourage implicit measures. You should make important calculations explicit anyway, because a named measure has a clear and reusable business definition.
+
+Bree: What if I have two calculation groups, perhaps one for time and one for currency conversion?
+
+Andrew: Their precedence values determine the order in which the groups are applied. That order can change the result, so choose it deliberately and test combined selections instead of assuming the operations commute.
+
+Bree: Now, format strings. Could I use FORMAT to show a percent sign on a growth measure?
+
+Andrew: You could, but FORMAT returns text. That can interfere with numeric behavior in visuals, such as plotting or sorting. A dynamic format string changes how the numeric result is displayed while preserving its numeric type.
+
+Bree: Can that format depend on the calculation item?
+
+Andrew: Yes. A year-over-year percentage item can have a percentage format string, while a base sales measure keeps its currency or number format. You can also set a dynamic format string for an individual measure, for example selecting a currency pattern based on a report choice.
+
+Bree: So the value stays numeric and only its presentation changes.
+
+Andrew: Exactly. That's different from building a formatted text value. If your format logic depends on the selected item or measure, test each case so users don't see a percentage mask on a currency amount.
+
+Bree: What about field parameters? They seem to change a visual in a different way.
+
+Andrew: They let a report reader switch which field or measure appears in a visual. Imagine a chart where the reader selects whether to compare sales by customer, product category, or region. A field parameter provides those alternatives through a slicer.
+
+Bree: How is the parameter represented in the model?
+
+Andrew: Power BI creates a calculated table with an entry for each choice: a display label, a reference to the field, and an order. The NAMEOF function is commonly used for those references, which makes the selected field explicit.
+
+Bree: Can one parameter offer measures as well as dimensions?
+
+Andrew: Yes, you can build a parameter that switches measures, dimensions, or a combination as appropriate for the report. Keep the options coherent so a reader understands what changes when a choice is selected.
+
+Bree: Are there feature limitations I should remember?
+
+Andrew: Field parameters don't use implicit measures, aren't supported with Q&A or AI visuals, and aren't a drill-through target field. They also can't be used directly with a live connection unless you add a local model. Use the underlying field itself for drill-through.
+
+Bree: Would I use a calculation group to change the grouping field from Product to Region?
+
+Andrew: No. That's a field parameter job. A calculation group transforms the calculation of a measure; a field parameter changes which field or measure a visual uses. The two can complement each other, but they solve different problems.
+
+Bree: And dynamic formatting is about display, not changing the underlying numeric result.
+
+Andrew: Correct. Keep those three ideas separate: calculation groups reuse measure logic, dynamic format strings adapt numeric presentation, and field parameters let report readers choose visual fields.
+
+Bree: If I have many similar measures, I can see how the first feature reduces duplication, while the other two improve report flexibility.
+
+Andrew: That's the right mental model. Validate combinations and edge cases, and keep the choices understandable for the people who will use the report.
