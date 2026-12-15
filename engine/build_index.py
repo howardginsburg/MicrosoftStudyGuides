@@ -8,12 +8,35 @@ Usage:
     python engine/build_index.py
 """
 import os, sys, json, glob
+from pathlib import Path, PurePosixPath
+from urllib.parse import urlsplit
+
+from audio_lessons import PlaylistParser
 
 ENGINE = os.path.dirname(os.path.abspath(__file__))
 REPO   = os.path.dirname(ENGINE)
 GUIDES = os.path.join(REPO, "guides")
 DOCS   = os.path.join(REPO, "docs")
 os.makedirs(DOCS, exist_ok=True)
+
+
+def has_audio(out_html, exam):
+    """Detect linked local recordings in the built guide, not just an empty player."""
+    guide = Path(DOCS) / out_html
+    if not guide.is_file():
+        return False
+    parser = PlaylistParser()
+    parser.feed(guide.read_text(encoding="utf-8"))
+    parser.close()
+    for track in parser.tracks:
+        url = urlsplit(track["href"])
+        parts = PurePosixPath(url.path).parts
+        if (not url.scheme and not url.netloc and len(parts) == 3
+                and parts[:2] == ("audio", exam) and parts[2].endswith(".mp3")
+                and track["id"] and (Path(DOCS) / Path(*parts)).is_file()):
+            return True
+    return False
+
 
 entries = []
 for cfg_path in sorted(glob.glob(os.path.join(GUIDES, "*", "config.json"))):
@@ -36,6 +59,7 @@ for cfg_path in sorted(glob.glob(os.path.join(GUIDES, "*", "config.json"))):
         "status":        cfg.get("status", "draft"),
         "last_refreshed":cfg.get("last_refreshed", ""),
         "file":          out_html,  # relative link, resolves under the Pages subpath
+        "has_audio":     has_audio(out_html, exam),
     })
 
 # Sort by exam code for a stable catalog order.

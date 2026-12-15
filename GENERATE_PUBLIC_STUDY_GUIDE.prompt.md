@@ -237,8 +237,9 @@ catalog), so the landing page and the simulator stay in sync automatically.
    Hashes and recognized endings do not validate audio
    quality, transcript/audio agreement or technical accuracy. After reviewing changed files, use
    `snapshot --replace` and rerun `check`.
-6. Rebuild the guide, run `python tests\verify_audio_player.py <EXAM>` when Playwright and a browser
-   are available, and review recordings by listening. The browser test is muted; don't start an audible
+6. Rebuild the guide and regenerate the catalog with `python engine\build_index.py` so its audio badge
+   reflects the built playlist and available recordings. Run `python tests\verify_audio_player.py <EXAM>`
+   when Playwright and a browser are available, and review recordings by listening. The browser test is muted; don't start an audible
    test that requires user participation without first confirming the user is ready. Test the player,
    objective links, playlist grouping, mobile layout and advancement, including group boundaries.
    No audio is published until the user's normal publication decision.

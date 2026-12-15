@@ -67,7 +67,8 @@ For an explicitly requested audio collection:
    headings and transcript/MP3 pairs. Links get a content-based version to prevent stale browser
    caches. The command refuses to remove existing entries unless reviewed and run with
    `--allow-removals`. The player groups tracks using the guide's own domain and skill-group
-   headings. Rebuild the guide afterward.
+   headings. Rebuild the guide and run `python engine\build_index.py` afterward so the catalog's
+   audio badge reflects the built playlist and available recordings.
 5. After reviewing the current files, run `python engine\audio_lessons.py guides\<EXAM> snapshot`
    and then `python engine\audio_lessons.py guides\<EXAM> check`. A snapshot records hashes for
    change detection; it **does not** establish that the audio matches the transcript or is accurate.
